@@ -2,9 +2,9 @@
 
 **Scope.** Build and validate the layered logical road model over the Phase 2 index and the Phase 4 library. Keep observations, intended lines, proposed links and reviewed target decisions traceable. Publish logical JSON only after review. [Implemented interfaces and evidence](../docs/LOGICAL_ROAD_NETWORK.md)
 
-**Installed draft.** The reviewed tooling produces 147,175 nodes and 300,739 unique directed vehicle edges, 71 pending candidates, 180 sampled physical corridors and 57 contact-checked corridors. It retains all unique non-self vehicle connections. Twenty-two of 23 authored region groups have selected anchors reachable in both directions. Bullworth has no selected anchor. The target graph remains a draft while region scope and connections await explicit review.
+**Published target.** The logical network retains 147,175 nodes and all 300,739 unique non-self directed vehicle edges. Twenty-two of 23 authored region groups have selected anchors reachable in both directions. The project owner confirmed that Bullworth (BLW01, region 14) should remain intentionally isolated. Publication records that exception and contains zero accepted repairs. [Published graph and provenance](../docs/LOGICAL_ROAD_NETWORK.md#installed-outputs)
 
-**Approval plan.** Decide whether Bullworth belongs in the primary target or has an intentional isolation exception. Review the highest-ranking cross-component links and their source, level, width and water constraints. Accept only evidenced logical links with a direction, class and width. Check the resulting graph and publish a revision with recorded exceptions. Feed its accepted corridor constraints into Phase 6. [Validation record](../TEST_RESULTS.md)
+**Repair review.** Keep the 71 candidate links pending until their source, level, width and water constraints have been reviewed. Accept only evidenced logical links with a direction, class and width. Check the resulting graph with Bullworth's isolation and publish a new revision before using any accepted repair corridor in Phase 6. [Validation record](../TEST_RESULTS.md)
 
 ## Surface qualification before physical construction
 

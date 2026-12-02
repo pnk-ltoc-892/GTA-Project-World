@@ -22,8 +22,8 @@ Implemented and validated the local asset library on 2026-12-02. World Inspector
 
 The supplied Phase 4 brief prioritized catalogue development. The earlier corridor report and protection work remains part of [Phase 5](plans/PHASE_05.md), where verified surface contact, site-level fit and a repair candidate become acceptance gates.
 
-## Phase 5 — Logical road draft
+## Phase 5 — Published logical road target
 
-Implemented the layered road database, survey screens, ranked candidate links, radar extraction, Inspector editor and revision export on 2026-12-02. The installed draft has 147,175 vehicle nodes, 300,739 unique directed links, 110 weak components and 71 pending candidate connections. Selected anchors in 22 of 23 authored region groups have two-way logical reachability. Bullworth has no indexed vehicle anchor. The approved target awaits scope and connection review. [Evidence and workflow](docs/LOGICAL_ROAD_NETWORK.md) · [Validation](TEST_RESULTS.md)
+Implemented the layered road database, survey screens, ranked candidate links, radar extraction, Inspector editor and revision export on 2026-12-02. Published the logical target after the project owner directed that Bullworth remain intentionally isolated. The target has 147,175 vehicle nodes, 300,739 unique directed links and 110 weak components. Selected anchors in the other 22 authored region groups have two-way logical reachability. All 71 candidate connections are pending separate review. [Evidence and workflow](docs/LOGICAL_ROAD_NETWORK.md) · [Validation](TEST_RESULTS.md)
 
 The new brief prioritizes the logical target. Exact site clearances and terrain/road elevation constraints remain follow-on work with the surveyed construction corridor. [Phase specification](plans/PHASE_05.md)

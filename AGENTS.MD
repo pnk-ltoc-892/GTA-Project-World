@@ -14,13 +14,14 @@ The long-term objective is a reusable world-generation engine capable of generat
 - Phase 2 — World Inspector and spatial visualization — completed.
 - Phase 3 defines the reconstruction architecture and the Phase 4–14 delivery sequence in [MASTER_PLAN.md](MASTER_PLAN.md).
 - Phase 4 provides the reusable [asset library](docs/ASSET_LIBRARY.md).
-- Phase 5 provides the [logical road draft and editor](docs/LOGICAL_ROAD_NETWORK.md). Keep the draft distinct from an approved target and use site-level qualification before physical construction.
+- Phase 5 provides the [published logical road target and editor](docs/LOGICAL_ROAD_NETWORK.md). Use site-level qualification before physical construction.
 
 Inspect the existing implementation, databases, documentation, and utilities before introducing new components. Reuse functional components where they meet the requirements.
 
 ## Engineering principles
 
 - Preserve completed cities, valid roads, terrain, and infrastructure. Obtain explicit approval before relocating a completed city.
+- Keep Bullworth (BLW01, region 14) intentionally isolated from the primary road network. Obtain explicit approval before proposing a connection to it for the target plan.
 - Discover and document Project Eagle's engine modifications and file formats. Verify world boundaries, file layouts, and engine limits for Project Eagle before relying on them.
 - Distinguish actual geometry, intended map imagery, navigation data, collision, and radar representation. Clearly identify verified source information, inferences and assumptions, and procedurally generated design decisions.
 - Prefer existing models, textures, materials, roads, terrain, collision assets, and architectural patterns. Generate new geometry only when existing assets cannot meet spatial or technical constraints. Generate new textures only when explicitly required and approved.

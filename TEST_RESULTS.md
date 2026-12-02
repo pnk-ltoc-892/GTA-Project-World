@@ -23,6 +23,6 @@ The bridge check compares the indexed installation and Inspector hull/placement.
 | Installed topology and candidates | 147,175 vehicle nodes and 300,739 unique non-self directed links. 2,118 duplicate links and 83 self links were recorded in the source audit. The target retained all unique directed links. Ranked 71 pending links, including 25 between distinct weak components. |
 | Region access | Two-way directed reachability for selected anchors in 22 of 23 authored region groups. Bullworth has no vehicle anchor. 110 weak components are enumerated separately. |
 | Radar | Native 500-unit Liberty City window with 288 center samples and 557 offset samples produced 14 low-confidence lines, one with no nearby mapped evidence in the screen. |
-| Approval | Synthetic review and publication passed. The installed graph remains a draft with zero accepted repairs. |
+| Publication | Published with the project owner's intentional-isolation exception for Bullworth (region 14). The export matches all 147,175 draft nodes and 300,739 draft edges, has zero topology issues, and contains zero accepted repairs. The planning database passed SQLite's quick check. |
 
-The draft validates logical topology over installed data. Physical traversability, GPS semantics, final elevations and any true absence of road geometry require further survey. [Road reconstruction guide](docs/LOGICAL_ROAD_NETWORK.md)
+The published target validates logical topology over installed data. Physical traversability, GPS semantics, final elevations and any true absence of road geometry require further survey. [Road reconstruction guide](docs/LOGICAL_ROAD_NETWORK.md)
