@@ -43,3 +43,17 @@ The published target validates logical topology over installed data. Physical tr
 | Revised live trial | The project owner confirmed the added stretch worked in-game. Mod Loader recorded the IDE and IPL. FLA recorded the loaded road (30998), fill (30999), streamed COL (265732) and retained approach models. The older `std.data.dll` shutdown error recurred at 13:40:40. [Runtime receipt](analysis/phase6_runtime_receipt.json) |
 
 This evidence covers the approved Anne–Argal South site. A timed performance comparison, a dedicated save/reload test and a wider return-route trial remain unmeasured.
+
+## Phase 7 Anne–Argal terrain pilot · 2026-12-02
+
+| Check | Result |
+| --- | --- |
+| Automated suite | 35 passed, including four terrain engine and patch tests. |
+| Coverage and seam | 520 missing shoulder cells generated, 260 retained road cells excluded. The shared station 33 matched across eight top edges and two cliff toes. Independent regeneration, water/protected masks and rigid-asset qualification passed focused tests. |
+| Protected geometry | Checked against 5,155 existing render and COL faces. The 31 intended approach contacts were within 0.00421 game units of their surveyed seam. No other crest-height overlaps were found. Lamp ground changed by at most 0.000080 game units at its tested footprint points. |
+| Export | The two DFFs and two streamed COL3 models in an 80 KiB IMG passed round-trip verification. The maximum sampled difference between collision and rendered terrain was 0.00347 game units. Text placement round trips preserved the Phase 6 road and lamp. |
+| Reproducibility and performance | The rural build regenerated identical staged files. All nine profiles passed the offline build and export checks in 2.87–3.37 seconds each on this workspace. [Offline results](analysis/phase7_terrain_performance.json) |
+| Inspector | Terrain preview, all five layers, chunk selection and cross-section movement passed the Tk smoke test. |
+| Working copy | The approved Phase 6 baseline matches all before-state hashes and required dependencies in the read-only check for manifest `b583b99518943ba9b3905870b9d07323cd3db4f980b374958aaa7e4e3bd75278`. Phase 7 activation and rollback passed on a synthetic fixture. Game launch, gameplay and runtime performance for the actual package remain pending. |
+
+[Terrain instructions and scope](docs/TERRAIN_GENERATION.md)

@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "region": "RDREG07",
+  "site": "anne-argal-south",
+  "source_phase6": "0dc91757489a530ee5b4864d7015aa1e5ae92a6963422153b2df3949073990f1",
+  "seed": 7093,
+  "profile": "rural",
+  "shoulder_divisions": 4,
+  "wall_texture": "ce_ground02.rocktbrn128",
+  "chunks": [
+    {"key": "anne-argal-south-west", "first": 0, "last": 33, "model": "pe7argalwest", "id": 30996},
+    {"key": "anne-argal-south-east", "first": 33, "last": 65, "model": "pe7argaleast", "id": 30997}
+  ],
+  "profiles": {
+    "urban": {"amplitude": 0, "wavelength": 12, "max_slope": 0.24, "texture": "ws_carpark2"},
+    "suburban": {"amplitude": 0.025, "wavelength": 14, "max_slope": 0.30, "texture": "ce_burbhouse_grass_path_law"},
+    "rural": {"amplitude": 0.08, "wavelength": 14, "max_slope": 0.40, "texture": "grasslong256"},
+    "mountain": {"amplitude": 0.12, "wavelength": 10, "max_slope": 0.85, "texture": "ce_ground08_cw2_mountdirt"},
+    "desert": {"amplitude": 0.06, "wavelength": 18, "max_slope": 0.45, "texture": "ce_ground01_desertgryard256"},
+    "forest": {"amplitude": 0.08, "wavelength": 12, "max_slope": 0.55, "texture": "ce_farmxref.forestfloor256"},
+    "beach": {"amplitude": 0.025, "wavelength": 16, "max_slope": 0.32, "texture": "beach_sfs.ws_drysand"},
+    "industrial": {"amplitude": 0, "wavelength": 12, "max_slope": 0.24, "texture": "ws_traingravel"},
+    "riverbank": {"amplitude": 0.04, "wavelength": 14, "max_slope": 0.55, "texture": "ce_ground02.sw_sandgrass"}
+  }
+}

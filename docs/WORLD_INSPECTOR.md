@@ -30,6 +30,8 @@ The **Asset library** button opens model search, category filters, local footpri
 
 **Phase 6 prototype** focuses the approved Anne–Argal South site. Toggle observed and staged layers, read static validation, or stage the reproducible package from the preview. [Prototype guide](ANNE_ARGAL_TRIAL.md)
 
+**Terrain** opens the Anne–Argal terrain pilot. Select a chunk, profile and seed, compare elevation and slope, inspect a cross section, and stage the validated package. [Terrain guide](TERRAIN_GENERATION.md)
+
 Drag to pan and scroll to zoom around the pointer. Choose a city or region from the selector. Click a placement or its footprint, or search for a model name or ID. **Liberty bridge** opens a validated example with its model, LOD and collision. The map switches from density grids to individual objects as you zoom in. The road layer draws FLA4 vehicle links and thins them at wide zooms. Turn on **Terrain coverage**, **Collision coverage**, **Neighborhood bounds**, or **Unmatched collision** when investigating a local area. **Regions for review** highlights a rule-based lead, and clicking the zone shows the trigger.
 
 ```powershell

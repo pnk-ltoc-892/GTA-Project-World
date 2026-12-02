@@ -12,6 +12,7 @@ This audit used installed files, archive metadata, bounded binary inspection and
 | PECore graph and custom sections | PEGG and PEWG have partial header coverage. `PECore.log` reports both 11 parsed airports and zero custom airstrips at RadarEx initialization. It warns of pickup rows skipped by the custom parser. Full linking, later registration and effects need verification. |
 | Collision, water and transport dependencies | COL element membership, interior transitions, traffic lanes, track placement and water/tunnel behavior were identified as independent layers. Full graph joins and output validation are pending. |
 | City or region completion | The menu map, changelog, geometry counts and nav graph can guide investigation. They cannot establish that a city is complete or suitable to retain. A gameplay and connectivity baseline is needed. |
+| Terrain pilot scope | The Anne–Argal preview inherits the tested fill envelope. Radar and indexed water evidence differ there. Coastline, island and inland-water mapping beyond the sampled corridor, raised deck and tunnel clearance, and runtime performance of the new package still need validation. [Terrain guide](TERRAIN_GENERATION.md) |
 
 ## Recommended next implementation milestone
 

@@ -16,6 +16,7 @@ The long-term objective is a reusable world-generation engine capable of generat
 - Phase 4 provides the reusable [asset library](docs/ASSET_LIBRARY.md).
 - Phase 5 provides the [published logical road target and editor](docs/LOGICAL_ROAD_NETWORK.md). Use site-level qualification before physical construction.
 - Phase 6 validated the integrated prototype at Anne–Argal South on the disposable copy. Use the tested IMG collision registration path and preserve the recorded limits on the trial's scope. [Trial results](docs/ANNE_ARGAL_TRIAL.md)
+- Phase 7 staged the Anne–Argal South terrain pilot over the tested Phase 6 envelope. Working-copy qualification and broader shoreline review remain open. [Terrain guide](docs/TERRAIN_GENERATION.md)
 
 Inspect the existing implementation, databases, documentation, and utilities before introducing new components. Reuse functional components where they meet the requirements.
 

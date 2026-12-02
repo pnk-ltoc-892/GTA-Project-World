@@ -1,10 +1,10 @@
 """Small, bounded writers for the Phase 6 static mesh subset."""
 from io import BytesIO
 from math import dist, isfinite
-from struct import pack, unpack_from
+from struct import iter_unpack, pack, unpack_from
 
 from pe_road_geometry import col_triangles, point_heights, render_triangles
-from pe_world_formats import child, chunks, img_directory, name
+from pe_world_formats import child, chunks, geometry_layout, img_directory, name
 
 RW = 0x1803FFFF
 SECTOR = 2048
@@ -34,25 +34,40 @@ def check_mesh(vertices,faces):
         raise ValueError("invalid mesh face indices")
 
 
-def dff(vertices,faces,uv,texture,model):
+def dff(vertices,faces,uv,texture,model,*,normals=None,face_materials=None):
     check_mesh(vertices,faces)
     if len(uv)!=len(vertices) or any(len(p)!=2 or not all(map(isfinite,p)) for p in uv):
         raise ValueError("invalid static mesh UVs")
+    textures = (texture,) if isinstance(texture,str) else tuple(texture)
+    assignments = [0]*len(faces) if face_materials is None else face_materials
+    if (not textures or len(assignments)!=len(faces) or
+            any(not 0<=i<len(textures) for i in assignments)):
+        raise ValueError("invalid static mesh materials")
+    if normals is not None and (len(normals)!=len(vertices) or
+            any(len(p)!=3 or not all(map(isfinite,p)) or
+                abs(dist(p,(0,0,0))-1)>1e-5 for p in normals)):
+        raise ValueError("invalid static mesh normals")
     box = bounds(vertices)
     center = [(a+b)/2 for a,b in zip(box[:3],box[3:])]
     radius = max(dist(center,p) for p in vertices)
-    base = pack("<4I",0x1002E,len(faces),len(vertices),1)
+    base = pack("<4I",0x1002E|(0x10 if normals is not None else 0),len(faces),len(vertices),1)
     base += b"\xff"*4*len(vertices)
     base += b"".join(pack("<2f",*p) for p in uv)
-    base += b"".join(pack("<4H",b,a,0,c) for a,b,c in faces)
-    base += pack("<4f2I",*center,radius,1,0)
+    base += b"".join(pack("<4H",b,a,mat,c) for (a,b,c),mat in zip(faces,assignments))
+    base += pack("<4f2I",*center,radius,1,int(normals is not None))
     base += b"".join(pack("<3f",*p) for p in vertices)
-    raster = chunk(6,chunk(1,pack("<2B2x",6,0x11))+
-                   chunk(2,cstring(texture))+chunk(2,cstring(""))+chunk(3))
-    material = chunk(7,chunk(1,pack("<I4BII3f",0,255,255,255,255,0,1,1,1,1))+raster+chunk(3))
-    materials = chunk(8,chunk(1,pack("<Ii",1,-1))+material)
-    indices = [v for face in faces for v in face]
-    binmesh = pack("<5I",0,1,len(indices),len(indices),0)+pack(f"<{len(indices)}I",*indices)
+    if normals is not None:
+        base += b"".join(pack("<3f",*p) for p in normals)
+    materials = chunk(1,pack("<I",len(textures))+pack("<i",-1)*len(textures))
+    binmesh = pack("<3I",0,len(textures),3*len(faces))
+    for n,title in enumerate(textures):
+        raster = chunk(6,chunk(1,pack("<2B2x",6,0x11))+
+                       chunk(2,cstring(title))+chunk(2,cstring(""))+chunk(3))
+        info = chunk(1,pack("<I4BII3f",0,255,255,255,255,0,1,1,1,1))
+        materials += chunk(7,info+raster+chunk(3))
+        indices = [v for face,mat in zip(faces,assignments) if mat==n for v in face]
+        binmesh += pack("<2I",len(indices),n)+pack(f"<{len(indices)}I",*indices)
+    materials = chunk(8,materials)
     geometry = chunk(15,chunk(1,base)+materials+chunk(3,chunk(0x50e,binmesh)))
     frame = pack("<I12fiI",1,1,0,0,0,1,0,0,0,1,0,0,0,-1,0)
     frames = chunk(14,chunk(1,frame)+chunk(3,chunk(0x253f2fe,cstring(model))))
@@ -118,9 +133,9 @@ def col_materials(payload,offset):
     return [unpack_from("<3H2B",payload,faces+n*8)[3] for n in range(count)]
 
 
-def validate_buffers(archive, models):
+def validate_buffers(archive, models, col_member=COL_MEMBER):
     entries = list(img_directory(BytesIO(archive),len(archive)))
-    expected = [m["name"]+".dff" for m in models]+[COL_MEMBER]
+    expected = [m["name"]+".dff" for m in models]+[col_member]
     if [r[1] for r in entries]!=expected:
         raise ValueError("archive directory differs from model manifest")
     _,_,start,length = entries.pop()
@@ -133,11 +148,24 @@ def validate_buffers(archive, models):
         if len(faces)!=model["upper_faces"]:
             raise ValueError("DFF round-trip changed upward faces")
         clump = child(raw,16)
-        geometry = child(child(clump,26),15)
-        material = child(child(geometry,8),7)
-        raster = child(material,6)
-        if name(child(raster,2))!=model["texture"]:
+        _,version,geometry = next(c for c in chunks(child(clump,26)) if c[0]==15)
+        textures = [name(child(child(mat,6),2)) for tag,_,mat in chunks(child(geometry,8)) if tag==7]
+        if textures!=list(model.get("textures",[model["texture"]])):
             raise ValueError("DFF round-trip changed texture")
+        body,flags,face_count,vertex_count,_,start = geometry_layout(geometry,version)
+        if face_count!=model["faces"] or vertex_count!=model.get("vertices",vertex_count):
+            raise ValueError("DFF round-trip changed full geometry size")
+        paired = model.get("matched_faces",False)
+        if paired:
+            face_data = list(iter_unpack("<4H",body[start:start+8*face_count]))
+            morph = start+8*face_count
+            normals_at = morph+24+12*vertex_count
+            if (not flags&0x10 or unpack_from("<I",body,morph+20)[0]!=1 or
+                    len(body)!=normals_at+12*vertex_count or
+                    any(not all(map(isfinite,n)) or abs(dist(n,(0,0,0))-1)>1e-5
+                        for n in iter_unpack("<3f",body[normals_at:])) or
+                    any(mat>=len(textures) for _,_,mat,_ in face_data)):
+                raise ValueError("DFF round-trip changed normals or material assignments")
         if unpack_from("<H",collision,offset+30)[0] != model["id"]&0xffff:
             raise ValueError("COL model hint does not match IDE")
         parsed = col_triangles(collision,offset,model["name"])
@@ -148,9 +176,18 @@ def validate_buffers(archive, models):
         if max(abs(a-b) for a,b in zip(bounds([p for t in parsed for p in t]),model["bounds"]))>.004:
             raise ValueError("COL compression exceeded half a quantization unit")
         residual = 0.
-        for face in faces:
+        if paired:
+            model_support = [f for f in parsed if
+                             (f[1][0]-f[0][0])*(f[2][1]-f[0][1])-
+                             (f[1][1]-f[0][1])*(f[2][0]-f[0][0]) < -1e-9]
+            if len(model_support)!=len(faces):
+                raise ValueError("DFF and COL differ in the number of support faces")
+            pairs = ((face,(support,)) for face,support in zip(faces,model_support))
+        else:
+            pairs = ((face,parsed) for face in faces)
+        for face,support in pairs:
             x,y,z = (sum(v)/3 for v in zip(*face))
-            nearest = min((abs(height-z) for height in point_heights(x,y,parsed)),default=float("inf"))
+            nearest = min((abs(height-z) for height in point_heights(x,y,support)),default=float("inf"))
             residual = max(residual,nearest)
         if residual>.025:
             raise ValueError("exported COL support deviates from render crest")

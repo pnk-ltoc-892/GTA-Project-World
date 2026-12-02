@@ -12,7 +12,13 @@ from pe_world_index import redirected
 FILES = {"data/gta.dat",*(f"data/pe_phase6/corridor.{suffix}"
                          for suffix in ("img","ide","ipl"))}
 LEGACY_FILES = FILES | {"data/pe_phase6/corridor.col"}
-JOURNAL = ".pe_phase6_journal.json"
+TERRAIN_FILES = {"data/gta.dat",*(f"data/pe_phase7/terrain.{suffix}"
+                                for suffix in ("img","ide","ipl"))}
+SCHEMAS = {
+    1: (LEGACY_FILES, "data/pe_phase6", ".pe_phase6_journal.json"),
+    2: (FILES, "data/pe_phase6", ".pe_phase6_journal.json"),
+    3: (TERRAIN_FILES, "data/pe_phase7", ".pe_phase7_journal.json"),
+}
 
 
 def digest(data):
@@ -41,8 +47,8 @@ def package(path):
     raw = walk_file(path,"manifest.json").read_bytes()
     result = json.loads(raw)
     files = result["files"]
-    expected = {1:LEGACY_FILES,2:FILES}.get(result["schema"])
-    if expected is None or {r["path"] for r in files}!=expected or len(files)!=len(expected):
+    schema = SCHEMAS.get(result["schema"])
+    if schema is None or {r["path"] for r in files}!=schema[0] or len(files)!=len(schema[0]):
         raise ValueError("unexpected prototype manifest files or schema")
     for row in files:
         relative = row["path"]
@@ -91,7 +97,7 @@ def state(root,files):
     return current
 
 
-def check_dependencies(root,stage):
+def check_dependencies(root,stage,schema=2):
     baseline = json.loads(walk_file(stage,"baseline.json").read_bytes())
     for item in baseline["dependencies"]:
         relative = item["path"]
@@ -117,6 +123,14 @@ def check_dependencies(root,stage):
         with walk_file(root,relative).open("rb") as f:
             if file_digest(f,"sha256").hexdigest()!=expected:
                 raise ValueError(f"working copy engine input differs: {relative}")
+    if schema == 3:
+        expected = {p for p in FILES if p!="data/gta.dat"}
+        if set(baseline.get("checksums",{}))!=expected:
+            raise ValueError("terrain package lacks exact Phase 6 dependencies")
+        for relative,checksum in baseline["checksums"].items():
+            with walk_file(root,relative).open("rb") as f:
+                if file_digest(f,"sha256").hexdigest()!=checksum:
+                    raise ValueError(f"working copy has different Phase 6 files: {relative}")
 
 
 @contextmanager
@@ -160,30 +174,34 @@ def atomic_write(path,data,new=False):
             temporary.unlink()
 
 
-def execute(stage_path,target,original,action="dry-run",approval=None):
+def execute(stage_path,target,original,action="dry-run",approval=None,*,terrain=False):
     stage,manifest,checksum = package(stage_path)
+    schema = manifest["schema"]
+    if terrain != (schema == 3):
+        raise ValueError("Use the terrain patch command for Phase 7 packages")
+    _,directory_name,journal_name = SCHEMAS[schema]
     root = target_root(target,original)
     if stage.is_relative_to(root) or root.is_relative_to(stage):
         raise ValueError("stage and working copy must be separate directories")
     files = manifest["files"]
     if action=="dry-run":
         current = state(root,files)
-        check_dependencies(root,stage)
+        check_dependencies(root,stage,schema)
         return {"dry_run":True,"manifest_sha256":checksum,"files":current}
     if action not in ("apply","rollback") or checksum!=approval:
         raise ValueError("apply or rollback requires the explicitly approved manifest SHA-256")
     with locked(root,original):
         current = state(root,files)
-        journal_path = walk_file(root,JOURNAL)
+        journal_path = walk_file(root,journal_name)
         journal = json.loads(journal_path.read_bytes()) if journal_path.exists() else None
         if journal and journal["manifest"]!=checksum:
             raise ValueError("working copy has a different prototype journal")
         if not journal and "prototype" in current.values():
             raise ValueError("existing prototype files do not belong to this transaction")
         if action=="apply":
-            check_dependencies(root,stage)
+            check_dependencies(root,stage,schema)
             if not journal:
-                journal = {"manifest":checksum,"directory_existed":(root/"data/pe_phase6").exists()}
+                journal = {"manifest":checksum,"directory_existed":(root/directory_name).exists()}
                 atomic_write(journal_path,json.dumps(journal,sort_keys=True).encode("ascii"),new=True)
             # Load resources first, then publish registration.
             for item in sorted(files,key=lambda f:f["path"]=="data/gta.dat"):
@@ -211,7 +229,7 @@ def execute(stage_path,target,original,action="dry-run",approval=None):
                             path.unlink()
                         else:
                             atomic_write(path,walk_file(stage,"backup/"+relative).read_bytes())
-                directory = root/"data/pe_phase6"
+                directory = root/directory_name
                 if not journal["directory_existed"] and directory.is_dir() and not any(directory.iterdir()):
                     directory.rmdir()
                 journal_path.unlink()

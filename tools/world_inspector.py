@@ -119,9 +119,20 @@ def main(argv=None):
     view.add_argument("--asset-smoke", action="store_true", help="exercise the asset browser before closing")
     view.add_argument("--road-smoke", action="store_true", help="exercise the road editor before closing")
     view.add_argument("--prototype-smoke", action="store_true", help="exercise the prototype preview before closing")
+    view.add_argument("--terrain-smoke", action="store_true", help="exercise the terrain preview before closing")
     prototype = commands.add_parser("prototype-stage",help="validate and stage the approved Anne–Argal prototype")
     prototype.add_argument("--dry-run",action="store_true",help="build and validate in memory only")
     patch = commands.add_parser("prototype-patch",help="check, apply or restore a prototype working copy")
+    patch.add_argument("action",choices=("dry-run","apply","rollback"))
+    patch.add_argument("--package",type=Path,required=True)
+    patch.add_argument("--target",type=Path,required=True)
+    patch.add_argument("--approval",help="explicitly approved manifest SHA-256 for mutation")
+    terrain = commands.add_parser("terrain-stage",help="build and validate the Anne–Argal terrain pilot")
+    terrain.add_argument("--seed",type=int)
+    terrain.add_argument("--profile")
+    terrain.add_argument("--config",type=Path)
+    terrain.add_argument("--dry-run",action="store_true")
+    patch = commands.add_parser("terrain-patch",help="check, apply or roll back a Phase 7 terrain package")
     patch.add_argument("action",choices=("dry-run","apply","rollback"))
     patch.add_argument("--package",type=Path,required=True)
     patch.add_argument("--target",type=Path,required=True)
@@ -135,9 +146,15 @@ def main(argv=None):
             from pe_prototype import stage
             print(json.dumps(stage(workspace,output,args.dry_run),indent=2,allow_nan=False))
             return 0
-        if args.command=="prototype-patch":
+        if args.command=="terrain-stage":
+            from pe_terrain import stage
+            print(json.dumps(stage(workspace,output,dry_run=args.dry_run,seed=args.seed,
+                                   profile=args.profile,config_path=args.config),indent=2,allow_nan=False))
+            return 0
+        if args.command in ("prototype-patch","terrain-patch"):
             from pe_prototype_patch import execute
-            print(json.dumps(execute(args.package,args.target,workspace/"game",args.action,args.approval),indent=2))
+            print(json.dumps(execute(args.package,args.target,workspace/"game",args.action,args.approval,
+                                     terrain=args.command=="terrain-patch"),indent=2))
             return 0
         if args.command in pe_road_cli.COMMANDS:
             result = pe_road_cli.run(args,workspace,output)
@@ -194,7 +211,13 @@ def main(argv=None):
             try:
                 root.report_callback_exception=lambda exc,value,traceback: sys.excepthook(exc,value,traceback)
                 window=WorldWindow(root,db,workspace,output)
-                if args.prototype_smoke:
+                if args.terrain_smoke:
+                    editor = window.show_terrain()
+                    if editor is None:
+                        raise ValueError("terrain preview could not open")
+                    editor.smoke()
+                    print("Terrain preview smoke passed")
+                elif args.prototype_smoke:
                     editor = window.show_prototype()
                     if editor is None:
                         raise ValueError("prototype preview could not open")

@@ -40,6 +40,7 @@ class WorldWindow:
         self.asset_browser = None
         self.road_editor = None
         self.prototype_view = None
+        self.terrain_view = None
         self.asset_locations = []
         root.title("Project Eagle World Inspector")
         root.geometry("1400x880")
@@ -91,6 +92,7 @@ class WorldWindow:
             ttk.Button(frames,text="Asset library",command=self.show_assets).pack(side="left",padx=4)
             ttk.Button(frames,text="Road reconstruction",command=self.show_roads).pack(side="left",padx=4)
             ttk.Button(frames,text="Phase 6 prototype",command=self.show_prototype).pack(side="left",padx=4)
+            ttk.Button(frames,text="Terrain",command=self.show_terrain).pack(side="left",padx=4)
         for title,callback in (("World view",self.world_view),("Liberty bridge",self.bridge_view),
                                ("−",lambda:self.zoom_center(.7)),("+",lambda:self.zoom_center(1.4))):
             ttk.Button(frames,text=title,command=callback).pack(side="left",padx=4)
@@ -170,6 +172,24 @@ class WorldWindow:
         self.details.configure(state="disabled")
 
 
+
+    def show_terrain(self):
+        if self.terrain_view:
+            self.terrain_view.window.lift()
+            return self.terrain_view
+        import sqlite3
+        from tkinter import messagebox
+        from pe_asset_registry import signature
+        from pe_terrain_view import TerrainView
+
+        try:
+            if signature(self.index_path.stat()) != self.index_snapshot:
+                raise ValueError("The world index changed. Reopen the Inspector.")
+            self.terrain_view = TerrainView(self)
+            return self.terrain_view
+        except (ValueError,OSError,sqlite3.Error) as error:
+            messagebox.showerror("Terrain",str(error),parent=self.root)
+            return None
 
     def show_prototype(self):
         if self.prototype_view:
