@@ -12,7 +12,8 @@ The long-term objective is a reusable world-generation engine capable of generat
 
 - Phase 1 — Game architecture and asset audit — completed.
 - Phase 2 — World Inspector and spatial visualization — completed.
-- Phase 3 defines the reconstruction architecture and the Phase 4–14 delivery sequence in [MASTER_PLAN.md](MASTER_PLAN.md). Start development with [Phase 4, ticket P4.1](plans/PHASE_04.md).
+- Phase 3 defines the reconstruction architecture and the Phase 4–14 delivery sequence in [MASTER_PLAN.md](MASTER_PLAN.md).
+- Phase 4 provides the reusable [asset library](docs/ASSET_LIBRARY.md). Phase 5 adds protected corridor evidence and surface qualification.
 
 Inspect the existing implementation, databases, documentation, and utilities before introducing new components. Reuse functional components where they meet the requirements.
 

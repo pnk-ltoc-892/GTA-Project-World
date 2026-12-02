@@ -86,6 +86,35 @@ def main(argv=None):
     item = commands.add_parser("object",help="return placement and resolution metadata")
     item.add_argument("id",type=int,help="placement ID")
     commands.add_parser("regions",help="list zone bounds and review indicators")
+    commands.add_parser("assets-build", help="refresh the cached asset catalogue")
+    assets = commands.add_parser("assets", help="find reusable asset candidates")
+    assets.add_argument("term", nargs="?", default="")
+    assets.add_argument("--category")
+    assets.add_argument("--subtype")
+    assets.add_argument("--plot", nargs=2, type=float, metavar=("WIDTH", "DEPTH"))
+    assets.add_argument("--road-width", type=float)
+    assets.add_argument("--heading", type=float, help="required model-local axis in degrees from +X")
+    assets.add_argument("--span", type=float)
+    assets.add_argument("--terrain-extent", nargs=2, type=float, metavar=("WIDTH","DEPTH"))
+    assets.add_argument("--max-relief", type=float)
+    assets.add_argument("--style")
+    assets.add_argument("--limit", type=int, default=50)
+    assets.add_argument("--include-rejected", action="store_true")
+    detail = commands.add_parser("asset", help="inspect an asset profile and its dependencies")
+    detail.add_argument("key")
+    mates = commands.add_parser("asset-mates", help="find render end sections for a road socket")
+    mates.add_argument("key")
+    mates.add_argument("--end", type=int, choices=(0,1), required=True)
+    mates.add_argument("--limit", type=int, default=20)
+    styles = commands.add_parser("styles", help="list or inspect measured zone profiles")
+    styles.add_argument("key", nargs="?")
+    correction = commands.add_parser("asset-correct", help="record a local classification or socket correction")
+    correction.add_argument("key")
+    correction.add_argument("--category")
+    correction.add_argument("--subtype")
+    correction.add_argument("--sockets", help="JSON array of two {position,direction,width} objects")
+    correction.add_argument("--note", required=True)
+    view.add_argument("--asset-smoke", action="store_true", help="exercise the asset browser before closing")
     args = parser.parse_args(argv)
     workspace = args.workspace.resolve()
     output = (args.database or workspace/"analysis/project_eagle_world.sqlite").absolute()
@@ -94,6 +123,30 @@ def main(argv=None):
             counts=build(workspace,output,lambda label:print(label,flush=True))
             print(json.dumps(counts,indent=2))
             print(output)
+            return 0
+        if args.command in {"assets-build", "assets", "asset", "asset-mates", "styles", "asset-correct"}:
+            from pe_asset_registry import (adjacent_modules, build_registry, catalogue_path, inspect_profile,
+                                           open_registry, save_correction, search_assets, style_reports)
+            if args.command == "assets-build":
+                result = build_registry(workspace, output)
+            else:
+                path = catalogue_path(workspace, output)
+                if args.command == "asset-correct":
+                    sockets = json.loads(args.sockets) if args.sockets is not None else None
+                    save_correction(path, output, args.key, args.category, args.subtype, sockets, args.note)
+                with closing(open_registry(path, output)) as registry:
+                    if args.command == "assets":
+                        result = search_assets(registry, args.term, args.category, args.subtype, args.plot,
+                                               args.road_width, args.heading, args.span, args.style,
+                                               args.limit, args.include_rejected, args.terrain_extent,
+                                               args.max_relief)
+                    elif args.command == "styles":
+                        result = style_reports(registry, args.key)
+                    elif args.command == "asset-mates":
+                        result = adjacent_modules(registry,args.key,args.end,args.limit)
+                    else:
+                        result = inspect_profile(registry, args.key)
+            print(json.dumps(result, indent=2, allow_nan=False))
             return 0
         with closing(open_index(output)) as db:
             if args.command=="validate":
@@ -116,8 +169,14 @@ def main(argv=None):
             root=tk.Tk()
             try:
                 root.report_callback_exception=lambda exc,value,traceback: sys.excepthook(exc,value,traceback)
-                window=WorldWindow(root,db)
-                if args.smoke:
+                window=WorldWindow(root,db,workspace,output)
+                if args.asset_smoke:
+                    browser = window.show_assets()
+                    if browser is None:
+                        raise ValueError("asset browser requires a current catalogue")
+                    browser.smoke()
+                    print("Asset browser smoke passed")
+                elif args.smoke:
                     smoke(root,window)
                     print("Viewer smoke passed")
                 else:

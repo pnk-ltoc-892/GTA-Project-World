@@ -1,6 +1,6 @@
 # Project Eagle reconstruction master plan
 
-Phase 3 is an architecture milestone. The first development target is a read-only corridor preview. Widen the scope to a single physical repair in a disposable working copy only after its supporting surfaces, asset bindings and packaging path have been demonstrated. Expand coverage region by region after that trial.
+Phase 3 established the reconstruction architecture. Phase 4 adds searchable asset intelligence. Widen the scope to a single physical repair in a disposable working copy only after its supporting surfaces, asset bindings and packaging path have been demonstrated. Expand coverage region by region after that trial.
 
 ## What the baseline can answer
 
@@ -17,7 +17,7 @@ Direct queries on the baseline found 4,761 placements flagged for ambiguous bind
 
 ## Delivery sequence
 
-1. **Phases 4–5** establish stable evidence keys, protected regions, a corridor overlay and surface-qualified reusable assets.
+1. **Phases 4–5** build the asset catalogue, establish protected regions and a corridor overlay, and qualify reusable assets against exact surfaces.
 2. **Phases 6–8** select a gap, solve road and terrain constraints together, preview a repair, and prove reversible staging and runtime loading on a working copy.
 3. **Phases 9–12** add district, parcel, building, environment, navigation and population planning with separate evidence and runtime gates.
 4. **Phases 13–14** validate a connected region and exercise the same pipeline with georeferenced inputs. Region approval requires evidence from the actual route, including streaming transitions.
@@ -30,4 +30,4 @@ The greatest risks are mistaking bounds for supporting surfaces, resolving dupli
 
 The smallest end-to-end **analysis** prototype follows the Liberty City bridge from its authored IPL slot through asset binding, protection, selection and a deterministic preview in the existing Inspector. The smallest **playable** prototype connects two surveyed endpoints with one qualified existing road assembly, measures contact across both seams and tests the route after reload and rollback. The bridge is a preservation control. Select a repair site separately after surveying candidates.
 
-Developer work starts with **P4.1, stable source keys and a read-only bridge report**, then continues with the overlay and Inspector integration. [Exact implementation specification](plans/PHASE_04.md)
+Phase 4 delivers the [asset library](docs/ASSET_LIBRARY.md). Phase 5 starts with the corridor evidence report and bridge protection, then qualifies exact surfaces and locks before selecting a repair site. [Implementation specification](plans/PHASE_05.md)

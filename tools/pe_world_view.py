@@ -31,8 +31,14 @@ def blend(top, weight, base=BG):
 
 
 class WorldWindow:
-    def __init__(self, root, db):
+    def __init__(self, root, db, workspace=None, index_path=None):
         self.root, self.db = root, db
+        self.workspace, self.index_path = workspace, index_path
+        if index_path:
+            from pe_asset_registry import signature
+            self.index_snapshot = signature(index_path.stat())
+        self.asset_browser = None
+        self.asset_locations = []
         root.title("Project Eagle World Inspector")
         root.geometry("1400x880")
         root.minsize(950,650)
@@ -79,6 +85,8 @@ class WorldWindow:
         self.label(top,"WORLD INSPECTOR",10,fg=ACCENT,bold=True).pack(side="left",padx=14)
         frames = tk.Frame(top,bg=PANEL)
         frames.pack(side="right")
+        if self.workspace is not None:
+            ttk.Button(frames,text="Asset library",command=self.show_assets).pack(side="left",padx=4)
         for title,callback in (("World view",self.world_view),("Liberty bridge",self.bridge_view),
                                ("−",lambda:self.zoom_center(.7)),("+",lambda:self.zoom_center(1.4))):
             ttk.Button(frames,text=title,command=callback).pack(side="left",padx=4)
@@ -159,7 +167,49 @@ class WorldWindow:
 
 
 
+    def show_assets(self):
+        if self.asset_browser:
+            self.asset_browser.window.lift()
+            return self.asset_browser
+        import sqlite3
+        from tkinter import messagebox
+
+        from pe_asset_registry import catalogue_path, open_registry, signature
+        from pe_asset_view import AssetBrowser
+
+        try:
+            if signature(self.index_path.stat()) != self.index_snapshot:
+                raise ValueError("The world index changed. Reopen the Inspector.")
+            path = catalogue_path(self.workspace,self.index_path)
+            if not path.exists():
+                raise ValueError("Build the local catalogue with world_inspector.py assets-build.")
+            registry = open_registry(path,self.index_path)
+        except (OSError, sqlite3.Error, ValueError) as error:
+            messagebox.showerror("Asset library",str(error),parent=self.root)
+            return None
+        self.asset_browser = AssetBrowser(self,registry,path)
+        return self.asset_browser
+
+    def show_asset_placements(self, ids):
+        self.asset_locations = []
+        if not ids:
+            self.selection.configure(text="Asset has no indexed placements")
+            self.schedule()
+            return
+        for start in range(0,len(ids),500):
+            batch = ids[start:start+500]
+            placeholders = ",".join("?" for _ in batch)
+            self.asset_locations.extend(self.db.execute(
+                f"SELECT id,x,y FROM placement WHERE id IN ({placeholders}) ORDER BY id",batch))
+        if self.asset_locations:
+            xs = [row["x"] for row in self.asset_locations]
+            ys = [row["y"] for row in self.asset_locations]
+            self.fit((min(xs)-125,min(ys)-125,max(xs)+125,max(ys)+125))
+            self.inspect(self.asset_locations[0]["id"])
+            self.root.lift()
+
     def world_view(self):
+        self.asset_locations = []
         self.fit((-4200,-12000,18300,15400))
 
     def bridge_view(self):
@@ -440,6 +490,10 @@ class WorldWindow:
             self.draw_roads(bounds)
         self.draw_objects(bounds)
         self.draw_zones(bounds)
+        for row in self.asset_locations:
+            if bounds[0] <= row["x"] <= bounds[2] and bounds[1] <= row["y"] <= bounds[3]:
+                x,y = self.screen(row["x"], row["y"])
+                self.canvas.create_oval(x-4,y-4,x+4,y+4,outline=ACCENT,width=2)
         if self.selected:
             row=self.db.execute("SELECT x,y,mesh_hull FROM placement WHERE id=?",(self.selected,)).fetchone()
             if row:

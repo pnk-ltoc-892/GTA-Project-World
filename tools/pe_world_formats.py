@@ -165,15 +165,23 @@ def rw_version(version):
     return version << 8
 
 
-def geometry(data, version):
+def geometry_layout(data, version):
     body = child(data, 1)
     if body is None or len(body) < 16:
         raise FormatError("missing geometry structure")
     flags, faces, vertices, morphs = struct.unpack_from("<4I", body)
-    pos = 28 if rw_version(version) < 0x34000 else 16
+    start = 28 if rw_version(version) < 0x34000 else 16
+    pos = start
     if not flags & 0x01000000:
         uv = (flags >> 16) & 255 or (2 if flags & 128 else 1 if flags & 4 else 0)
-        pos += (4 if flags & 8 else 0) * vertices + 8 * uv * vertices + 8 * faces
+        pos += (4 if flags & 8 else 0) * vertices + 8 * uv * vertices
+    return body, flags, faces, vertices, morphs, pos
+
+
+def geometry(data, version):
+    body, flags, faces, vertices, morphs, pos = geometry_layout(data, version)
+    if not flags & 0x01000000:
+        pos += 8 * faces
     if not morphs or pos+24 > len(body):
         return (), None
     x, y, z, radius, has_vertices, _ = struct.unpack_from("<4f2I", body, pos)
@@ -231,14 +239,12 @@ def frame_point(frames, index, point):
     return point
 
 
-def dff(data):
-    """Return authored first-morph bounds, XY hull and embedded collision records."""
-    points, collisions = [], []
-    quality = "vertices"
+def dff_clumps(data):
+    """Yield clump frames, geometry chunks, atomic references and collision payloads."""
     for tag, _, body in chunks(data):
         if tag != 0x10:
             continue
-        frames, geos, atomics = [], [], []
+        frames, geos, atomics, collisions = [], [], [], []
         for kind, _, block in chunks(body):
             if kind == 0x0e:
                 frame_body = child(block, 1)
@@ -250,8 +256,7 @@ def dff(data):
             elif kind == 0x1a:
                 for geo_tag, version, geo in chunks(block):
                     if geo_tag == 0x0f:
-                        vertices, sphere = geometry(geo, version)
-                        geos.append((tuple(vertices), sphere))
+                        geos.append((version, geo))
             elif kind == 0x14:
                 atomic = child(block, 1)
                 if atomic is not None and len(atomic) >= 16:
@@ -259,9 +264,21 @@ def dff(data):
             elif kind == 3:
                 for extension, _, raw in chunks(block):
                     if extension == 0x0253f2fa:
-                        collisions.extend(col(raw))
+                        collisions.append(raw)
             elif kind == 0x0253f2fa:
-                collisions.extend(col(block))
+                collisions.append(block)
+        yield frames, geos, atomics, collisions
+
+
+def dff(data):
+    """Return authored first-morph bounds, XY hull and embedded collision records."""
+    points, collisions = [], []
+    quality = "vertices"
+    for frames, geos, atomics, collision_payloads in dff_clumps(data):
+        for payload in collision_payloads:
+            collisions.extend(col(payload))
+        geos = [(tuple(vertices), sphere) for vertices, sphere in
+                (geometry(geo, version) for version, geo in geos)]
         if not atomics and geos:
             quality = "geometry without atomic frames"
         for frame, index in atomics or [(-1, n) for n in range(len(geos))]:

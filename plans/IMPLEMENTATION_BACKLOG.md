@@ -4,8 +4,8 @@ Work proceeds in bounded regions. Dependencies below identify the evidence each 
 
 | Phase and spec | Depends on | Delivery gate |
 | --- | --- | --- |
-| [4 · Corridor evidence](PHASE_04.md) | Existing v1 index and Phase 3 | P4.1 deterministic CLI report first, then durable protection and identical Inspector selection. |
-| [5 · Asset and surface qualification](PHASE_05.md) | 4 | Direct face evidence, role-qualified assemblies, calibrated contact checks and a reviewed repair candidate. |
+| [4 · Asset intelligence](PHASE_04.md) | Existing v1 index and Phase 3 | Cached registry, catalogue queries, reviewed corrections and Inspector browser. |
+| [5 · Corridor protection and surface qualification](PHASE_05.md) | 4 | Corridor evidence report, durable protection, direct face evidence, role-qualified assemblies, calibrated contact checks and a reviewed repair candidate. |
 | [6 · Road graph and elevation](PHASE_06.md) | 4–5 | Two compatible anchors, level-aware graph, feasible elevation and seam contract. |
 | [7 · Physical surfaces](PHASE_07.md) | 5–6 | Supported, protected, seam-continuous terrain/road preview over two chunk owners. |
 | [8 · First staged repair](PHASE_08.md) | 5–7 plus registration experiment | Approved single-site working-copy trial, successful crossing, reload and measured restoration. |
@@ -18,7 +18,7 @@ Work proceeds in bounded regions. Dependencies below identify the evidence each 
 
 ## First developer assignment
 
-Execute **P4.1 only** as the first reviewable change. Its command, fields, input validation, write restrictions and installed fixture are in the [Phase 4 specification](PHASE_04.md). Record the test result before opening P4.2. Phase 5 is the first point at which collision faces can support a gap classification. Phase 8 is the first planned game trial.
+Start Phase 5 with the [corridor report and protection preflight](PHASE_04.md#follow-on-corridor-and-protection-specification). Phase 5 is the first point at which collision faces can support a gap classification. Phase 8 is the first planned game trial.
 
 ## Decisions gated by experiments
 

@@ -12,6 +12,12 @@ Architecture specification delivered on 2026-12-02 against the Phase 2 baseline.
 
 Reviewed the tracked development tree, both audit inventories, the schema v1 SQLite database, installed configuration and historical loader evidence. The installed bridge anchor resolves to source slot 44, model 21556 and placement 99713. The 11-test suite passed, including the installed landmark, navigation, radar and database checks. Phase 3 validation covers the design and existing evidence. Runtime validation of a reconstruction patch starts in Phase 8.
 
-The first implementation ticket is [P4.1](plans/PHASE_04.md). Open blockers for physical reconstruction include exact supporting faces, ambiguous bindings/LOD ownership, active package registration, FLA4/PECore semantics and measured runtime headroom. Each has a scoped trial in the [constraint register](docs/ENGINE_CONSTRAINTS.md).
+The architecture proposed a corridor report as the first implementation ticket. The later Phase 4 brief moved that report to the [Phase 5 preflight](plans/PHASE_04.md#follow-on-corridor-and-protection-specification). Open blockers for physical reconstruction include exact supporting faces, ambiguous bindings/LOD ownership, active package registration, FLA4/PECore semantics and measured runtime headroom. Each has a scoped trial in the [constraint register](docs/ENGINE_CONSTRAINTS.md).
 
 The architecture check covered 23 deliverable files, 35 local document links, 17 component contracts and all 11 phase specifications. Both Mermaid blocks are present and the generation dependency graph passed a topological sort.
+
+## Phase 4 — Asset intelligence
+
+Implemented and validated the local asset library on 2026-12-02. World Inspector now supports asset search, hull and socket previews, placement highlighting, dependency review, catalogue corrections and measured zone profiles. The installed catalogue has 67,256 asset profiles and 1,463 zone profiles. Seventeen tests and both Inspector smoke checks passed. [Asset library](docs/ASSET_LIBRARY.md) · [Test results](TEST_RESULTS.md)
+
+The supplied Phase 4 brief prioritized catalogue development. The earlier corridor report and protection work remains part of [Phase 5](plans/PHASE_05.md), where verified surface contact, site-level fit and a repair candidate become acceptance gates.

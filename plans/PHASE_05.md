@@ -1,6 +1,6 @@
 # Phase 5 — Asset and surface qualification
 
-**Objective and dependency.** Given Phase 4 source keys, locks and corridor reports, distinguish supported road surfaces from bounds-only candidates. Deliver a small reusable catalog and an evidence map for one repair candidate. Reuse `pe_world_formats` bounded chunk iteration, mesh transform, COL record iteration, `Builder.bind` evidence and the Inspector selection.
+**Objective and dependency.** Use the Phase 4 asset catalogue and implement the [corridor report and protection preflight](PHASE_04.md#follow-on-corridor-and-protection-specification). Distinguish supported road surfaces from bounds-only candidates. Qualify a small subset of the asset catalogue and produce an evidence map for one repair candidate. Reuse `pe_world_formats` bounded chunk iteration, mesh transform, COL record iteration, `Builder.bind` evidence and the Inspector selection.
 
 **Inputs and outputs.** Input includes a protected reference assembly, one candidate road assembly, a hole/stacked-surface synthetic fixture, source asset bytes, transforms, policies and material/LOD dependencies. Output is a versioned qualification record, authored-local triangle data for supported variants, world-space samples, per-role dependency closure and rule-based classifications. Store extracted geometry under analysis with digests.
 

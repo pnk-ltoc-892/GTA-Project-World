@@ -24,6 +24,8 @@ The standard database is about 334 MB. A rebuild needs enough additional space f
 
 ## Explore and query
 
+The **Asset library** button opens model search, category filters, local footprint previews, existing placement highlighting, dependency details, review corrections, and authored-zone statistics. Build its local catalogue with `world_inspector.py assets-build`. [Asset library guide](ASSET_LIBRARY.md)
+
 Drag to pan and scroll to zoom around the pointer. Choose a city or region from the selector. Click a placement or its footprint, or search for a model name or ID. **Liberty bridge** opens a validated example with its model, LOD and collision. The map switches from density grids to individual objects as you zoom in. The road layer draws FLA4 vehicle links and thins them at wide zooms. Turn on **Terrain coverage**, **Collision coverage**, **Neighborhood bounds**, or **Unmatched collision** when investigating a local area. **Regions for review** highlights a rule-based lead, and clicking the zone shows the trigger.
 
 ```powershell
