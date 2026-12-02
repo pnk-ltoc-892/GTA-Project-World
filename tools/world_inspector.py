@@ -1,0 +1,167 @@
+"""Build, inspect and validate the local Project Eagle world."""
+import argparse
+from contextlib import closing
+import json
+from math import isclose
+from pathlib import Path
+import sqlite3
+import sys
+
+from pe_world_index import build, open_index
+from pe_world_radar import RadarGrid
+
+
+def verify(db):
+    checks = {}
+    bridge = db.execute("""
+        SELECT p.*, b.dff_id,b.txd_id,b.col_id,z.code AS zone_code
+        FROM placement p JOIN model_binding b ON p.binding_id=b.id
+        JOIN zone z ON z.code='LC01' AND p.x BETWEEN z.minx AND z.maxx AND p.y BETWEEN z.miny AND z.maxy
+        WHERE p.model_id=21556 AND p.authored_name='arc_bridge' AND p.interior=0
+    """).fetchone()
+    if bridge:
+        lod = db.execute("SELECT model_id FROM placement WHERE id=?",(bridge["lod_target"],)).fetchone()
+        checks["Liberty City bridge"] = {
+            "passed": (abs(bridge["x"]-14790.226563)<.01 and abs(bridge["y"]-7977.443848)<.01
+                       and abs(bridge["z"]-10.922)<.01 and lod is not None and lod[0]==21629
+                       and all(bridge[k] for k in ("dff_id","txd_id","col_id","mesh_bounds","col_bounds"))
+                       and bridge["issues"]&7 == 0),
+            "placement":bridge["id"],"model":bridge["model_id"],"zone":bridge["zone_code"],
+            "position":[bridge[k] for k in "xyz"],
+            "lod_model":lod[0] if lod else None,
+        }
+    else:
+        checks["Liberty City bridge"]={"passed":False}
+    airport = db.execute("""
+        SELECT p.*,i.name,a.path,a.member,z.code FROM placement p JOIN asset a ON a.id=p.asset_id
+        JOIN model_binding b ON b.id=p.binding_id JOIN ide i ON i.id=b.ide_id
+        JOIN zone z ON z.code='VC01' AND p.x BETWEEN z.minx AND z.maxx AND p.y BETWEEN z.miny AND z.maxy
+        WHERE a.member='airport_stream0.ipl' AND lower(a.path) LIKE '%/vice/game_binvc.img' AND p.source_slot=1
+    """).fetchone()
+    checks["Vice City airport tower"] = {
+        "passed":bool(airport and airport["name"]=="ap_tower" and airport["model_id"]==25156
+                      and isclose(airport["x"],13404.821289,abs_tol=.01) and
+                      isclose(airport["y"],-8403.364258,abs_tol=.01) and airport["mesh_bounds"]),
+        "source": f"{airport['path']} :: {airport['member']}" if airport else None,
+        "position":[airport[k] for k in "xyz"] if airport else None,
+        "zone":airport["code"] if airport else None,
+    }
+    n = db.execute("SELECT count(*),sum(vehicle),count(DISTINCT tile) FROM node").fetchone()
+    edges = db.execute("SELECT count(*) FROM node_link").fetchone()[0]
+    invalid = db.execute("""
+        SELECT count(*) FROM node_link l LEFT JOIN node a ON l.source=a.id
+        LEFT JOIN node b ON l.destination=b.id WHERE a.id IS NULL OR b.id IS NULL
+    """).fetchone()[0]
+    checks["FLA4 graph"] = {"passed":tuple(n)==(288609,147175,508) and edges==597134 and not invalid,
+                            "nodes":n[0],"vehicle_nodes":n[1],"populated_tiles":n[2],
+                            "links":edges,"dangling_links":invalid}
+    raw = db.execute("SELECT value FROM meta WHERE key='radar'").fetchone()
+    radar = json.loads(raw[0]) if raw else None
+    if radar:
+        grid=RadarGrid(radar["size"],radar["columns"])
+        for label,row in (("Liberty City bridge",bridge),("Vice City airport tower",airport)):
+            if row is not None:
+                tile,u,v = grid.world_to_tile(row["x"],row["y"])
+                checks[label]["radar_tile"]=tile
+                checks[label]["radar_pixel"]=[round(u*256,2),round(v*256,2)]
+        checks["Radar calibration"] = {"passed":(grid.size,grid.columns)==(48000,96) and
+                                        radar["calibration"]["orientation_validated"] and
+                                        db.execute("SELECT count(*) FROM radar_tile").fetchone()[0]==9216,
+                                        **radar}
+    else:
+        checks["Radar calibration"]={"passed":False}
+    checks["SQLite integrity"]={"passed":db.execute("PRAGMA quick_check").fetchone()[0]=="ok"}
+    return checks
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--workspace",type=Path,default=Path(__file__).resolve().parent.parent)
+    parser.add_argument("--database",type=Path,help="defaults to analysis/project_eagle_world.sqlite under workspace")
+    commands = parser.add_subparsers(dest="command",required=True)
+    commands.add_parser("build",help="generate the SQLite index")
+    view = commands.add_parser("view",help="open the desktop inspector")
+    view.add_argument("--smoke",action="store_true",help="render and exercise map controls before closing")
+    commands.add_parser("validate",help="check installed landmark and graph fixtures")
+    item = commands.add_parser("object",help="return placement and resolution metadata")
+    item.add_argument("id",type=int,help="placement ID")
+    commands.add_parser("regions",help="list zone bounds and review indicators")
+    args = parser.parse_args(argv)
+    workspace = args.workspace.resolve()
+    output = (args.database or workspace/"analysis/project_eagle_world.sqlite").absolute()
+    try:
+        if args.command=="build":
+            counts=build(workspace,output,lambda label:print(label,flush=True))
+            print(json.dumps(counts,indent=2))
+            print(output)
+            return 0
+        with closing(open_index(output)) as db:
+            if args.command=="validate":
+                checks=verify(db)
+                print(json.dumps(checks,indent=2))
+                return int(not all(check["passed"] for check in checks.values()))
+            if args.command=="regions":
+                rows=db.execute("SELECT z.code,z.region,z.minx,z.miny,z.maxx,z.maxy,r.* FROM zone z "
+                                "JOIN region_summary r ON r.zone_id=z.id ORDER BY z.region,z.id")
+                print(json.dumps([dict(row) for row in rows],indent=2))
+                return 0
+            from pe_world_view import WorldWindow, object_details
+            if args.command=="object":
+                row=object_details(db,args.id)
+                if row is None:
+                    parser.error(f"placement ID {args.id} is not indexed")
+                print(json.dumps(row,indent=2))
+                return 0
+            import tkinter as tk
+            root=tk.Tk()
+            try:
+                root.report_callback_exception=lambda exc,value,traceback: sys.excepthook(exc,value,traceback)
+                window=WorldWindow(root,db)
+                if args.smoke:
+                    smoke(root,window)
+                    print("Viewer smoke passed")
+                else:
+                    root.mainloop()
+            finally:
+                if root.winfo_exists():
+                    root.destroy()
+            return 0
+    except (OSError,ValueError,sqlite3.Error) as error:
+        print(f"World Inspector: {error}",file=sys.stderr)
+        return 1
+
+
+def smoke(root,window):
+    from types import SimpleNamespace
+    root.update()
+    window.world_view()
+    window.redraw()
+    assert len(window.canvas.find_all())>2
+    window.bridge_view()
+    window.layers["Radar tiles"].set(True)
+    window.layers["Collision coverage"].set(True)
+    window.redraw()
+    assert window.selected and window.radar_image.width()>1
+    assert "arc_bridge" in window.selection.cget("text")
+    x,y=window.screen(14790.226563,7977.443848)
+    before=window.world(x,y)
+    window.zoom(x,y,1.3)
+    assert all(abs(a-b)<1e-6 for a,b in zip(before,window.world(x,y)))
+    event=SimpleNamespace(x=200,y=170)
+    old=window.cx
+    window.press(event)
+    moved=SimpleNamespace(x=240,y=180)
+    window.pan(moved)
+    window.release(moved)
+    assert window.cx<old
+    window.search.insert(0,"ap_tower")
+    window.find()
+    assert window.search_ids
+    window.region_view(next(key for key in window.regions if "Vice City" in key))
+    window.redraw()
+    assert "Vice City" in window.selection.cget("text")
+
+
+if __name__=="__main__":
+    raise SystemExit(main())
+
