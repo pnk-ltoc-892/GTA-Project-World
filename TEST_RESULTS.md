@@ -132,3 +132,5 @@ Review outcome is **REQUIRES CORRECTIONS**. [Findings and reproduction](docs/PHA
 | Regression and recovery | 65 automated tests and the city Inspector smoke test passed. The scratch phase 9 apply and rollback preserved all Phase 6–8 resources and refused a changed prerequisite. Gameplay and actual rollback are pending. |
 
 [Trial procedure and locator](docs/URBAN_GENERATION.md#cm03-field-trial)
+
+The owner approved manifest `db1d8c0e8cb104cd463c3a1c48bcfda3a47c7e9b000628f0f9aba715620cdb2a` for the disposable copy. Apply and read-only post-apply verification passed for both affected paths. Direct inspection verified that the combined Anne–Argal and CM03 IPL lines appear once each and that the installed CM03 IPL references stock model 111261. The original game registration still matches its recorded baseline. [Apply receipt](analysis/phase9_cm03_field_apply_receipt.json)
