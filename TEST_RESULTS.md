@@ -73,6 +73,10 @@ This evidence covers the approved Anne–Argal South site. A timed performance c
 
 [Road construction and runtime checks](docs/ROAD_CONSTRUCTION.md)
 
+### Independent review of Phases 6–8 · 2026-12-02
+
+All three packages rebuilt byte for byte, all 47 tests passed, and the three Inspector smoke tests passed. Read-only checks matched the installed Phase 6 hashes and the Phase 7/8 before-states. Independent inspection of Phase 7 confirmed identical serialized positions, COL positions, normals and UVs at all 12 shared points. Scratch probes reproduced the transaction read-set issue, zero-area quantized collision acceptance, invalid green-lighting of terrain exclusions and rigid coverage, and unchecked modular seam and crossfall defects. Phase 6 retains its bounded gameplay evidence. Actual Phase 7/8 runtime and rollback remain unverified. [Evidence and reproduction](docs/PHASE_06_08_REVIEW.md) · [Developer remediation](plans/PHASE_06_08_REMEDIATION.md)
+
 ## Phase 9 Cottonmouth urban calibration · 2026-12-02
 
 | Check | Result |

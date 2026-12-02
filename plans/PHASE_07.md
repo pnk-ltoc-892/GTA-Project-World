@@ -21,3 +21,5 @@ The first delivery is a two-chunk terrain replacement at Anne–Argal South, RDR
 - Require the approved manifest and a matching disposable working copy for the runtime trial. Verify game launch, both driving directions, dismounted shoulder contact, the center chunk seam, the lamp base and the retained approach joins. Collect streaming, save/reload and frame-time measurements before wider deployment.
 
 The pilot uses a corridor design boundary. World-scale coastline tracing, bridge and tunnel rules, river and lake reconstruction, cross-region profiles and LOD budgeting require their own approved survey and validation. [Terrain guide](../docs/TERRAIN_GENERATION.md)
+
+Independent review returned **REQUIRES CORRECTIONS**. [Combined review](../docs/PHASE_06_08_REVIEW.md) · [Developer remediation](PHASE_06_08_REMEDIATION.md)

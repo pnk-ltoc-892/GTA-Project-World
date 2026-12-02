@@ -18,3 +18,5 @@ Build and test one small integrated road, terrain and placement patch on a dispo
 **Validation status.** The user confirmed the stretch worked in-game with the revised package. Runtime logs show the streamed collision and both prototype models loading alongside the retained approach assets. Static geometry checks, deterministic regeneration, and rollback and reapply of the approved manifest passed. [Test results](../TEST_RESULTS.md)
 
 **Limits and rollback.** The local sidewall toe uses model envelopes. Save/reload, wider streaming and performance comparisons remain follow-on checks. The historical shutdown fault persists. Rollback validates known states and restores the original manifest before removing the new archive and definitions.
+
+Independent review approved the completed trial with minor issues and recorded a shared installer correction before further apply operations. [Combined review](../docs/PHASE_06_08_REVIEW.md)

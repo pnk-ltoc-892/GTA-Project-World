@@ -34,3 +34,5 @@ The pilot has no indexed water crossing or junction. Junction and bridge generat
 **Tests and acceptance.** Test corrupt baseline, existing modified output, interrupted apply, repeated rollback and symlink escape. Accept only a verified staging report plus actual successful runtime route and byte-identical restored base for game-tested status.
 
 **Risks and rollback.** Loader conflicts or silent slot reinterpretation can misplace objects. Keep backups and receipts outside the copy, refuse rollback over unexpected bytes and restore the last accepted package.
+
+Independent review returned **REQUIRES CORRECTIONS**. [Combined review](../docs/PHASE_06_08_REVIEW.md) · [Developer remediation](PHASE_06_08_REMEDIATION.md)
