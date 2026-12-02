@@ -1,3 +1,4 @@
+import json
 import sqlite3
 import struct
 import sys
@@ -141,6 +142,19 @@ class RegistryTests(unittest.TestCase):
         with closing(open_registry(self.path,self.index)) as registry:
             row = inspect_profile(registry,search_assets(registry,"300")[0]["key"])
             self.assertIn("triangle index exceeds",row["geometry"]["diagnostics"][0])
+
+    def test_plot_query_rejects_barrier_sized_envelope(self):
+        build_registry(self.workspace,self.index)
+        with closing(sqlite3.connect(self.path)) as db, db:
+            key, raw = db.execute("SELECT key,detail FROM profile").fetchone()
+            detail = json.loads(raw)
+            detail.update(category="building", subtype="residential", dimensions=[12,1,1])
+            db.execute("""UPDATE profile SET category='building', subtype='residential',
+                       width=12,depth=1,height=1,detail=? WHERE key=?""",(json.dumps(detail),key))
+        with closing(open_registry(self.path,self.index)) as registry:
+            self.assertEqual(search_assets(registry,plot=[24,28]),[])
+            rejected = search_assets(registry,plot=[24,28],include_rejected=True)[0]
+            self.assertIn("two-unit minimum",rejected["rejected_because"][0])
 
 
 if __name__ == "__main__":

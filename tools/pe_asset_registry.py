@@ -696,6 +696,8 @@ def search_assets(db, term="", category=None, subtype=None, plot=None, road_widt
         if plot:
             if detail["category"] != "building" or row["width"] is None:
                 reasons.append("building plot envelope unavailable")
+            elif min(row["width"],row["depth"],row["height"]) < 2:
+                reasons.append("envelope is below the two-unit minimum on a building axis")
             elif not ((row["width"] <= plot[0] and row["depth"] <= plot[1]) or
                       (row["depth"] <= plot[0] and row["width"] <= plot[1])):
                 reasons.append("plot envelope exceeds parcel in both orthogonal orientations")

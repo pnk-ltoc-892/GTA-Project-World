@@ -18,6 +18,6 @@ The architecture check covered 23 deliverable files, 35 local document links, 17
 
 ## Phase 4 — Asset intelligence
 
-Implemented and validated the local asset library on 2026-12-02. World Inspector now supports asset search, hull and socket previews, placement highlighting, dependency review, catalogue corrections and measured zone profiles. The installed catalogue has 67,256 asset profiles and 1,463 zone profiles. Seventeen tests and both Inspector smoke checks passed. [Asset library](docs/ASSET_LIBRARY.md) · [Test results](TEST_RESULTS.md)
+Implemented and validated the local asset library on 2026-12-02. World Inspector now supports asset search, hull and socket previews, placement highlighting, dependency review, catalogue corrections and measured zone profiles. The installed catalogue has 67,256 asset profiles and 1,463 zone profiles. Eighteen tests and both Inspector smoke checks passed. [Asset library](docs/ASSET_LIBRARY.md) · [Test results](TEST_RESULTS.md)
 
 The supplied Phase 4 brief prioritized catalogue development. The earlier corridor report and protection work remains part of [Phase 5](plans/PHASE_05.md), where verified surface contact, site-level fit and a repair candidate become acceptance gates.
