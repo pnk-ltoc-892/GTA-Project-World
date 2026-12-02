@@ -10,7 +10,8 @@ from pe_world_formats import img_directory
 from pe_world_index import redirected
 
 FILES = {"data/gta.dat",*(f"data/pe_phase6/corridor.{suffix}"
-                         for suffix in ("img","col","ide","ipl"))}
+                         for suffix in ("img","ide","ipl"))}
+LEGACY_FILES = FILES | {"data/pe_phase6/corridor.col"}
 JOURNAL = ".pe_phase6_journal.json"
 
 
@@ -40,7 +41,8 @@ def package(path):
     raw = walk_file(path,"manifest.json").read_bytes()
     result = json.loads(raw)
     files = result["files"]
-    if result["schema"]!=1 or {r["path"] for r in files}!=FILES or len(files)!=len(FILES):
+    expected = {1:LEGACY_FILES,2:FILES}.get(result["schema"])
+    if expected is None or {r["path"] for r in files}!=expected or len(files)!=len(expected):
         raise ValueError("unexpected prototype manifest files or schema")
     for row in files:
         relative = row["path"]

@@ -8,6 +8,7 @@ from pe_world_formats import child, chunks, img_directory, name
 
 RW = 0x1803FFFF
 SECTOR = 2048
+COL_MEMBER = "pe6argal.col"
 
 
 def chunk(tag, payload=b""):
@@ -117,10 +118,13 @@ def col_materials(payload,offset):
     return [unpack_from("<3H2B",payload,faces+n*8)[3] for n in range(count)]
 
 
-def validate_buffers(archive, collision, models):
+def validate_buffers(archive, models):
     entries = list(img_directory(BytesIO(archive),len(archive)))
-    if [r[1] for r in entries]!=[m["name"]+".dff" for m in models]:
+    expected = [m["name"]+".dff" for m in models]+[COL_MEMBER]
+    if [r[1] for r in entries]!=expected:
         raise ValueError("archive directory differs from model manifest")
+    _,_,start,length = entries.pop()
+    collision = archive[start:start+length]
     offset = 0
     stats = []
     for (_,_,start,length),model in zip(entries,models):
@@ -153,6 +157,6 @@ def validate_buffers(archive, collision, models):
         offset += 8+unpack_from("<I",collision,offset+4)[0]
         stats.append({"model":model["name"],"render_upward":len(faces),"collision":len(parsed),
                       "max_contact_delta":residual})
-    if offset!=len(collision):
-        raise ValueError("unexpected trailing COL records")
+    if not 0<=len(collision)-offset<SECTOR or any(collision[offset:]):
+        raise ValueError("unexpected data after streamed COL records")
     return stats

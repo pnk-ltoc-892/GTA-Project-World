@@ -4,7 +4,7 @@ Build and test one small integrated road, terrain and placement patch on a dispo
 
 **Dependencies and reuse.** Read the FLA4 lead, asset catalogue, source placements and DFF/COL triangles in Phase 5's published scope. Preserve the road publication and Bullworth isolation. Use existing models when their assembly can fit. Qualify new geometry only across the surveyed gap and use existing textures.
 
-**Inputs, outputs and interfaces.** `pe_prototype.build(workspace, index)` reads the approved config, observation index, road revision and source assets. It returns validation findings, the manifest and reproducible bundle bytes. `stage` publishes a content-addressed local package. `pe_prototype_patch.execute` checks, applies or restores its five files on an explicitly identified working copy.
+**Inputs, outputs and interfaces.** `pe_prototype.build(workspace, index)` reads the approved config, observation index, road revision and source assets. It returns validation findings, the manifest and reproducible bundle bytes. `stage` publishes a content-addressed local package. `pe_prototype_patch.execute` checks, applies or restores its manifest files on an explicitly identified working copy.
 
 ## Implementation order
 
@@ -15,6 +15,6 @@ Build and test one small integrated road, terrain and placement patch on a dispo
 
 **Hard constraints.** Keep original geometry and placement files immutable. Freeze the site and manifest approvals before mutation. Keep navigation unchanged during the manual driving trial. Scope the new writers to the static subset and treat active loader behavior as a runtime gate.
 
-**Validation status.** Static geometry, source texture lookup, buffer round trips, deterministic regeneration and working-copy rollback passed. Patched startup failed twice during level loading. The disposable copy was restored to baseline for a comparison launch. Phase completion requires visible and usable gameplay with seam crossings, collision, streaming, preserved surrounding regions and rollback evidence. [Test results](../TEST_RESULTS.md)
+**Validation status.** Static geometry, source texture lookup, buffer round trips, deterministic regeneration and working-copy rollback passed. Startup failed twice with the loose COL registration and reached gameplay after rollback. The approved revision streams collision in the IMG and is installed for a new launch comparison. Phase completion requires visible and usable gameplay with seam crossings, collision, streaming, preserved surrounding regions and rollback evidence. [Test results](../TEST_RESULTS.md)
 
 **Risks and rollback.** The local sidewall toe uses model envelopes and needs visual inspection. Loader registration, runtime contact, material appearance and frame-time effects require trial evidence. The rollback validates known states and restores the original manifest before removing the new archive and definitions.

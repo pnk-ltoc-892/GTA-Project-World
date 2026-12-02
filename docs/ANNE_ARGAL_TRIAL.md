@@ -1,6 +1,6 @@
 # Anne–Argal South prototype trial
 
-The project owner approved the RDREG07 site at **X 10,090–10,225 and Y 2,570–2,650**, then approved manifest `78620492585abdca7ea1a42b4f6414d503df8ae92b96dc93f3e5d994acb85dd7` for the disposable copy. Static and file checks passed. The copy has since been [restored for a baseline launch after two patched startup failures](#loading-crash). [Initial working-copy checks](../analysis/phase6_working_copy_checks.json)
+The project owner approved the RDREG07 site at **X 10,090–10,225 and Y 2,570–2,650**. The first patched launches failed and the rolled-back copy reached gameplay. The owner then approved manifest `0dc91757489a530ee5b4864d7015aa1e5ae92a6963422153b2df3949073990f1`. The revised package is installed on the disposable copy for a [new launch comparison](#loading-crash). [Initial working-copy checks](../analysis/phase6_working_copy_checks.json)
 
 ## Candidate selection
 
@@ -22,7 +22,7 @@ The package baseline records eight exterior non-LOD placements, their linked LOD
 
 ## Export and rollback
 
-New models 30998 and 30999 were absent from indexed definitions, placements and the loose IDE scan. The export uses a fresh VER2 IMG for the two PC static DFFs, a loose COL3 file, and text IDE and IPL files. The COL triangle winding matches the observed approach colliders. The prototype models use a single render level with an 180-unit draw distance, and the existing approaches retain their authored LODs. The observed loader syntax supports IMG, IDE, COLFILE and IPL directives. The patch inserts these four declarations into the working-copy `data/gta.dat` and preserves its original directives. Checking active collision registration and model/texture precedence still needs a launch. [Stage manifest](../analysis/prototype_anne_argal/78620492585abdca7ea1a42b4f6414d503df8ae92b96dc93f3e5d994acb85dd7/manifest.json) · [Validation JSON](../analysis/prototype_anne_argal/78620492585abdca7ea1a42b4f6414d503df8ae92b96dc93f3e5d994acb85dd7/validation.json)
+New models 30998 and 30999 were absent from indexed definitions, placements and the loose IDE scan. The revised export uses a fresh VER2 IMG for the two static DFFs and the `pe6argal.col` member, with text IDE and IPL files. The COL triangle winding matches the observed approach colliders. The prototype models use a single render level with a 180-unit draw distance, and the existing approaches retain their authored LODs. The patch adds IMG, IDE and IPL declarations to the working-copy `data/gta.dat`. Active collision and texture resolution still need a launch. [Revised stage manifest](../analysis/prototype_anne_argal/0dc91757489a530ee5b4864d7015aa1e5ae92a6963422153b2df3949073990f1/manifest.json) · [Validation JSON](../analysis/prototype_anne_argal/0dc91757489a530ee5b4864d7015aa1e5ae92a6963422153b2df3949073990f1/validation.json)
 
 The built-in writers implement a small static subset and use the project's existing readers for round-trip checks. Blender with DragonFF is an independent import and inspection option if later visual diagnosis needs it. The installed IMG builder's useful archive-layout evidence informed the small writer. Archive rewriting and new TXDs add no value to this trial. [DragonFF DFF reference](https://github.com/Parik27/DragonFF/blob/master/gtaLib/dff.py) · [DragonFF COL reference](https://github.com/Parik27/DragonFF/blob/master/gtaLib/col.py)
 
@@ -30,7 +30,7 @@ From the workspace, the commands below operate on the approved copy. Close the g
 
 ```powershell
 $python = 'C:\msys64\ucrt64\bin\python.exe'
-$sha = '78620492585abdca7ea1a42b4f6414d503df8ae92b96dc93f3e5d994acb85dd7'
+$sha = '0dc91757489a530ee5b4864d7015aa1e5ae92a6963422153b2df3949073990f1'
 $package = Join-Path (Get-Location).Path "analysis/prototype_anne_argal/$sha"
 $copy = Join-Path (Get-Location).Path 'analysis/phase6_working_game'
 & $python -B tools/world_inspector.py prototype-stage --dry-run
@@ -47,7 +47,9 @@ The two patched launches on 2026-12-02 failed at 13:20:46 and 13:21:40. Both log
 
 The paired 13:21:53 log shows a write access violation in `std.data.dll` during process shutdown, after the primary crash log was written. Its module offset `0x0016F6DD` also occurs in the historical original-installation log. Use the earlier failure for initial triage. [Shutdown crash](../analysis/phase6_working_game/ProjectEagle_crashes/2026-12-02_13-21-53.log) · [Historical crash](../game/ProjectEagle_crashes/2026-12-02_00-45-09.log)
 
-The working copy is currently at the verified baseline. Launch the same disposable copy using the command below and repeat the same menu or save action. If it loads, record that result before any further patch trial. If it crashes, keep the new logs for comparison. This isolates whether the startup failure depends on the prototype package.
+The owner confirmed the verified baseline reached gameplay. PECore logged world initialization and radio-region entry. The 13:31:08 log still records the shutdown fault, including the same `std.data.dll` offset. [Baseline shutdown log](../analysis/phase6_working_game/ProjectEagle_crashes/2026-12-02_13-31-08.log)
+
+The revised trial changes collision registration only. The installed Argal South IMG contains four COL members, including `argalsroads.col`, and the upstream streaming reader registers COL slots from IMG directory entries. The revised archive preserves the same DFFs and COL records, moves the COL records into `pe6argal.col`, and omits the loose `COLFILE` directive. IDE and IPL bytes match the first trial. Launch the same disposable copy and repeat the same menu or save action to test this registration path. [Streaming reader](https://github.com/gta-reversed/gta-reversed/blob/master/source/game_sa/Streaming.cpp)
 
 ## Live game test
 
@@ -61,6 +63,6 @@ Start-Process -FilePath (Join-Path $copy 'gta_sa.exe') -WorkingDirectory $copy
 2. In the patched run, walk from the west seam **(10110.093, 2633.460, 40.796)** to the middle **(10147.451, 2618.275, 41.025)** and the east seam **(10180.142, 2595.744, 41.243)**. Walk onto both shoulders and around the lamppost. Expect continuous footing and visible road, terrain and fixture textures. Inspect the fill sidewalls from outside the strip.
 3. Drive both ways through the seams at low speed and then repeat at moderate speed. Look for wheel clipping, a bump, fall-through, an invisible wall or vehicle launch. Use a manually driven car. This patch preserves the Phase 5 navigation and GPS data.
 4. Stream the site out beyond its draw distance, return from both approaches, and reload a test save from the isolated profile. Check model appearance, contact and textures. Return to an existing city along a known valid route and compare against the baseline. Record series of frame times, load delay and process memory where available.
-5. Exit the live trial, roll back the working copy, confirm all five paths report original state, and repeat the approaches. The prototype should disappear and existing models should still load. A repeat stage should generate the same manifest hash. Keep timestamps, screenshots and loader messages with the test notes.
+5. Exit the live trial, roll back the working copy, confirm every manifest path reports original state, and repeat the approaches. The prototype should disappear and existing models should still load. A repeat stage should generate the same manifest hash. Keep timestamps, screenshots and loader messages with the test notes.
 
 Treat a load error, changed retained route, unavailable contact surface or archive/binding conflict as a failed live trial. Report the exact coordinates and build hash before revising the prototype. [Phase 6 specification](../plans/PHASE_06.md)

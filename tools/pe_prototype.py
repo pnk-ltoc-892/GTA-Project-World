@@ -11,7 +11,7 @@ import re
 
 import pe_world_formats as fmt
 from pe_asset_registry import dump
-from pe_prototype_formats import bounds, col3, col_materials, dff, img, raster_names, validate_buffers
+from pe_prototype_formats import COL_MEMBER, bounds, col3, col_materials, dff, img, raster_names, validate_buffers
 from pe_prototype_site import Site, offset_frames, side_at
 from pe_road_geometry import point_heights, inside
 
@@ -199,7 +199,7 @@ def check_id_reservations(site):
             if int(match[1]) in ids:
                 raise ValueError(f"prototype model ID conflicts with {path.name}")
     marks = {row["stem"] for row in site.assets.values()}
-    if set(NAMES)&marks:
+    if (set(NAMES)|{Path(COL_MEMBER).stem})&marks:
         raise ValueError("prototype model names already occur in the source inventory")
 
 
@@ -219,7 +219,7 @@ def register(data):
         raise ValueError("source manifest directives have unexpected ordering")
     path = PACKAGE_ROOT.replace("/","\\").encode("ascii")
     for index,extra in ((p+1,[b"IPL "+path+b"\\corridor.ipl"]),
-                        (d+1,[b"IDE "+path+b"\\corridor.ide",b"COLFILE 0 "+path+b"\\corridor.col"]),
+                        (d+1,[b"IDE "+path+b"\\corridor.ide"]),
                         (i+1,[b"IMG "+path+b"\\corridor.img"])):
         rows[index:index] = [line+separator for line in extra]
     return b"".join(rows)
@@ -321,10 +321,9 @@ def surface_payloads(site, meshes, origin):
                        "texture":texture,"surface":surface,"bounds":bounds(local),
                        "upper_faces":sum(upper(face,vertices)>1e-8 for face in faces),
                        "faces":len(faces),"vertices":len(vertices),"position":origin})
-    archive = img(packed)
-    cols = b"".join(collision)
-    checks = validate_buffers(archive,cols,models)
-    return archive,cols,models,checks
+    archive = img([*packed,(COL_MEMBER,b"".join(collision))])
+    checks = validate_buffers(archive,models)
+    return archive,models,checks
 
 
 def text_payloads(models,prop):
@@ -369,14 +368,13 @@ def build(workspace,index):
         seams = seam_checks(site,rows)
         prop = select_prop(site,rows,terrain)
         origin = (round(rows[0][3][0]),round(rows[0][3][1]),40.)
-        archive,collision,models,round_trip = surface_payloads(site,(road,terrain),origin)
+        archive,models,round_trip = surface_payloads(site,(road,terrain),origin)
         ide,ipl = text_payloads(models,prop)
         original_path = workspace/"game/data/gta.dat"
         source_manifest = original_path.read_bytes()
         manifest_after = register(source_manifest)
         files = {"data/gta.dat":manifest_after,**{f"{PACKAGE_ROOT}/{name}":data
-                 for name,data in (("corridor.img",archive),("corridor.col",collision),
-                                   ("corridor.ide",ide),("corridor.ipl",ipl))}}
+                 for name,data in (("corridor.img",archive),("corridor.ide",ide),("corridor.ipl",ipl))}}
         if any((workspace/"game"/path).exists() for path in files if path!="data/gta.dat"):
             raise ValueError("a prototype payload path already exists in the source game")
         if original_path.read_bytes()!=source_manifest:
@@ -398,14 +396,15 @@ def build(workspace,index):
                                               for a,b in zip(rows,rows[1:])),
                       "sidewall_base_reference":bases,
                       "seam_max_design_xy":.15,"seam_max_design_z":.025,"protected_crest_intersections":0,
-                      "round_trip":round_trip,"runtime":"pending working-copy test",
+                      "round_trip":round_trip,"collision_registration":"streamed IMG member "+COL_MEMBER,
+                      "runtime":"pending working-copy test",
                       "navigation":"observational only; project road publication retained",
                       "fill_scope":"local crest and sidewalls; deep terrain contact and streaming require game testing"}
         report = {"site":site.config,"validation":validation,"models":models,"placement":prop}
         docs = {"baseline.json":dump(before).encode("ascii"),"scene.json":dump(scene).encode("ascii"),
                 "validation.json":dump(report).encode("ascii"),"before.svg":render_svg(before),
                 "after.svg":render_svg(before,(road,terrain))}
-        manifest = {"schema":1,"site":site.config["site"],"approval_scope":site.config["approval"],
+        manifest = {"schema":2,"site":site.config["site"],"approval_scope":site.config["approval"],
                     "snapshot":site.snapshot,"road_publication":site.config["road_publication"],
                     "files":[{"path":path,"before":hash_bytes(source_manifest) if path=="data/gta.dat" else None,
                               "after":hash_bytes(data),"bytes":len(data)} for path,data in sorted(files.items())],
