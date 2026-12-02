@@ -1,0 +1,12 @@
+# Asset reuse and qualification
+
+An eligible road module is an assembly of model, texture dependencies, collision, LOD and connection geometry. A mesh named “road” is a search candidate. Qualify an assembly for a particular use and snapshot before the placement engine can select it.
+
+1. Start from `model_binding`, `ide`, `asset`, `mesh`, `collider`, `txd_parent` and source placement/LOD. Preserve every alternative, member index and raw owner. Resolve actual winners for ambiguous candidates or quarantine them. Use the Liberty bridge assembly as a control for the join.
+2. Classify candidate roles (surface, rigid road module, junction, bridge, terrain, building, vegetation, prop, LOD-only). Combine name, geometry, installed placements and reviewed material/collision behavior. Store evidence per role and a confidence grade. A building may be decorative or support pedestrian access.
+3. Record pivot, axes, dimensions, footprint, contact-face coverage, surface/material IDs, clearance, attachment sockets and transform restrictions. For roads include width, tangent, level, deck elevation and lane/sidewalk edges at each end. For buildings include ground contacts, frontage, entry and surrounding clearance. Preserve existing pivots and main/LOD offsets.
+4. Resolve local COL records (including embedded collision), texture parents, per-material names, main/LOD pair, interior, streaming registration and unique asset cost. Guard against missing or cyclic dependencies. Mark each required property verified, unknown or excluded for that role.
+5. Match hard constraints first. Rank survivors by endpoint residual, regional style, existing texture reuse and incremental streaming cost. Use stable asset key for ties. Never stretch rigid mesh/collision independently. Record rejected alternatives and reasons.
+6. If no qualified assembly fits, keep the gap open or propose new geometry bounded to the gap, with matching collision and LOD. Use existing materials. New textures need explicit requirement and approval. Apply the same qualification and budget checks to generated geometry.
+
+The first catalog contains one protected reference assembly and one candidate reusable road assembly. Qualification includes a negative control with ambiguous binding or a collider hole. Acceptance requires a reproducible selection report and zero unqualified placements in an exportable revision. Assets and extracted geometry stay in private local storage.

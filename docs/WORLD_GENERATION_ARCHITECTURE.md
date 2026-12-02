@@ -1,0 +1,77 @@
+# World reconstruction architecture
+
+Use the Inspector as the front end and its SQLite index as the observation layer. Keep the new modules in the existing Python tool family. The following interfaces are proposed in-process functions. A component denotes an independently testable responsibility and can share a module with its caller.
+
+```mermaid
+flowchart LR
+  Game[Installed files] --> Index[Existing v1 index]
+  Index --> Evidence[Spatial queries and asset qualification]
+  GIS[Future georeferenced input] --> Intent[Reviewed target features]
+  Evidence --> Studio[World Inspector and Builder controls]
+  Studio --> Intent
+  Intent --> Overlay[Revisioned planning database]
+  Evidence --> Plan[Region generation]
+  Overlay --> Plan
+  Plan --> Preview[Geometry and dependency preview]
+  Preview --> Studio
+  Preview --> Validate[Validation report]
+  Validate --> Stage[Staged package]
+  Stage --> Trial[Approved working-copy trial]
+  Trial --> Review[Runtime evidence and rollback check]
+  Review --> Overlay
+```
+
+## Component interfaces
+
+Each producer receives an immutable context (snapshot, parent revision, region, halo, seed, policy and asset/profile versions). It returns a typed result with feature IDs, dependency digests, findings and proposed changes. Errors carry a stable code, source locator and affected extent. A blocking finding permits inspection of the failed preview and prevents publication or export.
+
+| Component and interface | Dependencies and transformation | Failure handling and acceptance fixture |
+| --- | --- | --- |
+| WorldDataModel · select(bounds, layers, revision) | Existing RTree/SQLite plus overlay → observations, intent, locks, seams and stable keys | Reject stale snapshot/schema. Rectangular selection finds the bridge even when its origin is outside the selection. |
+| AssetRegistry / AssetClassifier · qualify(binding, role) | v1 alternatives, material/TXD parents, mesh, LOD and COL → role-specific profile and local sockets | Quarantine ambiguous bindings or unknown contact faces. Duplicate-name fixture retains both candidates. |
+| RoadNetworkReconstructor · reconstruct(anchors, evidence, intent) | Directed nav hints, physical road surfaces, protected endpoints and approved target → junctions, edges, level and unresolved breaks | Unconfirmed crossings remain separate. Test overpass versus at-grade T junction. |
+| ElevationSolver · solve(graph, fixed_samples, constraints) | Surveyed ground, seam contacts, water, max grade/clearance and deck roles → station heights, crossfall, cut/fill envelope | Infeasible constraints identify the two anchors and residual. Fixed bridge endpoints remain fixed. |
+| TerrainGenerator · terrain(domain, profiles, constraints) | Land/water polygons, exclusion holes, elevation solution → indexed terrain surface and seam samples | Reject inverted/degenerate triangles, water incursions and conflicting constraints. Neighbor builds share exact boundary vertices. |
+| RoadGeometryGenerator · road_surface(edges, profiles, assets) | Solved stations and qualified assemblies → deck placements or proposed mesh, collision references, sockets and LOD | Reject gaps or invalid fit. Test curve, crown and junction contacts at both wheel tracks. |
+| RoadTerrainIntegrator · join(terrain, decks, envelope) | Common elevation solution, structure mode and both surfaces → shoulders, approach seams and clearance findings | Preserve space under bridges and over tunnels. Reject exposed cracks, double surfaces and buried decks. |
+| DistrictGenerator · districts(target_city, barriers, profiles) | Approved boundaries, water, primary roads, protected features → districts with land-use constraints | Flag disconnected or ownerless pieces for review. District union must cover the approved developable polygon within tolerance. |
+| ParcelGenerator · subdivide(district, streets, exclusions) | Road faces, setbacks and access constraints → closed blocks, parcels and frontage links | Retain slivers as unbuildable. Every buildable parcel reaches an accessible street edge. |
+| BuildingPlacementEngine · place(parcels, catalog, ground) | Street-facing sockets, exact support, envelope and local palette → building transforms and dependencies | Reject overhangs into exclusions, floating corners and unresolved LODs. Fixture includes a sloped corner parcel. |
+| EnvironmentGenerator · decorate(free_area, palette, seed) | Remaining ground, water, utilities, clearance volumes → plants, lights and furniture with exclusion extents | Stop at density budget and report omitted instances. Chunk-order reversal preserves seam spacing. |
+| NavigationGenerator · route(surfaces, anchors, mode) | Integrated physical surfaces, buildings, crossings and retained directed graph → support-linked vehicle/ped graph and tile deltas | Block unsupported links or ambiguous mode flags. Test two levels, one-way traffic and cross-sector return addresses. |
+| PopulationGenerator · population(zones, routes, profiles) | Validated route reachability, existing regional ped/car groups and schedules → zone-to-profile assignments and spawn demand | Missing group, inaccessible spawn or pool overflow blocks activation. Test disabled mode and reload with original populations. |
+| GTAExportPipeline · stage(revision, capabilities) | Validated features, qualified format adapters, ID reservations and base hashes → deterministic package and inventory | Unsupported writer emits a finding. Reparse staged files with independent known fixtures and compare intended relationships. |
+| ValidationEngine · validate(result, baseline, policy) | Results from each producer plus constraints → measured findings, pass/block per scope | Unknown mandatory check blocks export. Test a deliberate visual seam with absent collision and a stale baseline. |
+| PatchManager · apply_or_restore(package, working_copy, approval) | Approved manifest, expected hashes, saved originals and journal → applied/restored file set and receipt | Reject wrong root or unexpected bytes. Simulate process failure after first file and recover without overwriting external edits. |
+| WorldBuilderStudio · preview(selection, parameters) | Extend WorldWindow selection, redraw, details and existing CLI queries → side-by-side layer toggles, configuration, findings and export controls | Cancel stale requests by revision/request ID. CLI and UI return identical IDs. Disable export when any required check blocks. |
+
+## Dependency graph
+
+```mermaid
+flowchart TD
+  E[World model and qualified assets] --> G[Reviewed road graph]
+  G --> Z[Elevation and seam constraints]
+  Z --> T[Terrain]
+  Z --> R[Physical roads]
+  T --> J[Road and terrain integration]
+  R --> J
+  J --> D[Districts and parcels]
+  D --> B[Buildings]
+  B --> F[Environment]
+  J --> N[Navigation]
+  F --> N
+  N --> P[Population]
+  P --> V[Validate selected outputs]
+  J --> V
+  V --> X[Export and patch management]
+```
+
+## Generation and regeneration
+
+1. Select the polygon/chunks, required outputs and read halo. Expand the halo by the largest influence radius among selected algorithms, including clearance, frontage and earthworks. Record read-set features and seam versions. An insufficient halo is a blocking input error.
+2. Resolve approved land and road intent, locks, user overrides, candidate assets and endpoints. Pins take precedence over generated proposals. Freeze the graph, structures, crest heights and edge samples before either surface generator runs.
+3. Differentiate seeds with SHA-256 over canonical UTF-8 fields (world seed, algorithm version, stable feature key and stage). Use stable sort/tie breaks, named algorithm versions and deterministic quantization in output. Keep each feature's seed independent of batch order.
+4. Build terrain and roads against the same frozen profile. Integration may shape only the agreed envelope. If infeasible, report the conflicting constraints and request a new upstream revision. Downstream generators never silently move anchors. Place buildings and decorations before computing final clear navigation.
+5. Compare dependency digests and regenerate only affected owners. A shared seam change invalidates both consumers. Publish their coordinated revisions together or retain the old seam. Carry manually approved overrides by stable key and flag conflicts. A failed or concurrent run leaves the accepted revision active.
+6. Show observed, intended and proposed layers, seam residuals, conflicting locks, costs and package diff in the Inspector. Validate required relationships and budgets for the selected feature set. A road-only trial can omit city/population generation if its scope and baseline dependencies are recorded.
+7. Stage only qualified formats. On explicit plan and patch approval apply to an isolated working copy, run recorded tests, then verify restoration by hash. Store the report and decision. Original game files stay immutable.

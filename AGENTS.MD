@@ -12,6 +12,7 @@ The long-term objective is a reusable world-generation engine capable of generat
 
 - Phase 1 — Game architecture and asset audit — completed.
 - Phase 2 — World Inspector and spatial visualization — completed.
+- Phase 3 defines the reconstruction architecture and the Phase 4–14 delivery sequence in [MASTER_PLAN.md](MASTER_PLAN.md). Start development with [Phase 4, ticket P4.1](plans/PHASE_04.md).
 
 Inspect the existing implementation, databases, documentation, and utilities before introducing new components. Reuse functional components where they meet the requirements.
 
@@ -45,6 +46,8 @@ Extend the existing World Inspector into a unified World Builder Studio. Expose 
 - Architect sessions produce implementation-ready specifications.
 - Developer sessions implement approved specifications.
 - Review sessions verify architecture, implementation quality, runtime behavior, and acceptance criteria.
+
+Use the [canonical schema](docs/WORLD_DATA_SCHEMA.md) and [classification rules](docs/REGION_CLASSIFICATION.md) when extending the Inspector. Keep the rebuilt observation index separate from persistent approvals. Require qualified surface evidence before classifying a physical road gap.
 
 Every implementation task must define its inputs, outputs, interfaces, and testable acceptance criteria. Include automated tests where practical, error handling, validation procedures, documentation, and a rollback or regeneration strategy.
 

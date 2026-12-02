@@ -1,0 +1,17 @@
+# Phase 5 — Asset and surface qualification
+
+**Objective and dependency.** Given Phase 4 source keys, locks and corridor reports, distinguish supported road surfaces from bounds-only candidates. Deliver a small reusable catalog and an evidence map for one repair candidate. Reuse `pe_world_formats` bounded chunk iteration, mesh transform, COL record iteration, `Builder.bind` evidence and the Inspector selection.
+
+**Inputs and outputs.** Input includes a protected reference assembly, one candidate road assembly, a hole/stacked-surface synthetic fixture, source asset bytes, transforms, policies and material/LOD dependencies. Output is a versioned qualification record, authored-local triangle data for supported variants, world-space samples, per-role dependency closure and rule-based classifications. Store extracted geometry under analysis with digests.
+
+**Interfaces.** `qualify(binding_key, role, snapshot) -> AssetProfile | Findings`; `sample_support(xyz, level, candidates, policy) -> Hit | Miss | Unknown`; `classify(selection, intent, survey) -> Findings`. A Hit carries render and contact heights separately, face/source keys, material and residual. A Miss requires complete decode for the search volume.
+
+1. Inspect fixture signatures and select the smallest DFF and COL variant that covers the reference and candidate. Define checked lengths/indices and independent hand-measured local triangle examples. Preserve offsets, winding, local frame and opaque sections. If the bridge uses unsupported variants, report blocked coverage and qualify another reviewed control without unlocking the bridge.
+2. Extend bounded readers for exact triangles and required surface/material metadata only for those variants. Resolve parent TXDs, LOD owner, local sockets and permitted transforms. Retain diagnostics and alternative bindings.
+3. Use RTree filtering, transform rays into asset-local space and intersect triangles within a level-specific elevation interval. Keep every plausible stacked hit. Distinguish visual road, collision-only, supported, absent and unknown. Calibrate contact tolerance, sampling and grade against observed known surfaces.
+4. Implement the [classification rules](../docs/REGION_CLASSIFICATION.md) for a selected corridor. Persist evidence and expose the supporting face, failures, confidence and lock conflicts in the existing viewer. Choose a two-endpoint gap only when intent and complete survey agree. A documented “no eligible site” is a valid survey result and blocks the repair trial.
+5. Test truncated faces, index overflow, rotated instances, a concave hole, stacked decks, unknown materials and ambiguous winners. Verify immutable input hashes and stable reports across query order.
+
+**Acceptance.** Hand-constructed triangle fixtures match expected contact/absence on both levels. Bounds-only evidence cannot yield a confirmed miss. The control asset retains its LOD and collision dependencies. Any accepted road module has verified contact faces, endpoint sockets, texture/material closure and provenance. Record unresolved capabilities separately. Promotion requires a reviewed tolerance profile and qualified inputs for the next phase.
+
+**Risk and rollback.** Unsupported plugins, COL version variants and inferred load precedence can invalidate a candidate. Quarantine the relevant asset and retain its predecessor profile. Revert the new overlay revision and invalidate derived surveys by dependency digest.
