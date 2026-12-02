@@ -17,7 +17,7 @@ Direct queries on the baseline found 4,761 placements flagged for ambiguous bind
 
 ## Delivery sequence
 
-1. **Phases 4–5** build the asset catalogue, establish protected regions and a corridor overlay, and qualify reusable assets against exact surfaces.
+1. **Phases 4–5** build the asset catalogue and the logical road overlay, compare candidate routes with sampled surfaces, and review a target revision.
 2. **Phases 6–8** select a gap, solve road and terrain constraints together, preview a repair, and prove reversible staging and runtime loading on a working copy.
 3. **Phases 9–12** add district, parcel, building, environment, navigation and population planning with separate evidence and runtime gates.
 4. **Phases 13–14** validate a connected region and exercise the same pipeline with georeferenced inputs. Region approval requires evidence from the actual route, including streaming transitions.
@@ -30,4 +30,4 @@ The greatest risks are mistaking bounds for supporting surfaces, resolving dupli
 
 The smallest end-to-end **analysis** prototype follows the Liberty City bridge from its authored IPL slot through asset binding, protection, selection and a deterministic preview in the existing Inspector. The smallest **playable** prototype connects two surveyed endpoints with one qualified existing road assembly, measures contact across both seams and tests the route after reload and rollback. The bridge is a preservation control. Select a repair site separately after surveying candidates.
 
-Phase 4 delivers the [asset library](docs/ASSET_LIBRARY.md). Phase 5 starts with the corridor evidence report and bridge protection, then qualifies exact surfaces and locks before selecting a repair site. [Implementation specification](plans/PHASE_05.md)
+Phase 4 delivers the [asset library](docs/ASSET_LIBRARY.md). Phase 5 delivers the [logical road draft and editor](docs/LOGICAL_ROAD_NETWORK.md). An approved revision defines the scope for Phase 6, where the selected corridor needs site-level surface qualification and protection before physical construction. [Implementation specification](plans/PHASE_05.md)

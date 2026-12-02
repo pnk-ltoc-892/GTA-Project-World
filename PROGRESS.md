@@ -21,3 +21,9 @@ The architecture check covered 23 deliverable files, 35 local document links, 17
 Implemented and validated the local asset library on 2026-12-02. World Inspector now supports asset search, hull and socket previews, placement highlighting, dependency review, catalogue corrections and measured zone profiles. The installed catalogue has 67,256 asset profiles and 1,463 zone profiles. Eighteen tests and both Inspector smoke checks passed. [Asset library](docs/ASSET_LIBRARY.md) · [Test results](TEST_RESULTS.md)
 
 The supplied Phase 4 brief prioritized catalogue development. The earlier corridor report and protection work remains part of [Phase 5](plans/PHASE_05.md), where verified surface contact, site-level fit and a repair candidate become acceptance gates.
+
+## Phase 5 — Logical road draft
+
+Implemented the layered road database, survey screens, ranked candidate links, radar extraction, Inspector editor and revision export on 2026-12-02. The installed draft has 147,175 vehicle nodes, 300,739 unique directed links, 110 weak components and 71 pending candidate connections. Selected anchors in 22 of 23 authored region groups have two-way logical reachability. Bullworth has no indexed vehicle anchor. The approved target awaits scope and connection review. [Evidence and workflow](docs/LOGICAL_ROAD_NETWORK.md) · [Validation](TEST_RESULTS.md)
+
+The new brief prioritizes the logical target. Exact site clearances and terrain/road elevation constraints remain follow-on work with the surveyed construction corridor. [Phase specification](plans/PHASE_05.md)

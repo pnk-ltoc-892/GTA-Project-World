@@ -1,6 +1,14 @@
-# Phase 5 — Asset and surface qualification
+# Phase 5 — Logical road network reconstruction
 
-**Objective and dependency.** Use the Phase 4 asset catalogue and implement the [corridor report and protection preflight](PHASE_04.md#follow-on-corridor-and-protection-specification). Distinguish supported road surfaces from bounds-only candidates. Qualify a small subset of the asset catalogue and produce an evidence map for one repair candidate. Reuse `pe_world_formats` bounded chunk iteration, mesh transform, COL record iteration, `Builder.bind` evidence and the Inspector selection.
+**Scope.** Build and validate the layered logical road model over the Phase 2 index and the Phase 4 library. Keep observations, intended lines, proposed links and reviewed target decisions traceable. Publish logical JSON only after review. [Implemented interfaces and evidence](../docs/LOGICAL_ROAD_NETWORK.md)
+
+**Installed draft.** The reviewed tooling produces 147,175 nodes and 300,739 unique directed vehicle edges, 71 pending candidates, 180 sampled physical corridors and 57 contact-checked corridors. It retains all unique non-self vehicle connections. Twenty-two of 23 authored region groups have selected anchors reachable in both directions. Bullworth has no selected anchor. The target graph remains a draft while region scope and connections await explicit review.
+
+**Approval plan.** Decide whether Bullworth belongs in the primary target or has an intentional isolation exception. Review the highest-ranking cross-component links and their source, level, width and water constraints. Accept only evidenced logical links with a direction, class and width. Check the resulting graph and publish a revision with recorded exceptions. Feed its accepted corridor constraints into Phase 6. [Validation record](../TEST_RESULTS.md)
+
+## Surface qualification before physical construction
+
+Use the Phase 4 asset catalogue, current road samples and the [protection preflight](PHASE_04.md#follow-on-corridor-and-protection-specification) for the specific construction site. A logical approval leaves exact surface fit, protected clearances and working-copy tests to the subsequent milestones.
 
 **Inputs and outputs.** Input includes a protected reference assembly, one candidate road assembly, a hole/stacked-surface synthetic fixture, source asset bytes, transforms, policies and material/LOD dependencies. Output is a versioned qualification record, authored-local triangle data for supported variants, world-space samples, per-role dependency closure and rule-based classifications. Store extracted geometry under analysis with digests.
 

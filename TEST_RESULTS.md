@@ -12,3 +12,17 @@
 | Source integrity | The original world-index SHA-256 remains `326996cfd37f7260df0b37f57ae22749c1fc17d9961ae192c78e20416af3014e`. The catalogue writes under `analysis/`, using read-only source handles. |
 
 The bridge check compares the indexed installation and Inspector hull/placement. In-engine appearance, active texture and collision precedence, and traversability require a working-copy trial. Taxonomy and fit remain screening tools. True setbacks, block areas, geometric street spacing, architectural styles, frontage and verified contact surfaces are still open. [Asset library guide](docs/ASSET_LIBRARY.md) · [Phase 5](plans/PHASE_05.md)
+
+## Phase 5 logical roads · 2026-12-02
+
+| Check | Result |
+| --- | --- |
+| Unit and installed-index tests | 24 passed. New fixtures covered bounded COL3 faces, incomplete contact, raster thinning and junctions, opposing endpoints, water crossing, invalid at-grade joins, separated levels, explicit isolation, accepted revision stability and retained navigation. |
+| Inspector smoke checks | Map, asset browser and logical road editor passed. The road editor selected a proposal, drew its overlay and displayed the connectivity check. |
+| Installed surface coverage | 5,906 road footprint proxies, 180 sampled DFF corridors and 57 sampled COL-supported corridors. The coverage report contains 43,930 findings classified by evidence limits. |
+| Installed topology and candidates | 147,175 vehicle nodes and 300,739 unique non-self directed links. 2,118 duplicate links and 83 self links were recorded in the source audit. The target retained all unique directed links. Ranked 71 pending links, including 25 between distinct weak components. |
+| Region access | Two-way directed reachability for selected anchors in 22 of 23 authored region groups. Bullworth has no vehicle anchor. 110 weak components are enumerated separately. |
+| Radar | Native 500-unit Liberty City window with 288 center samples and 557 offset samples produced 14 low-confidence lines, one with no nearby mapped evidence in the screen. |
+| Approval | Synthetic review and publication passed. The installed graph remains a draft with zero accepted repairs. |
+
+The draft validates logical topology over installed data. Physical traversability, GPS semantics, final elevations and any true absence of road geometry require further survey. [Road reconstruction guide](docs/LOGICAL_ROAD_NETWORK.md)

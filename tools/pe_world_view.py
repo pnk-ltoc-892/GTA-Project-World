@@ -38,6 +38,7 @@ class WorldWindow:
             from pe_asset_registry import signature
             self.index_snapshot = signature(index_path.stat())
         self.asset_browser = None
+        self.road_editor = None
         self.asset_locations = []
         root.title("Project Eagle World Inspector")
         root.geometry("1400x880")
@@ -87,6 +88,7 @@ class WorldWindow:
         frames.pack(side="right")
         if self.workspace is not None:
             ttk.Button(frames,text="Asset library",command=self.show_assets).pack(side="left",padx=4)
+            ttk.Button(frames,text="Road reconstruction",command=self.show_roads).pack(side="left",padx=4)
         for title,callback in (("World view",self.world_view),("Liberty bridge",self.bridge_view),
                                ("−",lambda:self.zoom_center(.7)),("+",lambda:self.zoom_center(1.4))):
             ttk.Button(frames,text=title,command=callback).pack(side="left",padx=4)
@@ -166,6 +168,30 @@ class WorldWindow:
         self.details.configure(state="disabled")
 
 
+
+    def show_roads(self):
+        if self.road_editor:
+            self.road_editor.window.lift()
+            return self.road_editor
+        import sqlite3
+        from tkinter import messagebox
+
+        from pe_asset_registry import signature
+        from pe_road_network import open_roads, road_path
+        from pe_road_view import RoadEditor
+
+        try:
+            if signature(self.index_path.stat()) != self.index_snapshot:
+                raise ValueError("The world index changed. Reopen the Inspector.")
+            if not road_path(self.workspace,self.index_path).exists():
+                raise ValueError("Build the evidence with world_inspector.py roads-build.")
+            with open_roads(self.workspace,self.index_path):
+                pass
+            self.road_editor = RoadEditor(self)
+            return self.road_editor
+        except (OSError,sqlite3.Error,ValueError) as error:
+            messagebox.showerror("Road reconstruction",str(error),parent=self.root)
+            return None
 
     def show_assets(self):
         if self.asset_browser:
@@ -490,6 +516,8 @@ class WorldWindow:
             self.draw_roads(bounds)
         self.draw_objects(bounds)
         self.draw_zones(bounds)
+        if self.road_editor:
+            self.road_editor.draw(bounds)
         for row in self.asset_locations:
             if bounds[0] <= row["x"] <= bounds[2] and bounds[1] <= row["y"] <= bounds[3]:
                 x,y = self.screen(row["x"], row["y"])

@@ -75,6 +75,8 @@ def verify(db):
 
 
 def main(argv=None):
+    import pe_road_cli
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workspace",type=Path,default=Path(__file__).resolve().parent.parent)
     parser.add_argument("--database",type=Path,help="defaults to analysis/project_eagle_world.sqlite under workspace")
@@ -115,10 +117,16 @@ def main(argv=None):
     correction.add_argument("--sockets", help="JSON array of two {position,direction,width} objects")
     correction.add_argument("--note", required=True)
     view.add_argument("--asset-smoke", action="store_true", help="exercise the asset browser before closing")
+    view.add_argument("--road-smoke", action="store_true", help="exercise the road editor before closing")
+    pe_road_cli.add_commands(commands)
     args = parser.parse_args(argv)
     workspace = args.workspace.resolve()
     output = (args.database or workspace/"analysis/project_eagle_world.sqlite").absolute()
     try:
+        if args.command in pe_road_cli.COMMANDS:
+            result = pe_road_cli.run(args,workspace,output)
+            print(json.dumps(result,indent=None if args.command=="roads-export" else 2,allow_nan=False))
+            return 0
         if args.command=="build":
             counts=build(workspace,output,lambda label:print(label,flush=True))
             print(json.dumps(counts,indent=2))
@@ -170,7 +178,13 @@ def main(argv=None):
             try:
                 root.report_callback_exception=lambda exc,value,traceback: sys.excepthook(exc,value,traceback)
                 window=WorldWindow(root,db,workspace,output)
-                if args.asset_smoke:
+                if args.road_smoke:
+                    editor = window.show_roads()
+                    if editor is None:
+                        raise ValueError("road editor requires a current road database")
+                    editor.smoke()
+                    print("Road reconstruction editor smoke passed")
+                elif args.asset_smoke:
                     browser = window.show_assets()
                     if browser is None:
                         raise ValueError("asset browser requires a current catalogue")
