@@ -15,6 +15,6 @@ Build and test one small integrated road, terrain and placement patch on a dispo
 
 **Hard constraints.** Keep original geometry and placement files immutable. Freeze the site and manifest approvals before mutation. Keep navigation unchanged during the manual driving trial. Scope the new writers to the static subset and treat active loader behavior as a runtime gate.
 
-**Validation status.** Static geometry, source texture lookup, buffer round trips, deterministic regeneration and working-copy rollback passed. The tested package is currently reapplied to the working copy. Phase completion requires visible and usable gameplay with seam crossings, collision, streaming, preserved surrounding regions and rollback evidence. [Test results](../TEST_RESULTS.md)
+**Validation status.** Static geometry, source texture lookup, buffer round trips, deterministic regeneration and working-copy rollback passed. Patched startup failed twice during level loading. The disposable copy was restored to baseline for a comparison launch. Phase completion requires visible and usable gameplay with seam crossings, collision, streaming, preserved surrounding regions and rollback evidence. [Test results](../TEST_RESULTS.md)
 
 **Risks and rollback.** The local sidewall toe uses model envelopes and needs visual inspection. Loader registration, runtime contact, material appearance and frame-time effects require trial evidence. The rollback validates known states and restores the original manifest before removing the new archive and definitions.

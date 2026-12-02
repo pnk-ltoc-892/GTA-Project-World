@@ -30,6 +30,6 @@ The new brief prioritizes the logical target. Exact site clearances and terrain/
 
 ## Phase 6 — Anne–Argal South working-copy trial
 
-The project owner approved the RDREG07 footprint and approved manifest `78620492585abdca7ea1a42b4f6414d503df8ae92b96dc93f3e5d994acb85dd7` on 2026-12-02. Implemented the site survey, terrain and road mesh generation, reused placement, additive exporter and recovery script. The approved disposable copy passed dry-run, apply, checksum-verified rollback, deterministic regeneration and reapply. Its current state is patched for the live trial. [Prototype and trial instructions](docs/ANNE_ARGAL_TRIAL.md)
+The project owner approved the RDREG07 footprint and approved manifest `78620492585abdca7ea1a42b4f6414d503df8ae92b96dc93f3e5d994acb85dd7` on 2026-12-02. Implemented the site survey, terrain and road mesh generation, reused placement, additive exporter and recovery script. The approved disposable copy passed dry-run, apply, checksum-verified rollback, deterministic regeneration and reapply. Two patched launches then failed during level loading. The working copy was rolled back to the verified baseline for a comparison launch. [Prototype and trial instructions](docs/ANNE_ARGAL_TRIAL.md)
 
 Phase 6 acceptance remains open for live loading, on-foot and vehicle contact, textures, streaming, retained-route checks and comparative performance. Record actual observations from the disposable copy before promoting this milestone. [Validation record](TEST_RESULTS.md)

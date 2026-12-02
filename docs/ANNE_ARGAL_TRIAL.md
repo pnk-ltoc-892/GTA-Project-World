@@ -1,6 +1,6 @@
 # Anne–Argal South prototype trial
 
-The project owner approved the RDREG07 site at **X 10,090–10,225 and Y 2,570–2,650**, then approved manifest `78620492585abdca7ea1a42b4f6414d503df8ae92b96dc93f3e5d994acb85dd7` for the disposable copy. The copy is patched and ready for the live comparison. [Working-copy checks](../analysis/phase6_working_copy_checks.json)
+The project owner approved the RDREG07 site at **X 10,090–10,225 and Y 2,570–2,650**, then approved manifest `78620492585abdca7ea1a42b4f6414d503df8ae92b96dc93f3e5d994acb85dd7` for the disposable copy. Static and file checks passed. The copy has since been [restored for a baseline launch after two patched startup failures](#loading-crash). [Initial working-copy checks](../analysis/phase6_working_copy_checks.json)
 
 ## Candidate selection
 
@@ -40,6 +40,14 @@ $copy = Join-Path (Get-Location).Path 'analysis/phase6_working_game'
 ```
 
 Use **Phase 6 prototype** in World Inspector to fit the region, toggle baseline, road, terrain and placement, inspect validation, or regenerate the staged package.
+
+## Loading crash
+
+The two patched launches on 2026-12-02 failed at 13:20:46 and 13:21:40. Both log `0xC0000005` at `0x42240000` with `LoadingScreenLoadingFile` and `CFileLoader::LoadLevel` on the stack. The loader recorded the new IDE and the crash reporter named the new loose COL as the last file loaded. The return address `0x005B9258` in the installed executable is inside the loading-screen call made as level loading approaches the first IPL. The logs identify the failing startup sequence. They leave collision bytes, registration interaction and rendering hooks as hypotheses. [Primary crash](../analysis/phase6_working_game/ProjectEagle_crashes/2026-12-02_13-21-40.log) · [Loader log](../analysis/phase6_working_game/modloader/modloader.log)
+
+The paired 13:21:53 log shows a write access violation in `std.data.dll` during process shutdown, after the primary crash log was written. Its module offset `0x0016F6DD` also occurs in the historical original-installation log. Use the earlier failure for initial triage. [Shutdown crash](../analysis/phase6_working_game/ProjectEagle_crashes/2026-12-02_13-21-53.log) · [Historical crash](../game/ProjectEagle_crashes/2026-12-02_00-45-09.log)
+
+The working copy is currently at the verified baseline. Launch the same disposable copy using the command below and repeat the same menu or save action. If it loads, record that result before any further patch trial. If it crashes, keep the new logs for comparison. This isolates whether the startup failure depends on the prototype package.
 
 ## Live game test
 
