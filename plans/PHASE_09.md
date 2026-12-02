@@ -32,3 +32,5 @@ Subdivide one reviewed undeveloped district into buildable polygons with street 
 ## First delivery
 
 The calibration uses one local residential block and measured Cottonmouth CM03 style data. The real-world CM02 survey remains independent. Its protected roads, planted assets and relief prevented automatic promotion to a developable block. Use the Inspector to review the installed context and the calibration separately. [City generation guide](../docs/URBAN_GENERATION.md)
+
+Independent review returned **REQUIRES CORRECTIONS** for Phase 9 acceptance. [Review findings](../docs/PHASE_09_REVIEW.md) · [Developer remediation](PHASE_09_REMEDIATION.md)

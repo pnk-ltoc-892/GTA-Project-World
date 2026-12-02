@@ -86,3 +86,15 @@ This evidence covers the approved Anne–Argal South site. A timed performance c
 | Export and runtime | The three stock IPL records round-tripped in calibration space. The package has no registration payload and has no in-game trial. Actual site and manifest approval remain required. |
 
 [Calibration and gameplay scope](docs/URBAN_GENERATION.md)
+
+### Independent Phase 9 review · 2026-12-02
+
+| Check | Result |
+| --- | --- |
+| Repeated offline tests | All 47 tests and the Inspector smoke test passed on the reviewed implementation. Two independent default builds matched the staged artifact byte for byte in 1.386 and 1.226 seconds. |
+| Independent dependency read | All 17 loose or archived dependency records matched member name, bytes and SHA-256. |
+| Adversarial geometry fixtures | Nested street loops overlapped. A Phase 8 bend surface extended past the urban right-of-way mask. A translated parcel passed area validation. Separate render and collision triangulations concealed a 0.10-unit foundation discrepancy. |
+| Revision probes | A modified nonunit quaternion survived a lock and an over-cap stock model was retained. A malformed prior scene caused a `KeyError`. |
+| Engine evidence | The patch reader refused the calibration manifest. The only working-copy journal and gameplay receipt were from Phase 6. Phase 9 compatibility, streaming, save/reload and rollback still require an approved trial. |
+
+Review outcome is **REQUIRES CORRECTIONS**. [Findings and reproduction](docs/PHASE_09_REVIEW.md) · [Developer remediation](plans/PHASE_09_REMEDIATION.md)
