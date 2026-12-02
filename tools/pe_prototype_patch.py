@@ -22,6 +22,8 @@ MODULAR_ROAD_FILES = {"data/gta.dat","data/pe_phase8/road.ipl"}
 INTEGRATED_ROOT = "data/pe_anne_argal_trial"
 INTEGRATED_FILES = {"data/gta.dat",*(f"{INTEGRATED_ROOT}/{name}" for name in
                     ("corridor.ipl","terrain.img","terrain.ide","road.img","road.ide"))}
+URBAN_ROOT = "data/pe_cm03_trial"
+URBAN_FILES = {"data/gta.dat",f"{URBAN_ROOT}/block.ipl"}
 SCHEMAS = {
     1: (LEGACY_FILES, "data/pe_phase6", ".pe_phase6_journal.json"),
     2: (FILES, "data/pe_phase6", ".pe_phase6_journal.json"),
@@ -29,6 +31,7 @@ SCHEMAS = {
     4: (ROAD_FILES, "data/pe_phase8", ".pe_phase8_journal.json"),
     5: (MODULAR_ROAD_FILES, "data/pe_phase8", ".pe_phase8_journal.json"),
     6: (INTEGRATED_FILES, INTEGRATED_ROOT, ".pe_anne_argal_trial_journal.json"),
+    7: (URBAN_FILES, URBAN_ROOT, ".pe_cm03_trial_journal.json"),
 }
 
 
@@ -159,14 +162,17 @@ def check_dependencies(root,baseline,schema=2):
         with walk_file(root,relative).open("rb") as f:
             if file_digest(f,"sha256").hexdigest()!=expected:
                 raise ValueError(f"working copy engine input differs: {relative}")
-    if schema in (3, 4, 5, 6):
+    if schema in (3, 4, 5, 6, 7):
         expected = {p for p in FILES if p!="data/gta.dat"}
+        if schema==7:
+            expected |= INTEGRATED_FILES-{"data/gta.dat"}
         if set(baseline.get("checksums",{}))!=expected:
-            raise ValueError("package lacks exact Phase 6 dependencies")
+            raise ValueError("package lacks exact prerequisite resource dependencies")
         for relative,checksum in baseline["checksums"].items():
             with walk_file(root,relative).open("rb") as f:
                 if file_digest(f,"sha256").hexdigest()!=checksum:
-                    raise ValueError(f"working copy has different Phase 6 files: {relative}")
+                    label = "prerequisite" if schema==7 else "Phase 6"
+                    raise ValueError(f"working copy has different {label} files: {relative}")
 
 
 @contextmanager
@@ -211,11 +217,11 @@ def atomic_write(path,data,new=False):
 
 
 def execute(stage_path,target,original,action="dry-run",approval=None,*,terrain=False,road=False,
-            integrated=False,approved_target=None):
+            integrated=False,urban=False,approved_target=None):
     checked = verified_package(stage_path)
     stage,manifest,checksum = checked.path,checked.manifest,checked.checksum
     schema = manifest["schema"]
-    if (terrain,road,integrated)!=(schema==3,schema in (4,5),schema==6):
+    if (terrain,road,integrated,urban)!=(schema==3,schema in (4,5),schema==6,schema==7):
         raise ValueError("Patch command and package phase do not match")
     _,directory_name,journal_name = SCHEMAS[schema]
     root = target_root(target,original)

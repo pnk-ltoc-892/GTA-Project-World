@@ -170,6 +170,14 @@ def main(argv=None):
     urban.add_argument("--previous",type=Path,help="prior staged scene.json for parcel locks")
     urban.add_argument("--lock",action="append",default=[])
     urban.add_argument("--dry-run",action="store_true")
+    urban_field = commands.add_parser("urban-field-stage",help="stage the surveyed CM03 stock-building trial")
+    urban_field.add_argument("--dry-run",action="store_true")
+    patch = commands.add_parser("urban-field-patch",help="check, apply or restore the CM03 field trial")
+    patch.add_argument("action",choices=("dry-run","apply","rollback"))
+    patch.add_argument("--package",type=Path,required=True)
+    patch.add_argument("--target",type=Path,required=True)
+    patch.add_argument("--approval",help="explicitly approved manifest SHA-256 for mutation")
+    patch.add_argument("--approved-target",type=Path,help="exact working copy named in the approval")
     pe_road_cli.add_commands(commands)
     args = parser.parse_args(argv)
     workspace = args.workspace.resolve()
@@ -205,12 +213,17 @@ def main(argv=None):
                            lock=args.lock)
             print(json.dumps(result,indent=2,allow_nan=False))
             return 0
-        if args.command in ("prototype-patch","terrain-patch","construction-patch","integrated-patch"):
+        if args.command=="urban-field-stage":
+            from pe_urban_field import stage
+            print(json.dumps(stage(workspace,output,dry_run=args.dry_run),indent=2,allow_nan=False))
+            return 0
+        if args.command in ("prototype-patch","terrain-patch","construction-patch","integrated-patch","urban-field-patch"):
             from pe_prototype_patch import execute
             print(json.dumps(execute(args.package,args.target,workspace/"game",args.action,args.approval,
                                      terrain=args.command=="terrain-patch",
                                      road=args.command=="construction-patch",
                                      integrated=args.command=="integrated-patch",
+                                     urban=args.command=="urban-field-patch",
                                      approved_target=args.approved_target),indent=2))
             return 0
         if args.command in pe_road_cli.COMMANDS:

@@ -29,3 +29,13 @@ Use `--previous PATH_TO_SCENE_JSON --lock PARCEL_ID` to reproduce a review with 
 ## In-world acceptance
 
 Survey a small frontage adjacent to known physical roads. Confirm approved land use, pedestrian access and absence of protected or water conflicts. Check the stock model, dictionary, collision, LOD and doorway before staging. After exact plan and manifest approval, use a disposable working copy and verify the approach, curb and entry on foot. Examine foundation contact around the perimeter, walk against collision, stream away and return, then repeat after save and reload. Verify that rollback restores the baseline by checksum. [Regional configuration](../config/urban_cottonmouth.json)
+
+## CM03 field trial
+
+The Phase 9 field package places one existing Cottonmouth model, `cms_oldh26` (111261), in the CM03 parcel at **X 10910–10930, Y −5915 to −5895**. Its asset pivot is at (10919.637, −5905.000, 13.390). The ground sits near Z 9.19. The existing road and the retained wires remain outside the parcel and the surveyed foot approach. The field package adds one text IPL entry. It keeps the combined Anne–Argal scene and uses the exact Phase 6–8 game resources as prerequisites. [Field configuration](../config/urban_cm03_trial.json)
+
+Five two-sided render/COL traces from the east parcel edge to the existing sidewalk measured continuous support. Peak vertical separation was 0.00255 game units. The sampled road center is a separate 0.133 units below the sidewalk at the existing curb. Its FLA4 edge is present in the published Phase 5 graph. The stock footprint fits the setback envelope, and measured foundation relief beneath it is 0.0143 units. Runtime exterior appearance, doorway orientation, collision, and streaming remain part of the trial.
+
+Use the tested working copy at `analysis/phase6_working_game`. Start near the existing sidewalk at **(10936, −5905, approximately 9.20)** and walk west to the site. Check how the model sits at its corners, whether its exterior and textures load, and how collision behaves when you walk around it. Check the visible doorway from the sidewalk. Stream away and return, then reload a test save and inspect the building again. Record any crash time and the point where the behavior changed. [Locator](../analysis/Cottonmouth-CM03-Phase9-map.png)
+
+The staged package uses manifest `db1d8c0e8cb104cd463c3a1c48bcfda3a47c7e9b000628f0f9aba715620cdb2a`. After explicit site, package and copy approval, `urban-field-patch apply` activates it. `urban-field-patch rollback` restores the exact combined Phase 6–8 registration. Use `--approval` for the approved manifest and `--approved-target` for the approved disposable copy.

@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "site": "cm03-cms-road32-trial",
+  "zone": "CM03",
+  "bounds": [10910, -5915, 10930, -5895],
+  "halo": [10907, -5918, 10946, -5892],
+  "ground_placement": 92860,
+  "ground_name": "cms_grass37",
+  "road_placement": 92903,
+  "road_name": "cms_road32",
+  "sidewalk": [10936, -5905],
+  "vehicle_link": 9844,
+  "walk_half_width": 1,
+  "maximum_access_gap": 0.04,
+  "maximum_existing_curb": 0.18,
+  "style": "low-rise",
+  "seed": 9171,
+  "combined_manifest": "b6ec7882e88c783ad132ea346f3516376a1e51cd8fa62a64c5492472f5780c87"
+}
