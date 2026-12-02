@@ -19,12 +19,16 @@ TERRAIN_FILES = {"data/gta.dat",*(f"data/pe_phase7/terrain.{suffix}"
 ROAD_FILES = {"data/gta.dat",*(f"data/pe_phase8/road.{suffix}"
                               for suffix in ("img","ide","ipl"))}
 MODULAR_ROAD_FILES = {"data/gta.dat","data/pe_phase8/road.ipl"}
+INTEGRATED_ROOT = "data/pe_anne_argal_trial"
+INTEGRATED_FILES = {"data/gta.dat",*(f"{INTEGRATED_ROOT}/{name}" for name in
+                    ("corridor.ipl","terrain.img","terrain.ide","road.img","road.ide"))}
 SCHEMAS = {
     1: (LEGACY_FILES, "data/pe_phase6", ".pe_phase6_journal.json"),
     2: (FILES, "data/pe_phase6", ".pe_phase6_journal.json"),
     3: (TERRAIN_FILES, "data/pe_phase7", ".pe_phase7_journal.json"),
     4: (ROAD_FILES, "data/pe_phase8", ".pe_phase8_journal.json"),
     5: (MODULAR_ROAD_FILES, "data/pe_phase8", ".pe_phase8_journal.json"),
+    6: (INTEGRATED_FILES, INTEGRATED_ROOT, ".pe_anne_argal_trial_journal.json"),
 }
 
 
@@ -155,7 +159,7 @@ def check_dependencies(root,baseline,schema=2):
         with walk_file(root,relative).open("rb") as f:
             if file_digest(f,"sha256").hexdigest()!=expected:
                 raise ValueError(f"working copy engine input differs: {relative}")
-    if schema in (3, 4, 5):
+    if schema in (3, 4, 5, 6):
         expected = {p for p in FILES if p!="data/gta.dat"}
         if set(baseline.get("checksums",{}))!=expected:
             raise ValueError("package lacks exact Phase 6 dependencies")
@@ -207,11 +211,11 @@ def atomic_write(path,data,new=False):
 
 
 def execute(stage_path,target,original,action="dry-run",approval=None,*,terrain=False,road=False,
-            approved_target=None):
+            integrated=False,approved_target=None):
     checked = verified_package(stage_path)
     stage,manifest,checksum = checked.path,checked.manifest,checked.checksum
     schema = manifest["schema"]
-    if (terrain,road)!=(schema==3,schema in (4,5)):
+    if (terrain,road,integrated)!=(schema==3,schema in (4,5),schema==6):
         raise ValueError("Patch command and package phase do not match")
     _,directory_name,journal_name = SCHEMAS[schema]
     root = target_root(target,original)

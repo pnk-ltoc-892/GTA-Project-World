@@ -145,6 +145,14 @@ def main(argv=None):
     construction.add_argument("--mode",choices=("auto","modular","procedural"),default="auto")
     construction.add_argument("--crown",type=float)
     construction.add_argument("--dry-run",action="store_true")
+    integrated = commands.add_parser("integrated-stage",help="stage the combined Anne–Argal terrain and road trial")
+    integrated.add_argument("--dry-run",action="store_true")
+    patch = commands.add_parser("integrated-patch",help="check, apply or restore the combined Anne–Argal trial")
+    patch.add_argument("action",choices=("dry-run","apply","rollback"))
+    patch.add_argument("--package",type=Path,required=True)
+    patch.add_argument("--target",type=Path,required=True)
+    patch.add_argument("--approval",help="explicitly approved manifest SHA-256 for mutation")
+    patch.add_argument("--approved-target",type=Path,help="exact working copy named in the approval")
     patch = commands.add_parser("construction-patch",help="check, apply or restore a Phase 8 road package")
     patch.add_argument("action",choices=("dry-run","apply","rollback"))
     patch.add_argument("--package",type=Path,required=True)
@@ -181,22 +189,28 @@ def main(argv=None):
             print(json.dumps(stage(workspace,output,dry_run=args.dry_run,mode=args.mode,crown=args.crown),
                              indent=2,allow_nan=False))
             return 0
+        if args.command=="integrated-stage":
+            from pe_anne_argal_trial import stage
+            print(json.dumps(stage(workspace,output,dry_run=args.dry_run),indent=2,allow_nan=False))
+            return 0
         if args.command=="urban-survey":
             from pe_urban import survey
             print(json.dumps(survey(workspace,output,args.city),indent=2,allow_nan=False))
             return 0
         if args.command=="urban-preview":
-            from pe_urban import read_json, stage
+            from pe_urban import read_preview_revision, stage
             result = stage(workspace,output,dry_run=args.dry_run,style_name=args.style,seed=args.seed,
                            density=args.density,height=args.height,diversity=args.max_repeat,
-                           revision=read_json(args.previous) if args.previous is not None else None,lock=args.lock)
+                           revision=read_preview_revision(args.previous) if args.previous is not None else None,
+                           lock=args.lock)
             print(json.dumps(result,indent=2,allow_nan=False))
             return 0
-        if args.command in ("prototype-patch","terrain-patch","construction-patch"):
+        if args.command in ("prototype-patch","terrain-patch","construction-patch","integrated-patch"):
             from pe_prototype_patch import execute
             print(json.dumps(execute(args.package,args.target,workspace/"game",args.action,args.approval,
                                      terrain=args.command=="terrain-patch",
                                      road=args.command=="construction-patch",
+                                     integrated=args.command=="integrated-patch",
                                      approved_target=args.approved_target),indent=2))
             return 0
         if args.command in pe_road_cli.COMMANDS:

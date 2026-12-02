@@ -6,8 +6,10 @@ import json
 from math import isfinite
 
 import pe_world_formats as fmt
-from pe_asset_registry import (MeshCache, catalogue_path, inspect_profile, locator, open_registry, search_assets)
+from pe_asset_registry import (MeshCache, catalogue_path, inspect_profile, locator, open_registry, search_assets,
+                               signature)
 from pe_prototype_formats import raster_names
+from pe_prototype_patch import walk_file
 from pe_road_geometry import col_triangles, inside, point_heights, render_triangles
 from pe_road_network import open_roads
 from pe_terrain import encoded, hash_bytes, publish, read_json
@@ -104,9 +106,8 @@ class InstalledAssets:
         return eligible,rejected
 
 
-def site_surfaces(workspace, db, geometry, bounds):
-    """Sample only the observed ground and protected roads at the bounded CM02 lead."""
-    known_ground = {"redl_fgrass2"}
+def site_surfaces(workspace, db, geometry, bounds, *, known_ground, water=()):
+    """Screen surveyed ground selections without treating them as developable land."""
     measured, issues = [], []
     with ExitStack() as stack:
         stock = InstalledAssets(workspace,db,stack)
@@ -134,7 +135,16 @@ def site_surfaces(workspace, db, geometry, bounds):
                 measured.append((part["name"],part["role"],*transformed))
             except (KeyError,TypeError,ValueError,OSError) as error:
                 issues.append({"name":part["name"],"issue":str(error)})
-        obstacles = [p for p in geometry if p["role"]!="road" and p["name"] not in known_ground]
+        obstacles = []
+        unresolved_roads = {i["name"] for i in issues}
+        for item in geometry:
+            if item["name"] in known_ground or (item["role"]=="road" and item["name"] not in unresolved_roads):
+                continue
+            if item["polygon"]:
+                obstacles.append(item["polygon"])
+            elif item["bounds"]:
+                a,b,_,c,d,_ = item["bounds"]
+                obstacles.append(rect(a,b,c,d))
         x,y,u,v = bounds
         grounds = [[f for name,_,a,b in measured if name in known_ground for f in (a,b)[i]]
                    for i in (0,1)]
@@ -143,10 +153,13 @@ def site_surfaces(workspace, db, geometry, bounds):
         samples = []
         for xx in range(x,u+1,5):
             for yy in range(y,v+1,5):
+                if any(inside(xx,yy,p) for p in water):
+                    samples.append({"xy":[xx,yy],"status":"indexed water"})
+                    continue
                 hit = list(point_heights(xx,yy,roads))
                 if hit:
                     samples.append({"xy":[xx,yy],"status":"protected road","z":max(hit)})
-                elif any(p["polygon"] and inside(xx,yy,p["polygon"]) for p in obstacles):
+                elif any(inside(xx,yy,p) for p in obstacles):
                     samples.append({"xy":[xx,yy],"status":"protected placement"})
                 else:
                     try:
@@ -201,7 +214,8 @@ def survey(workspace,index,code=None):
                               miny<=? AND maxy>=? ORDER BY id""",(c,a,d,b)):
             water.append({"id":r["id"],"polygon":json.loads(r["polygon"])})
         links = db.execute(f"""SELECT count(*) FROM road_spatial s WHERE {clause}""",(c,a,d,b)).fetchone()[0]
-        surfaces = site_surfaces(workspace,db,geometry,bounds) if exact else None
+        surfaces = site_surfaces(workspace,db,geometry,bounds,known_ground={"redl_fgrass2"},
+                                 water=[item["polygon"] for item in water]) if exact else None
         return {"zone":zone,"bounds":bounds,"city_options":[z["code"] for z in zones],
                 "coverage":dict(categories),"observed_geometry":geometry,"indexed_water":water,
                 "path_segments":links,"developable_polygons":[],
@@ -257,13 +271,41 @@ class CityExporter:
 def locked_from(revision,index_hash,block_id,parcel_ids,chosen):
     if not chosen:
         return []
-    if (not revision or revision["index_sha256"]!=index_hash or revision["fixture_space"] is not True or
-            block_id not in {b["key"] for b in revision["blocks"]}):
+    if (not isinstance(revision,dict) or revision.get("index_sha256")!=index_hash or
+            revision.get("fixture_space") is not True or not isinstance(revision.get("blocks"),list) or
+            not isinstance(revision.get("placements"),list) or
+            block_id not in {b.get("key") for b in revision["blocks"] if isinstance(b,dict)}):
         raise ValueError("A usable prior preview with matching source is required to lock parcels")
-    old = {p["parcel"]:p for p in revision["placements"]}
+    old = {p["parcel"]:p for p in revision["placements"] if isinstance(p,dict) and isinstance(p.get("parcel"),str)}
+    if len(old)!=len(revision["placements"]):
+        raise ValueError("Prior preview contains invalid or duplicate placements")
     if not set(chosen)<=(set(old)&parcel_ids):
         raise ValueError("An approved lock no longer matches the current block and parcel geometry")
     return [old[p] for p in sorted(set(chosen))]
+
+
+def read_preview_revision(path):
+    if path.name!="scene.json":
+        raise ValueError("Previous city preview must be a staged scene.json")
+    manifest = walk_file(path.parent,"manifest.json").read_bytes()
+    body = json.loads(manifest)
+    if (not isinstance(body,dict) or body.get("schema")!="phase9-preview-1" or
+            path.parent.name!=hash_bytes(manifest) or body.get("deployable") is not False):
+        raise ValueError("Previous city preview has an invalid content-addressed manifest")
+    files = body.get("files")
+    expected = {"scene.json","validation.json","config.json","dependencies.json","placements.preview.ipl"}
+    if not isinstance(files,dict) or set(files)!=expected:
+        raise ValueError("Previous city preview has an invalid file inventory")
+    data = {}
+    for name,checksum in files.items():
+        data[name] = walk_file(path.parent,name).read_bytes()
+        if hash_bytes(data[name])!=checksum:
+            raise ValueError(f"Previous city preview hash differs: {name}")
+    previous = json.loads(data["scene.json"])
+    if (not isinstance(previous,dict) or previous.get("fixture")!=body.get("site") or
+            previous.get("index_sha256")!=body.get("index_sha256")):
+        raise ValueError("Previous scene does not match its manifest")
+    return {**previous,"verified_parent_manifest":hash_bytes(manifest)}
 
 
 def build(workspace,index,*,style_name=None,seed=None,density=None,height=None,diversity=None,
@@ -274,6 +316,7 @@ def build(workspace,index,*,style_name=None,seed=None,density=None,height=None,d
     seed = config["seed"] if seed is None else seed
     if type(seed) is not int or not -(2**63)<=seed<2**63:
         raise ValueError("Urban seed must be a signed 64-bit integer")
+    source_signature = signature(index.stat())
     with index.open("rb") as handle:
         index_hash = file_digest(handle,"sha256").hexdigest()
     with open_roads(workspace,index) as roads_db:
@@ -287,7 +330,7 @@ def build(workspace,index,*,style_name=None,seed=None,density=None,height=None,d
         registry = stack.enter_context(closing(open_registry(catalogue_path(workspace,index),index)))
         stock = InstalledAssets(workspace,world,stack)
         streets,ground,extent = fixture(config)
-        blocks = CityBlockExtractor().extract(streets,extent)
+        blocks = CityBlockExtractor().extract(streets,extent,eligible_level=0)
         if len(blocks)!=1:
             raise ValueError("Urban calibration needs exactly one ground-level block")
         block = blocks[0]
@@ -348,9 +391,11 @@ def build(workspace,index,*,style_name=None,seed=None,density=None,height=None,d
         measures = CityValidator().validate(blocks,placements,exclusions,style,config["max_instances"],
                                             ground,candidates)
         stock.source.verify()
+        if signature(index.stat())!=source_signature:
+            raise ValueError("World index changed while generating the city preview")
         report = {**measures,"index_sha256":index_hash,"candidate_assets":len(candidates),
                   "asset_rejections":qualification,"parcel_decisions":rejected,"style":zoning,"seed":seed,
-                  "ground":"matched sampled render and collision triangles on synthetic terrain",
+                  "ground":"matched intersecting render and collision faces on synthetic terrain",
                   "site":"CM02 survey lead; no real-world placements",
                   "street_authority":"Phase 8 right-of-way geometry on local fixture paths",
                   "runtime":"pending an approved in-world block, runtime approval and validation"}
@@ -358,6 +403,9 @@ def build(workspace,index,*,style_name=None,seed=None,density=None,height=None,d
                  "bounds":config["fixture_bounds"],"blocks":blocks,"streets":streets,"exclusions":exclusions,
                  "placements":placements,"locks":sorted(locked_ids),"style":style,"seed":seed,
                  "pattern":patterns.describe(style),"candidates":candidates,"survey":observed}
+        if locked:
+            parent = revision.get("verified_parent_manifest")
+            scene["lock_provenance"] = {"status":"provisional preview","parent_manifest":parent}
         bundle = CityExporter().preview(config,scene,report,stock.dependencies)
         return report,scene,bundle
 

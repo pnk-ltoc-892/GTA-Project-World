@@ -156,7 +156,8 @@ class UrbanView:
                 for p in samples["samples"]:
                     x,y = self.point(p["xy"])
                     color = {"ground contact":"#6bd0a7","protected road":"#95aebc",
-                             "protected placement":"#e7b365","unknown ground":"#e48f7b"}[p["status"]]
+                             "protected placement":"#e7b365","unknown ground":"#e48f7b",
+                             "indexed water":"#6db4e1"}[p["status"]]
                     self.map.create_oval(x-2.5,y-2.5,x+2.5,y+2.5,fill=color,outline="")
             legend = "Read-only city survey · verified contacts and protected observations"
         else:

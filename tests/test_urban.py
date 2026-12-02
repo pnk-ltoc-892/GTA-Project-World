@@ -1,13 +1,16 @@
+from copy import deepcopy
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 
 WORKSPACE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(WORKSPACE/"tools"))
 
 from pe_terrain_engine import area
-from pe_urban import build, fixture, read_json, survey
-from pe_urban_engine import BuildingPlacementEngine, GroundSurface
+from pe_road_geometry import inside
+from pe_urban import build, fixture, read_json, read_preview_revision, survey
+from pe_urban_engine import BuildingPlacementEngine, CityValidator, GroundSurface
 from pe_urban_geometry import CityBlockExtractor, LocalStreetPlanner, ParcelGenerator, overlaps, rect, subtract
 
 
@@ -72,6 +75,36 @@ class UrbanGeometryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"hole"):
             BuildingPlacementEngine().place(parcel,asset,GroundSurface(ground,ground[:1]),.1)
 
+    def test_foundation_overlay_checks_crossing_triangle_diagonals(self):
+        a,b,c,d = (0,0,0),(1,0,.1),(1,1,0),(0,1,.1)
+        with self.assertRaisesRegex(ValueError,"collision disagree"):
+            GroundSurface([(a,b,c),(a,c,d)],[(a,b,d),(b,c,d)]).support(rect(0,0,1,1))
+        a,b,c,d = (0,0,0),(1,0,.1),(1,1,.1),(0,1,0)
+        self.assertTrue(GroundSurface([(a,b,c),(a,c,d)],[(a,b,d),(b,c,d)]).support(rect(0,0,1,1)))
+
+    def test_nested_blocks_and_translated_parcels_are_rejected(self):
+        planner = LocalStreetPlanner()
+        def street(key,poly,level=0):
+            return {"id":key,"points":[(*p,8*level) for p in (*poly,poly[0])],
+                    "width":2,"sidewalk":0,"level":level}
+        a,b = rect(0,0,40,40),rect(14,14,26,26)
+        boundary = rect(-2,-2,42,42)
+        extractor = CityBlockExtractor()
+        with self.assertRaisesRegex(ValueError,"overlap"):
+            extractor.extract(planner.import_layout([street("a",a),street("b",b)]),boundary)
+        separated = planner.import_layout([street("a",a),street("b",b,1)])
+        self.assertEqual(len(extractor.extract(separated,boundary,eligible_level=0)),1)
+        translated = {"parcels":[{"key":"p","polygon":rect(20,20,30,30)}],
+                      "residual":[],"available":[rect(0,0,10,10)]}
+        with self.assertRaisesRegex(ValueError,"available land"):
+            CityValidator().validate([translated],[],[],{"max_repeat":1},1,None,[])
+
+    def test_right_of_way_covers_phase8_miter(self):
+        planner = LocalStreetPlanner()
+        [road] = planner.import_layout([{"id":"turn","points":[(0,0,0),(10,0,0),(10,10,0)],
+                                        "width":2,"sidewalk":0,"level":0}])
+        self.assertTrue(any(inside(10.5,-.5,p) for p in road["reserved"]))
+
 
 @unittest.skipUnless((WORKSPACE/"analysis/project_eagle_world.sqlite").is_file() and
                      (WORKSPACE/"analysis/asset_registry.sqlite").is_file() and
@@ -101,3 +134,25 @@ class InstalledUrbanTests(unittest.TestCase):
         self.assertEqual(result["developable_polygons"],[])
         self.assertGreater(result["surface_samples"]["counts"]["ground contact"],0)
         self.assertGreater(result["surface_samples"]["counts"]["protected road"],0)
+
+    def test_revalidation_rejects_edited_transform_height_and_unverified_scene(self):
+        index = WORKSPACE/"analysis/project_eagle_world.sqlite"
+        report,scene,bundle = build(WORKSPACE,index)
+        tall = next(p for p in scene["placements"] if p["name"]=="cms_oldh26")
+        with self.assertRaisesRegex(ValueError,"height limits"):
+            build(WORKSPACE,index,height=8.403,density=0,revision=scene,lock=[tall["parcel"]])
+        altered = deepcopy(scene)
+        p = altered["placements"][0]
+        p["quaternion"] = (.049,.049,*p["quaternion"][2:])
+        with self.assertRaisesRegex(ValueError,"invalid placement transform"):
+            build(WORKSPACE,index,density=0,revision=altered,lock=[p["parcel"]])
+        with tempfile.TemporaryDirectory() as scratch:
+            directory = Path(scratch)/report["manifest_sha256"]
+            directory.mkdir()
+            for name,data in bundle.items():
+                (directory/name).write_bytes(data)
+            prior = directory/"scene.json"
+            self.assertEqual(read_preview_revision(prior)["verified_parent_manifest"],report["manifest_sha256"])
+            prior.write_bytes(prior.read_bytes()+b" ")
+            with self.assertRaisesRegex(ValueError,"hash differs"):
+                read_preview_revision(prior)

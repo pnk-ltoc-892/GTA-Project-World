@@ -109,6 +109,37 @@ def contained(poly, container):
     return sum(area(intersect_convex(poly,p)) for p in pieces(container))>=area(poly)-EPS*10
 
 
+def covered_frontage(parcel, frontages):
+    a,b = parcel["frontage"]
+    length = dist(a,b)
+    if length<=EPS:
+        return False
+    intervals = []
+    for u,v in edges(parcel["polygon"]):
+        if any(abs(cross(a,b,p))>EPS*length for p in (u,v)):
+            continue
+        start,end = sorted(sum((p[i]-a[i])*(b[i]-a[i]) for i in (0,1))/length**2 for p in (u,v))
+        if end>0 and start<1:
+            intervals.append((max(0.,start),min(1.,end)))
+    endpoint = 0.
+    for start,end in sorted(intervals):
+        if start>endpoint+EPS:
+            return False
+        endpoint = max(endpoint,end)
+    if endpoint<1-EPS:
+        return False
+    for f in frontages:
+        if f["edge"]!=parcel["street"]:
+            continue
+        u,v = f["points"]
+        span = dist(u,v)
+        offset = (-(v[1]-u[1])*f["offset"]/span,(v[0]-u[0])*f["offset"]/span)
+        p,q = (tuple(x+y for x,y in zip(p,offset)) for p in (u,v))
+        if all(distance_fraction(e,p,q)[0]<EPS for e in (a,b)):
+            return True
+    return False
+
+
 class LocalStreetPlanner:
     """Use supplied street paths and the Phase 8 cross-section generator for right-of-way."""
     def import_layout(self, streets):
@@ -121,11 +152,12 @@ class LocalStreetPlanner:
             width = road["width"]+2*road["sidewalk"]
             generator = RoadMeshGenerator()
             routes = [tuple(p) for p in road["points"]]
-            # Individual centerline edges own their right-of-way. End intersections are shared exclusions.
-            polygons = []
-            for a,b in zip(routes,routes[1:]):
-                strip = generator.sections([a,b],width,width,max_step=max(1,dist(a[:2],b[:2])))
-                polygons.append(ring([strip[0][0],strip[-1][0],strip[-1][-1],strip[0][-1]]))
+            if len(routes)<2:
+                raise ValueError("Street needs at least two stations")
+            step = max(1,*(dist(a[:2],b[:2]) for a,b in zip(routes,routes[1:])))
+            rows = generator.sections(routes,width,width,max_step=step)
+            generator.build(rows)  # Reject folded right-of-way sections before allocating land.
+            polygons = [ring((a[0],b[0],b[-1],a[-1])) for a,b in zip(rows,rows[1:])]
             output.append({**road,"points":routes,"reserved":polygons,"half_width":width/2})
         return output
 
@@ -153,7 +185,7 @@ class LocalStreetPlanner:
 
 
 class CityBlockExtractor:
-    def extract(self, streets, boundary):
+    def extract(self, streets, boundary, *, eligible_level=None):
         adjacent, source, elevations, segments = defaultdict(set), {}, {}, []
         for street in streets:
             level = street["level"]
@@ -206,6 +238,11 @@ class CityBlockExtractor:
             frontages = [{"edge":source[a,b]["id"],"points":[a[1:],b[1:]],
                           "offset":source[a,b]["half_width"]} for a,b in walk]
             blocks.append({"level":start[0][0],"polygon":poly,"frontages":frontages})
+        blocks = [b for b in blocks if eligible_level is None or b["level"]==eligible_level]
+        for i,block in enumerate(blocks):
+            if any(other["level"]==block["level"] and overlaps(other["polygon"],block["polygon"])
+                   for other in blocks[:i]):
+                raise ValueError("Street faces overlap on the same level; review nested block boundaries")
         return sorted(blocks,key=lambda b:(b["level"],b["polygon"]))
 
 

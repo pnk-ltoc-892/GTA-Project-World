@@ -1,13 +1,13 @@
 """District allocation and geometry-qualified building placements."""
 from collections import Counter
 from hashlib import sha256
-from math import atan2, cos, dist, pi, sin
+from math import atan2, cos, dist, isfinite, pi, sin
 
 import pe_world_formats as fmt
 from pe_asset_registry import dump, style_reports
 from pe_road_geometry import point_heights
-from pe_terrain_engine import area, cross
-from pe_urban_geometry import EPS, clip, contained, intersect_convex, overlaps
+from pe_terrain_engine import area, cross, height_at
+from pe_urban_geometry import EPS, clip, contained, covered_frontage, intersect_convex, overlaps, pieces
 
 
 def key(*parts):
@@ -73,7 +73,7 @@ class GroundSurface:
         return min(options,key=lambda h:abs(h-z))
 
     def support(self, footprint):
-        result = list(footprint)
+        layers = []
         for surfaces in (self.render,self.collision):
             covered = []
             for tri in surfaces:
@@ -83,23 +83,24 @@ class GroundSurface:
                 face = tuple(p[:2] for p in (tri if winding>0 else tri[::-1]))
                 clipped = intersect_convex(footprint,face)
                 if clipped:
-                    covered.append(clipped)
-                    result.extend(clipped)
-            if (abs(sum(map(area,covered))-area(footprint))>1e-5 or
-                    any(intersect_convex(a,b) for i,a in enumerate(covered) for b in covered[:i])):
+                    covered.append((clipped,tri))
+            if (abs(sum(area(p) for p,_ in covered)-area(footprint))>1e-5 or
+                    any(intersect_convex(a,b) for i,(a,_) in enumerate(covered) for b,_ in covered[:i])):
                 raise ValueError("ground surface leaves a hole or overlapping foundation coverage")
-        for i,p in enumerate(footprint):
-            q = footprint[(i+1)%len(footprint)]
-            n = max(2,int(dist(p,q)/2)+1)
-            result.extend(tuple(a+(b-a)*k/n for a,b in zip(p,q)) for k in range(1,n))
-        x0,y0 = (min(p[i] for p in footprint) for i in (0,1))
-        x1,y1 = (max(p[i] for p in footprint) for i in (0,1))
-        for i in range(int((x1-x0)/2)+1):
-            for j in range(int((y1-y0)/2)+1):
-                p = (x0+2*i,y0+2*j)
-                if min(cross(a,b,p) for a,b in zip(footprint,(*footprint[1:],footprint[0])))>=-EPS:
-                    result.append(p)
-        return [self.height(p) for p in result]
+            layers.append(covered)
+        support = {}
+        for rendered,render_tri in layers[0]:
+            for collidable,col_tri in layers[1]:
+                for p in intersect_convex(rendered,collidable):
+                    visual,contact = height_at(p,render_tri),height_at(p,col_tri)
+                    if abs(visual-contact)>self.tolerance:
+                        raise ValueError(f"ground render and collision disagree at {p}")
+                    if p in support and abs(support[p]-contact)>self.tolerance:
+                        raise ValueError(f"ground has inconsistent levels at {p}")
+                    support[p] = contact
+        if not support:
+            raise ValueError("ground has no shared render and collision coverage")
+        return list(support.values())
 
 
 class UrbanPatternLibrary:
@@ -223,6 +224,8 @@ class BuildingSelector:
 class CityValidator:
     def validate(self, blocks, placements, exclusions, style, budget, ground, assets):
         parcels = {p["key"]:p for b in blocks for p in b["parcels"]}
+        if len(parcels)!=sum(len(b["parcels"]) for b in blocks):
+            raise ValueError("City has duplicate parcel keys")
         models = {a["key"]:a for a in assets}
         if len(placements)>budget or len({p["parcel"] for p in placements})!=len(placements):
             raise ValueError("City exceeds budget or allocates a parcel twice")
@@ -235,12 +238,28 @@ class CityValidator:
             partition = buildable+open_land
             original = sum(area(v) for v in block["available"])
             delta = abs(original-sum(map(area,partition)))
-            if delta>1e-4 or any(overlaps(a,b) for i,a in enumerate(partition) for b in partition[:i]):
+            if (delta>1e-4 or any(overlaps(a,b) for i,a in enumerate(partition) for b in partition[:i]) or
+                    any(overlaps(a,b) for i,a in enumerate(block["available"]) for b in block["available"][:i])):
                 raise ValueError("Parcel boundaries overlap or omit buildable area")
+            cells = [p for polygon in partition for p in pieces(polygon)]
+            covered = sum(area(intersect_convex(p,q)) for p in cells for q in block["available"])
+            if abs(covered-original)>1e-4:
+                raise ValueError("Parcel coverage leaves the available land boundary")
+            for parcel in block["parcels"]:
+                if (not contained(parcel["buildable"],parcel["polygon"]) or
+                        dist(*parcel["frontage"])<style["min_width"]-EPS or
+                        not covered_frontage(parcel,block["frontages"])):
+                    raise ValueError(f"Parcel {parcel['key']} has invalid frontage or setbacks")
             residuals.append(delta)
         for i,p in enumerate(placements):
             parcel = parcels[p["parcel"]]
             asset = models[p["asset"]]
+            if not style["min_height"]<=asset["height"]<=style["max_height"]:
+                raise ValueError(f"Building {asset['name']} exceeds the selected height limits")
+            q = p["quaternion"]
+            if (len(q)!=4 or len(p["position"])!=3 or not all(map(isfinite,(*q,*p["position"]))) or
+                    abs(sum(x*x for x in q)-1)>1e-7 or abs(q[0])+abs(q[1])>1e-8):
+                raise ValueError(f"Building {asset['name']} has an invalid placement transform")
             transform = fmt.instance_rotation(p["quaternion"],0)
             actual = [fmt.transform((*v,0),p["position"],transform)[:2] for v in asset["footprint"]]
             ground_levels = ground.support(p["footprint"])

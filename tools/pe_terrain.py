@@ -287,20 +287,22 @@ def register_terrain(data):
     return register_variant(data, PACKAGE_ROOT, "terrain")
 
 
-def register_variant(data, root, basename, *, generated=True):
+def register_variant(data, root, basename, *, generated=True, resources=None):
     separator = b"\r\n" if b"\r\n" in data else b"\n"
     rows = data.splitlines(keepends=True)
     def normalized(row):
         return row.strip().lower().replace(b"\\", b"/")
     ipls = [i for i, row in enumerate(rows) if normalized(row) == ("ipl "+BASE_IPL).encode("ascii")]
     prefix = (root+"/"+basename+".").replace("/", "\\").encode("ascii")
-    if len(ipls) != 1 or prefix.lower() in data.lower():
+    resource_names = (basename,) if resources is None else resources
+    paths = [(root+"/"+name+".").replace("/", "\\").encode("ascii") for name in resource_names]
+    if len(ipls) != 1 or any(path.lower() in data.lower() for path in (prefix,*paths)):
         raise ValueError("Expected one tested Phase 6 IPL registration and unused payload paths")
     rows[ipls[0]] = b"IPL "+prefix+b"ipl"+separator
     if generated:
         for kind, extension in ((b"IDE", b"ide"), (b"IMG", b"img")):
             n = max(i for i, row in enumerate(rows) if normalized(row).startswith(kind.lower()+b" "))
-            rows.insert(n+1, kind+b" "+prefix+extension+separator)
+            rows[n+1:n+1] = [kind+b" "+path+extension+separator for path in paths]
     return b"".join(rows)
 
 

@@ -75,3 +75,19 @@ Both packages use `analysis/phase6_working_game` with the exact tested Phase 6 p
 2. **Phase 8 road.** The manifest is `77c863e9199f3c5d2caa9bd7260da10ab6d97ace5ad0fd6d614f7c36123de7c5`. This trial uses the Phase 6 shoulders and lamp. Drive through both approaches and across the bend in both directions. Check for bumps, steering pull, clipping and fall-through. Walk across the road edges, then repeat after streaming out and after a save reload. Exit the game and verify the Phase 6 restoration. [Road procedure](ROAD_CONSTRUCTION.md#working-copy-test)
 
 Each apply and rollback uses the approved manifest and copy. Retain the phase number, launch time, coordinates, symptom and new loader or crash log for any failure so that startup and shutdown faults can be distinguished.
+
+## Combined Anne–Argal gameplay trial
+
+The project owner approved installing manifest `b6ec7882e88c783ad132ea346f3516376a1e51cd8fa62a64c5492472f5780c87` on `analysis/phase6_working_game`. The combined IPL activates the Phase 7 shoulders and Phase 8 deck and retains the Phase 6 lamp. The original approaches remain active. Both source IMG and IDE pairs are copied byte for byte. All 134 saved lateral rail checks match in render and quantized collision at load coordinates. The installer verified all six affected file hashes. [Apply receipt](../analysis/anne_argal_integrated_apply_receipt.json)
+
+Launch `gta_sa.exe` from the disposable copy with that directory as its working directory. Use the map to reach the west approach and follow the same stretch through the east seam. Drive both ways, walk both shoulders at the middle and around the lamp, then stream away and return and reload the test save. Record the test time and location of any bumps, fall-through, missing materials or crashes. [Locator map](../analysis/Anne-Argal-South-map.png)
+
+The combined package has its own activation journal. The stand-alone Phase 7 and 8 packages require the restored Phase 6 baseline. Use `integrated-patch dry-run` to verify the current installed state. An approved `integrated-patch rollback` restores the tested Phase 6 scene registration and removes the five combined-trial resources. Scratch rollback was verified. Actual rollback and in-game results for the combined package are pending.
+
+```powershell
+$python = 'C:\msys64\ucrt64\bin\python.exe'
+$copy = Join-Path (Get-Location).Path 'analysis/phase6_working_game'
+$stage = Get-Content analysis/anne_argal_integrated_summary.json -Raw | ConvertFrom-Json
+& $python -B tools/world_inspector.py integrated-patch dry-run --package $stage.stage --target $copy
+Start-Process -FilePath (Join-Path $copy 'gta_sa.exe') -WorkingDirectory $copy
+```

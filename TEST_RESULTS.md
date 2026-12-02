@@ -112,3 +112,12 @@ All three packages rebuilt byte for byte, all 47 tests passed, and the three Ins
 | Engine evidence | The patch reader refused the calibration manifest. The only working-copy journal and gameplay receipt were from Phase 6. Phase 9 compatibility, streaming, save/reload and rollback still require an approved trial. |
 
 Review outcome is **REQUIRES CORRECTIONS**. [Findings and reproduction](docs/PHASE_09_REVIEW.md) · [Developer remediation](plans/PHASE_09_REMEDIATION.md)
+
+### Combined trial and Phase 9 correction checks · 2026-12-02
+
+| Check | Result |
+| --- | --- |
+| Combined Phases 6–8 | The exact approved manifest `b6ec7882e88c783ad132ea346f3516376a1e51cd8fa62a64c5492472f5780c87` applied to the disposable copy. Read-only inspection verified all six affected files. The combined IPL holds road 30995, shoulder models 30996 and 30997, and the retained lamp 1294. Serialized render and collision matched for all 134 common rail checks. Gameplay and actual rollback are pending. [Apply receipt](analysis/anne_argal_integrated_apply_receipt.json) |
+| Regression and recovery | All 62 automated tests passed. The new combined transaction fixture verified apply and rollback to the exact Phase 6 registration. Independent rebuilds of the combined stage matched. |
+| Phase 9 calibration | The corrected preview still places three stock assets on three parcels. Regressions cover nested and grade-separated blocks, the Phase 8 turn reservation, translated equal-area parcels, crossing render/COL triangles, over-cap locked height, bad quaternions and altered stage content. The Inspector smoke test passed. The preview has no game registration. |
+| Phase 9 site qualification | CM02 and the sampled CM04 lead did not yield a qualifying ground window. CM05 yielded six flat windows with no demonstrated street-level access. No Phase 9 game package was created or applied. [Land and access evidence](docs/URBAN_GENERATION.md#pilot-scope) |
