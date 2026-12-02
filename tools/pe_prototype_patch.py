@@ -1,0 +1,219 @@
+"""Apply or restore the approved prototype package on a verified working copy."""
+from contextlib import contextmanager
+from hashlib import file_digest, sha256
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+import json
+import os
+
+from pe_world_formats import img_directory
+from pe_world_index import redirected
+
+FILES = {"data/gta.dat",*(f"data/pe_phase6/corridor.{suffix}"
+                         for suffix in ("img","col","ide","ipl"))}
+JOURNAL = ".pe_phase6_journal.json"
+
+
+def digest(data):
+    return sha256(data).hexdigest()
+
+
+def walk_file(root,relative):
+    parts = relative.split("/")
+    if any(not name or name in (".","..") or "\\" in name or ":" in name for name in parts):
+        raise ValueError("invalid package path")
+    current = root
+    for name in parts:
+        current = current/name
+        if current.is_symlink() or (current.exists() and redirected(current)):
+            raise ValueError(f"redirected path: {relative}")
+    if current.exists() and (not current.is_file() or current.stat().st_nlink!=1):
+        raise ValueError(f"expected regular unaliased file: {relative}")
+    return current
+
+
+def package(path):
+    directory = Path(path).absolute()
+    if not directory.is_dir() or redirected(directory):
+        raise ValueError("expected regular package directory")
+    path = directory.resolve()
+    raw = walk_file(path,"manifest.json").read_bytes()
+    result = json.loads(raw)
+    files = result["files"]
+    if result["schema"]!=1 or {r["path"] for r in files}!=FILES or len(files)!=len(FILES):
+        raise ValueError("unexpected prototype manifest files or schema")
+    for row in files:
+        relative = row["path"]
+        payload = walk_file(path,"payload/"+relative).read_bytes()
+        if len(payload)!=row["bytes"] or digest(payload)!=row["after"]:
+            raise ValueError(f"payload checksum differs: {relative}")
+        if relative=="data/gta.dat":
+            if digest(walk_file(path,"backup/"+relative).read_bytes())!=row["before"]:
+                raise ValueError("source manifest backup checksum differs")
+        elif row["before"] is not None:
+            raise ValueError("prototype archive and assets must use new paths")
+    for filename,checksum in result["evidence"].items():
+        if digest(walk_file(path,filename).read_bytes())!=checksum:
+            raise ValueError(f"evidence checksum differs: {filename}")
+    return path,result,digest(raw)
+
+
+def target_root(target, original):
+    raw = Path(target).absolute()
+    if not raw.is_dir() or redirected(raw):
+        raise ValueError("working copy must be a regular directory")
+    root = raw.resolve()
+    original = Path(original).resolve()
+    if root.is_relative_to(original) or original.is_relative_to(root):
+        raise ValueError("prototype mutation requires a distinct working copy")
+    walk_file(root,"data/gta.dat")
+    return root
+
+
+def state(root,files):
+    current = {}
+    for item in files:
+        relative = item["path"]
+        path = walk_file(root,relative)
+        if path.exists():
+            with path.open("rb") as f:
+                checksum = file_digest(f,"sha256").hexdigest()
+        else:
+            checksum = None
+        if checksum==item["before"]:
+            current[relative] = "original"
+        elif checksum==item["after"]:
+            current[relative] = "prototype"
+        else:
+            raise ValueError(f"working copy file differs from both known states: {relative}")
+    return current
+
+
+def check_dependencies(root,stage):
+    baseline = json.loads(walk_file(stage,"baseline.json").read_bytes())
+    for item in baseline["dependencies"]:
+        relative = item["path"]
+        if not relative.lower().startswith("game/"):
+            raise ValueError("dependency outside game namespace")
+        path = walk_file(root,relative[5:])
+        _,member_index,member,_,_ = item["source"]
+        with path.open("rb") as f:
+            if member is None:
+                payload = f.read()
+            else:
+                directory = list(img_directory(f,path.stat().st_size))
+                if member_index is None or not 0<=member_index<len(directory):
+                    raise ValueError(f"missing archive member slot in {relative}")
+                _,identified,start,size = directory[member_index]
+                if identified!=member or size!=item["bytes"]:
+                    raise ValueError(f"working copy has different archive entry: {relative} / {member}")
+                f.seek(start)
+                payload = f.read(size)
+        if digest(payload)!=item["sha256"]:
+            raise ValueError(f"working copy dependency checksum differs: {relative} / {member}")
+    for relative,expected in baseline.get("engine",{}).get("source_checksums",{}).items():
+        with walk_file(root,relative).open("rb") as f:
+            if file_digest(f,"sha256").hexdigest()!=expected:
+                raise ValueError(f"working copy engine input differs: {relative}")
+
+
+@contextmanager
+def locked(root,original):
+    analysis = Path(original).resolve().parent/"analysis"
+    if not analysis.is_dir() or redirected(analysis):
+        raise ValueError("transaction lock requires a real workspace analysis directory")
+    identity = digest(str(root).casefold().encode("utf-8"))
+    path = walk_file(analysis,f".pe6-lock-{identity}")
+    with path.open("a+b") as lock:
+        if lock.tell()==0:
+            lock.write(b"\0")
+            lock.flush()
+        lock.seek(0)
+        if os.name=="nt":
+            import msvcrt
+            msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
+        else:
+            import fcntl
+            fcntl.flock(lock.fileno(),fcntl.LOCK_EX|fcntl.LOCK_NB)
+        yield
+
+
+def atomic_write(path,data,new=False):
+    path.parent.mkdir(parents=True,exist_ok=True)
+    with NamedTemporaryFile(dir=path.parent,prefix=".pe6-",delete=False) as f:
+        temporary = Path(f.name)
+        f.write(data)
+        f.flush()
+        os.fsync(f.fileno())
+    try:
+        if new:
+            if os.name=="nt":
+                temporary.rename(path)
+            else:
+                os.link(temporary,path)
+        else:
+            temporary.replace(path)
+    finally:
+        if temporary.exists():
+            temporary.unlink()
+
+
+def execute(stage_path,target,original,action="dry-run",approval=None):
+    stage,manifest,checksum = package(stage_path)
+    root = target_root(target,original)
+    if stage.is_relative_to(root) or root.is_relative_to(stage):
+        raise ValueError("stage and working copy must be separate directories")
+    files = manifest["files"]
+    if action=="dry-run":
+        current = state(root,files)
+        check_dependencies(root,stage)
+        return {"dry_run":True,"manifest_sha256":checksum,"files":current}
+    if action not in ("apply","rollback") or checksum!=approval:
+        raise ValueError("apply or rollback requires the explicitly approved manifest SHA-256")
+    with locked(root,original):
+        current = state(root,files)
+        journal_path = walk_file(root,JOURNAL)
+        journal = json.loads(journal_path.read_bytes()) if journal_path.exists() else None
+        if journal and journal["manifest"]!=checksum:
+            raise ValueError("working copy has a different prototype journal")
+        if not journal and "prototype" in current.values():
+            raise ValueError("existing prototype files do not belong to this transaction")
+        if action=="apply":
+            check_dependencies(root,stage)
+            if not journal:
+                journal = {"manifest":checksum,"directory_existed":(root/"data/pe_phase6").exists()}
+                atomic_write(journal_path,json.dumps(journal,sort_keys=True).encode("ascii"),new=True)
+            # Load resources first, then publish registration.
+            for item in sorted(files,key=lambda f:f["path"]=="data/gta.dat"):
+                relative = item["path"]
+                if current[relative]=="original":
+                    target_file = walk_file(root,relative)
+                    current_hash = digest(target_file.read_bytes()) if target_file.exists() else None
+                    if current_hash!=item["before"]:
+                        raise ValueError(f"working copy changed during apply: {relative}")
+                    atomic_write(target_file,walk_file(stage,"payload/"+relative).read_bytes(),
+                                 new=item["before"] is None)
+            status = state(root,files)
+            if set(status.values())!={"prototype"}:
+                raise ValueError("prototype apply verification did not match staged hashes")
+        else:
+            if journal:
+                # Deactivate registration before removing package-created assets.
+                for item in sorted(files,key=lambda f:f["path"]!="data/gta.dat"):
+                    relative = item["path"]
+                    if current[relative]=="prototype":
+                        path = walk_file(root,relative)
+                        if digest(path.read_bytes())!=item["after"]:
+                            raise ValueError(f"refuse rollback after external change: {relative}")
+                        if item["before"] is None:
+                            path.unlink()
+                        else:
+                            atomic_write(path,walk_file(stage,"backup/"+relative).read_bytes())
+                directory = root/"data/pe_phase6"
+                if not journal["directory_existed"] and directory.is_dir() and not any(directory.iterdir()):
+                    directory.rmdir()
+                journal_path.unlink()
+            status = state(root,files)
+            if set(status.values())!={"original"}:
+                raise ValueError("rollback verification did not match original hashes")
+        return {"action":action,"manifest_sha256":checksum,"files":status}

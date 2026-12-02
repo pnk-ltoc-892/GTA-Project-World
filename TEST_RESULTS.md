@@ -26,3 +26,14 @@ The bridge check compares the indexed installation and Inspector hull/placement.
 | Publication | Published with the project owner's intentional-isolation exception for Bullworth (region 14). The export matches all 147,175 draft nodes and 300,739 draft edges, has zero topology issues, and contains zero accepted repairs. The planning database passed SQLite's quick check. |
 
 The published target validates logical topology over installed data. Physical traversability, GPS semantics, final elevations and any true absence of road geometry require further survey. [Road reconstruction guide](docs/LOGICAL_ROAD_NETWORK.md)
+
+## Phase 6 Anne–Argal South · 2026-12-02
+
+| Check | Result |
+| --- | --- |
+| Automated suite | 31 passed. New tests exercise static DFF, COL3 and IMG round trips, collision winding, additive registration, the installed survey and deterministic regeneration. Patch tests cover explicit manifest approval, the protected original path, dependency and dirty-file rejection, interrupted apply and rollback. |
+| Inspector | Map, asset browser, road editor and prototype preview smoke checks passed. The existing map displays the approved footprint, observed samples and staged terrain, road and prop overlays. |
+| Geometry | 66 stations and an 80.710-unit centerline. The maximum sampled grade is 4.56%. At 120 seam probes the maximum XY residual was 0.10 and maximum Z residual 0.001 game units. Generated crest triangle centroids found no retained crest-height intersection. |
+| Export | Reparsed two DFFs, two COL3 records, two IDE definitions and three IPL placements. Render-to-contact residuals stayed below 0.0034 game units at sampled crest triangle centroids. Both texture names resolve in the reused TXD. |
+| Disposable copy | Dry-run, apply, rollback to five known before-states, deterministic regeneration and reapply passed. All 2,084 restored file paths and sizes match the input tree after rollback. [Working-copy receipt](analysis/phase6_working_copy_checks.json) |
+| Live testing | Launch, walk, drive, texture, streaming, returning to retained regions and performance measurement await interactive observation. [In-game procedure](docs/ANNE_ARGAL_TRIAL.md#live-game-test) |

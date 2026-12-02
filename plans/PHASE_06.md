@@ -1,19 +1,20 @@
-# Phase 6 — Road graph and elevation contract
+# Phase 6 — Integrated world-building proof of concept
 
-Produce a constrained alignment for one confirmed gap between two existing endpoints. A failed feasibility check is a review result; only a feasible profile may advance.
+Build and test one small integrated road, terrain and placement patch on a disposable game copy. The approved site is Anne–Argal South, RDREG07, within X 10,090–10,225 and Y 2,570–2,650. Its physical seams are (10110.093, 2633.460, 40.796) and (10180.142, 2595.744, 41.243). [Ranking, artifacts, and live test guide](../docs/ANNE_ARGAL_TRIAL.md)
 
-**Dependencies and reuse.** Phases 4–5 supply evidence, qualified sockets, occupancy and locks. Reuse node_link for direction, road_spatial for search, and existing water and zone layers.
+**Dependencies and reuse.** Read the FLA4 lead, asset catalogue, source placements and DFF/COL triangles in Phase 5's published scope. Preserve the road publication and Bullworth isolation. Use existing models when their assembly can fit. Qualify new geometry only across the surveyed gap and use existing textures.
 
-**Inputs, outputs and interfaces.** reconstruct(anchors,intent,evidence) returns candidate edges with level and direction. solve(edges,anchors,policy) returns station samples, crossfall, seam sockets, grade, cut/fill and diagnostic residuals.
+**Inputs, outputs and interfaces.** `pe_prototype.build(workspace, index)` reads the approved config, observation index, road revision and source assets. It returns validation findings, the manifest and reproducible bundle bytes. `stage` publishes a content-addressed local package. `pe_prototype_patch.execute` checks, applies or restores its five files on an explicitly identified working copy.
 
 ## Implementation order
 
-1. Select two reviewed sockets and reserve a corridor envelope. Load their XYZ, tangents, surface widths, allowed attachment and neighboring protected levels.
-2. Fit a bounded centerline. Require compatible heading, level and width before snapping. Mark intersections explicitly as at-grade, bridge or tunnel. Score feasible alternatives with stable tie breaks.
-3. Propagate grade and clearance intervals along stations with pinned endpoint elevations. Store the chosen profile and shared junction samples. Expose alternatives, largest grade and clearance residual in the Inspector.
+1. Capture archive/placement dependencies, protected approach and LOD records, survey rays and navigation segments.
+2. Measure per-lane seams from matched render and COL faces. Solve one local profile through the gap and create the connected embankment crest, shoulders and road. Fit and ground one reused infrastructure placement outside the driving strip.
+3. Preview before and after in World Inspector. Reparse the VER2 IMG and generated DFF/COL3, IDE and IPL outputs. Stage additive registration and bind approval to the exact manifest hash.
+4. Verify dry-run, apply to the approved disposable copy, restore by hash, regenerate and compare. Launch and record the live itinerary on the copy.
 
-**Hard constraints.** Never move a protected endpoint. Graph crossings need compatible levels and explicit intent. Gaps in survey data block solving the affected interval.
+**Hard constraints.** Keep original geometry and placement files immutable. Freeze the site and manifest approvals before mutation. Keep navigation unchanged during the manual driving trial. Scope the new writers to the static subset and treat active loader behavior as a runtime gate.
 
-**Tests and acceptance.** Test a straight feasible connector, an impossible grade, water under an overpass, a one-way edge and two parallel roads at different levels. Accept when the chosen solution satisfies every calibrated hard bound, preserves anchors and is identical under reversed input order.
+**Validation status.** Static geometry, source texture lookup, buffer round trips, deterministic regeneration and working-copy rollback passed. The tested package is currently reapplied to the working copy. Phase completion requires visible and usable gameplay with seam crossings, collision, streaming, preserved surrounding regions and rollback evidence. [Test results](../TEST_RESULTS.md)
 
-**Risks and rollback.** False joins and overconstrained heights can propagate into both surfaces. Retain rejected candidates and causes. Roll back the proposed graph/profile revision and leave both physical endpoints intact.
+**Risks and rollback.** The local sidewall toe uses model envelopes and needs visual inspection. Loader registration, runtime contact, material appearance and frame-time effects require trial evidence. The rollback validates known states and restores the original manifest before removing the new archive and definitions.

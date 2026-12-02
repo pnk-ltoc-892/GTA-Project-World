@@ -118,11 +118,27 @@ def main(argv=None):
     correction.add_argument("--note", required=True)
     view.add_argument("--asset-smoke", action="store_true", help="exercise the asset browser before closing")
     view.add_argument("--road-smoke", action="store_true", help="exercise the road editor before closing")
+    view.add_argument("--prototype-smoke", action="store_true", help="exercise the prototype preview before closing")
+    prototype = commands.add_parser("prototype-stage",help="validate and stage the approved Anne–Argal prototype")
+    prototype.add_argument("--dry-run",action="store_true",help="build and validate in memory only")
+    patch = commands.add_parser("prototype-patch",help="check, apply or restore a prototype working copy")
+    patch.add_argument("action",choices=("dry-run","apply","rollback"))
+    patch.add_argument("--package",type=Path,required=True)
+    patch.add_argument("--target",type=Path,required=True)
+    patch.add_argument("--approval",help="explicitly approved manifest SHA-256 for mutation")
     pe_road_cli.add_commands(commands)
     args = parser.parse_args(argv)
     workspace = args.workspace.resolve()
     output = (args.database or workspace/"analysis/project_eagle_world.sqlite").absolute()
     try:
+        if args.command=="prototype-stage":
+            from pe_prototype import stage
+            print(json.dumps(stage(workspace,output,args.dry_run),indent=2,allow_nan=False))
+            return 0
+        if args.command=="prototype-patch":
+            from pe_prototype_patch import execute
+            print(json.dumps(execute(args.package,args.target,workspace/"game",args.action,args.approval),indent=2))
+            return 0
         if args.command in pe_road_cli.COMMANDS:
             result = pe_road_cli.run(args,workspace,output)
             print(json.dumps(result,indent=None if args.command=="roads-export" else 2,allow_nan=False))
@@ -178,7 +194,13 @@ def main(argv=None):
             try:
                 root.report_callback_exception=lambda exc,value,traceback: sys.excepthook(exc,value,traceback)
                 window=WorldWindow(root,db,workspace,output)
-                if args.road_smoke:
+                if args.prototype_smoke:
+                    editor = window.show_prototype()
+                    if editor is None:
+                        raise ValueError("prototype preview could not open")
+                    editor.smoke()
+                    print("Prototype preview smoke passed")
+                elif args.road_smoke:
                     editor = window.show_roads()
                     if editor is None:
                         raise ValueError("road editor requires a current road database")

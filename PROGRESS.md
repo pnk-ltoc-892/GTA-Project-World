@@ -27,3 +27,9 @@ The supplied Phase 4 brief prioritized catalogue development. The earlier corrid
 Implemented the layered road database, survey screens, ranked candidate links, radar extraction, Inspector editor and revision export on 2026-12-02. Published the logical target after the project owner directed that Bullworth remain intentionally isolated. The target has 147,175 vehicle nodes, 300,739 unique directed links and 110 weak components. Selected anchors in the other 22 authored region groups have two-way logical reachability. All 71 candidate connections are pending separate review. [Evidence and workflow](docs/LOGICAL_ROAD_NETWORK.md) · [Validation](TEST_RESULTS.md)
 
 The new brief prioritizes the logical target. Exact site clearances and terrain/road elevation constraints remain follow-on work with the surveyed construction corridor. [Phase specification](plans/PHASE_05.md)
+
+## Phase 6 — Anne–Argal South working-copy trial
+
+The project owner approved the RDREG07 footprint and approved manifest `78620492585abdca7ea1a42b4f6414d503df8ae92b96dc93f3e5d994acb85dd7` on 2026-12-02. Implemented the site survey, terrain and road mesh generation, reused placement, additive exporter and recovery script. The approved disposable copy passed dry-run, apply, checksum-verified rollback, deterministic regeneration and reapply. Its current state is patched for the live trial. [Prototype and trial instructions](docs/ANNE_ARGAL_TRIAL.md)
+
+Phase 6 acceptance remains open for live loading, on-foot and vehicle contact, textures, streaming, retained-route checks and comparative performance. Record actual observations from the disposable copy before promoting this milestone. [Validation record](TEST_RESULTS.md)

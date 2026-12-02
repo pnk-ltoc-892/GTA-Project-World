@@ -39,6 +39,7 @@ class WorldWindow:
             self.index_snapshot = signature(index_path.stat())
         self.asset_browser = None
         self.road_editor = None
+        self.prototype_view = None
         self.asset_locations = []
         root.title("Project Eagle World Inspector")
         root.geometry("1400x880")
@@ -89,6 +90,7 @@ class WorldWindow:
         if self.workspace is not None:
             ttk.Button(frames,text="Asset library",command=self.show_assets).pack(side="left",padx=4)
             ttk.Button(frames,text="Road reconstruction",command=self.show_roads).pack(side="left",padx=4)
+            ttk.Button(frames,text="Phase 6 prototype",command=self.show_prototype).pack(side="left",padx=4)
         for title,callback in (("World view",self.world_view),("Liberty bridge",self.bridge_view),
                                ("−",lambda:self.zoom_center(.7)),("+",lambda:self.zoom_center(1.4))):
             ttk.Button(frames,text=title,command=callback).pack(side="left",padx=4)
@@ -168,6 +170,24 @@ class WorldWindow:
         self.details.configure(state="disabled")
 
 
+
+    def show_prototype(self):
+        if self.prototype_view:
+            self.prototype_view.window.lift()
+            return self.prototype_view
+        import sqlite3
+        from tkinter import messagebox
+        from pe_asset_registry import signature
+        from pe_prototype_view import PrototypeView
+
+        try:
+            if signature(self.index_path.stat()) != self.index_snapshot:
+                raise ValueError("The world index changed. Reopen the Inspector.")
+            self.prototype_view = PrototypeView(self)
+            return self.prototype_view
+        except (ValueError,OSError,sqlite3.Error) as error:
+            messagebox.showerror("Phase 6 prototype",str(error),parent=self.root)
+            return None
 
     def show_roads(self):
         if self.road_editor:
@@ -518,6 +538,8 @@ class WorldWindow:
         self.draw_zones(bounds)
         if self.road_editor:
             self.road_editor.draw(bounds)
+        if self.prototype_view:
+            self.prototype_view.draw(bounds)
         for row in self.asset_locations:
             if bounds[0] <= row["x"] <= bounds[2] and bounds[1] <= row["y"] <= bounds[3]:
                 x,y = self.screen(row["x"], row["y"])

@@ -1,6 +1,6 @@
 # Phase 8 — Staged export and one working-copy road trial
 
-Prove that a single surveyed repair can be packaged, loaded, tested and fully rolled back. This is the first gameplay milestone.
+Expand runtime acceptance and recovery coverage after the [Phase 6 Anne–Argal gameplay trial](PHASE_06.md). Use the initial patch lifecycle and the Phase 7 two-chunk seams to test repeated load, streamed transitions and recovery in a surveyed region.
 
 **Dependencies and reuse.** Phases 5–7, known package registration, approved plan and patch for runtime application. Reuse existing IDs, material dictionaries and qualified LOD/COL assembly. Consult ordered manifest and streamed-LOD evidence.
 

@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "site": "anne-argal-south",
+  "region": "RDREG07",
+  "approval": "Project owner explicitly approved the Anne–Argal South footprint in Phase 6.",
+  "bounds": [10090, 2570, 10225, 2650],
+  "road_publication": "7d5336284688fc1e14f0f03f769dde0f5969858fd7b7566ee8b016206ff43aaa",
+  "road_proposal": "proposal:149749821:149749946",
+  "approaches": [["smwroad10", "smwroad11"], ["argls_road379", "argls_road380"]],
+  "half_width": 4,
+  "shoulder": 2,
+  "max_grade": 0.08,
+  "model_ids": [30998, 30999],
+  "prop_id": 1294
+}
