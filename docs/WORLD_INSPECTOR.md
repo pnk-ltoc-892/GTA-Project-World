@@ -34,6 +34,8 @@ The **Asset library** button opens model search, category filters, local footpri
 
 **Road construction** opens the physical road pilot with modular asset screening, a procedural deck preview, elevation and collision results, junction and bridge examples, and staged export. [Road construction guide](ROAD_CONSTRUCTION.md)
 
+**City generation** opens the authored city survey and the urban calibration. Compare block, parcel and building previews, choose district settings, inspect asset fit, lock parcels and stage a GTA placement preview. [City generation guide](URBAN_GENERATION.md)
+
 Drag to pan and scroll to zoom around the pointer. Choose a city or region from the selector. Click a placement or its footprint, or search for a model name or ID. **Liberty bridge** opens a validated example with its model, LOD and collision. The map switches from density grids to individual objects as you zoom in. The road layer draws FLA4 vehicle links and thins them at wide zooms. Turn on **Terrain coverage**, **Collision coverage**, **Neighborhood bounds**, or **Unmatched collision** when investigating a local area. **Regions for review** highlights a rule-based lead, and clicking the zone shows the trigger.
 
 ```powershell

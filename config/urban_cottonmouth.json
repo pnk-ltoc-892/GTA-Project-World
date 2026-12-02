@@ -1,0 +1,221 @@
+{
+  "schema": 1,
+  "fixture": "cottonmouth-residential-calibration",
+  "default_style": "low-rise",
+  "seed": 9171,
+  "max_instances": 8,
+  "reference_city": "CM03",
+  "survey": "CM02",
+  "survey_bounds": [
+    9330,
+    -4470,
+    9375,
+    -4425
+  ],
+  "road_publication": "7d5336284688fc1e14f0f03f769dde0f5969858fd7b7566ee8b016206ff43aaa",
+  "fixture_bounds": [
+    0,
+    0,
+    100,
+    52
+  ],
+  "fixture_street": [
+    [
+      4,
+      4,
+      12
+    ],
+    [
+      94,
+      4,
+      12
+    ],
+    [
+      94,
+      45,
+      12
+    ],
+    [
+      4,
+      45,
+      12
+    ],
+    [
+      4,
+      4,
+      12
+    ]
+  ],
+  "open_space": [
+    [
+      76,
+      32
+    ],
+    [
+      88,
+      32
+    ],
+    [
+      88,
+      39
+    ],
+    [
+      76,
+      39
+    ]
+  ],
+  "scoring": {
+    "fit": 1.2,
+    "style": 0.8,
+    "repeat": 0.65,
+    "variation": 0.24
+  },
+  "parcel_defaults": {
+    "min_width": 18,
+    "plot_width": 24,
+    "max_width": 30,
+    "min_depth": 18,
+    "max_depth": 30,
+    "front_setback": 3,
+    "side_setback": 1.5,
+    "rear_setback": 2,
+    "min_height": 4,
+    "max_height": 16,
+    "max_ground_relief": 0.16,
+    "max_repeat": 1,
+    "density": 1,
+    "street_spacing": 38,
+    "vegetation": 0.15,
+    "appearance": [
+      "match reused reference assets"
+    ],
+    "subtypes": [
+      "residential"
+    ]
+  },
+  "styles": {
+    "downtown": {
+      "reference": "city:LC01:29",
+      "max_height": 110,
+      "min_height": 12,
+      "density": 1,
+      "street_spacing": 34,
+      "max_repeat": 2,
+      "vegetation": 0.04,
+      "subtypes": [
+        "high-rise",
+        "commercial",
+        "residential"
+      ],
+      "appearance": [
+        "dense multi-storey frontage"
+      ]
+    },
+    "low-rise": {
+      "reference": "city:CM03:93",
+      "min_height": 4,
+      "max_height": 12,
+      "appearance": [
+        "low-rise brick and timber stock palette"
+      ]
+    },
+    "suburban": {
+      "reference": "city:CM03:93",
+      "plot_width": 27,
+      "density": 0.8,
+      "front_setback": 5,
+      "street_spacing": 50,
+      "vegetation": 0.25,
+      "appearance": [
+        "detached house palette"
+      ]
+    },
+    "commercial": {
+      "reference": "city:VC01:36",
+      "max_height": 17,
+      "density": 0.9,
+      "street_spacing": 35,
+      "vegetation": 0.08,
+      "subtypes": [
+        "commercial",
+        "mixed-use"
+      ],
+      "appearance": [
+        "shop frontage"
+      ]
+    },
+    "industrial": {
+      "reference": "city:CM03:93",
+      "min_width": 22,
+      "plot_width": 32,
+      "max_width": 48,
+      "min_depth": 20,
+      "max_depth": 45,
+      "max_height": 25,
+      "subtypes": [
+        "industrial",
+        "warehouse"
+      ],
+      "street_spacing": 54,
+      "vegetation": 0.04,
+      "appearance": [
+        "metal and masonry workshops"
+      ]
+    },
+    "coastal": {
+      "reference": "city:VC01:36",
+      "density": 0.7,
+      "front_setback": 5,
+      "max_height": 20,
+      "subtypes": [
+        "residential",
+        "commercial"
+      ],
+      "appearance": [
+        "coastal stock palette"
+      ]
+    },
+    "rural-town": {
+      "reference": "city:RC01:42",
+      "density": 0.75,
+      "max_height": 10,
+      "street_spacing": 45,
+      "vegetation": 0.25,
+      "appearance": [
+        "smaller wood and masonry buildings"
+      ]
+    },
+    "warehouse": {
+      "reference": "city:CM03:93",
+      "min_width": 22,
+      "plot_width": 36,
+      "max_width": 55,
+      "min_depth": 20,
+      "max_depth": 55,
+      "max_height": 24,
+      "subtypes": [
+        "warehouse",
+        "industrial"
+      ],
+      "street_spacing": 65,
+      "vegetation": 0.05,
+      "appearance": [
+        "stock loading and warehouse materials"
+      ]
+    },
+    "mixed-use": {
+      "reference": "city:CC06:52",
+      "density": 0.9,
+      "max_height": 25,
+      "subtypes": [
+        "residential",
+        "commercial",
+        "mixed-use"
+      ],
+      "vegetation": 0.12,
+      "appearance": [
+        "varied street-facing stock facades"
+      ]
+    }
+  }
+}

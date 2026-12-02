@@ -14,6 +14,7 @@ This audit used installed files, archive metadata, bounded binary inspection and
 | City or region completion | The menu map, changelog, geometry counts and nav graph can guide investigation. They cannot establish that a city is complete or suitable to retain. A gameplay and connectivity baseline is needed. |
 | Terrain pilot scope | The Anne–Argal preview inherits the tested fill envelope. Radar and indexed water evidence differ there. Coastline, island and inland-water mapping beyond the sampled corridor, raised deck and tunnel clearance, and runtime performance of the new package still need validation. [Terrain guide](TERRAIN_GENERATION.md) |
 | Physical road scope | The published graph contains 300,739 directed links without physical width or roadway class. Anne–Argal uses a site-specific design and has no accepted Phase 5 repair. Junctions and bridges have offline fixture coverage. Live contact, wider streaming, bridge support geometry and gameplay remain site-level checks. [Road construction guide](ROAD_CONSTRUCTION.md) |
+| Urban site and stock facade evidence | The Phase 9 calibration uses a synthetic block and real stock dependencies. Road and ground samples in the selected CM02 lead did not establish a developable building footprint. Approved city extent, physical access, door frontage, active stock LOD and in-game contact require a later site review. [City generation guide](URBAN_GENERATION.md) |
 
 ## Recommended next implementation milestone
 

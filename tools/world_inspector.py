@@ -121,6 +121,7 @@ def main(argv=None):
     view.add_argument("--prototype-smoke", action="store_true", help="exercise the prototype preview before closing")
     view.add_argument("--terrain-smoke", action="store_true", help="exercise the terrain preview before closing")
     view.add_argument("--construction-smoke", action="store_true", help="exercise the physical road preview")
+    view.add_argument("--urban-smoke", action="store_true", help="exercise the city generation preview")
     prototype = commands.add_parser("prototype-stage",help="validate and stage the approved Anne–Argal prototype")
     prototype.add_argument("--dry-run",action="store_true",help="build and validate in memory only")
     patch = commands.add_parser("prototype-patch",help="check, apply or restore a prototype working copy")
@@ -147,6 +148,17 @@ def main(argv=None):
     patch.add_argument("--package",type=Path,required=True)
     patch.add_argument("--target",type=Path,required=True)
     patch.add_argument("--approval",help="explicitly approved manifest SHA-256 for mutation")
+    survey = commands.add_parser("urban-survey",help="inspect authored city boundaries and indexed coverage")
+    survey.add_argument("city",nargs="?")
+    urban = commands.add_parser("urban-preview",help="validate and stage the bounded city calibration preview")
+    urban.add_argument("--style")
+    urban.add_argument("--seed",type=int)
+    urban.add_argument("--density",type=float)
+    urban.add_argument("--height",type=float)
+    urban.add_argument("--max-repeat",type=int)
+    urban.add_argument("--previous",type=Path,help="prior staged scene.json for parcel locks")
+    urban.add_argument("--lock",action="append",default=[])
+    urban.add_argument("--dry-run",action="store_true")
     pe_road_cli.add_commands(commands)
     args = parser.parse_args(argv)
     workspace = args.workspace.resolve()
@@ -165,6 +177,17 @@ def main(argv=None):
             from pe_road_build import stage
             print(json.dumps(stage(workspace,output,dry_run=args.dry_run,mode=args.mode,crown=args.crown),
                              indent=2,allow_nan=False))
+            return 0
+        if args.command=="urban-survey":
+            from pe_urban import survey
+            print(json.dumps(survey(workspace,output,args.city),indent=2,allow_nan=False))
+            return 0
+        if args.command=="urban-preview":
+            from pe_urban import read_json, stage
+            result = stage(workspace,output,dry_run=args.dry_run,style_name=args.style,seed=args.seed,
+                           density=args.density,height=args.height,diversity=args.max_repeat,
+                           revision=read_json(args.previous) if args.previous is not None else None,lock=args.lock)
+            print(json.dumps(result,indent=2,allow_nan=False))
             return 0
         if args.command in ("prototype-patch","terrain-patch","construction-patch"):
             from pe_prototype_patch import execute
@@ -227,7 +250,13 @@ def main(argv=None):
             try:
                 root.report_callback_exception=lambda exc,value,traceback: sys.excepthook(exc,value,traceback)
                 window=WorldWindow(root,db,workspace,output)
-                if args.construction_smoke:
+                if args.urban_smoke:
+                    editor = window.show_urban()
+                    if editor is None:
+                        raise ValueError("urban preview could not open")
+                    editor.smoke()
+                    print("City generation preview smoke passed")
+                elif args.construction_smoke:
                     editor = window.show_construction()
                     if editor is None:
                         raise ValueError("physical road preview could not open")

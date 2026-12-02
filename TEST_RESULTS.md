@@ -72,3 +72,17 @@ This evidence covers the approved Anne–Argal South site. A timed performance c
 | Patch and runtime | Synthetic modular apply, reapply and rollback verified the known baseline and rejected a changed dependency. The actual staged road package passed read-only validation against the disposable Phase 6 copy. Gameplay, streaming, save/reload and runtime rollback remain pending approval and trial. |
 
 [Road construction and runtime checks](docs/ROAD_CONSTRUCTION.md)
+
+## Phase 9 Cottonmouth urban calibration · 2026-12-02
+
+| Check | Result |
+| --- | --- |
+| Automated suite | 47 passed, including seven urban geometry, survey and placement tests. |
+| City survey | The CM02 rectangle at X 9330–9375 and Y −4470 to −4425 returned 45 ground contacts, 49 protected road hits and six protected placement hits on a 100-point lattice. All local survey DFF/COL bindings decoded. The 20-unit window screen found zero candidates within the 0.16-unit design relief limit. [Bounded survey](analysis/phase9_cm02_survey.json) |
+| Layout | The calibration preserved streets, sidewalk clearance and the planned open-space reserve. Three parcels retain road frontage and leave separate front access and back garden reservations. Area residual was zero and there were no unapproved overlaps. |
+| Model and ground | Ten stock assets passed binding and foundation qualification for the low-rise style. Three distinct stock placements fit. The greatest sampled under-footprint relief was 0.064 game units. No new models or textures were required. |
+| Styles and reproducibility | All nine style configurations generated and validated. Seven produced stock placements on the calibration block. Downtown and rural-town left their plots unresolved under the configured fit criteria. Repeated low-rise generation matched manifest `71d314b03e781846e9cefc6672f96cf8e7889102874ed68929745faad3473ae4` and all staged bytes. [Style timings and results](analysis/phase9_style_validation.json) |
+| Inspector and locks | The Tk smoke test exercised the survey, parcel, before/after and validation layers and retained a locked stock placement when the seed changed. The integration test retained the locked placement with density set to zero and rejected a stale lock source. |
+| Export and runtime | The three stock IPL records round-tripped in calibration space. The package has no registration payload and has no in-game trial. Actual site and manifest approval remain required. |
+
+[Calibration and gameplay scope](docs/URBAN_GENERATION.md)

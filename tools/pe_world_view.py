@@ -42,6 +42,7 @@ class WorldWindow:
         self.prototype_view = None
         self.terrain_view = None
         self.construction_view = None
+        self.urban_view = None
         self.asset_locations = []
         root.title("Project Eagle World Inspector")
         root.geometry("1400x880")
@@ -95,6 +96,7 @@ class WorldWindow:
             ttk.Button(frames,text="Phase 6 prototype",command=self.show_prototype).pack(side="left",padx=4)
             ttk.Button(frames,text="Terrain",command=self.show_terrain).pack(side="left",padx=4)
             ttk.Button(frames,text="Road construction",command=self.show_construction).pack(side="left",padx=4)
+            ttk.Button(frames,text="City generation",command=self.show_urban).pack(side="left",padx=4)
         for title,callback in (("World view",self.world_view),("Liberty bridge",self.bridge_view),
                                ("−",lambda:self.zoom_center(.7)),("+",lambda:self.zoom_center(1.4))):
             ttk.Button(frames,text=title,command=callback).pack(side="left",padx=4)
@@ -174,6 +176,14 @@ class WorldWindow:
         self.details.configure(state="disabled")
 
 
+
+    def show_urban(self):
+        if self.urban_view:
+            self.urban_view.window.lift()
+            return self.urban_view
+        from pe_urban_view import UrbanView
+        self.urban_view = UrbanView(self)
+        return self.urban_view
 
     def show_construction(self):
         if self.construction_view:

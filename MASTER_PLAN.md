@@ -35,3 +35,5 @@ Phase 4 delivers the [asset library](docs/ASSET_LIBRARY.md). Phase 5 delivers th
 Phase 7 has a staged two-chunk terrain pilot at Anne–Argal South. A separate working-copy trial covers the new terrain package. [Terrain specification](plans/PHASE_07.md)
 
 Phase 8 has a staged physical deck at Anne–Argal South and preview fixtures for other road infrastructure. Working-copy validation covers the regenerated road and its interfaces. [Road construction specification](plans/PHASE_08.md)
+
+Phase 9 has an offline urban calibration block with accessible parcels, stock building placement and a read-only Cottonmouth survey. Select and approve an in-world frontage before staging game registration. [City generation specification](plans/PHASE_09.md)

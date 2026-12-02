@@ -41,3 +41,7 @@ Implemented the terrain mask, elevation solver, independent chunk generation and
 ## Phase 8 — Physical road pilot staged
 
 Implemented rigid module fitting, procedural road construction, junction and single-span bridge design, terrain and collision validation, and a reversible road exporter. The Anne–Argal South package passed offline validation against the tested Phase 6 fill and the staged Phase 7 seams. The package passed a read-only check against the Phase 6 disposable copy. Gameplay approval and testing remain open. [Phase specification](plans/PHASE_08.md) · [Road construction guide](docs/ROAD_CONSTRUCTION.md)
+
+## Phase 9 — Urban calibration and Cottonmouth survey
+
+Implemented district style controls, block extraction, deterministic fronted parcels, stock asset qualification and placement, access reservations, preview export and an Inspector panel. The calibration produced three independent model placements on three fronted parcels and preserved the protected reserve. The read-only CM02 surface survey found no sampled ground window meeting the calibration relief threshold. An approved in-world site, installation approval and gameplay validation remain open. [Phase specification](plans/PHASE_09.md) · [City generation guide](docs/URBAN_GENERATION.md)
