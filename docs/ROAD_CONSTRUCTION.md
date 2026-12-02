@@ -8,6 +8,7 @@ Open **Road construction** in World Inspector. The corridor plan shows the retai
 - The 8-unit nominal roadway has two design lanes and allows travel in both directions. Perpendicular width, rather than the diagonal distance across a skewed seam, gives 7.687–8.545 game units. The pipeline measures station turn and grade against the configured limits.
 - The module solver screens road class, lane count, LOD, sockets, render faces, collision and protected overlap. Its rigid transforms never rescale stock assets. Three catalogue records met the width screen. Each needed review and none qualified for this footprint. Auto mode chose the surveyed procedural strip.
 - The generated deck uses the installed `argalcode` road raster and tested UV layout. The crown fades to zero at both surveyed approach edges. The lateral deck rails remain fixed and match the tested fill and staged Phase 7 terrain at all 66 stations.
+- The physical road preflight checks crossfall independently of longitudinal grade. The staged deck measured a maximum crossfall of 1.31% against the configured 8% limit for this pilot.
 - Junction triangulation and ring generation require actual socket boundaries. The bridge tool checks a bounded deck design against surveyed lower faces and an explicit depth budget. The synthetic previews establish geometry behavior. Piers, retaining structures and grade-separated networks require site-specific approvals and tests.
 - The road package is independent of the Phase 7 trial. Use the Phase 6 copy with baseline hashes matching the Phase 8 package. Restore Phase 6 before switching between the Phase 7 and Phase 8 trial packages.
 
@@ -24,14 +25,14 @@ The content-addressed directory in `analysis/road_anne_argal` records the graph 
 
 ## Working-copy test
 
-Close the game before apply or rollback. Verify the exact copy and package with `construction-patch dry-run`. Apply requires approval of the plan and exact manifest SHA-256. It writes the new IMG, IDE and IPL before switching registration. The original Phase 6 asset files remain in place for the retained fill and lamp. Rollback restores the Phase 6 registration by checksum and removes only Phase 8 files matching their staged hashes.
+Close the game before apply or rollback. Verify the exact copy and package with `construction-patch dry-run`. Apply and rollback use the explicitly approved target copy and exact manifest SHA-256. Apply verifies the new IMG, IDE and IPL before switching registration. The original Phase 6 asset files remain in place for the retained fill and lamp. Rollback restores the Phase 6 registration by checksum and removes only Phase 8 files matching their staged hashes.
 
 ```powershell
 $target = 'analysis/phase6_working_game'
 $stage = Get-Content analysis/phase8_stage_summary.json -Raw | ConvertFrom-Json
 & $python -B tools/world_inspector.py construction-patch dry-run --package $stage.stage --target $target
-& $python -B tools/world_inspector.py construction-patch apply --package $stage.stage --target $target --approval $stage.manifest_sha256
-& $python -B tools/world_inspector.py construction-patch rollback --package $stage.stage --target $target --approval $stage.manifest_sha256
+& $python -B tools/world_inspector.py construction-patch apply --package $stage.stage --target $target --approval $stage.manifest_sha256 --approved-target $target
+& $python -B tools/world_inspector.py construction-patch rollback --package $stage.stage --target $target --approval $stage.manifest_sha256 --approved-target $target
 ```
 
 Follow the [Anne–Argal locator map](../analysis/Anne-Argal-South-map.png). Drive the curve from both directions and check the transition at both ends with an ordinary car. Walk across both road edges near the lamp. Stream away and return, then repeat after a save and reload. Record loader evidence for the Phase 8 IDE, IPL, generated road model and IMG collision member. If any driveability or loading failure occurs, record position, time, vehicle and the latest crash or loader output. Compare the route again after rollback. Junction, bridge and wider regional streaming require later approved fixtures.

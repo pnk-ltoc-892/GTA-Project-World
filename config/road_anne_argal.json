@@ -14,6 +14,7 @@
   "crown_limit": 0.07,
   "crown_fade": 12,
   "max_grade": 0.08,
+  "max_crossfall": 0.08,
   "max_station_turn_degrees": 18,
   "alignment_tolerance": 1.0,
   "dv_width_tolerance": 0.65,

@@ -1,4 +1,4 @@
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 from hashlib import sha256
 from pathlib import Path
 import json
@@ -51,6 +51,13 @@ class PrototypeFormatTests(unittest.TestCase):
         self.assertEqual((expanded[0],expanded[-1]),(points[0],points[-1]))
         self.assertEqual(len(expanded),7)
 
+    def test_quantized_col_rejects_collinearity_but_keeps_vertical_faces(self):
+        with self.assertRaisesRegex(ValueError,"thin quantized COL.*index 0"):
+            col3(((0,0,0),(.02,.001,0),(.04,0,0)),((0,1,2),),"thin",1,0)
+        points = ((0,0,0),(.02,0,0),(.04,0,.008))
+        collision = col3(points,((0,1,2),),"vertical",1,0)
+        self.assertEqual(len(col_triangles(collision,0,"vertical")),1)
+
 
 class PrototypePatchTests(unittest.TestCase):
     def setUp(self):
@@ -87,7 +94,7 @@ class PrototypePatchTests(unittest.TestCase):
 
     def run_action(self,action,approved=True):
         return patcher.execute(self.package,self.target,self.original,action,
-                               self.approval if approved else None)
+                               self.approval if approved else None,approved_target=self.target)
 
     def test_apply_reload_and_restore(self):
         first = self.run_action("dry-run")
@@ -130,6 +137,52 @@ class PrototypePatchTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"both known states"):
             self.run_action("rollback")
         self.assertEqual(mod.read_bytes(),b"foreign mod")
+
+    def test_transaction_uses_verified_payload_evidence_and_backup_bytes(self):
+        relative = "data/pe_phase6/corridor.img"
+        staged, evidence = self.package/"payload"/relative,self.package/"baseline.json"
+        payload_bytes, evidence_bytes = staged.read_bytes(),evidence.read_bytes()
+        validate = patcher.check_dependencies
+        def mutate_stage(root,baseline,schema):
+            staged.write_bytes(b"changed fixture payload")
+            evidence.write_bytes(b'{"dependencies":[]}')
+            self.assertEqual(baseline,evidence_bytes)
+            validate(root,baseline,schema)
+        with patch.object(patcher,"check_dependencies",mutate_stage):
+            self.run_action("apply")
+        self.assertEqual((self.target/relative).read_bytes(),payload_bytes)
+        staged.write_bytes(payload_bytes)
+        evidence.write_bytes(evidence_bytes)
+        backup = self.package/"backup/data/gta.dat"
+        lock = patcher.locked
+        @contextmanager
+        def mutate_backup(root,original):
+            with lock(root,original):
+                backup.write_bytes(b"changed fixture backup")
+                yield
+        with patch.object(patcher,"locked",mutate_backup):
+            self.run_action("rollback")
+        self.assertEqual((self.target/"data/gta.dat").read_bytes(),b"original format")
+
+    def test_approval_for_one_copy_cannot_publish_to_another(self):
+        other = self.target.parent/"other"
+        (other/"data").mkdir(parents=True)
+        (other/"data/gta.dat").write_bytes(b"original format")
+        with self.assertRaisesRegex(ValueError,"approved target copy"):
+            patcher.execute(self.package,other,self.original,"apply",self.approval,
+                            approved_target=self.target)
+        self.assertFalse((other/".pe_phase6_journal.json").exists())
+
+    def test_registration_stays_inactive_when_target_resource_changes(self):
+        writer = patcher.atomic_write
+        def change_target(path,data,new=False):
+            writer(path,data,new)
+            if path.name=="corridor.img":
+                path.write_bytes(b"other writer")
+        with patch.object(patcher,"atomic_write",change_target):
+            with self.assertRaisesRegex(ValueError,"known states"):
+                self.run_action("apply")
+        self.assertEqual((self.target/"data/gta.dat").read_bytes(),b"original format")
 
 
 class InstalledPrototypeTests(unittest.TestCase):

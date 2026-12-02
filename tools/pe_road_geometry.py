@@ -5,6 +5,11 @@ from struct import iter_unpack, unpack_from
 import pe_world_formats as fmt
 
 
+def normal(a, b, c):
+    u, v = [tuple(y-x for x,y in zip(a,p)) for p in (b,c)]
+    return (u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0])
+
+
 def col_triangles(payload, offset, expected):
     if offset < 0 or offset + 108 > len(payload):
         raise fmt.FormatError("COL record header outside asset")

@@ -3,8 +3,8 @@ from io import BytesIO
 from math import dist, isfinite
 from struct import iter_unpack, pack, unpack_from
 
-from pe_road_geometry import col_triangles, point_heights, render_triangles
-from pe_world_formats import child, chunks, geometry_layout, img_directory, name
+from pe_road_geometry import col_triangles, normal, point_heights, render_triangles
+from pe_world_formats import child, chunks, geometry as geometry_vertices, geometry_layout, img_directory, name
 
 RW = 0x1803FFFF
 SECTOR = 2048
@@ -25,17 +25,25 @@ def bounds(vertices):
     return [min(a) for a in axes]+[max(a) for a in axes]
 
 
-def check_mesh(vertices,faces):
+def check_area(triangles, label):
+    for i,face in enumerate(triangles):
+        vector = normal(*face)
+        if not all(map(isfinite,vector)) or not any(vector):
+            raise ValueError(f"{label} has a zero-area or invalid face at index {i}")
+
+
+def check_mesh(vertices,faces,model):
     if not vertices or not faces or len(vertices)>65535 or len(faces)>65535:
         raise ValueError("prototype mesh exceeds static format limits")
     if any(len(p)!=3 or not all(map(isfinite,p)) for p in vertices):
         raise ValueError("invalid mesh coordinates")
     if any(len(set(f))!=3 or min(f)<0 or max(f)>=len(vertices) for f in faces):
         raise ValueError("invalid mesh face indices")
+    check_area((tuple(vertices[i] for i in f) for f in faces),model)
 
 
 def dff(vertices,faces,uv,texture,model,*,normals=None,face_materials=None):
-    check_mesh(vertices,faces)
+    check_mesh(vertices,faces,model)
     if len(uv)!=len(vertices) or any(len(p)!=2 or not all(map(isfinite,p)) for p in uv):
         raise ValueError("invalid static mesh UVs")
     textures = (texture,) if isinstance(texture,str) else tuple(texture)
@@ -77,12 +85,11 @@ def dff(vertices,faces,uv,texture,model,*,normals=None,face_materials=None):
 
 
 def col3(vertices,faces,model,model_id,material):
-    check_mesh(vertices,faces)
+    check_mesh(vertices,faces,model)
     quantized = [tuple(round(v*128) for v in p) for p in vertices]
     if any(not -32768<=v<=32767 for p in quantized for v in p):
         raise ValueError("COL vertex outside signed compression range")
-    if any(len({quantized[i] for i in f})!=3 for f in faces):
-        raise ValueError("COL quantization collapsed a face")
+    check_area((tuple(quantized[i] for i in f) for f in faces),f"{model} quantized COL")
     coords = [tuple(v/128 for v in p) for p in quantized]
     box = bounds(coords)
     center = [(a+b)/2 for a,b in zip(box[:3],box[3:])]
@@ -155,9 +162,15 @@ def validate_buffers(archive, models, col_member=COL_MEMBER):
         body,flags,face_count,vertex_count,_,start = geometry_layout(geometry,version)
         if face_count!=model["faces"] or vertex_count!=model.get("vertices",vertex_count):
             raise ValueError("DFF round-trip changed full geometry size")
+        face_data = list(iter_unpack("<4H",body[start:start+8*face_count]))
+        entries_3d, _ = geometry_vertices(geometry,version)
+        points = list(entries_3d)
+        if len(points)!=vertex_count:
+            raise ValueError("DFF round-trip changed render vertices")
+        check_area(((points[a],points[b],points[c]) for b,a,_,c in face_data),
+                   model["name"]+" decoded DFF")
         paired = model.get("matched_faces",False)
         if paired:
-            face_data = list(iter_unpack("<4H",body[start:start+8*face_count]))
             morph = start+8*face_count
             normals_at = morph+24+12*vertex_count
             if (not flags&0x10 or unpack_from("<I",body,morph+20)[0]!=1 or
@@ -171,6 +184,7 @@ def validate_buffers(archive, models, col_member=COL_MEMBER):
         parsed = col_triangles(collision,offset,model["name"])
         if len(parsed)!=model["faces"]:
             raise ValueError("COL round-trip changed face count")
+        check_area(parsed,model["name"]+" decoded COL")
         if set(col_materials(collision,offset))!={model["surface"]}:
             raise ValueError("COL round-trip changed surface material")
         if max(abs(a-b) for a,b in zip(bounds([p for t in parsed for p in t]),model["bounds"]))>.004:

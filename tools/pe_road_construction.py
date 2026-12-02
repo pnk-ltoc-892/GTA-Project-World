@@ -4,8 +4,8 @@ from dataclasses import dataclass
 from math import atan2, cos, degrees, dist, hypot, isfinite, pi, sin
 
 from pe_prototype_site import local_frames, stations
-from pe_road_geometry import distance_fraction, intersection, point_heights
-from pe_terrain_engine import area, cross, height_at, interpolate, smooth, triangle_overlap
+from pe_road_geometry import contacts, point_heights
+from pe_terrain_engine import area, cross, height_at, interpolate, smooth, triangle_overlap, triangulate_polygon
 
 
 @dataclass(frozen=True)
@@ -140,10 +140,13 @@ class RoadMeshGenerator:
 
 
 class RoadSegmentPlacer:
-    def align(self, sockets, rows, *, xy=.15, z=.025, angle=8, width=.10):
+    def align(self, sockets, rows, **limits):
+        return next(self.alignments(sockets,rows,**limits),None)
+
+    def alignments(self, sockets, rows, *, xy=.15, z=.025, angle=8, width=.10):
         """Find the unscaled yaw and translation that fit two surveyed end sections."""
         if len(sockets)!=2 or len(rows)<2:
-            return None
+            return
         middle = len(rows[0])//2
         a,b = rows[0][middle],rows[-1][middle]
         tangent = [heading(rows[1][middle],a),heading(rows[-2][middle],b)]
@@ -161,10 +164,9 @@ class RoadSegmentPlacer:
                       for k,t in zip(order,tangent)]
             if (hypot(px-b[0],py-b[1])<=xy and abs(pz-b[2])<=z and max(errors)<=angle and
                     all(abs(k["width"]-want)<=width*want for k,want in zip(order,targets))):
-                return {"position":origin,"yaw":yaw,"quaternion":(0.,0.,-sin(yaw/2),cos(yaw/2)),
-                        "max_angle_error":max(errors),"end_xy_error":hypot(px-b[0],py-b[1]),
-                        "end_z_error":abs(pz-b[2])}
-        return None
+                yield {"position":origin,"yaw":yaw,"quaternion":(0.,0.,-sin(yaw/2),cos(yaw/2)),
+                       "max_angle_error":max(errors),"end_xy_error":hypot(px-b[0],py-b[1]),
+                       "end_z_error":abs(pz-b[2])}
 
     @staticmethod
     def transform(p,origin,yaw):
@@ -174,7 +176,9 @@ class RoadSegmentPlacer:
     def assemble(self, rows, assets, *, site_check=None):
         """Find a deterministic sequence whose measured decks cover successive stations."""
         ordered = sorted((a for a in assets if a.get("eligible")),key=lambda a:a["key"])
-        paths = {len(rows)-1: []}
+        paths = {len(rows)-1: [([],None)]}
+        validator = RoadCollisionValidator()
+        order = lambda chain:(len(chain),[i["key"] for i in chain])
         for first in range(len(rows)-2,-1,-1):
             options = []
             for last in sorted(paths):
@@ -183,60 +187,36 @@ class RoadSegmentPlacer:
                 span = rows[first:last+1]
                 intended = None
                 for asset in ordered:
-                    fit = self.align(asset["sockets"],span)
-                    if not fit:
-                        continue
-                    if intended is None:
-                        intended = RoadMeshGenerator().build(span)
-                    surfaces = [[tuple(self.transform(p,fit["position"],fit["yaw"]) for p in f)
-                                 for f in asset[layer] if abs(cross(*f))>1e-8]
-                                for layer in ("render","collision")]
-                    try:
-                        RoadCollisionValidator().coverage(intended,surfaces)
-                        if site_check:
-                            site_check(surfaces)
-                    except ValueError:
-                        continue
-                    options.append([{"key":asset["key"],"id":asset["id"],"name":asset["name"],
-                                     "first":first,"last":last,**fit},*paths[last]])
+                    for fit in self.alignments(asset["sockets"],span):
+                        if intended is None:
+                            intended = RoadMeshGenerator().build(span)
+                        surfaces = [[tuple(self.transform(p,fit["position"],fit["yaw"]) for p in f)
+                                     for f in asset[layer] if abs(cross(*f))>1e-8]
+                                    for layer in ("render","collision")]
+                        try:
+                            validator.coverage(intended,surfaces)
+                            if site_check:
+                                site_check(surfaces)
+                        except ValueError:
+                            continue
+                        compatible = [tail for tail,next_faces in paths[last] if next_faces is None or
+                                      validator.seam_matches(rows[last],surfaces,next_faces)]
+                        if compatible:
+                            placement = {"key":asset["key"],"id":asset["id"],"name":asset["name"],
+                                         "first":first,"last":last,**fit}
+                            options.append(([placement,*min(compatible,key=order)],surfaces))
             if options:
-                paths[first] = min(options,key=lambda items:(len(items),[i["key"] for i in items]))
-        return paths.get(0)
+                paths[first] = options
+        return min((chain for chain,_ in paths.get(0,())),key=order,default=None)
 
 
 class JunctionGenerator:
     def build(self, boundary, *, max_grade=.10):
         """Fill a surveyed, cyclic simple junction ring. Adjacent roads share its sockets."""
         points = tuple(tuple(p) for p in boundary)
-        if len(points)<3 or len(set(p[:2] for p in points))!=len(points) or not finite(points):
-            raise ValueError("Junction requires finite, distinct XY boundary vertices")
-        edges = list(zip(points,(*points[1:],points[0])))
-        if any(intersection(a,b,c,d,inclusive=True) for n,(a,b) in enumerate(edges)
-               for j,(c,d) in enumerate(edges) if n+1<j and (n,j)!=(0,len(edges)-1)):
-            raise ValueError("Junction perimeter crosses itself")
-        signed = sum(cross(points[0],a,b) for a,b in zip(points[1:],points[2:]))
-        if abs(signed)<=1e-8:
-            raise ValueError("Junction has no area")
-        ring = list(range(len(points)))
-        if signed<0:
-            ring.reverse()
-        faces = []
-        while len(ring)>3:
-            for j,b in enumerate(ring):
-                a,c = ring[j-1],ring[(j+1)%len(ring)]
-                triangle = [points[i] for i in (a,b,c)]
-                if cross(*triangle)<=1e-8:
-                    continue
-                if any(min(cross(u,v,points[k]) for u,v in zip(triangle,(*triangle[1:],triangle[0])))>=-1e-8
-                       for k in ring if k not in (a,b,c)):
-                    continue
-                faces.append((a,b,c))
-                del ring[j]
-                break
-            else:
-                raise ValueError("Junction perimeter cannot be triangulated")
-        faces.append(tuple(ring))
-        return self.surface(points,faces,max_grade)
+        if not finite(points):
+            raise ValueError("Junction requires finite XYZ boundary vertices")
+        return self.surface(points,triangulate_polygon(points),max_grade)
 
     def ring(self, outer, island, *, max_grade=.10):
         if len(outer)!=len(island) or len(island)<4 or not finite((*outer,*island)):
@@ -305,7 +285,26 @@ class RoadTerrainIntegrator:
 
 
 class RoadCollisionValidator:
-    def profile(self, rows, *, max_grade, max_turn):
+    def seam_matches(self, row, previous, following, tolerance=.025):
+        surfaces = [*previous,*following]
+        for a,b in zip(row,row[1:]):
+            cuts = {0.,1.}
+            for surface in surfaces:
+                for face in surface:
+                    for u,v in zip(face,(*face[1:],face[0])):
+                        cuts.update(t for t,_ in contacts(a,b,u,v))
+            ordered = sorted(cuts)
+            probes = ordered+[(u+v)/2 for u,v in zip(ordered,ordered[1:])]
+            for t in probes:
+                x,y = (interpolate(u,v,t) for u,v in zip(a[:2],b[:2]))
+                heights = [list(point_heights(x,y,surface)) for surface in surfaces]
+                if any(not values for values in heights):
+                    return False
+                if max(map(max,heights))-min(map(min,heights))>tolerance:
+                    return False
+        return True
+
+    def profile(self, rows, *, max_grade, max_turn, max_crossfall=.08):
         if len(rows)<2 or any(len(r)!=len(rows[0]) or len(r)<3 or not finite(r) for r in rows):
             raise ValueError("Invalid road station profile")
         middle = len(rows[0])//2
@@ -320,10 +319,19 @@ class RoadCollisionValidator:
         max_deck_grade = max(z/d for z,d in tracks)
         if max_deck_grade>max_grade or max(turns,default=0)>max_turn:
             raise ValueError("Road exceeds the longitudinal grade or station turn limit")
+        if not isfinite(max_crossfall) or max_crossfall<0:
+            raise ValueError("Road crossfall limit must be finite and nonnegative")
+        lateral = [(abs(a[2]-b[2]),dist(a[:2],b[:2])) for row in rows for a,b in zip(row,row[1:])]
+        if min(d for _,d in lateral)<1e-7:
+            raise ValueError("Road profile has duplicate lateral samples")
+        crossfall = max(z/d for z,d in lateral)
+        if crossfall>max_crossfall:
+            raise ValueError(f"Road crossfall {crossfall:.4f} exceeds {max_crossfall:.4f}")
         widths = [abs(sum((b-a)*k for a,b,k in zip(r[0],r[-1],n)))
                   for r,(_,n) in zip(rows,local_frames(center))]
         return {"length":sum(lengths),"max_center_grade":max(grades),"max_wheel_track_grade":max_deck_grade,
-                "max_station_turn_degrees":max(turns,default=0),"width_range":[min(widths),max(widths)]}
+                "max_station_turn_degrees":max(turns,default=0),"width_range":[min(widths),max(widths)],
+                "max_crossfall":crossfall,"crossfall_limit":max_crossfall}
 
     def no_overlaps(self,triangles):
         for i,face in enumerate(triangles):

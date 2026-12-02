@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from hashlib import sha256
 from math import dist, floor, hypot, isfinite, sqrt
 
-from pe_road_geometry import distance_fraction, inside, intersection
+from pe_road_geometry import distance_fraction, intersection, normal
 
 
 def cross(a, b, c):
@@ -43,9 +43,42 @@ def area(polygon):
     return abs(sum(cross(polygon[0], a, b) for a, b in zip(polygon[1:], polygon[2:]))) / 2
 
 
-def normal(a, b, c):
-    u, v = [tuple(y-x for x, y in zip(a, p)) for p in (b, c)]
-    return (u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0])
+def triangulate_polygon(points):
+    """Triangulate a simple XY ring, preserving its vertex indices."""
+    xy = [tuple(p[:2]) for p in points]
+    if len(xy)<3 or len(set(xy))!=len(xy) or not all(isfinite(v) for p in xy for v in p):
+        raise ValueError("Polygon requires finite, distinct XY vertices")
+    edges = list(zip(xy,(*xy[1:],xy[0])))
+    for i,(a,b) in enumerate(edges):
+        for j,(c,d) in enumerate(edges[i+2:],i+2):
+            if (i,j)==(0,len(edges)-1):
+                continue
+            if (intersection(a,b,c,d,inclusive=True) or
+                    min(distance_fraction(p,u,v)[0] for p,u,v in ((a,c,d),(b,c,d),(c,a,b),(d,a,b)))<=1e-10):
+                raise ValueError("Polygon perimeter crosses or touches itself")
+    signed = sum(cross(xy[0],a,b) for a,b in zip(xy[1:],xy[2:]))
+    if abs(signed)<=1e-10:
+        raise ValueError("Polygon has no area")
+    ring = list(range(len(xy))) if signed>0 else list(reversed(range(len(xy))))
+    faces = []
+    while len(ring)>3:
+        for j,b in enumerate(ring):
+            a,c = ring[j-1],ring[(j+1)%len(ring)]
+            triangle = [xy[i] for i in (a,b,c)]
+            if cross(*triangle)<=1e-10:
+                continue
+            if any(min(cross(u,v,xy[k]) for u,v in zip(triangle,(*triangle[1:],triangle[0])))>=-1e-10
+                   for k in ring if k not in (a,b,c)):
+                continue
+            faces.append((a,b,c))
+            del ring[j]
+            break
+        else:
+            raise ValueError("Polygon perimeter cannot be triangulated")
+    if cross(*(xy[i] for i in ring))<=1e-10:
+        raise ValueError("Polygon remainder has no area")
+    faces.append(tuple(ring))
+    return faces
 
 
 def mesh_slopes(vertices, faces):
@@ -96,30 +129,32 @@ class Landmass:
         """Classify fully resolved cells. Mixed edges wait for a snapped boundary rail."""
         features = tuple(features)
         resolved = {"intended-land", "water", "protected", "unknown"}
-        rings = [(f["role"], tuple(f["polygon"])) for f in features if f["role"] in resolved]
+        def triangles(poly):
+            return [tuple(poly[i] for i in face) for face in triangulate_polygon(poly)]
 
-        def relation(cell, polygon):
-            edges = tuple(zip(polygon, (*polygon[1:], polygon[0])))
-            cuts = any(intersection(p, q, a, b) for p,q in zip(cell, (*cell[1:], cell[0]))
-                       for a,b in edges)
-            contained = all(inside(*p[:2], polygon) or
-                            any(distance_fraction(p, a, b)[0] < 1e-7 for a,b in edges) for p in cell)
-            if contained and not cuts:
-                return "whole"
-            center = tuple(sum(p[k] for p in cell)/4 for k in (0,1))
-            if cuts or inside(*center, polygon) or any(
-                    inside(*p[:2], cell) and not any(distance_fraction(p,a,b)[0] < 1e-7
-                    for a,b in zip(cell, (*cell[1:], cell[0]))) for p in polygon):
-                return "mixed"
-            return None
+        rings = []
+        for feature in features:
+            if feature["role"] not in resolved:
+                continue
+            poly = [tuple(p[:2]) for p in feature["polygon"]]
+            if len(poly)>1 and poly[0]==poly[-1]:
+                poly.pop()
+            rings.append((feature["role"],triangles(poly)))
 
         def classify(cell):
-            hits = [(role, kind) for role, ring in rings if (kind := relation(cell,ring))]
-            if ("protected","whole") in hits:
+            cell_faces = triangles(tuple(p[:2] for p in cell))
+            cell_area = sum(map(area,cell_faces))
+            tolerance = min(1e-10,cell_area*1e-8)
+            hits = []
+            for role,faces in rings:
+                covered = sum(area(triangle_overlap(a,b)) for a in cell_faces for b in faces)
+                if covered>tolerance:
+                    hits.append((role,abs(covered-cell_area)<=tolerance))
+            if ("protected",True) in hits:
                 return "protected"
-            if ("water","whole") in hits and all(role in ("water","intended-land") for role,_ in hits):
+            if ("water",True) in hits and all(role in ("water","intended-land") for role,_ in hits):
                 return "water"
-            if hits and all(k == ("intended-land","whole") for k in hits):
+            if hits and all(k == ("intended-land",True) for k in hits):
                 return "missing"
             return "unknown"
 
@@ -290,6 +325,10 @@ class TerrainGenerator:
                 if abs(covered-area(face)) > 1e-6:
                     return False
             if any(abs(measured-area(face)) > 1e-6 for measured, face in zip(coverage, target)):
+                return False
+            # With per-face containment and no overlapping candidate interiors,
+            # area totals prove coverage rather than allowing overlap to mask a hole.
+            if any(area(triangle_overlap(a,b))>1e-8 for i,a in enumerate(surface) for b in surface[:i]):
                 return False
             # Exact boundary sockets prevent T-junctions with a generated neighbor.
             edges = Counter(tuple(sorted((a, b))) for f in surface

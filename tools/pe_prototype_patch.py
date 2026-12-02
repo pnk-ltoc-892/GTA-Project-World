@@ -1,8 +1,10 @@
 """Apply or restore the approved prototype package on a verified working copy."""
 from contextlib import contextmanager
+from dataclasses import dataclass
 from hashlib import file_digest, sha256
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from types import MappingProxyType
 import json
 import os
 
@@ -44,7 +46,17 @@ def walk_file(root,relative):
     return current
 
 
-def package(path):
+@dataclass(frozen=True)
+class VerifiedPackage:
+    path: Path
+    manifest: dict
+    checksum: str
+    payloads: MappingProxyType
+    backup: bytes
+    baseline: bytes
+
+
+def verified_package(path):
     directory = Path(path).absolute()
     if not directory.is_dir() or redirected(directory):
         raise ValueError("expected regular package directory")
@@ -55,20 +67,35 @@ def package(path):
     schema = SCHEMAS.get(result["schema"])
     if schema is None or {r["path"] for r in files}!=schema[0] or len(files)!=len(schema[0]):
         raise ValueError("unexpected prototype manifest files or schema")
+    payloads = {}
+    backup = None
     for row in files:
         relative = row["path"]
         payload = walk_file(path,"payload/"+relative).read_bytes()
         if len(payload)!=row["bytes"] or digest(payload)!=row["after"]:
             raise ValueError(f"payload checksum differs: {relative}")
+        payloads[relative] = payload
         if relative=="data/gta.dat":
-            if digest(walk_file(path,"backup/"+relative).read_bytes())!=row["before"]:
+            backup = walk_file(path,"backup/"+relative).read_bytes()
+            if digest(backup)!=row["before"]:
                 raise ValueError("source manifest backup checksum differs")
         elif row["before"] is not None:
             raise ValueError("prototype archive and assets must use new paths")
+    baseline = None
     for filename,checksum in result["evidence"].items():
-        if digest(walk_file(path,filename).read_bytes())!=checksum:
+        evidence = walk_file(path,filename).read_bytes()
+        if digest(evidence)!=checksum:
             raise ValueError(f"evidence checksum differs: {filename}")
-    return path,result,digest(raw)
+        if filename=="baseline.json":
+            baseline = evidence
+    if baseline is None:
+        raise ValueError("package lacks verified baseline evidence")
+    return VerifiedPackage(path,result,digest(raw),MappingProxyType(payloads),backup,baseline)
+
+
+def package(path):
+    checked = verified_package(path)
+    return checked.path,checked.manifest,checked.checksum
 
 
 def target_root(target, original):
@@ -102,8 +129,8 @@ def state(root,files):
     return current
 
 
-def check_dependencies(root,stage,schema=2):
-    baseline = json.loads(walk_file(stage,"baseline.json").read_bytes())
+def check_dependencies(root,baseline,schema=2):
+    baseline = json.loads(baseline)
     for item in baseline["dependencies"]:
         relative = item["path"]
         if not relative.lower().startswith("game/"):
@@ -179,8 +206,10 @@ def atomic_write(path,data,new=False):
             temporary.unlink()
 
 
-def execute(stage_path,target,original,action="dry-run",approval=None,*,terrain=False,road=False):
-    stage,manifest,checksum = package(stage_path)
+def execute(stage_path,target,original,action="dry-run",approval=None,*,terrain=False,road=False,
+            approved_target=None):
+    checked = verified_package(stage_path)
+    stage,manifest,checksum = checked.path,checked.manifest,checked.checksum
     schema = manifest["schema"]
     if (terrain,road)!=(schema==3,schema in (4,5)):
         raise ValueError("Patch command and package phase do not match")
@@ -191,33 +220,42 @@ def execute(stage_path,target,original,action="dry-run",approval=None,*,terrain=
     files = manifest["files"]
     if action=="dry-run":
         current = state(root,files)
-        check_dependencies(root,stage,schema)
+        check_dependencies(root,checked.baseline,schema)
         return {"dry_run":True,"manifest_sha256":checksum,"files":current}
     if action not in ("apply","rollback") or checksum!=approval:
         raise ValueError("apply or rollback requires the explicitly approved manifest SHA-256")
+    if approved_target is None or target_root(approved_target,original)!=root:
+        raise ValueError("apply or rollback requires the explicitly approved target copy")
     with locked(root,original):
         current = state(root,files)
         journal_path = walk_file(root,journal_name)
         journal = json.loads(journal_path.read_bytes()) if journal_path.exists() else None
         if journal and journal["manifest"]!=checksum:
             raise ValueError("working copy has a different prototype journal")
+        if journal and journal.get("target",str(root))!=str(root):
+            raise ValueError("working copy journal belongs to a different target copy")
         if not journal and "prototype" in current.values():
             raise ValueError("existing prototype files do not belong to this transaction")
         if action=="apply":
-            check_dependencies(root,stage,schema)
+            check_dependencies(root,checked.baseline,schema)
             if not journal:
-                journal = {"manifest":checksum,"directory_existed":(root/directory_name).exists()}
+                journal = {"manifest":checksum,"target":str(root),
+                           "directory_existed":(root/directory_name).exists()}
                 atomic_write(journal_path,json.dumps(journal,sort_keys=True).encode("ascii"),new=True)
-            # Load resources first, then publish registration.
-            for item in sorted(files,key=lambda f:f["path"]=="data/gta.dat"):
+            for item in files:
                 relative = item["path"]
-                if current[relative]=="original":
+                if relative!="data/gta.dat" and current[relative]=="original":
                     target_file = walk_file(root,relative)
                     current_hash = digest(target_file.read_bytes()) if target_file.exists() else None
                     if current_hash!=item["before"]:
                         raise ValueError(f"working copy changed during apply: {relative}")
-                    atomic_write(target_file,walk_file(stage,"payload/"+relative).read_bytes(),
-                                 new=item["before"] is None)
+                    atomic_write(target_file,checked.payloads[relative],new=True)
+            ready = state(root,files)
+            if (ready["data/gta.dat"]!=current["data/gta.dat"] or
+                    any(value!="prototype" for name,value in ready.items() if name!="data/gta.dat")):
+                raise ValueError("working copy changed before publishing registration")
+            if ready["data/gta.dat"]=="original":
+                atomic_write(walk_file(root,"data/gta.dat"),checked.payloads["data/gta.dat"])
             status = state(root,files)
             if set(status.values())!={"prototype"}:
                 raise ValueError("prototype apply verification did not match staged hashes")
@@ -233,12 +271,13 @@ def execute(stage_path,target,original,action="dry-run",approval=None,*,terrain=
                         if item["before"] is None:
                             path.unlink()
                         else:
-                            atomic_write(path,walk_file(stage,"backup/"+relative).read_bytes())
+                            atomic_write(path,checked.backup)
                 directory = root/directory_name
                 if not journal["directory_existed"] and directory.is_dir() and not any(directory.iterdir()):
                     directory.rmdir()
-                journal_path.unlink()
             status = state(root,files)
             if set(status.values())!={"original"}:
                 raise ValueError("rollback verification did not match original hashes")
+            if journal:
+                journal_path.unlink()
         return {"action":action,"manifest_sha256":checksum,"files":status}

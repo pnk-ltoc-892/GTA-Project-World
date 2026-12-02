@@ -77,6 +77,16 @@ This evidence covers the approved Anne–Argal South site. A timed performance c
 
 All three packages rebuilt byte for byte, all 47 tests passed, and the three Inspector smoke tests passed. Read-only checks matched the installed Phase 6 hashes and the Phase 7/8 before-states. Independent inspection of Phase 7 confirmed identical serialized positions, COL positions, normals and UVs at all 12 shared points. Scratch probes reproduced the transaction read-set issue, zero-area quantized collision acceptance, invalid green-lighting of terrain exclusions and rigid coverage, and unchecked modular seam and crossfall defects. Phase 6 retains its bounded gameplay evidence. Actual Phase 7/8 runtime and rollback remain unverified. [Evidence and reproduction](docs/PHASE_06_08_REVIEW.md) · [Developer remediation](plans/PHASE_06_08_REMEDIATION.md)
 
+### Preflight corrections for Phases 7–8 · 2026-12-02
+
+| Check | Result |
+| --- | --- |
+| Automated validation | 55 tests passed. Scratch transactions exercised changed stage payloads and evidence, changed backups, mismatched approved copy and a changed target resource before activation. Terrain, road and COL regression cases reject the inputs reproduced by the review. |
+| Phase 6 control | Regenerated the complete applied package byte for byte. All four installed paths matched manifest `0dc91757489a530ee5b4864d7015aa1e5ae92a6963422153b2df3949073990f1`. |
+| Phase 7 terrain | Rebuilt manifest `b583b99518943ba9b3905870b9d07323cd3db4f980b374958aaa7e4e3bd75278` unchanged. Seeds 7093 and 7094 matched all 14 serialized seam attribute tuples, representing 12 positions with separate top and wall attributes where required. |
+| Phase 8 road | Rebuilt manifest `77c863e9199f3c5d2caa9bd7260da10ab6d97ace5ad0fd6d614f7c36123de7c5`. Its game payload is byte-identical to the reviewed road package. The added crossfall check recorded 1.31% against the pilot's configured 8% cap. All 585 contact probes still pass. |
+| Inspector and working copy | Terrain and road smoke tests passed. Both packages passed read-only checks against the exact Phase 6 baseline and sources. Gameplay, streaming, save and reload, and actual rollback remain pending. [Current preflight receipt](analysis/phase6_08_preflight.json) |
+
 ## Phase 9 Cottonmouth urban calibration · 2026-12-02
 
 | Check | Result |

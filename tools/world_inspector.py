@@ -129,6 +129,7 @@ def main(argv=None):
     patch.add_argument("--package",type=Path,required=True)
     patch.add_argument("--target",type=Path,required=True)
     patch.add_argument("--approval",help="explicitly approved manifest SHA-256 for mutation")
+    patch.add_argument("--approved-target",type=Path,help="exact working copy named in the approval")
     terrain = commands.add_parser("terrain-stage",help="build and validate the Anne–Argal terrain pilot")
     terrain.add_argument("--seed",type=int)
     terrain.add_argument("--profile")
@@ -139,6 +140,7 @@ def main(argv=None):
     patch.add_argument("--package",type=Path,required=True)
     patch.add_argument("--target",type=Path,required=True)
     patch.add_argument("--approval",help="explicitly approved manifest SHA-256 for mutation")
+    patch.add_argument("--approved-target",type=Path,help="exact working copy named in the approval")
     construction = commands.add_parser("construction-stage",help="build and validate the physical road pilot")
     construction.add_argument("--mode",choices=("auto","modular","procedural"),default="auto")
     construction.add_argument("--crown",type=float)
@@ -148,6 +150,7 @@ def main(argv=None):
     patch.add_argument("--package",type=Path,required=True)
     patch.add_argument("--target",type=Path,required=True)
     patch.add_argument("--approval",help="explicitly approved manifest SHA-256 for mutation")
+    patch.add_argument("--approved-target",type=Path,help="exact working copy named in the approval")
     survey = commands.add_parser("urban-survey",help="inspect authored city boundaries and indexed coverage")
     survey.add_argument("city",nargs="?")
     urban = commands.add_parser("urban-preview",help="validate and stage the bounded city calibration preview")
@@ -193,7 +196,8 @@ def main(argv=None):
             from pe_prototype_patch import execute
             print(json.dumps(execute(args.package,args.target,workspace/"game",args.action,args.approval,
                                      terrain=args.command=="terrain-patch",
-                                     road=args.command=="construction-patch"),indent=2))
+                                     road=args.command=="construction-patch",
+                                     approved_target=args.approved_target),indent=2))
             return 0
         if args.command in pe_road_cli.COMMANDS:
             result = pe_road_cli.run(args,workspace,output)

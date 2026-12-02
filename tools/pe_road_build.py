@@ -302,7 +302,8 @@ def build(workspace,index,*,mode="auto",crown=None):
         designed = tuple(mesh.vertices[i:i+5] for i in range(0,len(mesh.vertices),5))
         validator = RoadCollisionValidator()
         profile = validator.profile(designed,max_grade=config["max_grade"],
-                                    max_turn=config["max_station_turn_degrees"])
+                                    max_turn=config["max_station_turn_degrees"],
+                                    max_crossfall=config["max_crossfall"])
         validator.no_overlaps(mesh.triangles())
         if max(abs(w-config["nominal_width"]) for w in profile["width_range"])>config["dv_width_tolerance"]:
             raise ValueError("Road width transition exceeds the pilot design envelope")

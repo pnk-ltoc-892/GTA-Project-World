@@ -2,11 +2,12 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 WORKSPACE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(WORKSPACE/"tools"))
 
-from pe_prototype_patch import execute
+from pe_prototype_patch import atomic_write, execute
 from pe_terrain import BASE_PATHS, encoded, hash_bytes, register_terrain
 from pe_terrain_engine import (
     ElevationSolver, Landmass, TerrainGenerator, TerrainProfile, TerrainSeamValidator,
@@ -18,6 +19,29 @@ class TerrainEngineTests(unittest.TestCase):
         self.rails = [[(x, 0, 9), (x, 4, 9.2)] for x in range(5)]
         self.profile = TerrainProfile(.1, 4, .6, "grass")
         self.land = Landmass((("missing",)*4,)*4, ())
+
+    def test_narrow_exclusion_bands_block_generation_and_boundary_touch_does_not(self):
+        grid = [[(x,y,0) for y in (0,1)] for x in (0,1)]
+        land = {"role":"intended-land","polygon":[(0,0),(1,0),(1,1),(0,1)]}
+        for role in ("water","protected","unknown"):
+            with self.subTest(role=role):
+                band = {"role":role,"polygon":[(0,.1),(1,.1),(1,.2),(0,.2)]}
+                self.assertEqual(Landmass.from_polygons(grid,[land,band]).states,(("unknown",),))
+        tangent = {"role":"water","polygon":[(0,1),(1,1),(1,2),(0,2)]}
+        self.assertEqual(Landmass.from_polygons(grid,[land,tangent]).states,(("missing",),))
+        notch = {"role":"protected","polygon":[(0,0),(1,0),(1,.3),(.3,.3),(.3,1),(0,1)]}
+        self.assertEqual(Landmass.from_polygons(grid,[land,notch]).states,(("unknown",),))
+
+    def test_duplicate_half_face_cannot_compensate_for_collision_gap(self):
+        generator = TerrainGenerator(ElevationSolver(
+            [[(x,0,0),(x,1,0)] for x in range(4)],[1],1,TerrainProfile(0,1,1,None)),
+            Landmass((("missing",),)*3,()))
+        mesh = generator.chunk(0,3)
+        faces = [tuple(mesh.vertices[i] for i in f) for f in mesh.faces]
+        a,b,c = faces[2]
+        half = (a,tuple((x+y)/2 for x,y in zip(a,b)),c)
+        self.assertTrue(generator.qualify_reuse(mesh,faces,faces))
+        self.assertFalse(generator.qualify_reuse(mesh,faces,faces[:2]+[half,half]+faces[3:]))
 
     def test_local_generation_preserves_seam_and_exact_anchors(self):
         a = ElevationSolver(self.rails, [4], 11, self.profile, pinned={2})
@@ -100,10 +124,19 @@ class TerrainPatchTests(unittest.TestCase):
             self.assertTrue(execute(stage,target,source,terrain=True)["dry_run"])
             with self.assertRaisesRegex(ValueError, "explicitly approved"):
                 execute(stage,target,source,"apply",terrain=True)
-            execute(stage,target,source,"apply",ident,terrain=True)
-            execute(stage,target,source,"apply",ident,terrain=True)
+            staged_ipl = stage/"payload/data/pe_phase7/terrain.ipl"
+            expect_ipl = staged_ipl.read_bytes()
+            def change_payload(path,data,new=False):
+                if path.name==".pe_phase7_journal.json":
+                    staged_ipl.write_bytes(b"changed during terrain application")
+                atomic_write(path,data,new)
+            with patch("pe_prototype_patch.atomic_write",change_payload):
+                execute(stage,target,source,"apply",ident,terrain=True,approved_target=target)
+            self.assertEqual((target/"data/pe_phase7/terrain.ipl").read_bytes(),expect_ipl)
+            staged_ipl.write_bytes(expect_ipl)
+            execute(stage,target,source,"apply",ident,terrain=True,approved_target=target)
             self.assertEqual((target/"data/gta.dat").read_bytes(),after)
-            execute(stage,target,source,"rollback",ident,terrain=True)
+            execute(stage,target,source,"rollback",ident,terrain=True,approved_target=target)
             self.assertEqual((target/"data/gta.dat").read_bytes(),before)
             self.assertTrue(all((target/p).read_bytes()==p.encode("ascii") for p in BASE_PATHS))
             self.assertFalse((target/"data/pe_phase7").exists())

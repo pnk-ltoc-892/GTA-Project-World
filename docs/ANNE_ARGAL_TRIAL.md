@@ -35,8 +35,8 @@ $package = Join-Path (Get-Location).Path "analysis/prototype_anne_argal/$sha"
 $copy = Join-Path (Get-Location).Path 'analysis/phase6_working_game'
 & $python -B tools/world_inspector.py prototype-stage --dry-run
 & $python -B tools/world_inspector.py prototype-patch dry-run --package $package --target $copy
-& $python -B tools/world_inspector.py prototype-patch rollback --package $package --target $copy --approval $sha
-& $python -B tools/world_inspector.py prototype-patch apply --package $package --target $copy --approval $sha
+& $python -B tools/world_inspector.py prototype-patch rollback --package $package --target $copy --approval $sha --approved-target $copy
+& $python -B tools/world_inspector.py prototype-patch apply --package $package --target $copy --approval $sha --approved-target $copy
 ```
 
 Use **Phase 6 prototype** in World Inspector to fit the region, toggle baseline, road, terrain and placement, inspect validation, or regenerate the staged package.
@@ -66,3 +66,12 @@ Start-Process -FilePath (Join-Path $copy 'gta_sa.exe') -WorkingDirectory $copy
 5. Exit the live trial, roll back the working copy, confirm every manifest path reports original state, and repeat the approaches. The prototype should disappear and existing models should still load. A repeat stage should generate the same manifest hash. Keep timestamps, screenshots and loader messages with the test notes.
 
 Treat a load error, changed retained route, unavailable contact surface or archive/binding conflict as a failed live trial. Report the exact coordinates and build hash before revising the prototype. [Phase 6 specification](../plans/PHASE_06.md)
+
+## Phase 7 and 8 trial sequence
+
+Both packages use `analysis/phase6_working_game` with the exact tested Phase 6 package active. The current preflight verifies that state. Test one package at a time and restore the Phase 6 hashes between trials. Use the same approaches and vehicle in both runs. [Locator map](../analysis/Anne-Argal-South-map.png) · [Preflight receipt](../analysis/phase6_08_preflight.json)
+
+1. **Phase 7 terrain.** The manifest is `b583b99518943ba9b3905870b9d07323cd3db4f980b374958aaa7e4e3bd75278`. Walk both shoulders across the midpoint and around the lamp. Check for a visible or physical seam, gaps, misplaced textures and contact at both approaches. Inspect the sidewalls and observe water at the corridor. Drive through in both directions, stream out and return, and reload an isolated save. Exit the game, restore Phase 6 and verify the hashes. [Terrain procedure](TERRAIN_GENERATION.md#working-copy-trial-and-rollback)
+2. **Phase 8 road.** The manifest is `77c863e9199f3c5d2caa9bd7260da10ab6d97ace5ad0fd6d614f7c36123de7c5`. This trial uses the Phase 6 shoulders and lamp. Drive through both approaches and across the bend in both directions. Check for bumps, steering pull, clipping and fall-through. Walk across the road edges, then repeat after streaming out and after a save reload. Exit the game and verify the Phase 6 restoration. [Road procedure](ROAD_CONSTRUCTION.md#working-copy-test)
+
+Each apply and rollback uses the approved manifest and copy. Retain the phase number, launch time, coordinates, symptom and new loader or crash log for any failure so that startup and shutdown faults can be distinguished.
