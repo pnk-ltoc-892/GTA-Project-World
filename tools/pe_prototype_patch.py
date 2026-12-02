@@ -14,10 +14,15 @@ FILES = {"data/gta.dat",*(f"data/pe_phase6/corridor.{suffix}"
 LEGACY_FILES = FILES | {"data/pe_phase6/corridor.col"}
 TERRAIN_FILES = {"data/gta.dat",*(f"data/pe_phase7/terrain.{suffix}"
                                 for suffix in ("img","ide","ipl"))}
+ROAD_FILES = {"data/gta.dat",*(f"data/pe_phase8/road.{suffix}"
+                              for suffix in ("img","ide","ipl"))}
+MODULAR_ROAD_FILES = {"data/gta.dat","data/pe_phase8/road.ipl"}
 SCHEMAS = {
     1: (LEGACY_FILES, "data/pe_phase6", ".pe_phase6_journal.json"),
     2: (FILES, "data/pe_phase6", ".pe_phase6_journal.json"),
     3: (TERRAIN_FILES, "data/pe_phase7", ".pe_phase7_journal.json"),
+    4: (ROAD_FILES, "data/pe_phase8", ".pe_phase8_journal.json"),
+    5: (MODULAR_ROAD_FILES, "data/pe_phase8", ".pe_phase8_journal.json"),
 }
 
 
@@ -123,10 +128,10 @@ def check_dependencies(root,stage,schema=2):
         with walk_file(root,relative).open("rb") as f:
             if file_digest(f,"sha256").hexdigest()!=expected:
                 raise ValueError(f"working copy engine input differs: {relative}")
-    if schema == 3:
+    if schema in (3, 4, 5):
         expected = {p for p in FILES if p!="data/gta.dat"}
         if set(baseline.get("checksums",{}))!=expected:
-            raise ValueError("terrain package lacks exact Phase 6 dependencies")
+            raise ValueError("package lacks exact Phase 6 dependencies")
         for relative,checksum in baseline["checksums"].items():
             with walk_file(root,relative).open("rb") as f:
                 if file_digest(f,"sha256").hexdigest()!=checksum:
@@ -174,11 +179,11 @@ def atomic_write(path,data,new=False):
             temporary.unlink()
 
 
-def execute(stage_path,target,original,action="dry-run",approval=None,*,terrain=False):
+def execute(stage_path,target,original,action="dry-run",approval=None,*,terrain=False,road=False):
     stage,manifest,checksum = package(stage_path)
     schema = manifest["schema"]
-    if terrain != (schema == 3):
-        raise ValueError("Use the terrain patch command for Phase 7 packages")
+    if (terrain,road)!=(schema==3,schema in (4,5)):
+        raise ValueError("Patch command and package phase do not match")
     _,directory_name,journal_name = SCHEMAS[schema]
     root = target_root(target,original)
     if stage.is_relative_to(root) or root.is_relative_to(stage):

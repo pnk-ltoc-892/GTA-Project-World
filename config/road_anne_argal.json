@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "site": "anne-argal-south",
+  "region": "RDREG07",
+  "priority": "intercity road",
+  "source_phase6": "0dc91757489a530ee5b4864d7015aa1e5ae92a6963422153b2df3949073990f1",
+  "comparison_phase7": "b583b99518943ba9b3905870b9d07323cd3db4f980b374958aaa7e4e3bd75278",
+  "proposal": "proposal:149749821:149749946",
+  "road_class": "primary intercity pilot",
+  "lanes": 2,
+  "direction": "both",
+  "nominal_width": 8,
+  "crown": 0.035,
+  "crown_limit": 0.07,
+  "crown_fade": 12,
+  "max_grade": 0.08,
+  "max_station_turn_degrees": 18,
+  "alignment_tolerance": 1.0,
+  "dv_width_tolerance": 0.65,
+  "model": "pe8argalroad",
+  "id": 30995
+}

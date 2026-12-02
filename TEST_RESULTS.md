@@ -57,3 +57,18 @@ This evidence covers the approved Anne–Argal South site. A timed performance c
 | Working copy | The approved Phase 6 baseline matches all before-state hashes and required dependencies in the read-only check for manifest `b583b99518943ba9b3905870b9d07323cd3db4f980b374958aaa7e4e3bd75278`. Phase 7 activation and rollback passed on a synthetic fixture. Game launch, gameplay and runtime performance for the actual package remain pending. |
 
 [Terrain instructions and scope](docs/TERRAIN_GENERATION.md)
+
+## Phase 8 Anne–Argal physical road pilot · 2026-12-02
+
+| Check | Result |
+| --- | --- |
+| Automated suite | 40 passed, including five new construction and patch tests. |
+| Route and profile | Regenerated 80.710 game units across 66 stations. Candidate alignment XY residual was below 0.001; perpendicular width was 7.687–8.545 units; maximum longitudinal grade at the sampled deck columns was 1.21%; maximum successive centerline heading change was 9.62°. |
+| Existing interfaces | Both shoulder rails matched the tested Phase 6 fill and staged Phase 7 terrain exactly. Eighty approach checks stayed within 0.10 XY and 0.000025 Z game units. Tested 6,455 retained or terrain faces with no unapproved crest-height intersections. |
+| Asset selection | Three catalogue records passed the nominal width screen. No qualified rigid chain fit the approved footprint. The procedural deck reused the tested road raster. |
+| Export | One DFF with 520 top faces and one streamed COL3 record with 520 faces round-tripped in a 30 KiB IMG. All 585 wheel-track and centerline collision probes hit within 0.00371 game units of render elevation. |
+| Determinism and UI | Repeated staging produced identical files and manifest `fba6efbba63d0d9f0b7d1ba1a6760682ee71aef4eb91c61c1103b9f624ac70f3`. Tk rendered all construction layers and disabled staging for the unqualified modular preview. |
+| Infrastructure fixtures | Tests cover two rigid placements on a rotated route, variable-width road with a pinned grade and crown, shoulder attachment, T and four-way junctions, a roundabout island, and single-span clearance. |
+| Patch and runtime | Synthetic modular apply, reapply and rollback verified the known baseline and rejected a changed dependency. The actual staged road package passed read-only validation against the disposable Phase 6 copy. Gameplay, streaming, save/reload and runtime rollback remain pending approval and trial. |
+
+[Road construction and runtime checks](docs/ROAD_CONSTRUCTION.md)

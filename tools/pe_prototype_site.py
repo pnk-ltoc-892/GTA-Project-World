@@ -62,6 +62,13 @@ class Site:
                 or graph["snapshot"]!=self.snapshot
                 or "14" not in graph["validation"]["intentional_isolation"]):
             raise ValueError("road publication does not match prototype source or isolation scope")
+        self.target_summary = {
+            "published_directed_edges":len(graph["edges"]),
+            "reviewed_repairs":len(graph["repairs"]),
+            "without_physical_width_or_class":sum(e["width"] is None or e["road_class"] is None
+                                                  for e in graph["edges"]),
+            "intentional_isolation":graph["validation"]["intentional_isolation"],
+        }
         with open_roads(workspace,index) as roads:
             known = roads.execute("SELECT 1 FROM road_publication WHERE digest=?",
                                   (self.config["road_publication"],)).fetchone()

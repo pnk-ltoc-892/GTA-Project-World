@@ -37,3 +37,7 @@ Phase 6's bounded proof of concept passed. The project owner confirmed the added
 ## Phase 7 — Procedural terrain pilot staged
 
 Implemented the terrain mask, elevation solver, independent chunk generation and Inspector controls. At Anne–Argal South the two staged chunks replace only the Phase 6 fill and preserve its verified road and lamp. The offline build covers 520 missing shoulder cells, with matching edges at station 33. Runtime qualification and a broader landmass survey remain open. [Phase specification](plans/PHASE_07.md) · [Terrain guide](docs/TERRAIN_GENERATION.md)
+
+## Phase 8 — Physical road pilot staged
+
+Implemented rigid module fitting, procedural road construction, junction and single-span bridge design, terrain and collision validation, and a reversible road exporter. The Anne–Argal South package passed offline validation against the tested Phase 6 fill and the staged Phase 7 seams. The package passed a read-only check against the Phase 6 disposable copy. Gameplay approval and testing remain open. [Phase specification](plans/PHASE_08.md) · [Road construction guide](docs/ROAD_CONSTRUCTION.md)

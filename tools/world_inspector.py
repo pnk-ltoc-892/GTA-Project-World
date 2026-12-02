@@ -120,6 +120,7 @@ def main(argv=None):
     view.add_argument("--road-smoke", action="store_true", help="exercise the road editor before closing")
     view.add_argument("--prototype-smoke", action="store_true", help="exercise the prototype preview before closing")
     view.add_argument("--terrain-smoke", action="store_true", help="exercise the terrain preview before closing")
+    view.add_argument("--construction-smoke", action="store_true", help="exercise the physical road preview")
     prototype = commands.add_parser("prototype-stage",help="validate and stage the approved Anne–Argal prototype")
     prototype.add_argument("--dry-run",action="store_true",help="build and validate in memory only")
     patch = commands.add_parser("prototype-patch",help="check, apply or restore a prototype working copy")
@@ -133,6 +134,15 @@ def main(argv=None):
     terrain.add_argument("--config",type=Path)
     terrain.add_argument("--dry-run",action="store_true")
     patch = commands.add_parser("terrain-patch",help="check, apply or roll back a Phase 7 terrain package")
+    patch.add_argument("action",choices=("dry-run","apply","rollback"))
+    patch.add_argument("--package",type=Path,required=True)
+    patch.add_argument("--target",type=Path,required=True)
+    patch.add_argument("--approval",help="explicitly approved manifest SHA-256 for mutation")
+    construction = commands.add_parser("construction-stage",help="build and validate the physical road pilot")
+    construction.add_argument("--mode",choices=("auto","modular","procedural"),default="auto")
+    construction.add_argument("--crown",type=float)
+    construction.add_argument("--dry-run",action="store_true")
+    patch = commands.add_parser("construction-patch",help="check, apply or restore a Phase 8 road package")
     patch.add_argument("action",choices=("dry-run","apply","rollback"))
     patch.add_argument("--package",type=Path,required=True)
     patch.add_argument("--target",type=Path,required=True)
@@ -151,10 +161,16 @@ def main(argv=None):
             print(json.dumps(stage(workspace,output,dry_run=args.dry_run,seed=args.seed,
                                    profile=args.profile,config_path=args.config),indent=2,allow_nan=False))
             return 0
-        if args.command in ("prototype-patch","terrain-patch"):
+        if args.command=="construction-stage":
+            from pe_road_build import stage
+            print(json.dumps(stage(workspace,output,dry_run=args.dry_run,mode=args.mode,crown=args.crown),
+                             indent=2,allow_nan=False))
+            return 0
+        if args.command in ("prototype-patch","terrain-patch","construction-patch"):
             from pe_prototype_patch import execute
             print(json.dumps(execute(args.package,args.target,workspace/"game",args.action,args.approval,
-                                     terrain=args.command=="terrain-patch"),indent=2))
+                                     terrain=args.command=="terrain-patch",
+                                     road=args.command=="construction-patch"),indent=2))
             return 0
         if args.command in pe_road_cli.COMMANDS:
             result = pe_road_cli.run(args,workspace,output)
@@ -211,7 +227,13 @@ def main(argv=None):
             try:
                 root.report_callback_exception=lambda exc,value,traceback: sys.excepthook(exc,value,traceback)
                 window=WorldWindow(root,db,workspace,output)
-                if args.terrain_smoke:
+                if args.construction_smoke:
+                    editor = window.show_construction()
+                    if editor is None:
+                        raise ValueError("physical road preview could not open")
+                    editor.smoke()
+                    print("Road construction preview smoke passed")
+                elif args.terrain_smoke:
                     editor = window.show_terrain()
                     if editor is None:
                         raise ValueError("terrain preview could not open")

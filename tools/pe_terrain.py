@@ -204,11 +204,11 @@ def validate_contacts(site, meshes, scene):
             "max_approach_contact_width": max_join_width, "lamp_max_contact_delta": max(errors)}
 
 
-def reserve(site, chunks):
+def reserve(site, chunks, col_member=COL_MEMBER, extra_ids=()):
     ids = sorted(c["id"] for c in chunks)
     names = {c["model"] for c in chunks}
     if (len(ids) != len(set(ids)) or len(names) != len(chunks) or
-            any(not 0 < i < 32768 or i in site.config["model_ids"] for i in ids) or
+            any(not 0 < i < 32768 or i in (*site.config["model_ids"], *extra_ids) for i in ids) or
             any(not re.fullmatch(r"[a-z0-9_]{1,21}", title) for title in names)):
         raise ValueError("Terrain model identity reservation is invalid")
     sql = ",".join("?" for i in ids)
@@ -220,7 +220,7 @@ def reserve(site, chunks):
             if any(int(m[1]) in ids for m in re.finditer(r"^\s*(\d+)\s*[, ]",
                                                         path.read_text(encoding="latin-1"), re.M)):
                 raise ValueError(f"Terrain model ID conflicts with {path.name}")
-    if (names | {Path(COL_MEMBER).stem}) & {r["stem"] for r in site.assets.values()}:
+    if (names | {Path(col_member).stem}) & {r["stem"] for r in site.assets.values()}:
         raise ValueError("Terrain member names conflict with the original world index")
 
 
@@ -284,18 +284,23 @@ class TerrainChunkExporter:
 
 
 def register_terrain(data):
+    return register_variant(data, PACKAGE_ROOT, "terrain")
+
+
+def register_variant(data, root, basename, *, generated=True):
     separator = b"\r\n" if b"\r\n" in data else b"\n"
     rows = data.splitlines(keepends=True)
     def normalized(row):
         return row.strip().lower().replace(b"\\", b"/")
     ipls = [i for i, row in enumerate(rows) if normalized(row) == ("ipl "+BASE_IPL).encode("ascii")]
-    if len(ipls) != 1 or b"pe_phase7" in data.lower():
-        raise ValueError("Expected one tested Phase 6 IPL registration and no Phase 7 registration")
-    prefix = PACKAGE_ROOT.replace("/", "\\").encode("ascii")+b"\\terrain."
+    prefix = (root+"/"+basename+".").replace("/", "\\").encode("ascii")
+    if len(ipls) != 1 or prefix.lower() in data.lower():
+        raise ValueError("Expected one tested Phase 6 IPL registration and unused payload paths")
     rows[ipls[0]] = b"IPL "+prefix+b"ipl"+separator
-    for kind, extension in ((b"IDE", b"ide"), (b"IMG", b"img")):
-        n = max(i for i, row in enumerate(rows) if normalized(row).startswith(kind.lower()+b" "))
-        rows.insert(n+1, kind+b" "+prefix+extension+separator)
+    if generated:
+        for kind, extension in ((b"IDE", b"ide"), (b"IMG", b"img")):
+            n = max(i for i, row in enumerate(rows) if normalized(row).startswith(kind.lower()+b" "))
+            rows.insert(n+1, kind+b" "+prefix+extension+separator)
     return b"".join(rows)
 
 
@@ -425,17 +430,17 @@ def stage(workspace, index, *, dry_run=False, seed=None, profile=None, config_pa
     return publish(workspace, report, bundle)
 
 
-def publish(workspace, report, bundle):
+def publish(workspace, report, bundle, directory_name="terrain_anne_argal"):
     analysis = workspace/"analysis"
-    directory = analysis/"terrain_anne_argal"
+    directory = analysis/directory_name
     destination = directory/report["manifest_sha256"]
     if any(p.is_symlink() or (p.exists() and redirected(p)) for p in (analysis, directory, destination)):
-        raise ValueError("Terrain stage must be local and unaliased")
+        raise ValueError("Stage must be local and unaliased")
     directory.mkdir(exist_ok=True)
     if destination.exists():
         for name, data in bundle.items():
             if walk_file(destination, name).read_bytes() != data:
-                raise ValueError(f"Existing terrain stage differs from regeneration: {name}")
+                raise ValueError(f"Existing stage differs from regeneration: {name}")
     else:
         temporary = Path(mkdtemp(prefix=".stage-", dir=directory))
         for name, data in bundle.items():
