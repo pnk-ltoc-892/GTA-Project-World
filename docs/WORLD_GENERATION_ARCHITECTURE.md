@@ -1,5 +1,9 @@
 # World reconstruction architecture
 
+## Phase 9B integration
+
+World Inspector's `world-generate` command accepts an approved plan, immutable road publication and independently fingerprinted regional surveys. The dependency graph orders road surfaces before dependent grading and places buildings only after their terrain and frontages qualify. The checkpoint database stores plan revisions, per-job evidence hashes and persistent model reservations. Export validates the combined geometry and writes a content-addressed overlay with dependency hashes, registrations and a baseline backup. Plans, evidence, state and stages stay local under `analysis/`. [Inputs and commands](WORLD_BUILD.md)
+
 Use the Inspector as the front end and its SQLite index as the observation layer. Keep the new modules in the existing Python tool family. The following interfaces are proposed in-process functions. A component denotes an independently testable responsibility and can share a module with its caller.
 
 ```mermaid
@@ -16,7 +20,7 @@ flowchart LR
   Preview --> Studio
   Preview --> Validate[Validation report]
   Validate --> Stage[Staged package]
-  Stage --> Trial[Approved working-copy trial]
+  Stage --> Trial[Verify parent and install cumulative batch on disposable copy]
   Trial --> Review[Runtime evidence and rollback check]
   Review --> Overlay
 ```
@@ -74,7 +78,7 @@ flowchart TD
 4. Build terrain and roads against the same frozen profile. Integration may shape only the agreed envelope. If infeasible, report the conflicting constraints and request a new upstream revision. Downstream generators never silently move anchors. Place buildings and decorations before computing final clear navigation.
 5. Compare dependency digests and regenerate only affected owners. A shared seam change invalidates both consumers. Publish their coordinated revisions together or retain the old seam. Carry manually approved overrides by stable key and flag conflicts. A failed or concurrent run leaves the accepted revision active.
 6. Show observed, intended and proposed layers, seam residuals, conflicting locks, costs and package diff in the Inspector. Validate required relationships and budgets for the selected feature set. A road-only trial can omit city/population generation if its scope and baseline dependencies are recorded.
-7. Stage only qualified formats. On explicit plan and patch approval apply to an isolated working copy, run recorded tests, then verify restoration by hash. Store the report and decision. Original game files stay immutable.
+7. Stage qualified formats and verify the package digest, installed parent and resolved disposable target. Under the owner's standing authorization, apply the reversible batch, run the recorded tests and verify restoration by hash in the rollback rehearsal. Store the decision and receipts, then advance the next ready job. [Permanent modification rules](../AGENTS.MD#modification-rules)
 
 ## Phase 6 implementation evidence
 

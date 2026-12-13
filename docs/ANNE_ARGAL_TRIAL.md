@@ -82,7 +82,9 @@ The project owner approved installing manifest `b6ec7882e88c783ad132ea346f351637
 
 Launch `gta_sa.exe` from the disposable copy with that directory as its working directory. Use the map to reach the west approach and follow the same stretch through the east seam. Drive both ways, walk both shoulders at the middle and around the lamp, then stream away and return and reload the test save. Record the test time and location of any bumps, fall-through, missing materials or crashes. [Locator map](../analysis/Anne-Argal-South-map.png)
 
-The combined package has its own activation journal. The stand-alone Phase 7 and 8 packages require the restored Phase 6 baseline. Use `integrated-patch dry-run` to verify the current installed state. An approved `integrated-patch rollback` restores the tested Phase 6 scene registration and removes the five combined-trial resources. Scratch rollback was verified. Actual rollback and in-game results for the combined package are pending.
+The owner confirmed the combined site worked in game on 2026-12-02. The loader recorded the new deck, both shoulders and both collision members. The result applies to the installed combination. Separate streaming, save/reload, and runtime headroom measurements remain open. [Gameplay evidence](../TEST_RESULTS.md#phase-79-gameplay-confirmation--2026-12-02) · [Gameplay map](../analysis/Anne-Argal-Phase7-8-Gameplay-Test-Map.png)
+
+The combined package has its own activation journal. The stand-alone Phase 7 and 8 packages require the restored Phase 6 baseline. Use `integrated-patch dry-run` to verify the current installed state. Roll back the CM03 package first if it is active because it changes the combined registration. An approved `integrated-patch rollback` restores the tested Phase 6 scene registration and removes the five combined-trial resources. Scratch rollback was verified. Rollback on the installed copy remains open.
 
 ```powershell
 $python = 'C:\msys64\ucrt64\bin\python.exe'

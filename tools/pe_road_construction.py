@@ -1,5 +1,6 @@
 """Station-based road geometry, rigid asset placement and infrastructure checks."""
 from bisect import bisect_left
+from collections import Counter
 from dataclasses import dataclass
 from math import atan2, cos, degrees, dist, hypot, isfinite, pi, sin
 
@@ -21,6 +22,55 @@ class RoadMesh:
 
 def finite(points):
     return all(len(p)==3 and all(map(isfinite,p)) for p in points)
+
+
+def pavement_edge(faces, anchor, direction, *, half_width, search_depth=2, vertical_band=.5):
+    """Find one continuous, transverse exterior mesh edge chain at a road endpoint."""
+    span = hypot(*direction)
+    if span<=0 or half_width<=0 or search_depth<=0 or vertical_band<=0:
+        raise ValueError("Invalid pavement socket search")
+    dx,dy = (v/span for v in direction)
+    edges = Counter()
+    for face in faces:
+        pts = [tuple(p) for p in face]
+        edges.update(tuple(sorted((a,b))) for a,b in zip(pts,(*pts[1:],pts[0])))
+    selected = []
+    def lateral(p):
+        return -(p[0]-anchor[0])*dy+(p[1]-anchor[1])*dx
+    for (a,b),count in edges.items():
+        if count!=1 or any(abs((p[0]-anchor[0])*dx+(p[1]-anchor[1])*dy)>search_depth or
+                           abs(lateral(p))>half_width or abs(p[2]-anchor[2])>vertical_band for p in (a,b)):
+            continue
+        if abs(lateral(a)-lateral(b))>=.90*dist(a[:2],b[:2]) and a[:2]!=b[:2]:
+            selected.append(tuple(sorted((a,b),key=lateral)))
+    selected.sort(key=lambda edge:lateral(edge[0]))
+    if not selected or any(a[1]!=b[0] for a,b in zip(selected,selected[1:])):
+        raise ValueError("Pavement socket lacks a single continuous transverse boundary")
+    rail = [selected[0][0],*(e[1] for e in selected)]
+    if not lateral(rail[0])<0<lateral(rail[-1]):
+        raise ValueError("Pavement boundary does not span the target alignment")
+    return rail
+
+
+def fit_road_rails(rows, start, end, blend):
+    """Blend the two measured end sections into the interior road stations."""
+    if (len(rows)<2 or any(len(row)!=len(rows[0]) for row in (*rows,start,end)) or
+            not finite(start) or not finite(end) or not isfinite(blend) or blend<=0):
+        raise ValueError("Road attachments must match the lane topology and blend length")
+    mid = len(start)//2
+    chain = [0.]
+    for a,b in zip(rows,rows[1:]):
+        chain.append(chain[-1]+dist(a[mid][:2],b[mid][:2]))
+    if chain[-1]<2*blend:
+        raise ValueError("Road attachment transition bands overlap")
+    result = []
+    for s,row in zip(chain,rows):
+        near = 1-smooth(min(1,s/blend))
+        far = 1-smooth(min(1,(chain[-1]-s)/blend))
+        result.append(tuple(tuple(v+near*(a-u)+far*(b-w) for v,a,u,b,w in
+                            zip(p,start[i],rows[0][i],end[i],rows[-1][i])) for i,p in enumerate(row)))
+    result[0],result[-1] = tuple(map(tuple,start)),tuple(map(tuple,end))
+    return result
 
 
 def angular(a,b):

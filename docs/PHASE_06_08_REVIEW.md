@@ -2,6 +2,8 @@
 
 The review covers release commits `e81629a`, `ceeb9e5` and `ce33f41`, and the shared implementations at `d441977`. It uses the original phase briefs, the specifications in Git, architecture decisions D09–D12, actual staged bytes, the working-copy journal and loader logs. The review made no changes to either game installation. [Phase 6 plan](../plans/PHASE_06.md) · [Phase 7 plan](../plans/PHASE_07.md) · [Phase 8 plan](../plans/PHASE_08.md) · [Decisions](DECISIONS.md)
 
+**Follow-up · 2026-12-02.** After this review, the owner confirmed gameplay at the installed combined Anne–Argal South site. The loader recorded the Phase 7 shoulders, Phase 8 deck and both streamed collision members. Detailed streaming, reload, runtime headroom and installed-package rollback remain open. [Gameplay evidence](../TEST_RESULTS.md#phase-79-gameplay-confirmation--2026-12-02)
+
 | Phase | Decision | Evidence boundary |
 | --- | --- | --- |
 | 6 · Integrated prototype | **APPROVED WITH MINOR ISSUES** for the completed Anne–Argal South trial | The exact streamed-collision package reached gameplay, the user confirmed the added stretch, and the runtime receipt records rollback and reapply. The existing shutdown failure, broad streaming, save/reload and performance remain open. The shared installer finding below applies to future transactions. |

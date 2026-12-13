@@ -371,3 +371,25 @@ def fla4(data, tile):
             edges.append((ident, to_tile*65536+to_node))
     return nodes, edges
 
+
+def fla4_node_heights(data, tile, changes):
+    """Edit paired compact/extended Z fields only, preserving original tile addresses."""
+    nodes,edges = fla4(data,tile)
+    out = bytearray(data)
+    for slot,(old,new) in changes.items():
+        if (type(slot) is not int or not 0<=slot<len(nodes) or type(new) is not int
+            or type(old) is not int or not -(1<<31)<=new<(1<<31)):
+            raise FormatError("Invalid FLA4 height edit")
+        pos = 28+44*slot
+        compact = struct.unpack_from("<3H",data,pos+8)
+        xyz = struct.unpack_from("<3i",data,pos+28)
+        if xyz[2]!=old or compact!=tuple(v&65535 for v in xyz):
+            raise FormatError("Original FLA4 position differs from expected paired fields")
+        struct.pack_into("<H",out,pos+12,new&65535)
+        struct.pack_into("<i",out,pos+36,new)
+    decoded,after_edges = fla4(out,tile)
+    if after_edges!=edges or any(result!=(*node[:6],changes.get(node[2],(0,node[6]*8))[1]/8,node[7])
+                                 for node,result in zip(nodes,decoded)):
+        raise FormatError("FLA4 height edit changed unrelated node fields or links")
+    return bytes(out)
+

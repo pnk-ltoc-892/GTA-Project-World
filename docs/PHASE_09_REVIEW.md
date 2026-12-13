@@ -4,6 +4,8 @@
 
 Reviewed implementation commit `66e00f7` against the Phase 9 brief, the pre-implementation plan at `ce33f41`, the plan introduced by `66e00f7`, architecture decision D13 and the canonical world model. D13 supports using the calibration for development. The original and updated plans both require a reviewed real district for promotion. [Phase specification](../plans/PHASE_09.md) · [Canonical model](WORLD_DATA_SCHEMA.md) · [Decisions](DECISIONS.md)
 
+**Follow-up · 2026-12-02.** After this review, the owner confirmed gameplay at the approved one-building CM03 site. The loader recorded stock model 111261. This supplies initial engine evidence for the stock placement. Detailed runtime checks, installed-package rollback and real multi-block promotion remain open. [Gameplay evidence](../TEST_RESULTS.md#phase-79-gameplay-confirmation--2026-12-02)
+
 ## Independently verified
 
 - Reran all 47 tests and the Tk city-generation smoke test. Independently rebuilt the default calibration twice in 1.386 and 1.226 seconds. All five manifest-listed files and the manifest itself matched the staged bytes. Manifest SHA-256 is `71d314b03e781846e9cefc6672f96cf8e7889102874ed68929745faad3473ae4`.

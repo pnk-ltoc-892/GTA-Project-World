@@ -46,7 +46,7 @@ def local_placements(db,halo):
         AND p.interior=0 AND p.is_lod=0 ORDER BY p.id""",(x,u,y,v))]
 
 
-def survey_faces(stock,row):
+def survey_faces(stock,row,*,include_undersides=False):
     if row["issues"] or row["embedded"] or row["dff_id"] is None or row["col_asset"] is None:
         raise ValueError(f"Unresolved survey geometry for {row['label']}")
     def load(ident):
@@ -58,7 +58,8 @@ def survey_faces(stock,row):
     origin = tuple(row[k] for k in "xyz")
     rotation = fmt.instance_rotation(tuple(row[k] for k in ("qx","qy","qz","qw")),row["flags"])
     pair = []
-    for layer in (render_triangles(model),col_triangles(collision,row["record_offset"],row["col_name"])):
+    for layer in (render_triangles(model,upward_only=not include_undersides),
+                  col_triangles(collision,row["record_offset"],row["col_name"])):
         faces = [tuple(fmt.transform(v,origin,rotation) for v in f) for f in layer]
         pair.append([face for face in faces if abs(cross(*face))>1e-8])
     if not all(pair):

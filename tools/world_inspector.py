@@ -75,7 +75,14 @@ def verify(db):
 
 
 def main(argv=None):
+    import sys
     import pe_road_cli
+
+    if argv is None:
+        argv = sys.argv[1:]
+    if argv[:1] == ["world-generate"]:
+        from pe_world_build import main as world_build
+        return world_build(argv[1:])
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workspace",type=Path,default=Path(__file__).resolve().parent.parent)

@@ -32,7 +32,7 @@ def col_triangles(payload, offset, expected):
     return [tuple(vertices[i] for i in row[:3]) for row in indices]
 
 
-def render_triangles(payload):
+def render_triangles(payload, *, upward_only=True):
     output = []
     for frames, geos, atomics, _ in fmt.dff_clumps(payload):
         if geos and not atomics:
@@ -50,7 +50,7 @@ def render_triangles(payload):
                 if max(a,b,c)>=len(vertices):
                     raise fmt.FormatError("render triangle index exceeds vertex count")
                 p,q,r = (vertices[i] for i in (a,b,c))
-                if (q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]) > 1e-9:
+                if not upward_only or (q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]) > 1e-9:
                     output.append((p,q,r))
     return output
 

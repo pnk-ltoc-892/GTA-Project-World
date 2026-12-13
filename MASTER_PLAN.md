@@ -1,6 +1,24 @@
 # Project Eagle reconstruction master plan
 
-Phase 3 established the reconstruction architecture. Phase 4 adds searchable asset intelligence. Widen the scope to a single physical repair in a disposable working copy only after its supporting surfaces, asset bindings and packaging path have been demonstrated. Expand coverage region by region after that trial.
+## Full-world delivery goal
+
+The existing hypothetical world map is the geographical and visual blueprint for construction. Review installed and new terrain, roads, bridges, rail and cities against its intended landforms and the materials, elevations and construction patterns of neighboring developed areas. Regional visual consistency and in-game transitions are part of release acceptance. [Construction policy](docs/PROCEDURAL_CONSTRUCTION_POLICY.md)
+
+Deliver the complete intended map as one cumulative playable build on the designated disposable game. Keep all required terrain, roads and world logic in scope, including vehicle routing, pedestrian access, traffic, population and streaming across regional boundaries. Resume the production queue under the owner's standing authorization. Preserve developed cities and Bullworth's intentional isolation. [Permanent instructions](AGENTS.MD) · [Construction sequence](plans/FULL_WORLD_CONSTRUCTION_EXECUTION.md)
+
+## Phase 9C · Cumulative construction in progress
+
+RDREG03 has an installed eastern stock connection, western approach segment and four-arm junction. The dry-interior terrain export also covers qualified cells in other regions. Follow the active installation receipt and progress log to distinguish installed construction, staged batches and outstanding world-logic checks. [Full-world sequence](plans/FULL_WORLD_CONSTRUCTION_EXECUTION.md) · [Current checkpoint](PROGRESS.md)
+
+## Phase 9B · Regional generation and batch staging partially complete
+
+The regional engine now accepts reviewed terrain, road and district inputs through a checkpointed World Inspector command. It can compile the published graph, generate several regions in one run and stage a checksummed static overlay. Full-scope execution depends on an approved coverage ledger, release validation against that scope and measured runtime limits. Integrated gameplay and rollback remain pending. [World build workflow](docs/WORLD_BUILD.md) · [Completion review and remediation](docs/PHASE_09A_09B_COMPLETION_REVIEW.md)
+
+## Phase 9A · Full-world construction status
+
+The world inventory and logical graph span the map. Terrain, road and urban generation have reusable algorithms and site-specific production entry points. Prototype delivery includes one integrated 80.71-unit corridor at Anne–Argal South and one stock building at CM03. The owner confirmed gameplay at both locations. Full-world construction, deployment and gameplay validation remain outstanding. The next objective is a complete world inventory and deficit ledger, followed by regional generation contracts and an integrated bulk build. [Readiness audit](docs/FULL_WORLD_READINESS_AUDIT.md) · [Coverage baseline](docs/WORLD_COVERAGE_BASELINE.md) · [Full-map execution specification](plans/FULL_MAP_EXECUTION_SPECIFICATION.md)
+
+Phase 3 established the reconstruction architecture. Phase 4 added searchable asset intelligence. Phases 6–9 qualified the initial physical repairs. Use those sites as regression controls and advance cumulative construction across the full world.
 
 ## What the baseline can answer
 
@@ -20,7 +38,7 @@ Direct queries on the baseline found 4,761 placements flagged for ambiguous bind
 1. **Phases 4–5** build the asset catalogue and the logical road overlay, compare candidate routes with sampled surfaces, and review a target revision.
 2. **Phases 6–8** prove a small integrated road, terrain and placement patch on a working copy, then harden chunk seams and runtime qualification.
 3. **Phases 9–12** add district, parcel, building, environment, navigation and population planning with separate evidence and runtime gates.
-4. **Phases 13–14** validate a connected region and exercise the same pipeline with georeferenced inputs. Region approval requires evidence from the actual route, including streaming transitions.
+4. **Phase 13** repeats regional acceptance across the entire intended map. Test cross-region connections with adjacent regions active, and reconcile every outstanding terrain, road and world-logic job against the installed build. **Phase 14** exercises the reusable engine with georeferenced inputs as a separate objective.
 
 Use the [phase backlog](plans/IMPLEMENTATION_BACKLOG.md) for dependencies, [architecture](docs/WORLD_GENERATION_ARCHITECTURE.md) for interfaces, [schema](docs/WORLD_DATA_SCHEMA.md) for ownership and [decisions](docs/DECISIONS.md) for deferred choices.
 
@@ -32,8 +50,8 @@ The smallest end-to-end **analysis** prototype follows the Liberty City bridge f
 
 Phase 4 delivers the [asset library](docs/ASSET_LIBRARY.md). Phase 5 delivers the [published logical road target and editor](docs/LOGICAL_ROAD_NETWORK.md), including Bullworth's intentional isolation. Phase 6 validated the reversible Anne–Argal South prototype in gameplay on the approved disposable copy. Broader route, save/reload and performance checks remain part of later validation. [Working-copy trial](docs/ANNE_ARGAL_TRIAL.md)
 
-Phase 7 has a staged two-chunk terrain pilot at Anne–Argal South. A separate working-copy trial covers the new terrain package. [Terrain specification](plans/PHASE_07.md)
+Phase 7 has a two-chunk terrain pilot at Anne–Argal South. The owner confirmed the site worked in game with the Phase 8 deck installed. Broader shoreline validation remains open. [Terrain specification](plans/PHASE_07.md) · [Gameplay evidence](TEST_RESULTS.md#phase-79-gameplay-confirmation--2026-12-02)
 
-Phase 8 has a staged physical deck at Anne–Argal South and preview fixtures for other road infrastructure. Working-copy validation covers the regenerated road and its interfaces. [Road construction specification](plans/PHASE_08.md)
+Phase 8 has a physical deck at Anne–Argal South and preview fixtures for other road infrastructure. The owner confirmed the combined road and terrain site worked in game. Detailed runtime checks and installed-package rollback remain open. [Road construction specification](plans/PHASE_08.md)
 
-Phase 9 has an offline urban calibration block with accessible parcels, stock building placement and a read-only Cottonmouth survey. Select and approve an in-world frontage before staging game registration. [City generation specification](plans/PHASE_09.md)
+Phase 9 has an offline urban calibration block and a one-building field trial in Cottonmouth CM03 with a positive gameplay report. Multi-block generation and district-wide acceptance remain open. [City generation specification](plans/PHASE_09.md) · [CM03 field trial](docs/URBAN_GENERATION.md#cm03-field-trial)

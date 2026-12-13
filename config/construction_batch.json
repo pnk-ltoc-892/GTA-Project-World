@@ -1,0 +1,27 @@
+{
+  "design": {
+    "width": 10,
+    "lanes": 2,
+    "max_grade": 0.06,
+    "seed": 903,
+    "spacing": 15.625,
+    "stock_dictionary": "argalcode",
+    "road_texture": "mountainsfs_dt_road",
+    "terrain_texture": "grasslong256",
+    "surface": 0,
+    "draw_distance": 150
+  },
+  "budget": {
+    "tile": 64,
+    "faces_per_model": 650,
+    "models_per_archive": 32,
+    "archive_bytes": 1048576,
+    "img_slots": 2,
+    "ipl_slots": 1,
+    "instances_per_ipl": 64,
+    "generated_models": 64,
+    "generated_instances": 64,
+    "model_id_range": [55000, 55999],
+    "evidence": "Offline batch ceilings. The 650-face target is within the 660-face streamed pilot model. Live simultaneous residency requires a measured trial."
+  }
+}

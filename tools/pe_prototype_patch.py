@@ -7,6 +7,7 @@ from tempfile import NamedTemporaryFile
 from types import MappingProxyType
 import json
 import os
+import re
 
 from pe_world_formats import img_directory
 from pe_world_index import redirected
@@ -63,6 +64,21 @@ class VerifiedPackage:
     baseline: bytes
 
 
+def package_layout(manifest):
+    if manifest["schema"]!=8:
+        return SCHEMAS.get(manifest["schema"])
+    revision = manifest.get("world_revision","")
+    if not re.fullmatch("[0-9a-f]{64}",revision):
+        raise ValueError("Invalid construction revision")
+    directory = "data/pew_"+revision[:12]
+    paths = {r["path"] for r in manifest["files"]}
+    added = paths-{"data/gta.dat"}
+    if ("data/gta.dat" not in paths or not added or any(not re.fullmatch(
+            directory+r"/(?:batch[0-9]{5}\.(?:img|ide)|place[0-9]{5}\.ipl)",p) for p in added)):
+        raise ValueError("Construction patch has unexpected resource paths")
+    return paths,directory,".pe_world_"+revision[:12]+"_journal.json"
+
+
 def verified_package(path):
     directory = Path(path).absolute()
     if not directory.is_dir() or redirected(directory):
@@ -71,7 +87,7 @@ def verified_package(path):
     raw = walk_file(path,"manifest.json").read_bytes()
     result = json.loads(raw)
     files = result["files"]
-    schema = SCHEMAS.get(result["schema"])
+    schema = package_layout(result)
     if schema is None or {r["path"] for r in files}!=schema[0] or len(files)!=len(schema[0]):
         raise ValueError("unexpected prototype manifest files or schema")
     payloads = {}
@@ -136,8 +152,24 @@ def state(root,files):
     return current
 
 
+def check_parent_resources(root,baseline):
+    parent = baseline.get("parent_release")
+    if not parent:
+        return
+    revision = parent["revision"]
+    if not re.fullmatch("[0-9a-f]{64}",revision) or not parent["resources"]:
+        raise ValueError("Invalid cumulative parent release")
+    for name,expected in parent["resources"].items():
+        if not re.fullmatch("data/pew_"+revision[:12]+r"/(?:batch[0-9]{5}\.(?:img|ide)|place[0-9]{5}\.ipl)",name):
+            raise ValueError("Invalid cumulative parent resource")
+        with walk_file(root,name).open("rb") as f:
+            if file_digest(f,"sha256").hexdigest()!=expected:
+                raise ValueError(f"Cumulative parent resource changed: {name}")
+
+
 def check_dependencies(root,baseline,schema=2):
     baseline = json.loads(baseline)
+    check_parent_resources(root,baseline)
     for item in baseline["dependencies"]:
         relative = item["path"]
         if not relative.lower().startswith("game/"):
@@ -162,10 +194,12 @@ def check_dependencies(root,baseline,schema=2):
         with walk_file(root,relative).open("rb") as f:
             if file_digest(f,"sha256").hexdigest()!=expected:
                 raise ValueError(f"working copy engine input differs: {relative}")
-    if schema in (3, 4, 5, 6, 7):
+    if schema in (3, 4, 5, 6, 7, 8):
         expected = {p for p in FILES if p!="data/gta.dat"}
-        if schema==7:
+        if schema in (7,8):
             expected |= INTEGRATED_FILES-{"data/gta.dat"}
+        if schema==8:
+            expected |= URBAN_FILES-{"data/gta.dat"}
         if set(baseline.get("checksums",{}))!=expected:
             raise ValueError("package lacks exact prerequisite resource dependencies")
         for relative,checksum in baseline["checksums"].items():
@@ -217,13 +251,13 @@ def atomic_write(path,data,new=False):
 
 
 def execute(stage_path,target,original,action="dry-run",approval=None,*,terrain=False,road=False,
-            integrated=False,urban=False,approved_target=None):
+            integrated=False,urban=False,construction=False,approved_target=None):
     checked = verified_package(stage_path)
     stage,manifest,checksum = checked.path,checked.manifest,checked.checksum
     schema = manifest["schema"]
-    if (terrain,road,integrated,urban)!=(schema==3,schema in (4,5),schema==6,schema==7):
+    if (terrain,road,integrated,urban,construction)!=(schema==3,schema in (4,5),schema==6,schema==7,schema==8):
         raise ValueError("Patch command and package phase do not match")
-    _,directory_name,journal_name = SCHEMAS[schema]
+    _,directory_name,journal_name = package_layout(manifest)
     root = target_root(target,original)
     if stage.is_relative_to(root) or root.is_relative_to(stage):
         raise ValueError("stage and working copy must be separate directories")
@@ -271,6 +305,7 @@ def execute(stage_path,target,original,action="dry-run",approval=None,*,terrain=
                 raise ValueError("prototype apply verification did not match staged hashes")
         else:
             if journal:
+                check_parent_resources(root,json.loads(checked.baseline))
                 # Deactivate registration before removing package-created assets.
                 for item in sorted(files,key=lambda f:f["path"]!="data/gta.dat"):
                     relative = item["path"]

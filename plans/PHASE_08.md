@@ -19,7 +19,7 @@ Expand runtime acceptance and recovery coverage after the [Phase 6 Anne–Argal 
 
 1. Verify one registration path on a disposable copy and survey live baseline. Define target copy identity, allowlisted relative paths, dependency graph and expected hashes. Resolve or block uncertain load order.
 2. Emit minimal placement records in stable slot order and a diff. Reparse transforms, LOD and registration. Verify each package hash, lock and root. Dry-run the full transaction and recovery sequence.
-3. On approval, journal each working-copy change. Traverse both seams in both directions, stream away and return, save/reload and inspect LOD/collision. Restore and repeat the baseline route.
+3. After the verified dry-run, journal each change to the designated working copy. Traverse both seams in both directions, stream away and return, save/reload and inspect LOD/collision. Restore and repeat the baseline route.
 
 ## Corridor order and pilot
 

@@ -97,6 +97,14 @@ class CodecTests(unittest.TestCase):
         self.assertEqual(nodes[0][4],11249.875)
         self.assertEqual(edges,[(tile*65536,2926*65536+32)])
         with self.assertRaises(formats.FormatError):
+            formats.fla4_node_heights(raw,tile,{0:(0,130)})
+        struct.pack_into("<3H",raw,28+8,89999&65535,82342&65535,0)
+        raised = formats.fla4_node_heights(raw,tile,{0:(0,130)})
+        self.assertEqual(formats.fla4(raised,tile)[0][0][6],16.25)
+        self.assertEqual(formats.fla4_node_heights(raised,tile,{0:(130,0)}),raw)
+        with self.assertRaises(formats.FormatError):
+            formats.fla4_node_heights(raised,tile,{0:(0,130)})
+        with self.assertRaises(formats.FormatError):
             formats.fla4(raw[:-1],tile)
 
     def test_radar_grid_and_dxt1(self):

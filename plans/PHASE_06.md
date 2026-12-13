@@ -13,7 +13,7 @@ Build and test one small integrated road, terrain and placement patch on a dispo
 3. Preview before and after in World Inspector. Reparse the VER2 IMG and generated DFF/COL3, IDE and IPL outputs. Stage additive registration and bind approval to the exact manifest hash.
 4. Verify dry-run, apply to the approved disposable copy, restore by hash, regenerate and compare. Launch and record the live itinerary on the copy.
 
-**Hard constraints.** Keep original geometry and placement files immutable. Freeze the site and manifest approvals before mutation. Keep navigation unchanged during the manual driving trial. Scope the new writers to the static subset and treat active loader behavior as a runtime gate.
+**Hard constraints.** Keep original geometry and placement files immutable. Record the site and verify the frozen manifest and target before applying. Keep navigation unchanged during the manual driving trial. Scope the new writers to the static subset and treat active loader behavior as a runtime gate.
 
 **Validation status.** The user confirmed the stretch worked in-game with the revised package. Runtime logs show the streamed collision and both prototype models loading alongside the retained approach assets. Static geometry checks, deterministic regeneration, and rollback and reapply of the approved manifest passed. [Test results](../TEST_RESULTS.md)
 

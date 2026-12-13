@@ -182,12 +182,12 @@ def validate_buffers(archive, models, col_member=COL_MEMBER):
         if unpack_from("<H",collision,offset+30)[0] != model["id"]&0xffff:
             raise ValueError("COL model hint does not match IDE")
         parsed = col_triangles(collision,offset,model["name"])
-        if len(parsed)!=model["faces"]:
+        if len(parsed)!=model.get("collision_faces",model["faces"]):
             raise ValueError("COL round-trip changed face count")
         check_area(parsed,model["name"]+" decoded COL")
         if set(col_materials(collision,offset))!={model["surface"]}:
             raise ValueError("COL round-trip changed surface material")
-        if max(abs(a-b) for a,b in zip(bounds([p for t in parsed for p in t]),model["bounds"]))>.004:
+        if max(abs(a-b) for a,b in zip(bounds([p for t in parsed for p in t]),model.get("collision_bounds",model["bounds"])))>.004:
             raise ValueError("COL compression exceeded half a quantization unit")
         residual = 0.
         if paired:

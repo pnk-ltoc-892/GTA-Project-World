@@ -1,6 +1,6 @@
 # Phase 13 — Connected region validation and budget calibration
 
-Promote a bounded, continuously traversable region after validating cumulative dependencies, runtime cost and rollback.
+Apply the following procedure to each region on the cumulative disposable build. A passing itinerary supplies acceptance evidence for its tested extent. Keep the world release open until every required region and cross-region route has been reconciled against the installed revision. [World release criteria](FULL_WORLD_CONSTRUCTION_EXECUTION.md)
 
 **Dependencies and reuse.** Phases 8–12, recorded base timings and an approved route. Reuse all component reports and the existing landmark checks.
 

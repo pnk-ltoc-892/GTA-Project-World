@@ -21,7 +21,7 @@ Subdivide one reviewed undeveloped district into buildable polygons with street 
 2. Walk ordered street half-edges to extract closed faces; flag open or non-planar rings. Subtract rights-of-way and setbacks.
 3. Split buildable faces along frontage-oriented cuts. Check area, street access and union coverage, and show residuals and rejection reasons in the Inspector.
 4. Qualify existing stock dependencies and foundations. Check the entire footprint against render and collision coverage, sample relief and rank the remaining assets with configured weights.
-5. Exercise the plan on one calibration block. Survey a real candidate, approve its boundary and access separately, then repeat site and game validation before expanding.
+5. Use the calibration block for regression. Survey each production candidate, record its qualified boundary and access, then validate the installed result and continue the district queue.
 
 **Hard constraints.** Keep overpasses grade-separated and honor intentional empty areas. An enclosed face requires compatible street levels. No spreading into unsurveyed neighboring districts.
 
