@@ -1,0 +1,99 @@
+# Project context
+
+State of the world map on 2026-12-25, checked against the installed files and databases. What happens next is in the [roadmap](roadmap.md).
+
+Lengths are in game units, and 1 km is 1,000 units. Areas are in millions of square units (M). Paths under `analysis/` and `game/` exist only on the owner's machine and are not in Git.
+
+## Goal
+
+The pause-menu map shows a complete world, but much of it was never built in the playable game. The goal is to build the world to match that map and connect it end to end.
+
+## Engine and data
+
+| Part | Where |
+|---|---|
+| Engine | GTA San Andreas 1.0 with PECore, fastman92 limit adjuster, Mod Loader and CLEO |
+| World frame | 48,000 x 48,000 units, centred on 0, 0 |
+| Load list | `data/gta.dat` names the model archives (IMG), object definitions (IDE) and placements (IPL) |
+| Zones | `S&S/ZON/*.zon` |
+| Water | `data/water.dat` |
+| AI navigation | `S&S/Cdimages/default/paths.img` |
+| GPS | `data/pecore_gps_graph.pegg` |
+| Trains | `data/Paths/tracks*.dat` |
+| Reference map | `S&S/Cdimages/default/radar.img`, 9,216 tiles of 500 x 500 units, read by `tools/pe_world_radar.py` |
+
+`game/` is the untouched original. All construction goes into the working copy, `analysis/phase6_working_game`. `analysis/project_eagle_world.sqlite` indexes only the original game, so it does not contain anything built since.
+
+## Status by phase
+
+| Phase | Done | Partial or missing |
+|---|---|---|
+| Terrain and water | 72.8M of ground installed | 4.2M of screened gaps, 1.7M of road corridor, 103.4M unresolved. No water work. The new ground is nearly flat. |
+| World objects | 1 building and 1 streetlamp | No original-game objects stand on the new terrain |
+| Roads and rails | About 3.0 km of road and 11 junction repairs | No rails, no finished water crossing, no navigation changes installed |
+| Full review | Ground contact checked in game at sampled spots | No full drives, streaming, frame rate or save/reload review |
+
+## Status by region
+
+"Unresolved" is land where the map, water data and existing objects disagree. The last column counts 62.5 x 62.5 cells that look like road on the pause map but have no navigation route nearby. It is an estimate from map colours.
+
+| Region | New terrain | Known gaps | Unresolved | Mapped road without navigation |
+|---|---:|---:|---:|---:|
+| 0 Unzoned land | 5.02M | 0.39M | 12.86M | 787 |
+| 1 Los Santos | 0 | 0 | 0.91M | 0 |
+| 2 San Fierro | 0 | 0 | 1.38M | 0 |
+| 3 Las Venturas | 0 | 0 | 0.57M | 18 |
+| 4 Desert | 0 | 0 | 0.51M | 0 |
+| 5 Liberty City | under 0.01M | under 0.01M | 4.85M | 79 |
+| 6 Vice City | small fills | 0 | 14.77M | 236 |
+| 7 Rose City | 0.01M | 0 | 0.73M | 0 |
+| 8 Carcer City | 2.06M | 0.18M | 4.86M | 411 |
+| 9 Cheyenne / Frostwater | 2.35M | 0.08M | 5.22M | 376 |
+| 10 Independence | 0.01M | under 0.01M | 2.21M | 6 |
+| 11 Jackalope | 0.16M | 0.05M | 3.92M | 106 |
+| 12 Cottonmouth | 1.22M | 0.07M | 4.63M | 190 |
+| 13 Upstate Liberty | 2.19M | 0.09M | 6.30M | 473 |
+| 15 Rose City countryside | 0.07M | 0.01M | 2.42M | 39 |
+| 22 Redland 02 | 18.75M | 0.46M | 8.47M | 2,034 |
+| 23 Redland 03 | 24.57M | 3.66M | 7.88M | 2,930 |
+| 24 Redland 04 | 0.02M | under 0.01M | 3.77M | 33 |
+| 25 Redland 05 | 12.47M | 0.44M | 8.13M | 2,070 |
+| 26 Redland 06 | 0.41M | 0.03M | 3.80M | 40 |
+| 27 Redland 07 | 2.62M | 0.38M | 4.30M | 359 |
+| 28 Redland 08 | 0.94M | 0.04M | 0.95M | 133 |
+
+Region 14 is Bullworth, covered below. Region 16 has the same bounds as region 4. "Known gaps" includes road corridors.
+
+## Known problems
+
+1. **Release packages are locked.** All 41 folders under the `trial_packages` directories deny access to the owner's account, including the active release. The installer reads the active package first, so the current build cannot be rolled back or extended.
+2. **The installer's baseline goes stale.** `tools/pe_prototype_patch.py` checks `analysis/working_copy_sha256_baseline.json` before an install, but nothing updates that file afterwards. A later install would be refused.
+3. **New terrain covers mapped roads.** 7,371 of 19,376 new terrain cells show road-coloured pixels on the pause map. Earlier work avoided only roads that have navigation data.
+4. **Navigation does not match the new road.** 174 of 178 sampled path nodes were more than 1 unit off the pavement height.
+5. **Bullworth's zone is misplaced.** Its 1,156 objects stand at X 13,347 to 14,173, Y 11,461 to 12,839. The `BLW01` zone box is about 5,000 units west, holds no objects, and was used for the earlier isolation check.
+6. **Two audit measures mislead.** The primary-pair counts in [WHOLE_WORLD_GAP_ASSESSMENT.md](WHOLE_WORLD_GAP_ASSESSMENT.md) are route lengths from Los Santos, not roads inside each region. The road-contact survey checked only models classed as roads, so it probably overstates missing pavement. It finds contact at both ends for only 4% of road length in the original Desert.
+
+## How sure we are
+
+**Verified on 2026-12-25**
+- All 730 tracked files in the working copy match the SHA-256 baseline.
+- 99 of 101 tests pass. The other 2 stop on a locked file.
+- Terrain areas, object counts, Bullworth's position and the locked packages.
+
+**From earlier project records**
+- The owner confirmed the Anne-Argal South road and the Cottonmouth building in game.
+- Ground contact and navigation measurements. See [TEST_RESULTS.md](../TEST_RESULTS.md).
+
+**Inferred**
+- Which map pixels are roads. The colour rule matched 63% of known road points, and other dark features can match too.
+- What the unresolved areas really are.
+- That `radar.img` matches what the pause menu draws. `ProperRadarSA` adds its own menu tiles.
+
+**Not checked, and how to check it**
+
+| Question | Check |
+|---|---|
+| Are there holes where new ground meets old? | Walk the edges of Redland 02, 03 and 05 |
+| Does the pause menu match `radar.img`? | Compare pause-map screenshots of three landmarks |
+| Do streaming, frame rate and save/reload hold up? | Drive the new road near (8795, -1855), then save and reload there |
+| Do the trains work? | Ride each line and note where it stops |

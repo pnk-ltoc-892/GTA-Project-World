@@ -1,5 +1,7 @@
 # Project Eagle — Permanent Engineering Instructions
 
+> **Current hold, 2026-12-25.** Each objective in [docs/roadmap.md](docs/roadmap.md) needs the owner's go-ahead before work starts. Until the owner lifts this hold, it overrides the standing authorization described below.
+
 ## Project objective
 
 Reconstruct the intended Project Eagle world using procedural generation, existing GTA San Andreas assets, and the geographical layout already available in the game. Preserve developed cities and valid infrastructure while completing missing terrain, roads, cities, environmental details, navigation, and population systems.

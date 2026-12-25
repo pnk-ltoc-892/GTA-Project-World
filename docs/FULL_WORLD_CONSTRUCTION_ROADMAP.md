@@ -1,5 +1,7 @@
 # Full-World Construction Roadmap (Revised Technical Review)
 
+> **Superseded on 2026-12-25 by [roadmap.md](roadmap.md).** Kept for its technical detail.
+
 **Prepared:** 2026-12-13  
 **Status:** Revised for Owner Review (No world construction or working-copy edits authorized yet)  
 **Definitive Objective:** Complete the entire Project Eagle world on `analysis/phase6_working_game/`, using the Hypothetical Map as the target reference and the actual installed game files as the source of existing geography and assets. Reuse existing buildings, terrain, roads, railway pieces, bridges, props, and other assets. Do not create new assets from scratch. Preserve already-developed cities, existing geography, and Bullworth's (`BLW01`, region 14) intentional isolation.
