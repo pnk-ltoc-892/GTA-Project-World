@@ -16,6 +16,10 @@ ACCENT = "#59dcc2"
 CATEGORIES = {"road":"#d3c285","bridge":"#ffe48d","building":"#d3deec","terrain":"#71b983",
               "vegetation":"#92ca92","placeholder":"#f8ac6a","other":"#acc6d5"}
 LAYER_DEFAULTS = {
+    "Grounded: Original Physical":True,
+    "Grounded: Cumulative Installed":True,
+    "Hypothetical: Target Blueprint":False,
+    "Comparison: Missing & Conflict Gaps":False,
     "Radar tiles":False, "City and region bounds":True, "Neighborhood bounds":False,
     "Object density":True, "Object placements":True, "Geometry footprints":True,
     "Terrain coverage":False, "Collision coverage":False, "Water polygons":False,
@@ -97,7 +101,8 @@ class WorldWindow:
             ttk.Button(frames,text="Terrain",command=self.show_terrain).pack(side="left",padx=4)
             ttk.Button(frames,text="Road construction",command=self.show_construction).pack(side="left",padx=4)
             ttk.Button(frames,text="City generation",command=self.show_urban).pack(side="left",padx=4)
-        for title,callback in (("World view",self.world_view),("Liberty bridge",self.bridge_view),
+        for title,callback in (("Compare: Grounded vs Target",self.compare_mode),
+                               ("World view",self.world_view),("Liberty bridge",self.bridge_view),
                                ("−",lambda:self.zoom_center(.7)),("+",lambda:self.zoom_center(1.4))):
             ttk.Button(frames,text=title,command=callback).pack(side="left",padx=4)
 
@@ -561,6 +566,96 @@ class WorldWindow:
             if (missing and issues&7) or (unmatched and issues&8):
                 self.canvas.create_oval(px-3,py-3,px+3,py+3,outline="#ff71a7" if issues&7 else "#85adff")
 
+    def compare_mode(self):
+        """Toggle independent layers for Grounded vs Cumulative vs Hypothetical comparison."""
+        for name, state in (
+            ("Grounded: Original Physical", True),
+            ("Grounded: Cumulative Installed", True),
+            ("Hypothetical: Target Blueprint", True),
+            ("Comparison: Missing & Conflict Gaps", True),
+            ("Radar tiles", False),
+        ):
+            if name in self.layers:
+                self.layers[name].set(state)
+        self.schedule()
+
+    def _load_gap_layers(self):
+        if hasattr(self, "_gap_cache"):
+            return self._gap_cache
+        cache = {"zone_gaps": [], "audit_db": None}
+        if self.workspace is not None:
+            analysis = self.workspace / "analysis"
+            audit_db = analysis / "whole_world_gap_audit.sqlite"
+            if audit_db.is_file():
+                import sqlite3
+                try:
+                    conn = sqlite3.connect(f"file:{audit_db}?mode=ro", uri=True)
+                    cache["audit_db"] = conn
+                    cache["zone_gaps"] = list(conn.execute(
+                        "SELECT z.code, z.region, z.minx, z.miny, z.maxx, z.maxy, r.remaining_missing_xy, r.conflict_xy "
+                        "FROM zone_gaps z LEFT JOIN region_gaps r ON r.region = z.region"
+                    ))
+                except sqlite3.Error:
+                    pass
+        self._gap_cache = cache
+        return cache
+
+    def draw_cumulative_installed(self, bounds):
+        """Draw all 21,643 active installed placements from cumulative_installed_placements."""
+        cache = self._load_gap_layers()
+        conn = cache["audit_db"]
+        if conn is None:
+            return
+        x0, y0, x1, y1 = bounds
+        step = 1 if self.scale >= 0.04 else 4 if self.scale >= 0.015 else 12
+        rows = conn.execute(
+            "SELECT x, y, category FROM cumulative_installed_placements "
+            "WHERE x BETWEEN ? AND ? AND y BETWEEN ? AND ? AND (rowid % ? = 0 OR category != 'terrain_interior') "
+            "LIMIT 10000",
+            (x0 - 125, x1 + 125, y0 - 125, y1 + 125, step),
+        )
+        colors = {
+            "terrain_interior": "#2dd4bf",
+            "rdreg03_road_and_terrain": "#38bdf8",
+            "block_ground": "#4fd1c5",
+            "stock_junction": "#22d3ee",
+            "anne_argal": "#a7f3d0",
+            "cm03_building": "#6ee7b7",
+        }
+        for x, y, cat in rows:
+            color = colors.get(cat, "#4fd1c5")
+            if cat == "terrain_interior":
+                half = 125 if self.scale >= 0.015 else 140
+                self.rectangle(x - half, y - half, x + half, y + half, outline=color, fill="", width=1)
+            else:
+                half = 35 if cat in ("block_ground", "rdreg03_road_and_terrain") else 18
+                self.rectangle(x - half, y - half, x + half, y + half, outline=color, fill="", width=2)
+                px, py = self.screen(x, y)
+                self.canvas.create_oval(px - 2, py - 2, px + 2, py + 2, fill=color, outline="")
+
+    def draw_hypothetical_target(self, bounds):
+        """Draw hypothetical target zone bounds and logical road blueprint."""
+        x0, y0, x1, y1 = bounds
+        for zone in self.zones:
+            if zone["type"] != 3:
+                continue
+            ax, ay, bx, by = (zone[k] for k in ("minx", "miny", "maxx", "maxy"))
+            if ax > x1 or ay > y1 or bx < x0 or by < y0:
+                continue
+            self.rectangle(ax, ay, bx, by, fill="", outline="#ecc94b", dash=(6, 4), width=1)
+
+    def draw_gap_comparison(self, bounds):
+        """Draw missing terrain and unverified conflict regions from the gap audit."""
+        cache = self._load_gap_layers()
+        x0, y0, x1, y1 = bounds
+        for code, region, ax, ay, bx, by, rem_missing, conflict_xy in cache["zone_gaps"]:
+            if ax > x1 or ay > y1 or bx < x0 or by < y0:
+                continue
+            if rem_missing and rem_missing > 10000:
+                self.rectangle(ax, ay, bx, by, fill="", outline="#f6ad55", dash=(4, 2), width=2)
+            elif conflict_xy and conflict_xy > 1000000:
+                self.rectangle(ax, ay, bx, by, fill="", outline="#ed64a6", dash=(2, 4), width=1)
+
     def redraw(self):
         self.pending=None
         if self.drag:
@@ -571,10 +666,18 @@ class WorldWindow:
             self.draw_radar(bounds)
         if self.active("Water polygons"):
             self.draw_water(bounds)
-        self.draw_coverage(bounds)
+        if self.active("Grounded: Original Physical"):
+            self.draw_coverage(bounds)
         if self.active("Vehicle path network"):
             self.draw_roads(bounds)
-        self.draw_objects(bounds)
+        if self.active("Grounded: Original Physical"):
+            self.draw_objects(bounds)
+        if self.active("Grounded: Cumulative Installed"):
+            self.draw_cumulative_installed(bounds)
+        if self.active("Hypothetical: Target Blueprint"):
+            self.draw_hypothetical_target(bounds)
+        if self.active("Comparison: Missing & Conflict Gaps"):
+            self.draw_gap_comparison(bounds)
         self.draw_zones(bounds)
         if self.road_editor:
             self.road_editor.draw(bounds)

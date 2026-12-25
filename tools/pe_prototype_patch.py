@@ -281,6 +281,12 @@ def execute(stage_path,target,original,action="dry-run",approval=None,*,terrain=
         if not journal and "prototype" in current.values():
             raise ValueError("existing prototype files do not belong to this transaction")
         if action=="apply":
+            ws_root = Path(original).resolve().parent
+            if construction and root == (ws_root / "analysis/phase6_working_game").resolve():
+                baseline_file = ws_root / "analysis/working_copy_sha256_baseline.json"
+                if baseline_file.is_file():
+                    from pe_baseline_verify import verify_working_copy_baseline
+                    verify_working_copy_baseline(ws_root, root, baseline_file)
             check_dependencies(root,checked.baseline,schema)
             if not journal:
                 journal = {"manifest":checksum,"target":str(root),
