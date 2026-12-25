@@ -72,6 +72,7 @@ Terrain only, installed in the working copy on 2026-12-25 and waiting for the ow
 - Build, package and check: `tools/pe_region_terrain.py`, `tools/pe_region_release.py` and `tools/pe_region_check.py`, each followed by `argal-river`
 - Install or undo: `tools/pe_construction_trial.py`. Roll back before packaging a changed version.
 - In-game screenshots: `tools/pe_game_tour.py`
+- Flying around to inspect: press O in the working copy. `tools/pe_fly_mod.py install` or `restore` swaps the carpet script `CLEO/ff.cs`. The J checkpoints are in `config/fly_checkpoints.json`; run `install` again after changing them.
 - Water: `tools/pe_water_release.py argal-river` added seven rectangles from `config/regions.json` to `data/water.dat`, so the south-east channel now reaches its east shore. It is a separate release on top of the terrain; roll it back first to undo the terrain.
 - Left to fix: 241 of 5,203 points on the reserved routes are steeper than 20%, and the finished ground has a hole near (12470, 2745) that was there before this work.
 
@@ -88,7 +89,7 @@ Terrain only, installed in the working copy on 2026-12-25 and waiting for the ow
 
 **Verified on 2026-12-25**
 - All 2,131 tracked files in the working copy match the SHA-256 baseline.
-- All 107 tests pass.
+- All 109 tests pass.
 - Terrain areas, object counts and Bullworth's position.
 
 **From earlier project records**
