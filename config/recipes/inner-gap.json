@@ -1,0 +1,16 @@
+{
+  "about": "Small gaps inside finished land. Heights, ground texture and light all come from the edges around each gap.",
+  "spacing": 12.5,
+  "tile": 250,
+  "draw": [299, 1299],
+  "relief_blur": 175,
+  "warp": 40,
+  "vary": [0.7, 1.35],
+  "clear": {"edge": 110, "site": 60, "route": 45, "shore": 60},
+  "route_relief": 0.3,
+  "route_slope": 0.14,
+  "max_slope": 0.7,
+  "shore": {"offshore": 60, "depth": 8, "bank": 14},
+  "forest": {"share": 0.0, "fade": 0.09},
+  "tracks": {"rise": 3, "width": 60, "bumps": 1.0, "rough": 38, "dirt": 8, "scrub": 34}
+}

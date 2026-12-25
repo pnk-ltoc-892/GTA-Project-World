@@ -86,13 +86,15 @@ def survey(workers):
                 solid.add((i, j))
     ours = set()
     for name in json.loads((ROOT/"config/regions.json").read_text("utf-8")):
-        plan = pickle.loads((ROOT/"analysis/regions"/name/"plan.pickle").read_bytes())
-        (ox, oy), s, land = plan["origin"], plan["step"], set(plan["land"])
-        xs, ys = [k[0] for k in land], [k[1] for k in land]
-        for i in range(floor((ox+min(xs)*s)/STEP), ceil((ox+max(xs)*s)/STEP)+1):
-            for j in range(floor((oy+min(ys)*s)/STEP), ceil((oy+max(ys)*s)/STEP)+1):
-                if (round(((i+.5)*STEP-ox)/s), round(((j+.5)*STEP-oy)/s)) in land:
-                    ours.add((i, j))
+        folder = ROOT/"analysis/regions"/name
+        for path in [folder/"plan.pickle"]*(folder/"plan.pickle").exists()+sorted(folder.glob("plans/*/plan.pickle")):
+            plan = pickle.loads(path.read_bytes())
+            (ox, oy), s, land = plan["origin"], plan["step"], set(plan["land"])
+            xs, ys = [k[0] for k in land], [k[1] for k in land]
+            for i in range(floor((ox+min(xs)*s)/STEP), ceil((ox+max(xs)*s)/STEP)+1):
+                for j in range(floor((oy+min(ys)*s)/STEP), ceil((oy+max(ys)*s)/STEP)+1):
+                    if (round(((i+.5)*STEP-ox)/s), round(((j+.5)*STEP-oy)/s)) in land:
+                        ours.add((i, j))
     grid = RadarGrid(48000, 96)
     rasters = dict(db.execute("select digest,payload from radar_raster"))
     tile = dict(db.execute("select tile,digest from radar_tile"))

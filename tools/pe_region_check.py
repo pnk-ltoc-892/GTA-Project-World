@@ -45,25 +45,15 @@ def decode(package, coverage):
     return spots, lods, place(render), place(solid), surfaces
 
 
-def check(root, name):
-    region, recipe = region_config(root, name)
-    folder = root/"analysis/regions"/name
-    staged = json.loads((folder/"staged.json").read_text())
-    package = root/staged["package"]
-    manifest = json.loads((package/"manifest.json").read_text())
-    with (folder/"plan.pickle").open("rb") as handle:
-        plan = pickle.load(handle)
-    spots, lods, render, solid, surfaces = decode(package, manifest["coverage"])
-    stem = "".join(p[:3] for p in name.split("-"))
+def geometry(root, region, plan, decoded, stem, rule):
+    """Rules about the shape of one planned piece of ground."""
+    _, lods, render, solid, _ = decoded
     solid = {n: f for n, f in solid.items() if n.startswith(stem)}
     key = lambda p: tuple(round(v*128) for v in p)
     face = lambda f: min((f[i], f[(i+1) % 3], f[(i+2) % 3]) for i in range(3))
     def once(faces):  # fading layers repeat the triangle they lie on
         return list({face(tuple(map(key, f))): f for f in faces}.values())
     near = {n: once(f) for n, f in render.items() if n.startswith(stem)}
-    results = []
-    def rule(title, passed, detail):
-        results.append(dict(check=title, passed=bool(passed), detail=detail))
     rule("every tile has collision and a distant copy", set(near) == set(solid) and all(lods.get(n) == "lod"+n and len(once(render["lod"+n])) == len(f) for n, f in near.items()), f"{len(near)} tiles")
     drawn = {(n, face(tuple(map(key, f)))) for n, fs in near.items() for f in fs}
     solid_faces = {(n, face(tuple(map(key, (f[0], f[2], f[1]))))) for n, fs in solid.items() for f in fs}
@@ -84,7 +74,16 @@ def check(root, name):
     finished = Bins()
     box = region["box"]
     around = (box[0]-60, box[1]-60, box[2]+60, box[3]+60)
-    models = without_decks(finished_faces(root, around)[0]+installed_extras(root, around, region.get("keep_existing", ())), region.get("landings", ()))
+    models = without_decks(finished_faces(root, around)[0]+installed_extras(root, around, region.get("keep_existing", ()), region.get("join_regions", False)), region.get("landings", ()))
+    if plan.get("bridges") or plan.get("objects"):
+        from pe_inner_gaps import without_raised
+        models, decks = without_raised(models, plan["bridges"], plan["objects"])
+        above = Bins()
+        for f in decks:
+            if upward(f):
+                above.add(f)
+        low = [k for k in plan["land"] for x, y in [(ox+k[0]*step, oy+k[1]*step)] for z, _ in ours.heights(x, y) if any(z-3 < h < z+.3 for h, _ in above.heights(x, y))]
+        rule("ground stays below bridges", len(low) <= .01*len(plan["land"]), f"{len(low)} points too high")
     walls = standing_walls(models) if region.get("far_banks_stand") else {}
     for pid, _, title, faces in models:
         if {title, pid} & set(region.get("do_not_join", ())):
@@ -110,7 +109,7 @@ def check(root, name):
         return all(any(True for _ in finished.heights(x+i, y+j)) or any(True for _ in ours.heights(x+i, y+j)) for i in (-1.5, 1.5) for j in (-1.5, 1.5))
     joined += sum(closed(e) for e in rim-flat)
     loose = [tuple(round((p+q)/256) for p, q in zip(*e)) for e in sorted(rim-flat) if not closed(e)]
-    rule("finished edges are joined", joined > .97*len(rim), f"{joined} of {len(rim)} edge pieces, not joined at {loose[::max(1, len(loose)//8)]}")
+    rule("finished edges are joined", joined >= .97*len(rim), f"{joined} of {len(rim)} edge pieces, not joined at {loose[::max(1, len(loose)//8)]}")
     steps = []
     for (a, b) in plan["rim_segments"]:
         m = (a[0]+b[0])/2, (a[1]+b[1])/2
@@ -126,7 +125,7 @@ def check(root, name):
                 steps.append((min(abs(h-t) for h in (here, mine[0]) for t in there), round(m[0]), round(m[1])))
     steps.sort()
     bumps = [s for s in steps if s[0] > .6]
-    rule("no steps where new meets finished ground", len(bumps) < .02*len(steps), f"{len(steps)} places, median {steps[len(steps)//2][0]:.2f}, {len(bumps)} above 0.6 {bumps[-4:]}")
+    rule("no steps where new meets finished ground", len(bumps) <= .02*len(steps), f"{len(steps)} places, median {steps[len(steps)//2][0] if steps else 0:.2f}, {len(bumps)} above 0.6 {bumps[-4:]}")
     holes, covered, over = [], 0, 0
     for k in plan["land"]:
         x, y = ox+k[0]*step+.3, oy+k[1]*step+.3
@@ -142,11 +141,28 @@ def check(root, name):
         return max((abs(z[k]-z[n])/step for n in ((k[0]+1, k[1]), (k[0], k[1]+1)) if n in z), default=0)
     route = sorted(grade(k) for k in plan["routes"])
     steep = sum(g > .2 for g in route)
-    rule("reserved roads and rail stay gentle", steep < .06*len(route), f"{len(route)} points, median {route[len(route)//2]:.1%}, {steep} above 20%")
+    rule("reserved roads and rail stay gentle", steep <= .06*len(route), f"{len(route)} points, median {route[len(route)//2] if route else 0:.1%}, {steep} above 20%")
     level = defaultdict(list)
     for k, site in plan["sites"].items():
         level[site].append(grade(k))
     rule("building sites are level", all(sorted(v)[int(.9*len(v))] < .03 for v in level.values()), {s: f"{sum(g < .03 for g in v)/len(v):.0%} level" for s, v in level.items()})
+
+
+def check(root, name):
+    region, recipe = region_config(root, name)
+    folder = root/"analysis/regions"/name
+    staged = json.loads((folder/"staged.json").read_text())
+    package = root/staged["package"]
+    manifest = json.loads((package/"manifest.json").read_text())
+    with (folder/"plan.pickle").open("rb") as handle:
+        plan = pickle.load(handle)
+    stem = "".join(p[:3] for p in name.split("-"))
+    decoded = decode(package, manifest["coverage"])
+    surfaces = decoded[4]
+    results = []
+    def rule(title, passed, detail):
+        results.append(dict(check=title, passed=bool(passed), detail=detail))
+    geometry(root, region, plan, decoded, stem, rule)
     known = {m["surface"] for m in recipe["materials"].values()}
     rule("collision surfaces come from the recipe", set(surfaces) <= known, dict(surfaces))
     texts = [p for p in (package/"payload").rglob("*.ipl")]

@@ -30,6 +30,10 @@ Fill the incomplete parts of the game's world so they match the complete map sho
 - First map the boundaries of the regions that are already complete.
 - Grow outward from their edges, breadth first, for example from the periphery of a finished city. Don't start regions in isolation.
 
+## Tracking regions
+
+- Keep every region that is worked on marked, so it is easy to track later. When a region is proposed, built, installed or approved, update `config/region_status.json` and run `tools/pe_region_map.py`. It redraws the map and [regions.md](regions.md).
+
 ## Method: tools first
 
 - Don't place things one by one through conversation. Write scripts and editor tools for repetitive work, so model usage goes on decisions.

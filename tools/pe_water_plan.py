@@ -73,10 +73,11 @@ def plan(root, name):
         cells |= {(i, j) for i in range(floor(box[0]/CELL), floor(box[2]/CELL)) for j in range(floor(box[1]/CELL), floor(box[3]/CELL))}
     hull = [f(b[n] for b in area["boxes"]) for n, f in enumerate((min, min, max, max))]
     ground = Bins()
-    for _, _, _, faces in finished_faces(root, hull)[0]:
-        for f in faces:
-            if upward(f):
-                ground.add(f)
+    for box in area["boxes"]:
+        for _, _, _, faces in finished_faces(root, box)[0]:
+            for f in faces:
+                if upward(f):
+                    ground.add(f)
     pits = set()
     for k in cells:
         x, y = (k[0]+.5)*CELL, (k[1]+.5)*CELL

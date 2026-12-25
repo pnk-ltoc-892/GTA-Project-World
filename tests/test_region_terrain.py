@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT/"tools"))
 from pe_construction_trial import refresh_baseline
 from pe_delaunay import triangulate
 from pe_prototype_formats import dff
+from pe_region_map import rows, with_proposed
 from pe_region_release import collision
 from pe_region_surfaces import Bins, exposed_edges, ground_sheet
 from pe_road_geometry import col_triangles, render_triangles
@@ -65,6 +66,35 @@ class RegionTerrainTests(unittest.TestCase):
         far = [tuple((x+500, y, z) for x, y, z in f) for f in high]
         kept = without_decks([(1, "road", "bridge", SQUARE+high+far)], [(15, 15, 21, 60)])
         self.assertEqual(kept[0][3], SQUARE+far)
+
+    def test_every_region_is_tracked(self):
+        status = json.loads((ROOT/"config/region_status.json").read_text("utf-8"))
+        regions = json.loads((ROOT/"config/regions.json").read_text("utf-8"))
+        self.assertLessEqual(set(regions), {r["region"] for r in status})
+        self.assertEqual(len({r["number"] for r in status}), len(status))
+        regions = with_proposed(status, regions)
+        table = rows(status, regions, dict.fromkeys(regions, 1.))
+        self.assertEqual(len(table), len(status)+2)
+        self.assertEqual({line.count("|") for line in table}, {11})
+
+    def test_inner_gaps_drop_bridges_and_objects(self):
+        from pe_inner_gaps import natural, pieces, without_raised
+        high = [tuple((x, y, z+20) for x, y, z in f) for f in SQUARE]
+        low = min(p[2] for f in SQUARE for p in f)
+        cells = {(1, i, j): low for i in range(-1, 3) for j in range(-1, 3)}
+        ground, decks = without_raised([(1, "road", "bridge", SQUARE+high), (2, "other", "shed", SQUARE)], cells, {2})
+        self.assertEqual([m[3] for m in ground], [SQUARE])
+        self.assertEqual(decks, high)
+        self.assertEqual([len(q) for q in pieces({(0, 0), (0, 1), (5, 5)})], [2, 1])
+        self.assertTrue(natural("desgreengrass") and not natural("grass_road") and not natural("ws_rooftarmac1"))
+
+    def test_textures_cut_short_are_not_used_for_ground(self):
+        from pe_texture_color import fades_badly
+        same = (80., 90., 60.)
+        self.assertFalse(fades_badly([same], 256))
+        self.assertFalse(fades_badly([same]*9, 256))
+        self.assertTrue(fades_badly([same]*4, 256))
+        self.assertTrue(fades_badly([same]*3+[(0., 0., 0.)]*6, 256))
 
     def test_exposed_edges_ignore_shared_and_abutting_sides(self):
         beside = [tuple((x+30, y, z) for x, y, z in f) for f in SQUARE]

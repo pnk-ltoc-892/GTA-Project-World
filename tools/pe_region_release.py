@@ -117,6 +117,8 @@ class Lighting:
 
     def color(self, x, y, cover, texture):
         settings = self.materials[cover]
+        if "tint" in settings:  # the surroundings' own average light
+            return tuple((*settings["tint"][half], 255) for half in (0, 1))
         plain = [settings.get("day", DAY.get(cover, 112))]*3, [settings.get("night", NIGHT.get(cover, 10))]*3
         target, weight = self.near(x, y)
         if target is None or cover not in ("west", "south", "east") and not settings.get("match"):
@@ -152,18 +154,19 @@ def tiles(plan, size):
     return dict(sorted(groups.items()))
 
 
-def models(root, name, plan, region, recipe):
+def models(root, name, plan, region, recipe, stem=None, taken=()):
+    order = plan.get("order", LAYERS)
     light = Lighting(root, plan, recipe)
     if missing := {m["texture"] for m in recipe["materials"].values()}-set(light.average):
         raise ValueError(f"Textures missing from {recipe['dictionary']}: {missing}")
     used = {r[0] for t in ("ide", "placement") for r in index(root).execute(f"select distinct model_id from {t}")}
     low, high = region["model_ids"]
-    taken = set()
+    taken = set(taken)
     for path in (root/"analysis/phase6_working_game/data").glob("pe*/*.ide"):
         taken |= {r[2] for r in fmt.ide(path.read_bytes(), lambda *a: None)}
     free = (i for i in range(low, high+1) if i not in used and i not in taken)
     result = []
-    stem = "".join(p[:3] for p in name.split("-"))
+    stem = stem or "".join(p[:3] for p in name.split("-"))
     for number, (key, faces) in enumerate(tiles(plan, recipe["tile"]).items()):
         origin = tuple(round((a+b)/2) for a, b in extent(plan, faces))
         lookup, vertices, uv, day, night = {}, [], [], [], []
@@ -186,7 +189,7 @@ def models(root, name, plan, region, recipe):
                         day.append((*a[:3], alpha))
                         night.append((*b[:3], alpha))
                     row.append(lookup[i, cover, alpha])
-                drawn.append((min(depth, 1), LAYERS.index(cover), tuple(row)))
+                drawn.append((min(depth, 1), order.index(cover), tuple(row)))
             hard = []
             for i in corners:
                 if i not in solid_lookup:
@@ -200,9 +203,9 @@ def models(root, name, plan, region, recipe):
         triangles, assigned = [d[2] for d in drawn], [passes.index(d[:2]) for d in drawn]
         near, far = next(free), next(free)
         title, distant = f"{stem}{number:03}", f"lod{stem}{number:03}"
-        textures = tuple(recipe["materials"][LAYERS[layer]]["texture"] for _, layer in passes)
+        textures = tuple(recipe["materials"][order[layer]]["texture"] for _, layer in passes)
         make = lambda label: dff(vertices, triangles, uv, textures, label, face_materials=assigned, colors=(day, night))
-        result.append(dict(name=title, id=near, lod=distant, lod_id=far, origin=origin, key=key, faces=len(faces), dff=make(title), lod_dff=make(distant),
+        result.append(dict(name=title, id=near, lod=distant, lod_id=far, origin=origin, key=key, dictionary=recipe["dictionary"], faces=len(faces), dff=make(title), lod_dff=make(distant),
                            col=collision(solid, solid_faces, surfaces, title, near)))
     stems = {m[k] for m in result for k in ("name", "lod")}
     marks = ",".join("?"*len(stems))
@@ -220,8 +223,8 @@ def resources(built, recipe, tag):
     for n, (_, items) in enumerate(sorted(groups.items())):
         entries.append((f"{tag}{n:02}.col", b"".join(m["col"] for m in items)))
     near, far = recipe["draw"]
-    rows = [f"{m['id']}, {m['name']}, {recipe['dictionary']}, {near}, 0" for m in built]
-    rows += [f"{m['lod_id']}, {m['lod']}, {recipe['dictionary']}, {far}, 0" for m in built]
+    rows = [f"{m['id']}, {m['name']}, {m['dictionary']}, {near}, 0" for m in built]
+    rows += [f"{m['lod_id']}, {m['lod']}, {m['dictionary']}, {far}, 0" for m in built]
     ide = "\r\n".join(["objs", *rows, "end", ""]).encode("ascii")
     def line(ident, title, at, lod):
         return f"{ident}, {title}, 0, {at[0]:.6f}, {at[1]:.6f}, {at[2]:.6f}, 0, 0, 0, 1, {lod}"
@@ -232,24 +235,26 @@ def resources(built, recipe, tag):
     return {"r.img": img(entries), "r.ide": ide, "r.ipl": ipl}
 
 
-def without_flat_ground(root, parent, plan, box):
+def without_flat_ground(root, parent, plan, box, before=None):
     """Interior placement files minus the pieces this region replaces or that lie under finished ground."""
     from pe_interior_terrain import ledger_cells, piece_key, placement_key
-    layer = parent.manifest["coverage"]["interiors"]
+    payloads, layer = before or (parent.payloads, parent.manifest["coverage"]["interiors"])
     step, (ox, oy) = plan["step"], plan["origin"]
     def state(x, y):
         k = round((x-ox)/step), round((y-oy)/step)
         return "new" if k in plan["domain"] else "done" if k in plan["top"] else "open"
     kept, removed = {}, {}
     for path in layer["files"]:
-        data = parent.payloads[path]
+        if path not in payloads:
+            continue
+        data = payloads[path]
         if path.endswith(".ipl"):
             lines, gone = [], 0
             for text in data.decode("ascii").splitlines():
                 parts = text.split(",")
                 if len(parts) == 11:
                     x, y = float(parts[3]), float(parts[4])
-                    if box[0] < x < box[2] and box[1] < y < box[3] and not in_boxes(plan.get("keep", ()), x, y):
+                    if box[0] < x < box[2] and box[1] < y < box[3] and not in_boxes(plan.get("keep", ()), x, y) and (floor(x/62.5), floor(y/62.5)) not in plan.get("keep_cells", ()):
                         key = placement_key(x, y)
                         half = 31.25 if isinstance(key, int) else 15.625
                         seen = {state(x+a*half*.9, y+b*half*.9) for a in (-1, -.33, .33, 1) for b in (-1, -.33, .33, 1)}

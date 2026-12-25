@@ -66,7 +66,7 @@ Region 14 is Bullworth, covered below. Region 16 has the same bounds as region 4
 
 ### World survey
 
-`tools/pe_world_survey.py` (about 30 seconds, read only) compares the pause map with the original game's ground and the regions built so far. It writes `world.json` and `world.png` to `analysis/region_boundaries`. On 2026-12-25: 302.0M of mapped land, 191.2M finished, 110.8M missing, of which 47.6M is within 1,000 units of a finished edge. Its totals replace the earlier 119M missing estimate.
+`tools/pe_world_survey.py` (about 30 seconds, read only) compares the pause map with the original game's ground and the regions built so far. It writes `world.json` and `world.png` to `analysis/region_boundaries`. After the inner gaps, on 2026-12-25: 302.0M of mapped land, 204.3M finished, 97.7M missing, of which 36.7M is within 1,000 units of a finished edge. Three large gaps hold most of the rest: north-west (39.8M), south (35.3M) and north-east (14.5M). Its totals replace the earlier 119M missing estimate.
 
 - The flat ground generated before the pilot counts as missing, because regions replace it.
 - 192 ground models that the reader can't open are counted by their footprint.
@@ -85,7 +85,7 @@ Terrain only, installed in the working copy and approved by the owner on 2026-12
 
 ### Bay peninsula
 
-Terrain and water, installed in the working copy on 2026-12-25 and waiting for the owner's review. It covers about 5.35 km² south and east of the northern city centre: mostly level farmland at 10 to 15 units, low rough ridges along the map's brown tracks, a south hill block behind a small river, and an east strip. It has no roads, rail, buildings or trees yet.
+Terrain and water, installed in the working copy and approved by the owner on 2026-12-25 from the automatic checks and screenshots, without a manual visit. It covers about 5.35 km² south and east of the northern city centre: mostly level farmland at 10 to 15 units, low rough ridges along the map's brown tracks, a south hill block behind a small river, and an east strip. It has no roads, rail, buildings or trees yet.
 
 - Settings: `bay-peninsula` in `config/regions.json` and `config/recipes/farm-lowland.json`
 - Build: `tools/pe_water_plan.py`, `tools/pe_region_terrain.py`, `tools/pe_region_release.py`, `tools/pe_region_check.py`, `tools/pe_water_release.py`, each followed by `bay-peninsula`. To undo, roll back the water first, then the terrain.
@@ -94,6 +94,18 @@ Terrain and water, installed in the working copy on 2026-12-25 and waiting for t
 - The checker still fails two rules: 17 short open edges (limit 12) and 95% of edge pieces joined (limit 97%). Most are at the waterline.
 - The older flat ground at the city edge (y 8625) is much brighter than the new grass.
 - The `HIGHL_` headland in the bay (x 8040 to 8800, y 7950 to 11300) is original and is not on the pause map. It was left alone.
+
+### Basin town and inner gaps
+
+Terrain for the basin (1.6 km²) and 27 groups of smaller gaps inside finished land (7.1 km²), installed together on 2026-12-25 and waiting for the owner's review. Heights, ground texture and light come from the edges around each gap. There are no new roads, buildings or trees. The basin has no dirt tracks or town levels yet; those belong with its road plan.
+
+- List of gaps: `config/inner_gaps.json`, written by `tools/pe_inner_gaps.py select` from the world survey. Don't run `select` again while the gaps are installed. Rules: `config/recipes/inner-gap.json`.
+- Build: `tools/pe_inner_gaps.py plan`, `stage`, `check`, then `tools/pe_water_plan.py` and `tools/pe_water_release.py` with `inner-gaps`. Roll back the water, then the terrain, before planning again.
+- Ground runs under real bridges and joins every other edge. Trees, signs and small buildings are not treated as edges.
+- Textures cut short at small sizes turn black in the distance, so the tool skips them. The original city paving `wb_road93` and `wb_road94` does look black from above.
+- 88 water pieces cover missing sea and ponds at four of the gaps.
+- The checker passes shape, collision, doubling and site rules everywhere. Some gaps fail the others, mostly in cities: 13 of 28 have more than 12 short open edges, 10 join under 97% of edges, 8 have steps, 6 have more than 5 small holes, 14 have steep strips on mapped routes, 3 have a few points too high under bridges, and the basin has 13 overlapping points.
+- Left alone: 62 gaps (2.7 km²) that already have original sea bed, 27 islands and loose coast strips (2.0 km²), 77 mostly covered already (0.8 km²), and one with a model the reader can't open.
 
 ## Known problems
 
@@ -108,7 +120,7 @@ Terrain and water, installed in the working copy on 2026-12-25 and waiting for t
 
 **Verified on 2026-12-25**
 - All 2,131 tracked files in the working copy match the SHA-256 baseline.
-- All 111 tests pass.
+- All 114 tests pass.
 - Terrain areas, object counts and Bullworth's position.
 
 **From earlier project records**

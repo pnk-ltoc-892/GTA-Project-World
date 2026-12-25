@@ -5,6 +5,7 @@ Building the game's world to match its pause-menu map, connected end to end.
 Read these first:
 - [docs/direction.md](docs/direction.md): the owner's rules for this work. They override the other documents where they conflict.
 - [docs/context.md](docs/context.md): how the world is built, what is done in each region, and known problems
+- [docs/regions.md](docs/regions.md): regions worked on and their status; update it whenever one changes
 - [docs/roadmap.md](docs/roadmap.md): owner decisions, objectives and their status
 - [AGENTS.MD](AGENTS.MD): engineering rules
 

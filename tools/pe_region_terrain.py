@@ -67,6 +67,8 @@ class PauseMap:
 
 
 def kept(boxes, x, y):
+    if callable(boxes):
+        return boxes(x, y)
     return any(a <= x <= c and b <= y <= d for a, b, c, d in boxes)
 
 
@@ -99,10 +101,11 @@ def wall_below(walls, x, y, z):
                for b in walls.get((floor(x/25), floor(y/25)), ()))
 
 
-def installed_extras(root, box, keep=()):
+def installed_extras(root, box, keep=(), regions=False):
     """Roads and junctions already built by this project; they count as finished ground.
 
-    Flat ground generated earlier is included only inside the "keep" boxes.
+    Flat ground generated earlier is included only inside the "keep" boxes, and finished
+    regions only when asked for.
     """
     from pe_road_geometry import render_triangles
     from pe_world_formats import img_directory, ipl
@@ -111,6 +114,8 @@ def installed_extras(root, box, keep=()):
     package = (root/"analysis"/current["receipt"]).parent/"trial_packages"/current["manifest_sha256"]
     manifest = load(package/"manifest.json")
     plain = set(manifest["coverage"]["interiors"]["files"]) | set(manifest["coverage"].get("regions", {}).get("files", []))
+    if regions:
+        plain -= set(manifest["coverage"].get("regions", {}).get("files", []))
     paths = [target/f["path"] for f in manifest["files"] if f["path"] not in plain and not f["path"].endswith(".dat")]
     flat = [target/p for p in manifest["coverage"]["interiors"]["files"]] if keep else []
     paths += flat
@@ -125,6 +130,8 @@ def installed_extras(root, box, keep=()):
                 if row.rotation == (0, 0, 0, 1) and box[0]-200 < row.position[0] < box[2]+200 and box[1]-200 < row.position[1] < box[3]+200:
                     if path in flat and not kept(keep, *row.position[:2]):
                         continue
+                    if row.authored_name.lower().startswith("lod"):
+                        continue
                     spots[row.authored_name.lower()].append(row.position)
     for path in paths:
         if path.suffix == ".img":
@@ -138,9 +145,10 @@ def installed_extras(root, box, keep=()):
 
 
 class Region:
-    def __init__(self, root, name):
+    def __init__(self, root, name, settings=None):
         self.root, self.name = root, name
-        self.config, self.recipe = region_config(root, name)
+        self.config, self.recipe = settings or region_config(root, name)
+        self.order = LAYERS
         self.random = Random(self.config["seed"])
         self.step = self.recipe["spacing"]
         self.x, self.y, self.u, self.v = self.config["box"]
@@ -292,6 +300,7 @@ class Region:
     def trace_rim(self, edges):
         """Points along every finished edge that faces the region, on the collision grid."""
         rim, segments, self.owners = {}, [], {}
+        foot = self.config.get("meet_foot_of_walls", False)
         for a, b, owner, _ in edges:
             length = hypot(b[0]-a[0], b[1]-a[1])
             nx, ny = (b[1]-a[1])/length, -(b[0]-a[0])/length
@@ -309,12 +318,13 @@ class Region:
             for k in range(n+1):
                 x, y, z = (round((p+(q-p)*k/n)*Q)/Q for p, q in zip(a, b))
                 row.append((x, y))
-                rim[x, y] = max(z, rim.get((x, y), -1e9))
+                old = rim.get((x, y), z)
+                rim[x, y] = min(z, old) if foot and abs(z-old) > 2 else max(z, old)
                 self.owners[x, y] = owner
             segments.extend((p, q) for p, q in zip(row, row[1:]) if p != q)
         # Weld corners that finished models store a hair apart.
         cells, target = defaultdict(list), {}
-        for p in sorted(rim, key=lambda p: (-rim[p], p)):
+        for p in sorted(rim, key=lambda p: (rim[p] if foot else -rim[p], p)):
             i, j = floor(p[0]), floor(p[1])
             match = next((q for a in (-1, 0, 1) for b in (-1, 0, 1) for q in cells[i+a, j+b]
                           if hypot(p[0]-q[0], p[1]-q[1]) < .35), None)
@@ -435,7 +445,7 @@ class Region:
                 fixed[k] = 1.
         # Recorded traffic points show how high the missing roads run.
         guides = []
-        for x, y, z in index(self.root).execute("select x,y,z from node where vehicle=1 and x between ? and ? and y between ? and ?",
+        for x, y, z in () if self.config.get("guides") is False else index(self.root).execute("select x,y,z from node where vehicle=1 and x between ? and ? and y between ? and ?",
                                                 (self.x, self.u, self.y, self.v)):
             k = round((x-self.x)/self.step), round((y-self.y)/self.step)
             if k in self.domain and k not in rim_cells and self.shore[k] > 40:
@@ -474,6 +484,8 @@ class Region:
         self.relief = {}
         for name, bank in self.config["banks"].items():
             donors[name] = []
+            if not bank["donors"]:
+                donors[name].append((lambda x, y: 0., 0., 0.))
             for box in bank["donors"]:
                 value, coverage, spread = self.donor(box)
                 donors[name].append((value, self.random.uniform(0, 3000), self.random.uniform(0, 3000)))
@@ -593,7 +605,7 @@ class Region:
         r = self.recipe
         wild = {k: self.field(k) for k in self.domain}
         ranked = sorted(wild[k] for k in self.land)
-        cut = ranked[int((1-r["forest"]["share"])*len(ranked))]
+        cut = ranked[min(len(ranked)-1, int((1-r["forest"]["share"])*len(ranked)))]
         points, taken = [], defaultdict(list)
         def free(x, y, gap):
             i, j = floor(x/8), floor(y/8)
@@ -640,7 +652,7 @@ class Region:
         for t in triangles:
             p = [points[i] for i in t]
             x, y = (sum(q[c] for q in p)/3 for c in (0, 1))
-            if max(hypot(a[0]-b[0], a[1]-b[1]) for a, b in zip(p, p[1:]+p[:1])) > 45:
+            if max(hypot(a[0]-b[0], a[1]-b[1]) for a, b in zip(p, p[1:]+p[:1])) > self.config.get("longest", 45):
                 continue
             if max(q[2] for q in p) > 1.8 and min(q[2] for q in p) < -.5 and any(q[3] == "rim" for q in p):
                 spots = [tuple(sum(w*q[c] for w, q in zip(ws, p)) for c in (0, 1)) for ws in
@@ -655,7 +667,7 @@ class Region:
         self.points, self.triangles, self.rim_segments = points, kept, segments
         self.weights = [self.layers(p[0], p[1], p[2], wild, cut, (ranked[-1]-ranked[0])*r["forest"]["fade"]) for p in points]
         self.stacks = [self.stack(t) for t in kept]
-        self.cover = [max(LAYERS, key=lambda name: (self.shown(t).get(name, 0), name)) for t in kept]
+        self.cover = [max(self.order, key=lambda name: (self.shown(t).get(name, 0), name)) for t in kept]
         counts = Counter(self.cover)
         return dict(points=len(points), triangles=len(kept), unmatched_edges=self.unmatched, unmatched_near=sorted({(round(a[0], -1), round(a[1], -1)) for a, _ in self.lost})[:12], blended=sum(len(s) > 1 for s in self.stacks),
                     cover={k: round(v/len(kept), 3) for k, v in counts.most_common()})
@@ -711,13 +723,13 @@ class Region:
     def stack(self, triangle):
         """Covers to draw on one triangle, lowest first; anything fully hidden is left out."""
         corners = [self.weights[i] for i in triangle]
-        order = [n for n in LAYERS if any(n in c for c in corners)]
+        order = [n for n in self.order if any(n in c for c in corners)]
         base = max((k for k, n in enumerate(order) if all(c.get(n, 0) > .98 for c in corners)), default=0)
         return tuple(order[base:])
 
     def shown(self, triangle):
         seen, left = {}, 1.
-        for name in reversed(LAYERS):
+        for name in reversed(self.order):
             w = sum(self.weights[i].get(name, 0) for i in triangle)/3
             seen[name] = left*w
             left *= 1-w
@@ -734,10 +746,11 @@ class Region:
         i, j = floor((x-self.x)/self.step), floor((y-self.y)/self.step)
         return [(i+a, j+b) for a in (0, 1) for b in (0, 1) if (i+a, j+b) in self.domain]
 
-    def preview(self, path, scale=3):
+    def preview(self, path, scale=3, palette=()):
         """Shaded picture of the planned ground beside the finished ground."""
         colors = dict(farm=(92, 122, 58), hay=(158, 156, 84), crop=(134, 112, 62), scrub=(112, 104, 66), track=(150, 112, 76), west=(98, 128, 58), south=(92, 116, 70), east=(98, 124, 72), forest=(104, 88, 56),
                       sand=(206, 186, 146), rock=(134, 132, 122))
+        colors.update(palette)
         ours = Bins()
         for t, cover in zip(self.triangles, self.cover):
             ours.add(tuple(self.points[i][:3] for i in t), cover)
