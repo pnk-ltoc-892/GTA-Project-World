@@ -16,7 +16,7 @@ from pe_cumulative_construction import append_resources, stage_release, supersed
 from pe_landmass_atlas import write
 from pe_prototype_formats import bounds, dff, img
 from pe_region_surfaces import index
-from pe_region_terrain import LAYERS, region_config
+from pe_region_terrain import LAYERS, kept as in_boxes, region_config
 from pe_road_approach import active_package
 from pe_texture_color import averages
 from pe_world_build import digest, encoded, file_hash, load
@@ -88,6 +88,7 @@ class Lighting:
     def __init__(self, root, plan, recipe):
         looks, palette = neighbour_looks(root, plan)
         self.average = palette(recipe["dictionary"])
+        self.materials = recipe["materials"]
         self.cells = defaultdict(list)
         # A quarter of the rim points is plenty for a soft colour blend.
         for p, owner in sorted(plan["owners"].items(), key=lambda row: row[0])[::4]:
@@ -115,9 +116,10 @@ class Lighting:
         return self.cache[key]
 
     def color(self, x, y, cover, texture):
-        plain = [DAY.get(cover, 112)]*3, [NIGHT.get(cover, 10)]*3
+        settings = self.materials[cover]
+        plain = [settings.get("day", DAY.get(cover, 112))]*3, [settings.get("night", NIGHT.get(cover, 10))]*3
         target, weight = self.near(x, y)
-        if target is None or cover not in ("west", "south", "east"):
+        if target is None or cover not in ("west", "south", "east") and not settings.get("match"):
             return tuple((*c, 255) for c in plain)
         rows = []
         for half in (0, 1):
@@ -247,7 +249,7 @@ def without_flat_ground(root, parent, plan, box):
                 parts = text.split(",")
                 if len(parts) == 11:
                     x, y = float(parts[3]), float(parts[4])
-                    if box[0] < x < box[2] and box[1] < y < box[3]:
+                    if box[0] < x < box[2] and box[1] < y < box[3] and not in_boxes(plan.get("keep", ()), x, y):
                         key = placement_key(x, y)
                         half = 31.25 if isinstance(key, int) else 15.625
                         seen = {state(x+a*half*.9, y+b*half*.9) for a in (-1, -.33, .33, 1) for b in (-1, -.33, .33, 1)}

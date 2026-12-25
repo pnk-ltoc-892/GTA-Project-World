@@ -10,7 +10,7 @@ import pickle
 
 import pe_world_formats as fmt
 from pe_region_surfaces import Bins, finished_faces, index, upward
-from pe_region_terrain import installed_extras, region_config
+from pe_region_terrain import installed_extras, region_config, standing_walls, wall_below, without_decks
 from pe_road_geometry import col_triangles, render_triangles
 
 LIMITS = dict(img=512)
@@ -55,6 +55,7 @@ def check(root, name):
         plan = pickle.load(handle)
     spots, lods, render, solid, surfaces = decode(package, manifest["coverage"])
     stem = "".join(p[:3] for p in name.split("-"))
+    solid = {n: f for n, f in solid.items() if n.startswith(stem)}
     key = lambda p: tuple(round(v*128) for v in p)
     face = lambda f: min((f[i], f[(i+1) % 3], f[(i+2) % 3]) for i in range(3))
     def once(faces):  # fading layers repeat the triangle they lie on
@@ -83,8 +84,10 @@ def check(root, name):
     finished = Bins()
     box = region["box"]
     around = (box[0]-60, box[1]-60, box[2]+60, box[3]+60)
-    for _, _, title, faces in finished_faces(root, around)[0]+installed_extras(root, around):
-        if title in region.get("do_not_join", ()):
+    models = without_decks(finished_faces(root, around)[0]+installed_extras(root, around, region.get("keep_existing", ())), region.get("landings", ()))
+    walls = standing_walls(models) if region.get("far_banks_stand") else {}
+    for pid, _, title, faces in models:
+        if {title, pid} & set(region.get("do_not_join", ())):
             continue
         for f in faces:
             if upward(f):
@@ -96,6 +99,8 @@ def check(root, name):
         beside = [(x+i, y+j) for i in (-1.5, 1.5) for j in (-1.5, 1.5)]
         if all(any(True for _ in ours.heights(*p)) or any(True for _ in finished.heights(*p)) for p in beside):
             continue
+        if wall_below(walls, x, y, max(a[2], b[2])/128+2):
+            continue  # our ground ends against a finished wall
         stray.append((round(x), round(y), round(z, 1)))
     rule("no cracks or open edges above water", len(stray) <= 12, f"{len(stray)} short open edges {sorted(stray)}")
     flat = {tuple(sorted((a[:2], b[:2]))) for a, b in border}
@@ -112,10 +117,13 @@ def check(root, name):
         length = hypot(b[0]-a[0], b[1]-a[1])
         nx, ny = (b[1]-a[1])/length, -(b[0]-a[0])/length
         for s in (.15, -.15):
-            mine = [z for z, _ in ours.heights(m[0]+s*nx, m[1]+s*ny)]
-            theirs = [z for z, _ in finished.heights(m[0]-s*nx, m[1]-s*ny)]
+            # Follow each side's own slope to the edge, so steep banks are not taken for steps.
+            mine, inner = ([z for z, _ in ours.heights(m[0]+s*q*nx, m[1]+s*q*ny)] for q in (1, 2))
+            theirs, outer = ([z for z, _ in finished.heights(m[0]-s*q*nx, m[1]-s*q*ny)] for q in (1, 2))
             if mine and theirs:
-                steps.append((min(abs(mine[0]-t) for t in theirs), round(m[0]), round(m[1])))
+                here = 2*mine[0]-inner[0] if inner else mine[0]
+                there = theirs+([2*t-o for t in theirs for o in outer])
+                steps.append((min(abs(h-t) for h in (here, mine[0]) for t in there), round(m[0]), round(m[1])))
     steps.sort()
     bumps = [s for s in steps if s[0] > .6]
     rule("no steps where new meets finished ground", len(bumps) < .02*len(steps), f"{len(steps)} places, median {steps[len(steps)//2][0]:.2f}, {len(bumps)} above 0.6 {bumps[-4:]}")

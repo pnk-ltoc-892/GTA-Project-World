@@ -19,7 +19,7 @@ from pe_road_geometry import inside
 from pe_simple_png import Canvas
 from pe_world_radar import RadarGrid, sample
 
-LAYERS = ("south", "east", "west", "forest", "rock", "sand")  # drawn in this order
+LAYERS = ("south", "east", "west", "farm", "hay", "crop", "scrub", "forest", "track", "rock", "sand")  # drawn in this order
 Q = 128  # collision vertices are stored in 1/128 units
 
 
@@ -51,13 +51,59 @@ class PauseMap:
     def wet(self, x, y):
         return inferred_water(self.color(x, y))
 
+    def track(self, x, y):
+        """Brown lines: unpaved tracks."""
+        r, g, b = self.color(x, y)[:3]
+        return 90 < r < 135 and r > g+6 and g > b+6 and r-b < 50
+
+    def field(self, x, y):
+        """Olive areas: fields and dry grass."""
+        r, g, b = self.color(x, y)[:3]
+        return 105 < r < 135 and g > r+8 and b < 75
+
     def route(self, x, y):
         r, g, b = self.color(x, y)
         return max(r, g, b) < 64 and max(r, g, b)-min(r, g, b) < 24 or r > 1.8*max(g, b, 1) and 40 < r < 130
 
 
-def installed_extras(root, box):
-    """Roads and junctions already built by this project; they count as finished ground."""
+def kept(boxes, x, y):
+    return any(a <= x <= c and b <= y <= d for a, b, c, d in boxes)
+
+
+def without_decks(models, landings):
+    """Leave out bridge decks near where they land, so the ground can run up to and under them."""
+    if not landings:
+        return models
+    def deck(face):
+        return any(min(p[2] for p in face) > z-5 and any(hypot(p[0]-x, p[1]-y) < reach for p in face) for x, y, z, reach in landings)
+    return [(pid, kind, name, [f for f in faces if not deck(f)]) for pid, kind, name, faces in models]
+
+
+def standing_walls(models):
+    """Boxes of steep finished faces, by 25-unit cell."""
+    cells = defaultdict(list)
+    for _, _, _, faces in models:
+        for f in faces:
+            if not upward(f):
+                b = [g(p[c] for p in f) for g in (min, max) for c in range(3)]
+                if b[5]-b[2] > 1.5 and b[3]-b[0] < 200 and b[4]-b[1] < 200:
+                    for i in range(floor((b[0]-1)/25), floor((b[3]+1)/25)+1):
+                        for j in range(floor((b[1]-1)/25), floor((b[4]+1)/25)+1):
+                            cells[i, j].append(b)
+    return cells
+
+
+def wall_below(walls, x, y, z):
+    """Whether a finished edge stands on a wall instead of ending in the air."""
+    return any(b[0]-1 < x < b[3]+1 and b[1]-1 < y < b[4]+1 and b[2] < z-1.5 and b[5] > z-1
+               for b in walls.get((floor(x/25), floor(y/25)), ()))
+
+
+def installed_extras(root, box, keep=()):
+    """Roads and junctions already built by this project; they count as finished ground.
+
+    Flat ground generated earlier is included only inside the "keep" boxes.
+    """
     from pe_road_geometry import render_triangles
     from pe_world_formats import img_directory, ipl
     target = root/"analysis/phase6_working_game"
@@ -66,6 +112,9 @@ def installed_extras(root, box):
     manifest = load(package/"manifest.json")
     plain = set(manifest["coverage"]["interiors"]["files"]) | set(manifest["coverage"].get("regions", {}).get("files", []))
     paths = [target/f["path"] for f in manifest["files"] if f["path"] not in plain and not f["path"].endswith(".dat")]
+    flat = [target/p for p in manifest["coverage"]["interiors"]["files"]] if keep else []
+    paths += flat
+    flat = set(flat)
     for folder in (target/"data").glob("pe_*"):
         if folder.is_dir():
             paths.extend(folder.iterdir())
@@ -74,6 +123,8 @@ def installed_extras(root, box):
         if path.suffix == ".ipl":
             for row in ipl(path.read_bytes(), lambda *a: None):
                 if row.rotation == (0, 0, 0, 1) and box[0]-200 < row.position[0] < box[2]+200 and box[1]-200 < row.position[1] < box[3]+200:
+                    if path in flat and not kept(keep, *row.position[:2]):
+                        continue
                     spots[row.authored_name.lower()].append(row.position)
     for path in paths:
         if path.suffix == ".img":
@@ -135,11 +186,20 @@ class Region:
         margin = 60
         box = self.x-margin, self.y-margin, self.u+margin, self.v+margin
         models, self.failed = finished_faces(self.root, box)
-        extras = installed_extras(self.root, box)
+        self.keep = self.config.get("keep_existing", ())
+        extras = installed_extras(self.root, box, self.keep)
         models += extras
+        landings, self.decks = self.config.get("landings", ()), Bins()
+        models, every = without_decks(models, landings), models
+        for (_, _, _, left), (_, _, _, faces) in zip(models, every):
+            if len(left) < len(faces):
+                present = set(left)
+                for f in faces:
+                    if f not in present and upward(f):
+                        self.decks.add(f)
         self.finished = Bins()
         for pid, kind, name, faces in models:
-            if name in self.config.get("do_not_join", ()):
+            if {name, pid} & set(self.config.get("do_not_join", ())):
                 continue
             for face in faces:
                 if upward(face):
@@ -157,7 +217,10 @@ class Region:
         self.sea = {k for k in self.nodes() if any(True for _ in planes.heights(*self.at(k)))}
         dry = self.shoreline({k for k in self.nodes() if k not in self.sea or not self.map.wet(*self.at(k))})
         dry |= {k for k in self.nodes() if k not in self.sea and k not in self.top}
-        open_land = {k for k in dry if k not in self.top}
+        # Beside kept ground, land with nothing to join slopes down to a shore instead.
+        bare = {k for k in dry if k not in self.top and kept(self.keep, *self.at(k))}
+        dry -= bare
+        open_land = {k for k in dry if k not in self.top and not kept(self.keep, *self.at(k))}
         # Narrow slivers beside finished banks are map tolerance, not land to build.
         near = [(i, j) for i in range(-2, 3) for j in range(-2, 3)]
         core = {k for k in open_land if all((k[0]+i, k[1]+j) in open_land for i, j in near)}
@@ -180,11 +243,11 @@ class Region:
                     if n in open_land:
                         self.bank.setdefault(n, self.bank[k])
         self.land = set(self.bank)
-        reach = self.recipe["shore"]["offshore"]
+        reach = self.config.get("offshore", self.recipe["shore"]["offshore"])
         off = self.distance(self.land, reach)
         self.domain = set(self.land)
         for k in sorted(off, key=off.get):
-            if 0 < off[k] <= reach and k not in self.top and (k not in dry or k in open_land):
+            if 0 < off[k] <= reach and k not in self.top and (k not in dry or k in open_land) and not kept(self.keep, *self.at(k)):
                 near = [self.bank[n] for n in ((k[0]+i, k[1]+j) for i in (-1, 0, 1) for j in (-1, 0, 1)) if n in self.bank]
                 if near:
                     self.bank[k] = near[0]
@@ -194,8 +257,8 @@ class Region:
         self.shore = {k: to_water.get(k, 1e6) if k in dry else -to_land.get(k, 1e6) for k in self.nodes()}
         for _ in range(3):  # round off the grid steps in the waterline
             self.shore = {k: sum(self.shore.get(n, d) for n in (k, k, *self.around(k)))/6 for k, d in self.shore.items()}
-        avoid = set(self.config.get("do_not_join", ()))  # bridge decks that only pass overhead
-        edges = exposed_edges([m for m in models if m[2] not in avoid], self.finished)
+        avoid = {*self.config.get("do_not_join", ()), *self.config.get("not_an_edge", ())}  # bridge decks that only pass overhead
+        edges = exposed_edges([m for m in models if not {m[0], m[2]} & avoid], self.finished)
         self.rim, self.segments = self.trace_rim(edges)
         return dict(finished_models=len(models), project_pieces=len(extras), unreadable=len(self.failed),
                     land_m2=round(len(self.land)*self.step**2/1e6, 2), offshore_m2=round((len(self.domain)-len(self.land))*self.step**2/1e6, 2),
@@ -218,7 +281,7 @@ class Region:
                         todo.remove(n)
                         stack.append(n)
                         body.append(n)
-            if len(body)*self.step**2 < 60000:
+            if len(body)*self.step**2 < self.config.get("smallest_water", 60000):
                 wet -= set(body)
         return set(self.nodes())-wet
 
@@ -236,6 +299,9 @@ class Region:
             if not any(self.touches(mx+nx*d, my+ny*d) for d in (2, 8, 14)):
                 continue
             k = round((mx+nx*8-self.x)/self.step), round((my+ny*8-self.y)/self.step)
+            home = any((k[0]+i, k[1]+j) in self.land for i in (-1, 0, 1) for j in (-1, 0, 1))
+            if max(a[2], b[2]) > 2 and not home and self.config.get("far_banks_stand"):
+                continue  # finished cliffs across the water already reach it
             if self.shore.get(k, 0) < 1 and min(a[2], b[2]) > .8:
                 continue  # the river bed does not climb quay walls or bridge decks
             n = max(1, round(length/9))
@@ -273,6 +339,8 @@ class Region:
                         z[n] = z[k]
                         queue.append(n)
         z.update(fixed)
+        for k in free:  # small pockets between finished walls touch nothing with a known height
+            z.setdefault(k, 1. if self.shore[k] > 0 else -.7)
         links = [(k, [n for n in self.around(k) if n in self.domain or n in fixed]) for k in free]
         for parity_round in range(rounds):
             worst = 0.
@@ -354,6 +422,10 @@ class Region:
             hit = nearest(*self.at(k), 24)
             if hit:
                 fixed[k] = hit[1]
+        for x, y, z, _ in self.config.get("landings", ()):  # the ground meets a bridge just below its deck
+            for k in self.domain:
+                if hypot(self.at(k)[0]-x, self.at(k)[1]-y) < 17:
+                    fixed[k] = z-.15
         rim_cells = set(fixed)
         for k in self.domain-rim_cells:
             d = self.shore[k]
@@ -375,6 +447,8 @@ class Region:
                             fixed[n] = z
         self.guides = guides
         base = self.level(fixed)
+        if "plateau" in r:
+            base = self.raised(base, rim_cells)
         self.site, self.site_level = {}, {}
         for site in self.config["sites"]:
             found = [k for k in self.land if inside(*self.at(k), site["polygon"]) and k not in rim_cells and self.shore[k] > 30]
@@ -385,7 +459,10 @@ class Region:
             for k in found:
                 self.site[k] = site["name"]
                 fixed[k] = z
-        base = self.level(fixed, base)
+        if "plateau" in r:
+            base.update(fixed)
+        else:
+            base = self.level(fixed, base)
         # Relief: borrowed shapes, bent and rescaled, fading out near anything that must line up.
         clear = r["clear"]
         fade = {name: self.distance(keys, clear[name]*2) for name, keys in (
@@ -416,6 +493,9 @@ class Region:
             z[k] += amount*self.relief[k]
         for k in self.land-set(fixed):
             z[k] = max(z[k], 1.2+min(3., .03*self.shore[k]))
+        self.track_distance = {}
+        if "tracks" in r:
+            self.raise_tracks(z, fixed, fade)
         # Settle anything steeper than the recipe allows.
         limit = r["max_slope"]*self.step
         for _ in range(60):
@@ -442,6 +522,12 @@ class Region:
             for k in self.domain:
                 if k not in fixed and k not in lane and self.route.get(k, 1e6) <= clear["route"]*1.6:
                     z[k] += .35*(sum(z[n] for n in self.around(k) if n in z)/sum(n in z for n in self.around(k))-z[k])
+        # Keep the ground, and the points just beside it, below every bridge deck.
+        for k in self.domain:
+            x, y = self.at(k)
+            near = [h for a in (-9, 0, 9) for b in (-9, 0, 9) for h, _ in self.decks.heights(x+a, y+b)]
+            if near and z[k] > min(near)-.15:
+                z[k] = min(near)-.15
         self.z, self.fixed, self.rim_cells = z, fixed, rim_cells
         def grade(k):
             i, j = k
@@ -454,6 +540,37 @@ class Region:
         land = sorted(z[k] for k in self.land)
         return dict(sites=self.site_level, donors=self.donor_report, traffic_guides=len(guides),
                     land_height=[round(land[int(q*(len(land)-1))], 1) for q in (0, .1, .5, .9, 1)])
+
+    def raised(self, base, rim_cells):
+        """Lift the ground to each bank's level away from shores and finished edges."""
+        p = self.recipe["plateau"]
+        rim = self.distance(rim_cells, p["full"]*2)
+        result = {}
+        for k, z in base.items():
+            w = 0.
+            if k in self.domain:
+                x, y = self.at(k)
+                w = (smoothstep((self.shore[k]-p["start"])/(p["full"]-p["start"])*1.4)
+                     * smoothstep(rim.get(k, 1e6)/p["full"]))
+                goal = self.config["banks"][self.bank[k]]["level"]+p["drift"]*self.noise(x, y, 8)
+            result[k] = z+(goal-z)*w if w else z
+        return result
+
+    def raise_tracks(self, z, fixed, fade):
+        """Unpaved tracks run on low, bumpy ridges."""
+        t, clear = self.recipe["tracks"], self.recipe["clear"]
+        spots = [(a, b) for a in (-4, 0, 4) for b in (-4, 0, 4)]
+        lines = [k for k in self.land if sum(self.map.track(self.at(k)[0]+a, self.at(k)[1]+b) for a, b in spots) >= 2]
+        self.track_distance = self.distance(lines, t["width"]*2)
+        for k, d in self.track_distance.items():
+            if k not in self.domain or k in fixed or self.shore[k] <= 0:
+                continue
+            x, y = self.at(k)
+            calm = min(smoothstep(fade[n].get(k, 1e6)/clear[n]) for n in ("edge", "site", "shore"))
+            calm *= smoothstep((fade["route"].get(k, 1e6)-8)/clear["route"])
+            bumps = sin(x/13+1.7*sin(y/31))*sin(y/11+1.3*sin(x/37))
+            z[k] += calm*(t["rise"]*smoothstep(1-d/t["width"])*(1+.35*self.noise(x, y, 9))
+                          + t["bumps"]*bumps*smoothstep(1.4*(1-d/t["rough"])))
 
     # Stage 3: mesh
     def height(self, x, y):
@@ -490,6 +607,8 @@ class Region:
             add(x, y, z, "rim")
         for k in sorted(self.domain):
             x, y = self.at(k)
+            if self.shore[k] < -50 and k not in self.rim_cells and (k[0] % 2 or k[1] % 2):
+                continue  # open sea bed needs less detail
             if k not in self.rim_cells or free(x, y, 7):
                 x += self.random.uniform(-1.8, 1.8)
                 y += self.random.uniform(-1.8, 1.8)
@@ -516,6 +635,7 @@ class Region:
                     add(*m, (za+zb)/2, "rim")
                 segments += [(a, m), (m, b)]
         self.unmatched = len(missing)
+        self.lost = missing
         kept = []
         for t in triangles:
             p = [points[i] for i in t]
@@ -537,7 +657,7 @@ class Region:
         self.stacks = [self.stack(t) for t in kept]
         self.cover = [max(LAYERS, key=lambda name: (self.shown(t).get(name, 0), name)) for t in kept]
         counts = Counter(self.cover)
-        return dict(points=len(points), triangles=len(kept), unmatched_edges=self.unmatched, blended=sum(len(s) > 1 for s in self.stacks),
+        return dict(points=len(points), triangles=len(kept), unmatched_edges=self.unmatched, unmatched_near=sorted({(round(a[0], -1), round(a[1], -1)) for a, _ in self.lost})[:12], blended=sum(len(s) > 1 for s in self.stacks),
                     cover={k: round(v/len(kept), 3) for k, v in counts.most_common()})
 
     def layers(self, x, y, z, wild, cut, fade):
@@ -547,10 +667,13 @@ class Region:
         if not near:
             near = [min(self.domain, key=lambda k: hypot(x-self.at(k)[0], y-self.at(k)[1]))]
         k = min(near, key=lambda k: hypot(x-self.at(k)[0], y-self.at(k)[1]))
-        west = self.config["banks"][self.bank[k]]["grass"] == "west"
+        grass = self.config["banks"][self.bank[k]]["grass"]
+        west = grass == "west"
         weights = {"south" if west else "east": 1.}
         if west:  # the northern and southern neighbours use different grass
             weights["west"] = smoothstep(.5+(y+90*self.noise(x, y, 5)-2780)/90)
+        if grass not in ("west", "east"):
+            weights = {grass: 1., **self.farmland(k, x, y)}
         weights["forest"] = (smoothstep(.5+(self.blend(wild, x, y)-cut)/fade)*smoothstep((self.route.get(k, 1e6)-8)/25)
                              * smoothstep(self.site_distance.get(k, 1e6)/40))
         low, high = r["rock"]
@@ -558,6 +681,32 @@ class Region:
         low, high = r["sand"]
         weights["sand"] = smoothstep((high+.7*self.noise(3*x, 3*y, 6)-z)/(high-low)) if self.shore[k] < 130 else 0.
         return {n: round(w, 3) for n, w in weights.items() if w > .02}
+
+    def farmland(self, k, x, y):
+        """Crops and dry grass in plots, scrub and dirt along the tracks."""
+        weights, t, f = {}, self.recipe["tracks"], self.recipe["fields"]
+        if self.shore[k] <= 0:
+            return weights
+        away = self.blend(self.track_distance, x, y) if any(n in self.track_distance for n in self.domain_near(x, y)) else 1e6
+        road = self.route.get(k, 1e6)
+        weights["track"] = smoothstep(1.5*(1-away/(2*t["dirt"])))*smoothstep((road-4)/12)
+        weights["scrub"] = smoothstep(1.3*(1-away/t["scrub"]))*smoothstep((road-4)/16)
+        clear = (smoothstep((away-t["scrub"]*.7)/14)*smoothstep((road-10)/12)*smoothstep((self.shore[k]-55)/20)
+                 * smoothstep((self.site_distance.get(k, 1e6)-10)/15)*smoothstep((1.5*f["slope"]-self.blend(self.slope, x, y))/f["slope"]*2))
+        spots = [(a, b) for a in (-6, 0, 6) for b in (-6, 0, 6)]
+        mapped = sum(self.map.field(x+a, y+b) for a, b in spots)/9
+        turn = .35*("main", "south", "east").index(self.bank[k]) if self.bank[k] in ("main", "south", "east") else 0.
+        w, h = f["size"]
+        u, v = (x*cos(turn)+y*sin(turn))/w, (y*cos(turn)-x*sin(turn))/h
+        row = floor(v)
+        u += .5*(row % 2)
+        inner = min((u-floor(u))*w, (1-u+floor(u))*w, (v-row)*h, (1-v+row)*h)
+        kind = Random(f"{self.config['seed']}/{floor(u)}/{row}").random()
+        edge = smoothstep((inner-f["gap"])/8)*clear
+        if kind < f["crop"]:
+            weights["crop"] = edge*.95
+        weights["hay"] = max(mapped*smoothstep((road-4)/10), edge if f["crop"] <= kind < f["crop"]+f["hay"] else 0.)
+        return weights
 
     def stack(self, triangle):
         """Covers to draw on one triangle, lowest first; anything fully hidden is left out."""
@@ -587,7 +736,7 @@ class Region:
 
     def preview(self, path, scale=3):
         """Shaded picture of the planned ground beside the finished ground."""
-        colors = dict(west=(98, 128, 58), south=(92, 116, 70), east=(98, 124, 72), forest=(104, 88, 56),
+        colors = dict(farm=(92, 122, 58), hay=(158, 156, 84), crop=(134, 112, 62), scrub=(112, 104, 66), track=(150, 112, 76), west=(98, 128, 58), south=(92, 116, 70), east=(98, 124, 72), forest=(104, 88, 56),
                       sand=(206, 186, 146), rock=(134, 132, 122))
         ours = Bins()
         for t, cover in zip(self.triangles, self.cover):
@@ -630,11 +779,11 @@ class Region:
                              banks=[self.bank[min(self.domain_near(*c), key=lambda k: hypot(c[0]-self.at(k)[0], c[1]-self.at(k)[1]))]
                                     for c in (tuple(sum(self.points[i][a] for i in t)/3 for a in (0, 1)) for t in self.triangles)],
                              domain=self.domain, land=self.land, top=set(self.top), step=self.step, origin=(self.x, self.y),
-                             site_level=self.site_level, sites=self.site,
+                             site_level=self.site_level, sites=self.site, keep=self.keep,
                              routes={k for k, d in self.route.items() if d == 0 and k in self.land}, z=self.z), handle)
 
 
-def build(root, name):
+def build(root, name, picture=True):
     from time import time
     start = time()
     region = Region(root, name)
@@ -645,6 +794,8 @@ def build(root, name):
         print(stage, round(time()-start), "s", json.dumps(report[stage]), flush=True)
     region.save(folder)
     (folder/"report.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
+    if not picture:
+        return
     region.preview(folder/"preview.png")
     print("preview", folder/"preview.png", round(time()-start), "s")
 
@@ -652,4 +803,6 @@ def build(root, name):
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("region")
-    build(Path(__file__).resolve().parents[1], parser.parse_args().region)
+    parser.add_argument("--no-preview", action="store_true")
+    args = parser.parse_args()
+    build(Path(__file__).resolve().parents[1], args.region, not args.no_preview)

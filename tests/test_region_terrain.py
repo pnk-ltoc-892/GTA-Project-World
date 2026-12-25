@@ -16,6 +16,8 @@ from pe_prototype_formats import dff
 from pe_region_release import collision
 from pe_region_surfaces import Bins, exposed_edges, ground_sheet
 from pe_road_geometry import col_triangles, render_triangles
+from pe_region_terrain import without_decks
+from pe_water_plan import cover, without
 from pe_water_release import extended, rectangles
 from types import SimpleNamespace
 
@@ -46,6 +48,23 @@ class RegionTerrainTests(unittest.TestCase):
         for bad in ([20, 0, 60, 40], [41, 0, 80, 40], [80, 0, 40, 40]):
             with self.assertRaises(ValueError):
                 extended(old, [bad])
+
+    def test_planned_water_covers_every_cell_once_and_avoids_existing_water(self):
+        need = {(i, j) for i in range(12) for j in range(9) if (i-j) % 7 < 4}
+        allowed = {(i, j) for i in range(12) for j in range(9)}-{(5, 5)}
+        cells = [(i, j) for a, b, c, d in cover(need-{(5, 5)}, allowed) for i in range(a, c) for j in range(b, d)]
+        self.assertEqual(len(cells), len(set(cells)))
+        self.assertLessEqual(need-{(5, 5)}, set(cells))
+        self.assertNotIn((5, 5), cells)
+        parts = without((0, 0, 40, 40), [(12, 8, 28, 60), (0, 0, 4, 4)])
+        self.assertEqual(sum((c-a)*(d-b) for a, b, c, d in parts), 1600-16*32-16)
+        self.assertFalse(any(a < 28 and c > 12 and d > 8 for a, b, c, d in parts))
+
+    def test_bridge_decks_are_ignored_only_near_their_landing(self):
+        high = [tuple((x, y, z+20) for x, y, z in f) for f in SQUARE]
+        far = [tuple((x+500, y, z) for x, y, z in f) for f in high]
+        kept = without_decks([(1, "road", "bridge", SQUARE+high+far)], [(15, 15, 21, 60)])
+        self.assertEqual(kept[0][3], SQUARE+far)
 
     def test_exposed_edges_ignore_shared_and_abutting_sides(self):
         beside = [tuple((x+30, y, z) for x, y, z in f) for f in SQUARE]

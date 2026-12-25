@@ -64,9 +64,16 @@ The pause-menu map shows a complete world, but much of it was never built in the
 
 Region 14 is Bullworth, covered below. Region 16 has the same bounds as region 4. "Known gaps" includes road corridors.
 
+### World survey
+
+`tools/pe_world_survey.py` (about 30 seconds, read only) compares the pause map with the original game's ground and the regions built so far. It writes `world.json` and `world.png` to `analysis/region_boundaries`. On 2026-12-25: 302.0M of mapped land, 191.2M finished, 110.8M missing, of which 47.6M is within 1,000 units of a finished edge. Its totals replace the earlier 119M missing estimate.
+
+- The flat ground generated before the pilot counts as missing, because regions replace it.
+- 192 ground models that the reader can't open are counted by their footprint.
+
 ### Argal river gap (pilot region)
 
-Terrain only, installed in the working copy on 2026-12-25 and waiting for the owner's review. It covers about 5.2 km² between x 9800 to 12900 and y 2050 to 5450: both river banks, the island, level sites for the stadium, airfield and town, and reserved road and rail routes. It has no roads, rail, buildings or trees yet.
+Terrain only, installed in the working copy and approved by the owner on 2026-12-25. It covers about 5.2 km² between x 9800 to 12900 and y 2050 to 5450: both river banks, the island, level sites for the stadium, airfield and town, and reserved road and rail routes. It has no roads, rail, buildings or trees yet.
 
 - Settings: `config/regions.json` and `config/recipes/river-lowland.json`
 - Build, package and check: `tools/pe_region_terrain.py`, `tools/pe_region_release.py` and `tools/pe_region_check.py`, each followed by `argal-river`
@@ -75,6 +82,18 @@ Terrain only, installed in the working copy on 2026-12-25 and waiting for the ow
 - Flying around to inspect: press O in the working copy. `tools/pe_fly_mod.py install` or `restore` swaps the carpet script `CLEO/ff.cs`. The J checkpoints are in `config/fly_checkpoints.json`; run `install` again after changing them.
 - Water: `tools/pe_water_release.py argal-river` added seven rectangles from `config/regions.json` to `data/water.dat`, so the south-east channel now reaches its east shore. It is a separate release on top of the terrain; roll it back first to undo the terrain.
 - Left to fix: 241 of 5,203 points on the reserved routes are steeper than 20%, and the finished ground has a hole near (12470, 2745) that was there before this work.
+
+### Bay peninsula
+
+Terrain and water, installed in the working copy on 2026-12-25 and waiting for the owner's review. It covers about 5.35 km² south and east of the northern city centre: mostly level farmland at 10 to 15 units, low rough ridges along the map's brown tracks, a south hill block behind a small river, and an east strip. It has no roads, rail, buildings or trees yet.
+
+- Settings: `bay-peninsula` in `config/regions.json` and `config/recipes/farm-lowland.json`
+- Build: `tools/pe_water_plan.py`, `tools/pe_region_terrain.py`, `tools/pe_region_release.py`, `tools/pe_region_check.py`, `tools/pe_water_release.py`, each followed by `bay-peninsula`. To undo, roll back the water first, then the terrain.
+- `landings` lets the ground rise to a bridge end. `not_an_edge` lists placements that count as ground but are not joined. `keep_existing` keeps older flat ground, here along the unfinished city edge.
+- Water fills the bay north to y 11800 and the inlet east to x 11800. Beyond y 9300 it has no bed.
+- The checker still fails two rules: 17 short open edges (limit 12) and 95% of edge pieces joined (limit 97%). Most are at the waterline.
+- The older flat ground at the city edge (y 8625) is much brighter than the new grass.
+- The `HIGHL_` headland in the bay (x 8040 to 8800, y 7950 to 11300) is original and is not on the pause map. It was left alone.
 
 ## Known problems
 
@@ -89,7 +108,7 @@ Terrain only, installed in the working copy on 2026-12-25 and waiting for the ow
 
 **Verified on 2026-12-25**
 - All 2,131 tracked files in the working copy match the SHA-256 baseline.
-- All 109 tests pass.
+- All 111 tests pass.
 - Terrain areas, object counts and Bullworth's position.
 
 **From earlier project records**
