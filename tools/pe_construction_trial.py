@@ -80,6 +80,7 @@ def rehearse(workspace,package,target):
     baseline = json.loads(verified.baseline)
     relatives = set(baseline["checksums"]) | set(baseline["engine"]["source_checksums"]) | {"data/gta.dat"}
     relatives.update(baseline.get("parent_release",{}).get("resources",{}))
+    relatives.update(r["path"] for r in verified.manifest["files"] if r["before"] is not None)
     relatives.update(r["path"][5:] for r in baseline["dependencies"])
     folder = workspace/"analysis/phase9c_construction_batch"
     with TemporaryDirectory(dir=folder) as tmp:
@@ -101,6 +102,19 @@ def rehearse(workspace,package,target):
     destination = package.parent.parent if baseline.get("parent_release") else folder
     write(destination/"deployment_rehearsal.json",encoded(result))
     return result
+
+
+def refresh_baseline(workspace,target,package,manifest_sha256,baseline_path=None):
+    """Record the installed files again so the next install compares against this release."""
+    from pe_baseline_verify import BASELINE_REL, update_working_copy_baseline, verify_working_copy_baseline
+    checked = verified_package(package)
+    if checked.checksum!=manifest_sha256:
+        raise ValueError("Baseline refresh needs the package that was just applied or rolled back")
+    path = baseline_path or workspace/BASELINE_REL
+    # Only this package's files are hashed again. An unrelated change still fails the check below.
+    paths = sorted(r["path"] for r in checked.manifest["files"])
+    update_working_copy_baseline(workspace,target,manifest_sha256,paths,path)
+    return verify_working_copy_baseline(workspace,target,path)
 
 
 def observe(workspace,package,target,started):
@@ -198,4 +212,5 @@ if __name__=="__main__":
             backlog = load(analysis/"construction_backlog.json")
             merge_receipt(analysis,backlog)
             write(analysis/"construction_backlog.json",encoded(backlog))
+            refresh_baseline(workspace,args.target.resolve(),args.package,result["manifest_sha256"])
         print(json.dumps(result,indent=2))

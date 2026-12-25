@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 
 from pe_landmass_atlas import write
 from pe_prototype_formats import validate_buffers
-from pe_prototype_patch import execute, verified_package
+from pe_prototype_patch import WATER, execute, verified_package
 from pe_road_approach import active_package, installed_models, junction_resources
 from pe_terrain_engine import area, mesh_slopes, triangle_overlap
 from pe_terrain_join import fit_terrain, perimeter
@@ -244,16 +244,19 @@ def build(root,parent,approach):
     def invalid(*reason):
         raise ValueError(str(reason))
     for path,data in prior.payloads.items():
-        if path.endswith(".ide") and path not in frozen and path not in previous.get("interiors",{}).get("files",[]):
+        if path.endswith(".ide") and path not in frozen and path not in [*previous.get("interiors",{}).get("files",[]),*previous.get("regions",{}).get("files",[])]:
             for row in ide(data,invalid):
                 if ids[row[3]]!=row[2]:
                     raise ValueError("Cumulative release changed a retained model ID")
-    prior_assets = {p:digest(b) for p,b in prior.payloads.items() if p!="data/gta.dat"}
+    prior_assets = {p:digest(b) for p,b in prior.payloads.items() if p not in ("data/gta.dat",WATER)}
     if frozen:
         append_resources(files,{p:prior.payloads[p] for p in frozen},revision)
         for group in ("stock_junctions","block_ground"):
             if group in previous:
                 coverage[group]=previous[group]
+    if "regions" in previous:
+        carried = append_resources(files,{p:prior.payloads[p] for p in previous["regions"]["files"]},revision)
+        coverage["regions"] = dict(previous["regions"],files=carried)
     if "interiors" in previous:
         copied = append_resources(files,{p:prior.payloads[p] for p in previous["interiors"]["files"]},revision)
         coverage["interiors"] = dict(previous["interiors"],files=copied)
@@ -313,12 +316,14 @@ def append_resources(files,resources,revision):
     return copied
 
 
-def stage_release(root,output,target,revision,coverage,base,before,files):
-    rows = [dict(path=p,before=digest(before) if p=="data/gta.dat" else None,after=digest(b),bytes=len(b))
+def stage_release(root,output,target,revision,coverage,base,before,files,water=None):
+    """Stage a release; water is the installed water file when the release replaces it."""
+    originals = {"data/gta.dat":before,**({WATER:water} if water is not None else {})}
+    rows = [dict(path=p,before=digest(originals[p]) if p in originals else None,after=digest(b),bytes=len(b))
             for p,b in sorted(files.items())]
     manifest = encoded(dict(schema=8,world_revision=revision,coverage=coverage,files=rows,evidence={"baseline.json":digest(base)}))
     package = output/"trial_packages"/digest(manifest)
-    contents = {"baseline.json":base,"backup/data/gta.dat":before,"manifest.json":manifest,
+    contents = {"baseline.json":base,"manifest.json":manifest,**{"backup/"+p:b for p,b in originals.items()},
                 **{"payload/"+p:b for p,b in files.items()}}
     package.parent.mkdir(parents=True,exist_ok=True)
     if not package.exists():

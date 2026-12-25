@@ -157,18 +157,24 @@ def stage(path,texture=None,curbs=None,crossing=None,additional=()):
                    stock_junctions=junctions)
 
 
-def publish(root,parent,pointer,directory,revision,reports,resources,removed,kind,**updates):
+def publish(root,parent,pointer,directory,revision,reports,resources,removed,kind,water=None,**updates):
     """Carry the verified parent and independent local resources into a single rollback unit."""
     analysis=root/'analysis'
     previous=parent.manifest['coverage']
     files={}
-    assets={p:digest(v) for p,v in parent.payloads.items() if p!='data/gta.dat'}
+    assets={p:digest(v) for p,v in parent.payloads.items() if p not in ('data/gta.dat','data/water.dat')}
     layer=previous['interiors']
-    append_resources(files,{p:parent.payloads[p] for p in assets if p not in layer['files'] and assets[p] not in removed},revision)
+    grown=previous.get('regions',{}).get('files',[])
+    append_resources(files,{p:parent.payloads[p] for p in assets if p not in layer['files'] and p not in grown and assets[p] not in removed},revision)
+    if grown:
+        carried=append_resources(files,{p:parent.payloads[p] for p in grown},revision)
+        updates.setdefault('regions',dict(previous['regions'],files=carried))
     append_resources(files,resources,revision)
     paths=append_resources(files,{p:parent.payloads[p] for p in layer['files']},revision)
     before=parent.payloads['data/gta.dat']
     files['data/gta.dat']=supersede(before,assets,files)
+    if water:  # (installed bytes, new bytes)
+        files['data/water.dat']=water[1]
     baseline=json.loads(parent.baseline)
     baseline['parent_release']=dict(manifest=parent.checksum,revision=parent.manifest['world_revision'],resources=assets)
     deps={tuple(v['source']):v for v in baseline['dependencies']}
@@ -179,7 +185,8 @@ def publish(root,parent,pointer,directory,revision,reports,resources,removed,kin
         raise ValueError('Installation changed during staging')
     cover=dict(previous,previous=parent.checksum,parent_receipt=pointer['receipt'],batch=kind+'-'+revision[:12],
                interiors=dict(layer,files=paths),**updates)
-    return stage_release(root,directory/'cumulative',analysis/'phase6_working_game',revision,cover,encoded(baseline),before,files)
+    return stage_release(root,directory/'cumulative',analysis/'phase6_working_game',revision,cover,encoded(baseline),before,files,
+                         water[0] if water else None)
 
 
 if __name__=='__main__':

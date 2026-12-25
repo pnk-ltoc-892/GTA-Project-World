@@ -1,0 +1,27 @@
+{
+  "about": "Rolling grass country beside a river. Shapes come from donor terrain; textures are stock.",
+  "spacing": 12.5,
+  "tile": 250,
+  "draw": [299, 1299],
+  "dictionary": "argalcode",
+  "relief_blur": 175,
+  "warp": 70,
+  "vary": [0.7, 1.35],
+  "clear": {"edge": 110, "site": 60, "route": 45, "shore": 60},
+  "route_relief": 0.3,
+  "route_slope": 0.14,
+  "max_slope": 0.55,
+  "shore": {"offshore": 60, "depth": 11, "bank": 14},
+  "layers_about": "Upper layers fade in over the grass: sand by height near water, rock by slope, forest by borrowed hills.",
+  "sand": [1.4, 3.6],
+  "rock": [0.36, 0.5],
+  "forest": {"share": 0.17, "fade": 0.09},
+  "materials": {
+    "west":       {"texture": "beachbx_sfw_grass_128hv", "uv": 15, "surface": 9},
+    "south":      {"texture": "ce_ground01.desgreengrass", "uv": 21.5, "surface": 9},
+    "east":       {"texture": "ce_ground01.desgreengrass", "uv": 10.5, "surface": 9},
+    "forest":     {"texture": "ce_farmxref.forestfloor256", "uv": 10.4, "surface": 22},
+    "sand":       {"texture": "beach_sfs.ws_drysand", "uv": 11, "surface": 33},
+    "rock":       {"texture": "ce_ground01.sw_rockgrass1", "uv": 12.4, "surface": 35}
+  }
+}

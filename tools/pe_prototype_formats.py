@@ -42,7 +42,8 @@ def check_mesh(vertices,faces,model):
     check_area((tuple(vertices[i] for i in f) for f in faces),model)
 
 
-def dff(vertices,faces,uv,texture,model,*,normals=None,face_materials=None):
+def dff(vertices,faces,uv,texture,model,*,normals=None,face_materials=None,colors=None):
+    """Write a static mesh. colors is an optional (day, night) pair of per-vertex RGBA rows."""
     check_mesh(vertices,faces,model)
     if len(uv)!=len(vertices) or any(len(p)!=2 or not all(map(isfinite,p)) for p in uv):
         raise ValueError("invalid static mesh UVs")
@@ -59,7 +60,9 @@ def dff(vertices,faces,uv,texture,model,*,normals=None,face_materials=None):
     center = [(a+b)/2 for a,b in zip(box[:3],box[3:])]
     radius = max(dist(center,p) for p in vertices)
     base = pack("<4I",0x1002E|(0x10 if normals is not None else 0),len(faces),len(vertices),1)
-    base += b"\xff"*4*len(vertices)
+    if colors is not None and any(len(rows)!=len(vertices) for rows in colors):
+        raise ValueError("invalid static mesh colors")
+    base += b"\xff"*4*len(vertices) if colors is None else b"".join(map(bytes,colors[0]))
     base += b"".join(pack("<2f",*p) for p in uv)
     base += b"".join(pack("<4H",b,a,mat,c) for (a,b,c),mat in zip(faces,assignments))
     base += pack("<4f2I",*center,radius,1,int(normals is not None))
@@ -76,7 +79,8 @@ def dff(vertices,faces,uv,texture,model,*,normals=None,face_materials=None):
         indices = [v for face,mat in zip(faces,assignments) if mat==n for v in face]
         binmesh += pack("<2I",len(indices),n)+pack(f"<{len(indices)}I",*indices)
     materials = chunk(8,materials)
-    geometry = chunk(15,chunk(1,base)+materials+chunk(3,chunk(0x50e,binmesh)))
+    geometry = chunk(15,chunk(1,base)+materials+chunk(3,chunk(0x50e,binmesh)+
+        (b"" if colors is None else chunk(0x253f2f9,pack("<I",1)+b"".join(map(bytes,colors[1]))))))
     frame = pack("<I12fiI",1,1,0,0,0,1,0,0,0,1,0,0,0,-1,0)
     frames = chunk(14,chunk(1,frame)+chunk(3,chunk(0x253f2fe,cstring(model))))
     atomic = chunk(20,chunk(1,pack("<4I",0,0,5,0))+chunk(3))

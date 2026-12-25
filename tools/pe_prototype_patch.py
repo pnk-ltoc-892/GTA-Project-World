@@ -25,6 +25,7 @@ INTEGRATED_FILES = {"data/gta.dat",*(f"{INTEGRATED_ROOT}/{name}" for name in
                     ("corridor.ipl","terrain.img","terrain.ide","road.img","road.ide"))}
 URBAN_ROOT = "data/pe_cm03_trial"
 URBAN_FILES = {"data/gta.dat",f"{URBAN_ROOT}/block.ipl"}
+WATER = "data/water.dat"  # the one other installed file a construction release may replace
 SCHEMAS = {
     1: (LEGACY_FILES, "data/pe_phase6", ".pe_phase6_journal.json"),
     2: (FILES, "data/pe_phase6", ".pe_phase6_journal.json"),
@@ -62,6 +63,7 @@ class VerifiedPackage:
     payloads: MappingProxyType
     backup: bytes
     baseline: bytes
+    backups: MappingProxyType
 
 
 def package_layout(manifest):
@@ -72,7 +74,7 @@ def package_layout(manifest):
         raise ValueError("Invalid construction revision")
     directory = "data/pew_"+revision[:12]
     paths = {r["path"] for r in manifest["files"]}
-    added = paths-{"data/gta.dat"}
+    added = paths-{"data/gta.dat",WATER}
     if ("data/gta.dat" not in paths or not added or any(not re.fullmatch(
             directory+r"/(?:batch[0-9]{5}\.(?:img|ide)|place[0-9]{5}\.ipl)",p) for p in added)):
         raise ValueError("Construction patch has unexpected resource paths")
@@ -91,16 +93,16 @@ def verified_package(path):
     if schema is None or {r["path"] for r in files}!=schema[0] or len(files)!=len(schema[0]):
         raise ValueError("unexpected prototype manifest files or schema")
     payloads = {}
-    backup = None
+    backups = {}
     for row in files:
         relative = row["path"]
         payload = walk_file(path,"payload/"+relative).read_bytes()
         if len(payload)!=row["bytes"] or digest(payload)!=row["after"]:
             raise ValueError(f"payload checksum differs: {relative}")
         payloads[relative] = payload
-        if relative=="data/gta.dat":
-            backup = walk_file(path,"backup/"+relative).read_bytes()
-            if digest(backup)!=row["before"]:
+        if relative in ("data/gta.dat",WATER):
+            backups[relative] = walk_file(path,"backup/"+relative).read_bytes()
+            if digest(backups[relative])!=row["before"]:
                 raise ValueError("source manifest backup checksum differs")
         elif row["before"] is not None:
             raise ValueError("prototype archive and assets must use new paths")
@@ -113,7 +115,8 @@ def verified_package(path):
             baseline = evidence
     if baseline is None:
         raise ValueError("package lacks verified baseline evidence")
-    return VerifiedPackage(path,result,digest(raw),MappingProxyType(payloads),backup,baseline)
+    return VerifiedPackage(path,result,digest(raw),MappingProxyType(payloads),backups["data/gta.dat"],baseline,
+                           MappingProxyType(backups))
 
 
 def package(path):
@@ -299,7 +302,7 @@ def execute(stage_path,target,original,action="dry-run",approval=None,*,terrain=
                     current_hash = digest(target_file.read_bytes()) if target_file.exists() else None
                     if current_hash!=item["before"]:
                         raise ValueError(f"working copy changed during apply: {relative}")
-                    atomic_write(target_file,checked.payloads[relative],new=True)
+                    atomic_write(target_file,checked.payloads[relative],new=item["before"] is None)
             ready = state(root,files)
             if (ready["data/gta.dat"]!=current["data/gta.dat"] or
                     any(value!="prototype" for name,value in ready.items() if name!="data/gta.dat")):
@@ -322,7 +325,7 @@ def execute(stage_path,target,original,action="dry-run",approval=None,*,terrain=
                         if item["before"] is None:
                             path.unlink()
                         else:
-                            atomic_write(path,checked.backup)
+                            atomic_write(path,checked.backups[relative])
                 directory = root/directory_name
                 if not journal["directory_existed"] and directory.is_dir() and not any(directory.iterdir()):
                     directory.rmdir()

@@ -31,13 +31,14 @@ def installed_models(target, package, road_texture, include_interiors=True):
     placements,render,collision = {},{},{}
     roads = {j["model"] for j in package.manifest["coverage"].get("stock_junctions",{}).values()}
     interior_files = set(package.manifest["coverage"].get("interiors",{}).get("files",[]))
+    region_files = set(package.manifest["coverage"].get("regions",{}).get("files",[]))
     def invalid(*reason):
         raise ValueError(str(reason))
     for f in package.manifest["files"]:
         path = walk_file(target,f["path"])
         if file_hash(path)!=f["after"]:
             raise ValueError(f"Installed batch differs at {path}")
-        if not include_interiors and f["path"] in interior_files:
+        if f["path"] in region_files or not include_interiors and f["path"] in interior_files:
             continue
         if path.suffix==".ipl":
             for p in fmt.ipl(path.read_bytes(),invalid):
@@ -297,7 +298,7 @@ def junction_resources(package):
 def road_release(workspace,package):
     """Trace unchanged road resources through terrain-only installations."""
     seen = set()
-    while package.manifest["coverage"]["batch"].startswith(("interiors-","materials-","junction-","blocks-")):
+    while package.manifest["coverage"]["batch"].startswith(("interiors-","materials-","junction-","blocks-","region-","water-")):
         cover = package.manifest["coverage"]
         if package.checksum in seen:
             raise ValueError("Cycle in terrain release history")
@@ -311,8 +312,9 @@ def road_release(workspace,package):
         def road_files(p):
             interior = set(p.manifest["coverage"].get("interiors",{}).get("files",[]))
             interior.update(junction_resources(p))
+            interior.update(p.manifest["coverage"].get("regions",{}).get("files",[]))
             return sorted((Path(f["path"]).suffix,f["after"]) for f in p.manifest["files"]
-                          if f["path"]!="data/gta.dat" and f["path"] not in interior)
+                          if f["path"] not in ("data/gta.dat","data/water.dat") and f["path"] not in interior)
         if prior.checksum!=cover["previous"] or road_files(package)!=road_files(prior):
             raise ValueError("Terrain-only release changed the inherited road package")
         package = prior

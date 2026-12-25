@@ -28,7 +28,7 @@ The pause-menu map shows a complete world, but much of it was never built in the
 
 | Phase | Done | Partial or missing |
 |---|---|---|
-| Terrain and water | 72.8M of ground installed | 4.2M of screened gaps, 1.7M of road corridor, 103.4M unresolved. No water work. The new ground is nearly flat. |
+| Terrain and water | 72.8M of ground installed | 4.2M of screened gaps, 1.7M of road corridor, 103.4M unresolved. One river channel's water extended. The new ground is nearly flat. |
 | World objects | 1 building and 1 streetlamp | No original-game objects stand on the new terrain |
 | Roads and rails | About 3.0 km of road and 11 junction repairs | No rails, no finished water crossing, no navigation changes installed |
 | Full review | Ground contact checked in game at sampled spots | No full drives, streaming, frame rate or save/reload review |
@@ -64,10 +64,21 @@ The pause-menu map shows a complete world, but much of it was never built in the
 
 Region 14 is Bullworth, covered below. Region 16 has the same bounds as region 4. "Known gaps" includes road corridors.
 
+### Argal river gap (pilot region)
+
+Terrain only, installed in the working copy on 2026-12-25 and waiting for the owner's review. It covers about 5.2 km² between x 9800 to 12900 and y 2050 to 5450: both river banks, the island, level sites for the stadium, airfield and town, and reserved road and rail routes. It has no roads, rail, buildings or trees yet.
+
+- Settings: `config/regions.json` and `config/recipes/river-lowland.json`
+- Build, package and check: `tools/pe_region_terrain.py`, `tools/pe_region_release.py` and `tools/pe_region_check.py`, each followed by `argal-river`
+- Install or undo: `tools/pe_construction_trial.py`. Roll back before packaging a changed version.
+- In-game screenshots: `tools/pe_game_tour.py`
+- Water: `tools/pe_water_release.py argal-river` added seven rectangles from `config/regions.json` to `data/water.dat`, so the south-east channel now reaches its east shore. It is a separate release on top of the terrain; roll it back first to undo the terrain.
+- Left to fix: 241 of 5,203 points on the reserved routes are steeper than 20%, and the finished ground has a hole near (12470, 2745) that was there before this work.
+
 ## Known problems
 
-1. **Release packages are locked.** All 41 folders under the `trial_packages` directories deny access to the owner's account, including the active release. The installer reads the active package first, so the current build cannot be rolled back or extended.
-2. **The installer's baseline goes stale.** `tools/pe_prototype_patch.py` checks `analysis/working_copy_sha256_baseline.json` before an install, but nothing updates that file afterwards. A later install would be refused.
+1. **Fixed: release packages were locked.** The owner restored access. All 57 packages are readable and match their checksums.
+2. **Fixed: the installer's baseline went stale.** `tools/pe_construction_trial.py` now updates it after each install or rollback of the working copy.
 3. **New terrain covers mapped roads.** 7,371 of 19,376 new terrain cells show road-coloured pixels on the pause map. Earlier work avoided only roads that have navigation data.
 4. **Navigation does not match the new road.** 174 of 178 sampled path nodes were more than 1 unit off the pavement height.
 5. **Bullworth's zone is misplaced.** Its 1,156 objects stand at X 13,347 to 14,173, Y 11,461 to 12,839. The `BLW01` zone box is about 5,000 units west, holds no objects, and was used for the earlier isolation check.
@@ -76,9 +87,9 @@ Region 14 is Bullworth, covered below. Region 16 has the same bounds as region 4
 ## How sure we are
 
 **Verified on 2026-12-25**
-- All 730 tracked files in the working copy match the SHA-256 baseline.
-- 99 of 101 tests pass. The other 2 stop on a locked file.
-- Terrain areas, object counts, Bullworth's position and the locked packages.
+- All 2,131 tracked files in the working copy match the SHA-256 baseline.
+- All 107 tests pass.
+- Terrain areas, object counts and Bullworth's position.
 
 **From earlier project records**
 - The owner confirmed the Anne-Argal South road and the Cottonmouth building in game.
