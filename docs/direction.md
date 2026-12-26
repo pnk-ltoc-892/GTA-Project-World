@@ -56,6 +56,16 @@ Reserve road and rail routes during the terrain stage so later placement doesn't
 - Don't spend time or tokens verifying every small change. Build a major region, then test it in one pass and fix the issues together.
 - The first major region is the pilot. Show the owner the result before repeating the method elsewhere.
 
+## Small issues and finishing regions
+
+Set by the owner on 2026-12-26.
+
+- **Where new work meets existing development:** don't spend effort on small issues. Record them in [KNOWN_ISSUES.md](../KNOWN_ISSUES.md) with their place and what they touch, and move on. They are fixed together once the whole map is built, when everything around them is in place.
+- **Where we build the terrain ourselves:** finish essentially everything before calling the region done. That means no missing land or water, no cut edges left inside the region, rivers and coasts connected, and no large holes, pools or cliffs that the map doesn't show.
+- **Small** means a short crack, a narrow slot, or a hole or step at a wall, building, road or cliff that already existed. Something is not small if it blocks a main route, breaks a river or coast, can be fallen through in open ground, stops the game from running, or is plainly visible from far away. Fix those straight away.
+- Try a small issue once at most, as part of a rebuild that is happening anyway. Never rebuild or reinstall a region only for small issues.
+- When proposing or reporting a region, say briefly what was added to the issues file.
+
 ## Approval
 
 Wait for the owner's approval of the first region and the tool plan before writing tools or changing the map.

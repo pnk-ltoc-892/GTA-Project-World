@@ -225,6 +225,49 @@ def loose_objects(models, looks):
     return found
 
 
+def without_seabed(models, land):
+    """Leave out original sea bed lying where land is wanted; land(x, y) says where."""
+    def sunk(face, title):
+        x, y = (sum(p[c] for p in face)/3 for c in (0, 1))
+        return max(p[2] for p in face) < (6 if (title or "").lower().startswith("seabed") else -1) and land(x, y)
+    return [(pid, kind, title, [f for f in faces if not sunk(f, title)]) for pid, kind, title, faces in models]
+
+
+def above_ground(face, level):
+    """The part of a triangle above a level, as triangles facing the same way."""
+    out = []
+    for a, b in zip(face, (*face[1:], face[0])):
+        if a[2] >= level:
+            out.append(a)
+        if (a[2] >= level) != (b[2] >= level):
+            low, high = sorted((a, b))  # the same order for both triangles that share this edge
+            t = (level-low[2])/(high[2]-low[2])
+            out.append((low[0]+(high[0]-low[0])*t, low[1]+(high[1]-low[1])*t, level))
+    return [(out[0], out[i], out[i+1]) for i in range(1, len(out)-1)]
+
+
+def without_buried(models, land, level=1.5):
+    """Cut original cliffs and walls off where they go underground, so new land meets them above water.
+
+    Only planning uses the cut shapes; the models stay whole. Roads keep their ramps and tunnels.
+    """
+    out = []
+    for pid, kind, title, faces in models:
+        if kind != "road" and isinstance(pid, int):
+            rest = []
+            for f in faces:
+                if min(p[2] for p in f) >= level:
+                    rest.append(f)
+                    continue
+                part = above_ground(f, level)
+                line = [p for q in part for p in q if p[2] == level] or f
+                x, y = (sum(p[c] for p in line)/len(line) for c in (0, 1))
+                rest.extend(part if land(x, y) else [f])
+            faces = rest
+        out.append((pid, kind, title, faces))
+    return out
+
+
 def without_raised(models, raised, objects=()):
     """Finished ground without objects and bridges, and the faces of those bridges."""
     ground, decks = [], []
@@ -240,6 +283,8 @@ def without_raised(models, raised, objects=()):
 
 
 class Gap(Region):
+    smallest_piece = 8  # grid points; smaller pockets are left alone
+
     def __init__(self, entry, targets, flat):
         cells = [tuple(k) for k in entry["cells"]]
         self.targets, self.flat, self.looks = set(cells), flat, Looks()
@@ -257,12 +302,17 @@ class Gap(Region):
         # Flat ground made earlier stays where a larger gap will be planned later.
         self.keep = config["keep_existing"] = lambda a, b: (floor(a/CELL), floor(b/CELL)) in flat
 
+    def usable(self, models):
+        """Finished surfaces that this kind of region has to respect."""
+        return models
+
     def survey(self):
         from pe_region_surfaces import water_polygons
         from pe_region_terrain import installed_extras, standing_walls
         area = self.x-60, self.y-60, self.u+60, self.v+60
         models, failed = finished_faces(ROOT, area)
         models += installed_extras(ROOT, area, self.keep, True)
+        models = self.usable(models)
         self.objects = loose_objects(models, self.looks)
         models = without_raised(models, {}, self.objects)[0]
         everything = Bins()
@@ -304,7 +354,7 @@ class Gap(Region):
             edge = [n for k in edge for n in self.around(k) if n in bare and n not in land]
             land.update(edge)
         for q in pieces(land):
-            if len(q) < 8:
+            if len(q) < self.smallest_piece:
                 land -= set(q)
         if not land:
             return None
@@ -319,7 +369,7 @@ class Gap(Region):
         self.shore = {k: to_water.get(k, 1e6) if k in dry else -to_land.get(k, 1e6) for k in self.nodes()}
         for _ in range(3):
             self.shore = {k: sum(self.shore.get(n, d) for n in (k, k, *self.around(k)))/6 for k, d in self.shore.items()}
-        self.walls = standing_walls(models)
+        self.walls, self.models = standing_walls(models), models
         self.rim, self.segments = self.trace_rim([e for e in exposed_edges(models, self.finished) if min(e[0][2], e[1][2]) > -30])
         return len(land), len(failed)
 
@@ -516,11 +566,15 @@ def plan_one(job):
         return entry["name"], f"failed: {type(error).__name__}: {error}", None
 
 
-def plan(only=None):
+def refuse_installed(name):
     pointer = load(ROOT/"analysis/active_construction_receipt.json")
     package = (ROOT/"analysis"/pointer["receipt"]).parent/"trial_packages"/pointer["manifest_sha256"]
-    if NAME in load(package/"manifest.json")["coverage"].get("regions", {}).get("built", {}):
-        raise SystemExit("The inner gaps are installed and would count as finished; roll them back before planning")
+    if name in load(package/"manifest.json")["coverage"].get("regions", {}).get("built", {}):
+        raise SystemExit(f"{name} is installed and would count as finished; roll it back before planning")
+
+
+def plan(only=None):
+    refuse_installed(NAME)
     entries = json.loads((ROOT/"config/inner_gaps.json").read_text("utf-8"))
     targets = {tuple(k) for e in entries for k in e["cells"]}
     world = json.loads((ROOT/"analysis/region_boundaries/world.json").read_text("utf-8"))

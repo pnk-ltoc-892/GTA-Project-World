@@ -66,6 +66,16 @@ class PauseMap:
         return max(r, g, b) < 64 and max(r, g, b)-min(r, g, b) < 24 or r > 1.8*max(g, b, 1) and 40 < r < 130
 
 
+def in_channel(channels, x, y):
+    """Water the map hides under roads: straight stretches given as x0, y0, x1, y1, half width."""
+    for a, b, c, d, half in channels:
+        dx, dy = c-a, d-b
+        t = max(0., min(1., ((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy)))
+        if hypot(x-a-t*dx, y-b-t*dy) < half:
+            return True
+    return False
+
+
 def kept(boxes, x, y):
     if callable(boxes):
         return boxes(x, y)
@@ -297,6 +307,10 @@ class Region:
         i, j = floor((x-self.x)/self.step), floor((y-self.y)/self.step)
         return any((i+a, j+b) in self.domain for a in (0, 1) for b in (0, 1))
 
+    def fills(self, triangle, x, y):
+        """Whether a triangle centred at x, y belongs to the new ground."""
+        return True
+
     def trace_rim(self, edges):
         """Points along every finished edge that faces the region, on the collision grid."""
         rim, segments, self.owners = {}, [], {}
@@ -414,8 +428,8 @@ class Region:
             return ((relief[i, j]*(1-a)+relief[i+1, j]*a)*(1-b)+(relief[i, j+1]*(1-a)+relief[i+1, j+1]*a)*b)/spread
         return value, round(coverage, 2), round(spread, 1)
 
-    def heights(self):
-        r, shore = self.recipe, self.recipe["shore"]
+    def pinned(self):
+        """Grid points that must take the height of a finished edge."""
         cells = defaultdict(list)
         for p, z in self.rim.items():
             cells[floor(p[0]/25), floor(p[1]/25)].append((*p, z))
@@ -432,6 +446,11 @@ class Region:
             hit = nearest(*self.at(k), 24)
             if hit:
                 fixed[k] = hit[1]
+        return fixed
+
+    def heights(self):
+        r, shore = self.recipe, self.recipe["shore"]
+        fixed = self.pinned()
         for x, y, z, _ in self.config.get("landings", ()):  # the ground meets a bridge just below its deck
             for k in self.domain:
                 if hypot(self.at(k)[0]-x, self.at(k)[1]-y) < 17:
@@ -585,6 +604,13 @@ class Region:
                           + t["bumps"]*bumps*smoothstep(1.4*(1-d/t["rough"])))
 
     # Stage 3: mesh
+    def extra_points(self):
+        """Points that a kind of region wants in its mesh before the regular grid."""
+        return ()
+
+    def covered_by_extra(self, k):
+        return False
+
     def height(self, x, y):
         a, b = (x-self.x)/self.step, (y-self.y)/self.step
         i, j = floor(a), floor(b)
@@ -617,8 +643,13 @@ class Region:
             points.append((x, y, z, kind))
         for (x, y), z in sorted(self.rim.items()):
             add(x, y, z, "rim")
+        for x, y, z in self.extra_points():
+            if free(x, y, 5) and not any(True for _ in self.finished.heights(x, y)):
+                add(x, y, z, "extra")
         for k in sorted(self.domain):
             x, y = self.at(k)
+            if self.covered_by_extra(k) and k not in self.rim_cells:
+                continue
             if self.shore[k] < -50 and k not in self.rim_cells and (k[0] % 2 or k[1] % 2):
                 continue  # open sea bed needs less detail
             if k not in self.rim_cells or free(x, y, 7):
@@ -661,7 +692,7 @@ class Region:
                 if quay or any(True for q in spots for _ in self.finished.heights(*q)):
                     continue  # a quay wall with its own finished footing
             area = ((p[1][0]-p[0][0])*(p[2][1]-p[0][1])-(p[1][1]-p[0][1])*(p[2][0]-p[0][0]))/2
-            if area < .02 or not self.touches(x, y) or any(True for _ in self.finished.heights(x, y)):
+            if area < .02 or not self.touches(x, y) or not self.fills(p, x, y) or any(True for _ in self.finished.heights(x, y)):
                 continue
             kept.append(t)
         self.points, self.triangles, self.rim_segments = points, kept, segments
@@ -742,6 +773,16 @@ class Region:
         rows = [(values[k], w) for k, w in (((i, j), (1-a)*(1-b)), ((i+1, j), a*(1-b)), ((i, j+1), (1-a)*b), ((i+1, j+1), a*b)) if k in values]
         return sum(v*w for v, w in rows)/max(1e-9, sum(w for _, w in rows))
 
+    def nearest(self, x, y):
+        """The closest grid point of the region, searched outward so far places stay quick."""
+        far = lambda k: (hypot(x-self.at(k)[0], y-self.at(k)[1]), k)
+        i, j = round((x-self.x)/self.step), round((y-self.y)/self.step)
+        for r in (2, 6, 18):
+            near = [k for k in ((i+a, j+b) for a in range(-r, r+1) for b in range(-r, r+1)) if k in self.domain]
+            if near:
+                return min(near, key=far)
+        return min(self.domain, key=far)
+
     def domain_near(self, x, y):
         i, j = floor((x-self.x)/self.step), floor((y-self.y)/self.step)
         return [(i+a, j+b) for a in (0, 1) for b in (0, 1) if (i+a, j+b) in self.domain]
@@ -787,13 +828,13 @@ class Region:
 
     def save(self, folder):
         folder.mkdir(parents=True, exist_ok=True)
-        with (folder/"plan.pickle").open("wb") as handle:
-            pickle.dump(dict(points=self.points, triangles=self.triangles, cover=self.cover, stacks=self.stacks, weights=self.weights, rim=self.rim, owners=self.owners, shore=self.shore, rim_segments=self.rim_segments,
-                             banks=[self.bank[min(self.domain_near(*c), key=lambda k: hypot(c[0]-self.at(k)[0], c[1]-self.at(k)[1]))]
+        data = pickle.dumps(dict(points=self.points, triangles=self.triangles, cover=self.cover, stacks=self.stacks, weights=self.weights, rim=self.rim, owners=self.owners, shore=self.shore, rim_segments=self.rim_segments,
+                             banks=[self.bank[self.nearest(*c)]
                                     for c in (tuple(sum(self.points[i][a] for i in t)/3 for a in (0, 1)) for t in self.triangles)],
                              domain=self.domain, land=self.land, top=set(self.top), step=self.step, origin=(self.x, self.y),
                              site_level=self.site_level, sites=self.site, keep=self.keep,
-                             routes={k for k, d in self.route.items() if d == 0 and k in self.land}, z=self.z), handle)
+                             routes={k for k, d in self.route.items() if d == 0 and k in self.land}, z=self.z))
+        (folder/"plan.pickle").write_bytes(data)  # only once everything is ready
 
 
 def build(root, name, picture=True):

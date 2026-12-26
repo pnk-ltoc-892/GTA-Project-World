@@ -66,7 +66,7 @@ Region 14 is Bullworth, covered below. Region 16 has the same bounds as region 4
 
 ### World survey
 
-`tools/pe_world_survey.py` (about 30 seconds, read only) compares the pause map with the original game's ground and the regions built so far. It writes `world.json` and `world.png` to `analysis/region_boundaries`. After the inner gaps, on 2026-12-25: 302.0M of mapped land, 204.3M finished, 97.7M missing, of which 36.7M is within 1,000 units of a finished edge. Three large gaps hold most of the rest: north-west (39.8M), south (35.3M) and north-east (14.5M). Its totals replace the earlier 119M missing estimate.
+`tools/pe_world_survey.py` (about 30 seconds, read only) compares the pause map with the original game's ground and the regions built so far. It writes `world.json` and `world.png` to `analysis/region_boundaries`. After the north-east, on 2026-12-26: 302.0M of mapped land, 218.7M finished (72%), 83.3M missing, of which 26.8M is within 1,000 units of a finished edge. Two gaps hold most of the rest: north-west (39.8M) and south (35.3M). Its totals replace the earlier 119M missing estimate.
 
 - The flat ground generated before the pilot counts as missing, because regions replace it.
 - 192 ground models that the reader can't open are counted by their footprint.
@@ -81,7 +81,7 @@ Terrain only, installed in the working copy and approved by the owner on 2026-12
 - In-game screenshots: `tools/pe_game_tour.py`
 - Flying around to inspect: press O in the working copy. `tools/pe_fly_mod.py install` or `restore` swaps the carpet script `CLEO/ff.cs`. The J checkpoints are in `config/fly_checkpoints.json`; run `install` again after changing them.
 - Water: `tools/pe_water_release.py argal-river` added seven rectangles from `config/regions.json` to `data/water.dat`, so the south-east channel now reaches its east shore. It is a separate release on top of the terrain; roll it back first to undo the terrain.
-- Left to fix: 241 of 5,203 points on the reserved routes are steeper than 20%, and the finished ground has a hole near (12470, 2745) that was there before this work.
+- Open issues: AR1 and AR2 in [KNOWN_ISSUES.md](../KNOWN_ISSUES.md).
 
 ### Bay peninsula
 
@@ -91,8 +91,7 @@ Terrain and water, installed in the working copy and approved by the owner on 20
 - Build: `tools/pe_water_plan.py`, `tools/pe_region_terrain.py`, `tools/pe_region_release.py`, `tools/pe_region_check.py`, `tools/pe_water_release.py`, each followed by `bay-peninsula`. To undo, roll back the water first, then the terrain.
 - `landings` lets the ground rise to a bridge end. `not_an_edge` lists placements that count as ground but are not joined. `keep_existing` keeps older flat ground, here along the unfinished city edge.
 - Water fills the bay north to y 11800 and the inlet east to x 11800. Beyond y 9300 it has no bed.
-- The checker still fails two rules: 17 short open edges (limit 12) and 95% of edge pieces joined (limit 97%). Most are at the waterline.
-- The older flat ground at the city edge (y 8625) is much brighter than the new grass.
+- Open issues: BP1 to BP4 in [KNOWN_ISSUES.md](../KNOWN_ISSUES.md). The checker still fails two rules, open edges and joined edges.
 - The `HIGHL_` headland in the bay (x 8040 to 8800, y 7950 to 11300) is original and is not on the pause map. It was left alone.
 
 ### Basin town and inner gaps
@@ -102,25 +101,33 @@ Terrain for the basin (1.6 km²) and 27 groups of smaller gaps inside finished l
 - List of gaps: `config/inner_gaps.json`, written by `tools/pe_inner_gaps.py select` from the world survey. Don't run `select` again while the gaps are installed. Rules: `config/recipes/inner-gap.json`.
 - Build: `tools/pe_inner_gaps.py plan`, `stage`, `check`, then `tools/pe_water_plan.py` and `tools/pe_water_release.py` with `inner-gaps`. Roll back the water, then the terrain, before planning again.
 - Ground runs under real bridges and joins every other edge. Trees, signs and small buildings are not treated as edges.
-- Textures cut short at small sizes turn black in the distance, so the tool skips them. The original city paving `wb_road93` and `wb_road94` does look black from above.
+- Textures cut short at small sizes turn black in the distance, so the tool skips them.
 - 88 water pieces cover missing sea and ponds at four of the gaps.
-- The checker passes shape, collision, doubling and site rules everywhere. Some gaps fail the others, mostly in cities: 13 of 28 have more than 12 short open edges, 10 join under 97% of edges, 8 have steps, 6 have more than 5 small holes, 14 have steep strips on mapped routes, 3 have a few points too high under bridges, and the basin has 13 overlapping points.
-- Left alone: 62 gaps (2.7 km²) that already have original sea bed, 27 islands and loose coast strips (2.0 km²), 77 mostly covered already (0.8 km²), and one with a model the reader can't open.
+- The checker passes shape, collision, doubling and site rules everywhere. What fails in each gap, and the places left unfilled, is listed as IG0 to IG91 in [KNOWN_ISSUES.md](../KNOWN_ISSUES.md).
+
+### North-east hills
+
+Terrain and water, installed in the working copy on 2026-12-26 and waiting for the owner's review. It covers 14.6 km²: the land around the raised city plateau and Bullworth, and the far north tip with the airfield. The pause map's colours set the shape: light green is a rounded hill, grey a rocky ridge, brown a dirt trail and yellow a beach. The airfield, the town beside it and the port are level ground. There are no new roads, bridges, buildings or trees. Bullworth stays unconnected.
+
+- Plan: `tools/pe_hill_region.py north-east` (about 5 minutes; `--same-survey` takes about 3 and reuses the reading step if the land outline is unchanged). Rules: `config/recipes/river-hills.json`. Places: `north-east` in `config/regions.json`.
+- Then `tools/pe_region_release.py`, `tools/pe_region_check.py`, `tools/pe_water_plan.py` and `tools/pe_water_release.py`, each with `north-east`. Roll back the water, then the terrain, before planning again.
+- The plan reads the missing land from the world survey, and the survey counts any saved plan as finished. Before a full replan, move `analysis/regions/north-east/plan.pickle` away and run `tools/pe_world_survey.py`.
+- The main river has one unbroken water surface from the west sea to the east. The side river and the tip's two rivers are joined to it or the sea. Roads hide some stretches on the pause map; `channels` in the settings opens them.
+- `also` lists places the survey counts as finished but that have empty pockets: Bullworth, the west river bank, the plateau's east edge and the highway junction. Only places without ground are filled.
+- Original sea bed under mapped land is covered. Original cliffs and Bullworth's walls continue underground, so planning cuts them off just above water level; the models are unchanged.
+- The checker passes 10 of 14 rules. It fails open edges, joined edges (96.4%, 97% wanted), steps and small holes, mostly against walls and in Bullworth. The places are NE1 to NE13 in [KNOWN_ISSUES.md](../KNOWN_ISSUES.md).
 
 ## Known problems
 
-1. **Fixed: release packages were locked.** The owner restored access. All 57 packages are readable and match their checksums.
-2. **Fixed: the installer's baseline went stale.** `tools/pe_construction_trial.py` now updates it after each install or rollback of the working copy.
-3. **New terrain covers mapped roads.** 7,371 of 19,376 new terrain cells show road-coloured pixels on the pause map. Earlier work avoided only roads that have navigation data.
-4. **Navigation does not match the new road.** 174 of 178 sampled path nodes were more than 1 unit off the pavement height.
-5. **Bullworth's zone is misplaced.** Its 1,156 objects stand at X 13,347 to 14,173, Y 11,461 to 12,839. The `BLW01` zone box is about 5,000 units west, holds no objects, and was used for the earlier isolation check.
-6. **Two audit measures mislead.** The primary-pair counts in [WHOLE_WORLD_GAP_ASSESSMENT.md](WHOLE_WORLD_GAP_ASSESSMENT.md) are route lengths from Los Santos, not roads inside each region. The road-contact survey checked only models classed as roads, so it probably overstates missing pavement. It finds contact at both ends for only 4% of road length in the original Desert.
+Open issues, by region and place, are in [KNOWN_ISSUES.md](../KNOWN_ISSUES.md). They wait for the final pass over the finished map.
+
+**Two audit measures mislead.** The primary-pair counts in [WHOLE_WORLD_GAP_ASSESSMENT.md](WHOLE_WORLD_GAP_ASSESSMENT.md) are route lengths from Los Santos, not roads inside each region. The road-contact survey checked only models classed as roads, so it probably overstates missing pavement. It finds contact at both ends for only 4% of road length in the original Desert.
 
 ## How sure we are
 
 **Verified on 2026-12-25**
 - All 2,131 tracked files in the working copy match the SHA-256 baseline.
-- All 114 tests pass.
+- All 119 tests pass.
 - Terrain areas, object counts and Bullworth's position.
 
 **From earlier project records**

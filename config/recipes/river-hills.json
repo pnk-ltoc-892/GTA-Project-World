@@ -1,0 +1,33 @@
+{
+  "about": "Hilly country beside water. The pause map's light green patches become hilltops, grey marks become rocky ridges, brown lines become rough tracks, yellow becomes beach.",
+  "spacing": 12.5,
+  "tile": 250,
+  "draw": [299, 1299],
+  "dictionary": "argalcode",
+  "relief_blur": 175,
+  "warp": 60,
+  "vary": [0.7, 1.35],
+  "clear": {"edge": 90, "site": 60, "route": 45, "shore": 90},
+  "route_slope": 0.13,
+  "max_slope": 0.72,
+  "rock_slope": 1.15,
+  "hills_about": "Height above the surroundings = low + rise * width of the patch, up to high. Relief is the size of borrowed small shapes.",
+  "hills": {"low": 9, "rise": 0.105, "high": 45, "smallest": 2500, "skirt": 70, "relief": 4.5},
+  "ridges": {"height": 16, "skirt": 55, "smallest": 1000, "mountain_size": 50000, "mountain": 55, "mountain_skirt": 110},
+  "knolls": {"height": 18, "skirt": 80, "smallest": 6000},
+  "shore_about": "Rise per metre from the waterline for each kind of bank, then the river bed's depth and how quickly it deepens.",
+  "shore": {"offshore": 70, "river": 170, "depth": 9, "deepen": 38, "beach": 0.055, "grass": 0.17, "rock": 0.6, "curve": 17, "spacing": 9, "row": 8},
+  "tracks": {"rise": 2.5, "width": 55, "bumps": 1.5, "rough": 36, "dirt": 8, "scrub": 32},
+  "forest": {"share": 0.07, "fade": 0.09},
+  "rock": [0.5, 0.68],
+  "materials": {
+    "grass":  {"texture": "ce_ground01.desgreengrass", "uv": 14, "surface": 9, "match": true, "day": 140, "night": 35},
+    "dry":    {"texture": "ce_ground10.sw_grass01", "uv": 14, "surface": 12},
+    "scrub":  {"texture": "ce_ground02.desertgravelgrass25", "uv": 13, "surface": 12},
+    "forest": {"texture": "ce_farmxref.forestfloor256", "uv": 10.4, "surface": 22},
+    "track":  {"texture": "pr_dirtground1", "uv": 10, "surface": 27},
+    "rock":   {"texture": "ce_ground01.sw_rockgrass1", "uv": 21, "surface": 35},
+    "stone":  {"texture": "rock_country128", "uv": 16, "surface": 35, "day": 85},
+    "sand":   {"texture": "beach_sfs.ws_drysand", "uv": 11, "surface": 33}
+  }
+}

@@ -2,7 +2,7 @@
 from argparse import ArgumentParser
 from collections import Counter, defaultdict
 from io import BytesIO
-from math import hypot
+from math import floor, hypot
 from pathlib import Path
 from struct import unpack_from
 import json
@@ -78,6 +78,12 @@ def geometry(root, region, plan, decoded, stem, rule):
     if plan.get("bridges") or plan.get("objects"):
         from pe_inner_gaps import without_raised
         models, decks = without_raised(models, plan["bridges"], plan["objects"])
+        if region.get("also"):
+            from pe_inner_gaps import without_buried, without_seabed
+            node = lambda x, y: (round((x-ox)/step), round((y-oy)/step))
+            models = without_seabed(models, lambda x, y: node(x, y) in plan["domain"])
+            near = {(a+i, b+j) for a, b in plan["land"] for i in (-1, 0, 1) for j in (-1, 0, 1)}
+            models = without_buried(models, lambda x, y: node(x, y) in near and plan["shore"].get(node(x, y), 0) > 18)
         above = Bins()
         for f in decks:
             if upward(f):
@@ -131,7 +137,7 @@ def geometry(root, region, plan, decoded, stem, rule):
         x, y = ox+k[0]*step+.3, oy+k[1]*step+.3
         mine, theirs = [z for z, _ in ours.heights(x, y)], [z for z, _ in finished.heights(x, y)]
         covered += bool(mine)
-        over += bool(mine) and bool(theirs)
+        over += bool(mine) and any(h > min(mine)-5 for h in theirs)  # sea bed buried deeper than this is harmless
         if not mine and not theirs:
             holes.append((round(x), round(y)))
     rule("no holes in the land", len(holes) <= 5, f"{covered} sample points covered, {len(holes)} holes {holes[:5]}")
@@ -162,6 +168,9 @@ def check(root, name):
     results = []
     def rule(title, passed, detail):
         results.append(dict(check=title, passed=bool(passed), detail=detail))
+    if plan.get("keep_cells"):
+        cells = plan["keep_cells"]
+        region = dict(region, keep_existing=lambda x, y: (floor(x/62.5), floor(y/62.5)) in cells, join_regions=True, far_banks_stand=True)
     geometry(root, region, plan, decoded, stem, rule)
     known = {m["surface"] for m in recipe["materials"].values()}
     rule("collision surfaces come from the recipe", set(surfaces) <= known, dict(surfaces))

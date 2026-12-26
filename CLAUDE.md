@@ -4,13 +4,15 @@ Building the game's world to match its pause-menu map, connected end to end.
 
 Read these first:
 - [docs/direction.md](docs/direction.md): the owner's rules for this work. They override the other documents where they conflict.
-- [docs/context.md](docs/context.md): how the world is built, what is done in each region, and known problems
+- [docs/context.md](docs/context.md): how the world is built, and what is done in each region
+- [KNOWN_ISSUES.md](KNOWN_ISSUES.md): small issues left for the final pass, by place
 - [docs/regions.md](docs/regions.md): regions worked on and their status; update it whenever one changes
 - [docs/roadmap.md](docs/roadmap.md): owner decisions, objectives and their status
 - [AGENTS.MD](AGENTS.MD): engineering rules
 
 Current rules:
 - Each roadmap objective needs the owner's go-ahead. Until the owner says otherwise, this overrides the standing authorization in `AGENTS.MD`.
+- Don't spend effort on small issues where new work meets existing development: record them in `KNOWN_ISSUES.md` and move on. Terrain we build ourselves must be essentially complete. Details are in `docs/direction.md`.
 - Never change `game/`. Construction goes only into `analysis/phase6_working_game`, through the installer.
 - Never commit game files or anything from `game/` or `analysis/`.
 

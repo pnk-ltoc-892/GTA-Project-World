@@ -88,6 +88,53 @@ class RegionTerrainTests(unittest.TestCase):
         self.assertEqual([len(q) for q in pieces({(0, 0), (0, 1), (5, 5)})], [2, 1])
         self.assertTrue(natural("desgreengrass") and not natural("grass_road") and not natural("ws_rooftarmac1"))
 
+    def test_buried_walls_are_cut_above_water(self):
+        from pe_inner_gaps import without_buried
+        wall = ((0, 0, -20), (10, 0, -20), (10, 5, 20))
+        deep = ((0, 0, -20), (10, 0, -20), (10, 5, -5))
+        models = [(1, "terrain", "cliff", [wall, deep]), (2, "road", "ramp", [wall]), ("built:x", "terrain", "x", [wall])]
+        cliff, ramp, built = (m[3] for m in without_buried(models, lambda x, y: True))
+        self.assertEqual(min(p[2] for f in cliff for p in f), 1.5)
+        self.assertEqual(max(p[2] for f in cliff for p in f), 20)
+        self.assertEqual((ramp, built), ([wall], [wall]))
+        self.assertEqual(without_buried(models, lambda x, y: False)[0][3], [wall, deep])
+
+    def test_seabed_is_dropped_only_under_wanted_land(self):
+        from pe_inner_gaps import without_seabed
+        bed = ((0, 0, -9), (9, 0, -9), (9, 9, 3))
+        models = [(1, "terrain", "seabed_lc1", [bed]), (2, "terrain", "hill", [bed])]
+        self.assertEqual([len(m[3]) for m in without_seabed(models, lambda x, y: True)], [0, 1])
+        self.assertEqual([len(m[3]) for m in without_seabed(models, lambda x, y: False)], [1, 1])
+
+    def test_channels_open_water_hidden_by_roads(self):
+        from pe_region_terrain import in_channel
+        channel = [[0, 0, 100, 0, 10]]
+        self.assertTrue(in_channel(channel, 50, 9))
+        self.assertFalse(in_channel(channel, 50, 11))
+        self.assertFalse(in_channel(channel, 111, 0))
+
+    def test_shoreline_is_closed_and_evenly_spaced(self):
+        from pe_hill_region import contour, spaced
+        value = {(i, j): float(3 <= i <= 6 and 3 <= j <= 6) for i in range(10) for j in range(10)}
+        lines = contour(value, value)
+        self.assertEqual(len(lines), 1)
+        self.assertEqual(lines[0][0], lines[0][-1])
+        self.assertEqual([p[0] for p in spaced([(0, 0), (4, 0), (10, 0)], 3)], [0, 3, 6, 9])
+
+    def test_slivers_become_banks_but_not_walls(self):
+        from pe_hill_region import Hills
+        hills = Hills.__new__(Hills)
+        hills.x = hills.y = 0
+        hills.step, hills.domain, hills.roads = 12.5, set(), {7}
+        rising = lambda z: ((100, 100, 0), (108, 100, 0), (108, 108, z))
+        hills.owners = {p[:2]: 1 for p in rising(0)}
+        self.assertTrue(hills.fills(rising(2), 105, 103))
+        self.assertTrue(hills.fills(rising(8), 105, 103))
+        self.assertFalse(hills.fills(rising(20), 105, 103))
+        hills.owners = {p[:2]: 7 for p in rising(0)}
+        self.assertTrue(hills.fills(rising(20), 105, 103))
+        self.assertFalse(hills.fills(rising(60), 105, 103))
+
     def test_textures_cut_short_are_not_used_for_ground(self):
         from pe_texture_color import fades_badly
         same = (80., 90., 60.)

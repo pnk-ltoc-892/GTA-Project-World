@@ -10,7 +10,7 @@ from pathlib import Path
 import json
 
 from pe_region_surfaces import Bins, finished_faces, upward
-from pe_region_terrain import PauseMap, load
+from pe_region_terrain import PauseMap, in_channel, load
 from pe_water_release import rectangles
 
 CELL = 20
@@ -84,7 +84,7 @@ def plan(root, name):
         top = max((z for z, _ in ground.heights(x, y)), default=None)
         if top is not None and top < -.5:  # a finished river bed is water even where the map is a little off
             pits.add(k)
-        if k in pits or pause.wet(x, y):
+        if k in pits or pause.wet(x, y) or in_channel(regions[name].get("channels", ()), x, y):
             need.add(k)
     queue = deque((floor(x/CELL), floor(y/CELL)) for x, y in area["seeds"])
     if any(k not in need for k in queue):
