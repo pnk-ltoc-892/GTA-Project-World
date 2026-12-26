@@ -16,10 +16,11 @@ Written 2026-12-27 for a new session with no memory of the earlier ones. Read [d
 
 The owner approved the terrain on 2026-12-26 and the water on 2026-12-27, and wants to continue with rails and roads in the next session.
 
-1. Read [road-survey.md](road-survey.md), made in a separate session: how the original game builds roads, rail, bridges and junctions. Its rules are the `world-connectivity` skill in `.claude/skills`, and its scripts are in `tools/road-survey`. These were not committed with the terrain; ask the owner whether to commit them (`.gitignore` leaves the skill out).
-2. Its next step, the survey of which roads and rails are missing, waits for the owner's go-ahead. Show the plan before building.
-3. Rows marked "roads" in [KNOWN_ISSUES.md](../KNOWN_ISSUES.md) are meant for this step. They list the steep stretches on mapped routes.
-4. To change terrain or water under a road, use [terrain_toolkit.md](terrain_toolkit.md). `water-tidy` stays the newest water release.
+1. Read [terrain_for_routes.md](terrain_for_routes.md): slopes, town heights, the 136 bridges still to build, tunnels and water, and the one tool that is missing.
+2. Read [road-survey.md](road-survey.md), made in a separate session: how the original game builds roads, rail, bridges and junctions. Its rules are the `world-connectivity` skill in `.claude/skills`, and its scripts are in `tools/road-survey`. Its example pictures (`docs/road-progress`) and raw data (`data/road-network`) stay on the owner's PC, because they come from the game.
+3. Its next step, the survey of which roads and rails are missing, waits for the owner's go-ahead. Show the plan before building.
+4. Rows marked "roads" in [KNOWN_ISSUES.md](../KNOWN_ISSUES.md) are meant for this step. They list the steep stretches on mapped routes.
+5. To change terrain or water under a road, use [terrain_toolkit.md](terrain_toolkit.md). `water-tidy` stays the newest water release.
 
 Commit only when the owner asks.
 

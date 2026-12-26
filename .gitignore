@@ -35,6 +35,13 @@
 !/manifests/**/
 !/manifests/**/*.json
 
+# Project skills only; local Claude settings stay out.
+!/.claude/
+!/.claude/skills/
+!/.claude/skills/**/
+!/.claude/skills/**/*.md
+!/.claude/skills/**/*.json
+
 # Keep local environments and caches excluded even inside a source directory.
 __pycache__/
 .venv/

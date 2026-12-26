@@ -72,6 +72,14 @@ class TerrainToolkitTests(unittest.TestCase):
         inside = {(i, j) for i in range(6) for j in range(6)}
         self.assertAlmostEqual(spread([(0, 0)], inside)[3, 4][0], 5)
 
+    def test_route_crossings_are_listed_with_their_banks(self):
+        rows = json.loads((ROOT/"config/route_crossings.json").read_text("utf-8"))
+        self.assertGreater(len(rows), 100)
+        for r in rows:
+            self.assertGreaterEqual(len(r["banks"]), 2)
+            self.assertIn(r["kind"], ("road", "rail"))
+            self.assertTrue(0 <= r["deck"] <= 1 and r["length"] >= 50)
+
     def test_a_stand_in_texture_keeps_its_pixels_under_the_new_name(self):
         from struct import pack
         body = pack("<II", 9, 0)+b"old".ljust(32, b"\0")+bytes(32)+b"pixels"

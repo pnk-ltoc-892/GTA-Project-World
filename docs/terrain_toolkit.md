@@ -99,6 +99,7 @@ The bottom reaches 600 units from every coast and fills bays completely. Depths 
 | `pe_region_release.py`, `pe_region_check.py` | Package a region; check the package itself |
 | `pe_region_install.py` | Install or roll back, with every file verified |
 | `pe_missing_textures.py` | Draws original models whose texture file is lost |
+| `pe_route_crossings.py` | Lists mapped roads and rails over water, with length, depth, bank heights and whether a deck exists |
 | `pe_region_holes.py` | Pictures of holes; list of separate waters |
 | `pe_game_tour.py`, `pe_region_views.py`, `pe_fly_mod.py` | Start the game; aimed screenshots; the flying carpet and its checkpoints |
 | `pe_run_tests.py`, `pe_baseline_verify.py` | All tests; file check |
