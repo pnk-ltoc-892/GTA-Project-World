@@ -96,7 +96,7 @@ Terrain and water, installed in the working copy and approved by the owner on 20
 
 ### Basin town and inner gaps
 
-Terrain for the basin (1.6 km²) and 27 groups of smaller gaps inside finished land (7.1 km²), installed together on 2026-12-25 and waiting for the owner's review. Heights, ground texture and light come from the edges around each gap. There are no new roads, buildings or trees. The basin has no dirt tracks or town levels yet; those belong with its road plan.
+Terrain for the basin (1.6 km²) and 27 groups of smaller gaps inside finished land (7.1 km²), installed together on 2026-12-25 and approved by the owner on 2026-12-26. Heights, ground texture and light come from the edges around each gap. There are no new roads, buildings or trees. The basin has no dirt tracks or town levels yet; those belong with its road plan.
 
 - List of gaps: `config/inner_gaps.json`, written by `tools/pe_inner_gaps.py select` from the world survey. Don't run `select` again while the gaps are installed. Rules: `config/recipes/inner-gap.json`.
 - Build: `tools/pe_inner_gaps.py plan`, `stage`, `check`, then `tools/pe_water_plan.py` and `tools/pe_water_release.py` with `inner-gaps`. Roll back the water, then the terrain, before planning again.
@@ -107,10 +107,10 @@ Terrain for the basin (1.6 km²) and 27 groups of smaller gaps inside finished l
 
 ### North-east hills
 
-Terrain and water, installed in the working copy on 2026-12-26 and waiting for the owner's review. It covers 14.6 km²: the land around the raised city plateau and Bullworth, and the far north tip with the airfield. The pause map's colours set the shape: light green is a rounded hill, grey a rocky ridge, brown a dirt trail and yellow a beach. The airfield, the town beside it and the port are level ground. There are no new roads, bridges, buildings or trees. Bullworth stays unconnected.
+Terrain and water, installed in the working copy and approved by the owner on 2026-12-26. It covers 14.6 km²: the land around the raised city plateau and Bullworth, and the far north tip with the airfield. The pause map's colours set the shape: light green is a rounded hill, grey a rocky ridge, brown a dirt trail and yellow a beach. The airfield, the town beside it and the port are level ground. There are no new roads, bridges, buildings or trees. Bullworth stays unconnected.
 
 - Plan: `tools/pe_hill_region.py north-east` (about 5 minutes; `--same-survey` takes about 3 and reuses the reading step if the land outline is unchanged). Rules: `config/recipes/river-hills.json`. Places: `north-east` in `config/regions.json`.
-- Then `tools/pe_region_release.py`, `tools/pe_region_check.py`, `tools/pe_water_plan.py` and `tools/pe_water_release.py`, each with `north-east`. Roll back the water, then the terrain, before planning again.
+- Then `tools/pe_region_release.py`, `tools/pe_region_check.py`, `tools/pe_water_plan.py` and `tools/pe_water_release.py`, each with `north-east`. Roll back with `tools/pe_region_install.py rollback north-east` before planning again.
 - The plan reads the missing land from the world survey, and the survey counts any saved plan as finished. Before a full replan, move `analysis/regions/north-east/plan.pickle` away and run `tools/pe_world_survey.py`.
 - The main river has one unbroken water surface from the west sea to the east. The side river and the tip's two rivers are joined to it or the sea. Roads hide some stretches on the pause map; `channels` in the settings opens them.
 - `also` lists places the survey counts as finished but that have empty pockets: Bullworth, the west river bank, the plateau's east edge and the highway junction. Only places without ground are filled.

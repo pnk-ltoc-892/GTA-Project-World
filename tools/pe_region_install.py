@@ -1,0 +1,56 @@
+"""Install or undo a staged region (terrain, then water) in the working copy.
+
+install: applies the staged terrain, packages the water on top of it and applies that.
+rollback: undoes the water, then the terrain. Only the newest region can be rolled back.
+The game must be closed. Run pe_region_release.py and pe_region_check.py first.
+"""
+from argparse import ArgumentParser
+from pathlib import Path
+import json
+import shutil
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+TARGET = "analysis/phase6_working_game"
+
+
+def run(*args):
+    done = subprocess.run([sys.executable, "-B", *args], cwd=ROOT, capture_output=True, text=True)
+    if done.returncode:
+        raise SystemExit(f"{' '.join(args[:2])} failed; stopping\n{done.stdout[-1500:]}{done.stderr[-1500:]}")
+    return done.stdout
+
+
+def package(folder, name):
+    return json.loads((folder/name).read_text())["package"]
+
+
+def trial(action, path, label):
+    if action == "apply":
+        run("tools/pe_construction_trial.py", "rehearse", "--package", path, "--target", TARGET)
+    run("tools/pe_construction_trial.py", action, "--package", path, "--target", TARGET, "--approved-target", TARGET, "--approval", Path(path).name)
+    state = json.loads(run("tools/pe_baseline_verify.py"))
+    print(action, label, f"files verified {state['verified']} of {state['total']}", flush=True)
+
+
+def main(action, region):
+    if "gta_sa.exe" in subprocess.run(["tasklist"], capture_output=True, text=True).stdout.lower():
+        raise SystemExit("Close the game first")
+    folder = ROOT/"analysis/regions"/region
+    if action == "install":
+        shutil.copy(ROOT/"analysis/working_copy_sha256_baseline.json", folder/"baseline_before_install.json")
+        trial("apply", package(folder, "staged.json"), "terrain")
+        run("tools/pe_water_release.py", region)
+        trial("apply", package(folder, "water_staged.json"), "water")
+    else:
+        trial("rollback", package(folder, "water_staged.json"), "water")
+        trial("rollback", package(folder, "staged.json"), "terrain")
+
+
+if __name__ == "__main__":
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=("install", "rollback"))
+    parser.add_argument("region")
+    args = parser.parse_args()
+    main(args.action, args.region)

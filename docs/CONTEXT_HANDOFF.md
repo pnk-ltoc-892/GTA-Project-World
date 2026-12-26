@@ -1,5 +1,7 @@
 # Project Eagle Context Handoff
 
+> Replaced by [SESSION_HANDOVER.md](SESSION_HANDOVER.md) on 2026-12-26. Kept for history.
+
 Updated 2026-12-13
 
 ## Delivery goal

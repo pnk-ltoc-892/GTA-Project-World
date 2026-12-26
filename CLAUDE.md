@@ -3,6 +3,7 @@
 Building the game's world to match its pause-menu map, connected end to end.
 
 Read these first:
+- [docs/SESSION_HANDOVER.md](docs/SESSION_HANDOVER.md): where the work stands, how to build a region, and lessons learned. Update it when a region is finished.
 - [docs/direction.md](docs/direction.md): the owner's rules for this work. They override the other documents where they conflict.
 - [docs/context.md](docs/context.md): how the world is built, and what is done in each region
 - [KNOWN_ISSUES.md](KNOWN_ISSUES.md): small issues left for the final pass, by place
