@@ -66,6 +66,36 @@ Set by the owner on 2026-12-26.
 - Try a small issue once at most, as part of a rebuild that is happening anyway. Never rebuild or reinstall a region only for small issues.
 - When proposing or reporting a region, say briefly what was added to the issues file.
 
+## The south and the Vice City gaps
+
+Set by the owner on 2026-12-26, with the terrain concept in `analysis/proposals/south` (built by `concept.py`; open `review.html`).
+
+- **Connectivity comes first.** The road and rail network on the pause map must stay easy to build. Terrain is shaped around it: gentle grades along highways, roads and rail, level ground at junctions, and room for bridges.
+- Order: the smaller gaps first (Los Santos extension, then Vice City and the south-east), then a pilot section, then inward stage by stage.
+- Light green with brown tracks is off-road hill country: very hilly and sloping. Every brown track climbs, crests and cuts through hills, so it is fun to drive.
+- Brown is desert, sloping rather than flat. Small dark green patches are lush grass.
+- The left city is on the coast in the style of Los Santos and the right city sits among farmland. Both stand on fairly flat land.
+- The patch beside Los Santos (x 2940 to 3750, y -1800 to -950) is read as the extension of that city.
+- Beaches: the land comes down to them in slopes.
+- **Water is real water** (owner, 2026-12-26): something to swim in, with a solid bottom that limits the depth. Take depths from how San Andreas' own cities are built and from the land around. Built by `tools/pe_sea_floor.py`.
+- **Darker green is wetland** (owner, 2026-12-26): the whole of such a place should feel like Vice City's swamp, with the same dark green ground, water bodies and many of the same trees. Built by `tools/pe_wetland.py`.
+- On 2026-12-26 the owner approved the gaps, the pilot and building the rest of the south.
+
+## The north-west
+
+The owner's notes from 2026-12-26. The aim is a diverse place, very different from the rest of the game. The concept is in `analysis/proposals/north-west` (`concept.py`, `draw.py`, heights in `design.json`); region outlines are in `regions.py`. The owner approved the final plan (`FINAL_north_terrain_map.png`) on 2026-12-26 and gave the go-ahead to build the Central city and Farm belt first, then the North cape and Bridge islands, then the Snowfield and Northern peaks. Later that day the owner gave the go-ahead for all the remaining terrain: build and check every stage without stopping, use best judgment, and present everything for one approval when the whole map terrain is complete. The owner numbers regions differently from the pictures, so go by name.
+
+- **Central city:** continue the terrain of the finished half.
+- **Farm belt:** farmland only, flattish. Brown tracks connect the fields.
+- **North cape:** simple and plain. Starts low at the bridge islands and rises a little towards the snowfield.
+- **Bridge islands:** different from the rest, sloping and hilly.
+- **Snowfield:** one huge mountain area. Roads climb gently to two small towns, both on high points. Grey lines are off-road routes through, around and over the mountain, as at Mount Chiliad. Both towns stand on broad flat ground on the mountain, and the tops around them and along the brown tracks are smooth, not slopy.
+- **Northern peaks:** three big peaks of increasing slope, each with a way to the top by car or on foot.
+- **Green hills:** mostly flat farmland, with rises and curves along the rivers and brown tracks.
+- **West city:** part flat, part raised, inspired by San Fierro but not a copy. The owner wants the central hill (75 in the first concept) flattened.
+- **West islands:** entirely off-road.
+- **Runway mountain:** mountains like the south-west of San Andreas, with a big mountain and a raised greyish top. The land around comes down to meet its neighbours.
+
 ## Approval
 
 Wait for the owner's approval of the first region and the tool plan before writing tools or changing the map.

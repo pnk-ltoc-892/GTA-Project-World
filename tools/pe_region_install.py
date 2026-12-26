@@ -1,7 +1,7 @@
 """Install or undo a staged region (terrain, then water) in the working copy.
 
 install: applies the staged terrain, packages the water on top of it and applies that.
-rollback: undoes the water, then the terrain. Only the newest region can be rolled back.
+rollback: undoes the water, then the terrain. A region without "water" in its settings has terrain only. Only the newest region can be rolled back.
 The game must be closed. Run pe_region_release.py and pe_region_check.py first.
 """
 from argparse import ArgumentParser
@@ -38,13 +38,16 @@ def main(action, region):
     if "gta_sa.exe" in subprocess.run(["tasklist"], capture_output=True, text=True).stdout.lower():
         raise SystemExit("Close the game first")
     folder = ROOT/"analysis/regions"/region
+    water = bool(json.loads((ROOT/"config/regions.json").read_text("utf-8"))[region].get("water"))
     if action == "install":
         shutil.copy(ROOT/"analysis/working_copy_sha256_baseline.json", folder/"baseline_before_install.json")
         trial("apply", package(folder, "staged.json"), "terrain")
-        run("tools/pe_water_release.py", region)
-        trial("apply", package(folder, "water_staged.json"), "water")
+        if water:
+            run("tools/pe_water_release.py", region)
+            trial("apply", package(folder, "water_staged.json"), "water")
     else:
-        trial("rollback", package(folder, "water_staged.json"), "water")
+        if water:
+            trial("rollback", package(folder, "water_staged.json"), "water")
         trial("rollback", package(folder, "staged.json"), "terrain")
 
 

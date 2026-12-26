@@ -1,0 +1,147 @@
+{
+  "about": "Flat city ground beside the sea, and rugged off-road islands. Heights come from the approved concept.",
+  "spacing": 12.5,
+  "tile": 300,
+  "draw": [
+    299,
+    1299
+  ],
+  "dictionary": "argalcode",
+  "relief_blur": 175,
+  "warp": 60,
+  "vary": [
+    0.7,
+    1.35
+  ],
+  "clear": {
+    "edge": 110,
+    "site": 60,
+    "route": 60,
+    "shore": 45
+  },
+  "route_slope": 0.05,
+  "route_limit": 0.07,
+  "route_pull": 0.03,
+  "route_rounds": 420,
+  "fill_shows": true,
+  "max_slope": 0.8,
+  "rock_slope": 1.15,
+  "hills": {
+    "low": 0,
+    "rise": 0,
+    "high": 0,
+    "smallest": 2500,
+    "skirt": 60,
+    "relief": 2
+  },
+  "ridges": {
+    "height": 0,
+    "skirt": 55,
+    "smallest": 1000,
+    "mountain_size": 50000,
+    "mountain": 0,
+    "mountain_skirt": 110
+  },
+  "knolls": {
+    "height": 0,
+    "skirt": 60,
+    "smallest": 6000
+  },
+  "shore_about": "Rise per metre from the waterline for each kind of bank, then the river bed's depth and how quickly it deepens.",
+  "shore": {
+    "offshore": 70,
+    "river": 170,
+    "depth": 9,
+    "deepen": 38,
+    "beach": 0.055,
+    "grass": 0.17,
+    "rock": 0.6,
+    "curve": 17,
+    "spacing": 9,
+    "row": 8
+  },
+  "tracks": {
+    "rise": 0.4,
+    "width": 55,
+    "bumps": 0.6,
+    "rough": 36,
+    "dirt": 6,
+    "scrub": 16
+  },
+  "forest": {
+    "share": 0.07,
+    "fade": 0.09
+  },
+  "rock": [
+    0.5,
+    0.68
+  ],
+  "materials": {
+    "grass": {
+      "texture": "ce_ground01.desgreengrass",
+      "uv": 14,
+      "surface": 9,
+      "match": true,
+      "day": 140,
+      "night": 35
+    },
+    "dry": {
+      "texture": "ce_ground10.sw_grass01",
+      "uv": 14,
+      "surface": 12
+    },
+    "desert": {
+      "texture": "ce_ground08_cw2_mountdirt",
+      "uv": 14,
+      "surface": 27
+    },
+    "scrub": {
+      "texture": "ce_ground02.desertgravelgrass25",
+      "uv": 13,
+      "surface": 12
+    },
+    "forest": {
+      "texture": "ce_farmxref.forestfloor256",
+      "uv": 10.4,
+      "surface": 22
+    },
+    "track": {
+      "texture": "pr_dirtground1",
+      "uv": 10,
+      "surface": 27
+    },
+    "rock": {
+      "texture": "ce_ground01.sw_rockgrass1",
+      "uv": 21,
+      "surface": 35
+    },
+    "stone": {
+      "texture": "beachbx_sfw_cst_rock_coast_sfw",
+      "uv": 28,
+      "surface": 35,
+      "day": 85,
+      "tint": [
+        [
+          112,
+          118,
+          128
+        ],
+        [
+          24,
+          27,
+          33
+        ]
+      ]
+    },
+    "sand": {
+      "texture": "beach_sfs.ws_drysand",
+      "uv": 11,
+      "surface": 33
+    }
+  },
+  "relief_by": {
+    "brown": 5,
+    "rock": 5
+  },
+  "plain_green": true
+}

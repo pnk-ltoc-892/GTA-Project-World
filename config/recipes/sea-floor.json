@@ -1,0 +1,32 @@
+{
+  "about": "Solid bottoms for sea, lakes and rivers, with San Andreas' own sea bed textures.",
+  "dictionary": "seabed",
+  "tile": 475,
+  "draw": [
+    299,
+    1299
+  ],
+  "materials": {
+    "sand": {
+      "texture": "sw_sand",
+      "uv": 16,
+      "surface": 33,
+      "day": 120,
+      "night": 28
+    },
+    "deep": {
+      "texture": "sandnew_law",
+      "uv": 20,
+      "surface": 33,
+      "day": 95,
+      "night": 20
+    },
+    "rock": {
+      "texture": "rocktbrn128",
+      "uv": 18,
+      "surface": 35,
+      "day": 105,
+      "night": 22
+    }
+  }
+}

@@ -25,6 +25,8 @@ def with_proposed(status, regions):
 
 def ground(root, entry, box):
     """Grid step, origin and land cells of a region, from its plan or plans."""
+    if entry.get("repair"):  # fixes to what is already there add no land
+        return 25, box[:2], set()
     folder = root/"analysis/regions"
     paths = sorted(p for pattern in entry.get("plans", [entry["region"]]) for p in folder.glob(pattern+"/plan.pickle"))
     if not paths:  # proposed only: mark the whole box

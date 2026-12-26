@@ -1,34 +1,58 @@
 # Session handover
 
-Written 2026-12-26 for a new session with no memory of the earlier ones. Read [direction.md](direction.md) (the owner's rules) first, then this. Details per region are in [context.md](context.md); open small issues are in [KNOWN_ISSUES.md](../KNOWN_ISSUES.md).
+Written 2026-12-27 for a new session with no memory of the earlier ones. Read [direction.md](direction.md) (the owner's rules) first, then this. Details per region are in [context.md](context.md); open small issues are in [KNOWN_ISSUES.md](../KNOWN_ISSUES.md).
 
 ## Where things stand
 
 - **Goal:** build the playable world to match the pause-menu map, connected end to end, by reusing what the game already has.
-- **Step 1 of 3 (terrain and water) is in progress.** Step 2 is rail, roads and other connections. Step 3 is buildings, trees, lights and objects.
-- **Map:** 302.0 km² of mapped land, 218.7 finished (72%), 83.3 missing.
-- **Approved by the owner:** Argal river gap, bay peninsula, basin town, inner gaps, north-east hills. Nothing is waiting for review. The tracker is `config/region_status.json`.
-- **Left to build:** south (35.3 km²), north-west (39.8 km²), one 1.0 km² gap at x 12190 to 14000, y -7500 to -6060, and about 700 specks (4.1 km² together).
-- **Installed in the working copy, oldest first:** Argal terrain, Argal water, bay terrain, bay water, inner-gaps terrain, inner-gaps water, north-east terrain, north-east water. Only the newest can be undone, so undo in reverse order. The baseline has 5,767 files, all verified.
+- **Step 1 of 3 (terrain and water) is finished for the whole map and approved by the owner.** Step 2 is rail, roads and other connections. Step 3 is buildings, trees, lights and objects.
+- **Map:** 302.0 km² of mapped land, 299.3 finished (99%). A fine scan finds 0.39 km² with no surface at all, in 1,150 slivers; the largest is about 0.006 km².
+- **Approved by the owner:** all 29 tracker numbers, terrain and water. Nothing waits for review. The tracker is `config/region_status.json`.
+- **Left to build:** no region. Small leftovers are in the issues file.
+- **Installed in the working copy, oldest first:** Argal terrain, Argal water, bay terrain, bay water, inner-gaps terrain, inner-gaps water, north-east terrain, north-east water, Los Santos extension terrain, Vice City gaps terrain, south pilot terrain, south pilot water, then terrain and water for south stages 1, 2, 3, 4, 5a, 5b and 6, then the south borders terrain and water, then Central city and Farm belt terrain and water, then `north-cape`, `north-snow`, `north-runway`, `north-green`, `north-west-coast` and `east-shore`, `missing-textures`, `inner-gaps-2`, `inner-gaps-3`, `inner-gaps-4`, `sea-floor` and `water-tidy`. Only the newest can be undone, so undo in reverse order. The baseline has 20,103 files, all verified.
 - **Branch:** `phase/9-urban-generation`.
 
-## Suggested next task: plan the south
+## Current task: rail and roads
 
-The south was suggested to the owner as the next region because its edges are lower than the north-west's; the owner has not confirmed it yet. Nothing has been planned or built. Propose the layout, split into stages, and wait for a clear yes.
+The owner approved the terrain on 2026-12-26 and the water on 2026-12-27, and wants to continue with rails and roads in the next session.
 
-What is known:
-- **Extent:** x 2940 to 10190, y -8560 to -190. Map picture: `analysis/pause_map/south.png` (x 2500 to 11000, y -9000 to 500, 1.95 units per pixel). Survey picture: `analysis/region_boundaries/world.png`; yellow is next to finished land, purple is far from it.
-- **Finished edges to grow from:** north-east side (x 7400 to 10000, y -300 to -2000), east side along the river (x 9100 to 9600, y -2300 to -6500), and a short one in the north-west (x 2900 to 3700, y -950 to -1500). Edge heights are mostly 1 to 25. The south and west are open sea.
-- **What the map shows** (read by eye, coordinates approximate): olive grassland nearly everywhere; brown dry land in the north centre (x 6500 to 9000, y -400 to -2000) and in patches further south; a lake near 5600, -2800; rivers from the north and west joining in the middle; a large airport near 7000, -2700; a large city near 8400, -3200; a second city on the west coast near 3900, -4500; a third town near 5600, -6600; swamp in the south-east near 9000, -6300; beaches down to a narrow southern tip near 8000, -8500; small islands near 9400, -7400.
-- **The survey finds no ground under the cities and airport drawn there** (not checked in game). For now they need level, gently graded sites. The owner's rule is that every mapped road and rail route is reserved.
-- **A reasonable order:** the north-east part first, then the centre with the airport and city, then the west coast, then the southern tip and swamp.
-- **Ask the owner** how the land should feel. For the north-east they gave a colour reading: light green is raised hills, brown is off-road ground, grey is rock and mountain, yellow is beach, and water should flow smoothly past the land. The south uses olive and brown as base colours, so that reading may not carry over.
+1. Read [road-survey.md](road-survey.md), made in a separate session: how the original game builds roads, rail, bridges and junctions. Its rules are the `world-connectivity` skill in `.claude/skills`, and its scripts are in `tools/road-survey`. These were not committed with the terrain; ask the owner whether to commit them (`.gitignore` leaves the skill out).
+2. Its next step, the survey of which roads and rails are missing, waits for the owner's go-ahead. Show the plan before building.
+3. Rows marked "roads" in [KNOWN_ISSUES.md](../KNOWN_ISSUES.md) are meant for this step. They list the steep stretches on mapped routes.
+4. To change terrain or water under a road, use [terrain_toolkit.md](terrain_toolkit.md). `water-tidy` stays the newest water release.
 
-Two things to solve before building:
-1. **Model numbers are running out.** The range used so far ends at 35822 and only 35394 to 35822 (429) is free. The north-east used 718 for 14.6 km², so the south needs about 1,700 at the same tile size. The largest free ranges below 65,536 are 46396 to 48011 (1,616), 18631 to 19999 (1,369), 11682 to 12799 (1,118), 64922 to 65535 (614), 40070 to 40669 (600) and 49423 to 49999 (577). Above that there are thousands, but the collision writer stores only 16 bits, so they are untested. `model_ids` in `config/regions.json` takes one range per region; give each stage its own, or extend `pe_region_release.py` to take several. Larger tiles (`tile` in the recipe, now 250) also save numbers. None of the new ranges has been tested in game, so try a small batch first.
-2. **`pe_hill_region.py` was written for the north-east.** It holds the general method, but a flatter, drier region needs its own recipe. `config/recipes/farm-lowland.json` (bay) and `river-hills.json` (north-east) are the two to start from.
+Commit only when the owner asks.
+
+What the water taught:
+- **The pause map shows blue where the game has no water.** Before this, the sea along the whole east coast and several rivers had no surface at all. `tools/pe_sea_floor.py report` measures it.
+- **The engine stores each water corner once and holds 15,200.** Water can lie unseen under solid land, so pieces may be large there; `water-tidy` uses this.
+- **On low beaches the water must run on until the ground rises out of it.** Stopping at the map's shoreline leaves square steps.
+- **Some original objects sit 1,000 units below ground.** Ignore anything under -110 when looking for a bottom.
+
+What the north taught:
+- **The engine's water list holds 9,999 entries.** A rectangle costs one entry for every 500-unit block it shares, plus an end mark. Above the limit the game draws grey spikes in the sky or a black screen. The check rule "water list has room" warns; `tools/pe_water_release.py water-tidy` repacks all added water. Keep `water-tidy` the newest release: after adding water, roll it back, install, and run it again.
+- **Models without a texture file never draw but still collide.** 53 dictionaries of the Anneland maps have names too long for an archive. `tools/pe_missing_textures.py` draws copies; stand-ins are in `config/missing_textures.json`. Install it before the gap sets, or fills flicker through the airport paving.
+- **The survey counts floors classed as buildings as missing,** and saved plans as finished even when they are not installed.
+- **192 original models cannot be opened by our reader but do draw in game** (`game_grap`, `game_cye`). Seen in game: the ground there is solid.
+- **A scan for bare ground must count steep and downward faces,** or cliffs look like holes. `tools/pe_ground_scan.py scan` does it.
+- **Use the neighbour's own texture file beside old cliffs** (`config/recipes/cliff-shore.json`). Pale rock beside dark cliffs looks like broken shards.
+- **A camera below the ground sees through it.** Check the height with `tools/pe_ground_scan.py at x,y` before calling something a hole.
+- **Never start an install or packaging step until the previous one has ended.** Wait on the process, not on text in a log.
+- **`firm` cities** keep a fixed height that roads must join; use it for runways.
+
+What the south taught:
+- **Border finder:** blended ground is stored several times over. Count each triangle once, or borders with it are missed and slits appear.
+- **Finish with a border pass.** Collect the blocks that still have gaps and build them as one last small region (`south-seams`).
+- **Counting gaps:** include the older flat ground the project generated before the pilot, or it shows up as false gaps.
+- **Small islands need `bold`,** or the shore rule flattens their hills. Measure positions from the map colours, not from a scaled picture.
+- **Compare planned heights with the approved concept before installing.**
+- **Roads set the heights.** Measure how high the mapped roads can climb before choosing town and peak heights.
+
+**Model numbers in use:** 35394 to 35822 (nearly full), 46396 to 48011, 18631 to 19836, 11682 to 12395 (runway mountain to east shore), 12396 to 12619 (missing textures), 42983 to 49452 where free (`sea-floor`), 12620 to 14190 where free (`inner-gaps-4`), 15065 to 15938 (`inner-gaps-2` and `-3`). Free: 19837 to 19999, 15939 to 15999, 14191 to 14382; untested: 64922 to 65535, 40070 to 40669, 49423 to 49999. The collision writer stores only 16 bits.
 
 ## How a region is built
+
+To repair or update something, start with [terrain_toolkit.md](terrain_toolkit.md): which tool fits which problem, recipes, and traps. `tools/pe_region_stage.py` runs most of the steps below in order.
 
 Run from the project root. Set `$python = 'C:\msys64\ucrt64\bin\python.exe'` and use `-B`. The north-east is the best example. Plan in stages of about 5 to 15 km².
 
@@ -46,11 +70,19 @@ Settings in `config/regions.json` for a hill region:
 
 | Key | Meaning |
 |---|---|
-| `box`, `cells_of` | Area, and a point inside the missing land to fill |
+| `box`, `cells_of` | Area, and a point inside the missing land to fill. `null` fills everything inside `within`, for separate islands |
 | `leave` | Boxes to leave out, for a later stage. Leaves a cut edge until that stage is built |
 | `also` | Boxes the survey counts as finished but that have empty pockets to fill |
 | `level`, `pads` | Boxes where grey means paving, not rock; and boxes to flatten, with a height |
 | `channels` | Water hidden under roads on the map: x0, y0, x1, y1, half width |
+| `within`, `without` | Stage borders as outlines of points |
+| `cities` | Name, height and outline of each level city or airport site. With `null` as height it keeps its neighbours' level |
+| `field_angle` | Turns the crop plots of a recipe with `fields`, in degrees |
+| `climbs` | Long even rises: x0, y0, height, x1, y1, height, and an outline |
+| `bold` | Outlines where hills may rise close to the shore, for small islands |
+| `sea` | Extra boxes of open sea for the water plan |
+| `ignore` | Original placements to disregard, such as a sea wall hidden under a road |
+| `wetland` | Swamp plants and trees per km² and where: the darkest green everywhere, `boxes` for whole areas, `greens` for places where lighter green is swamp too |
 | `donors` | Finished ground whose small shapes are borrowed |
 | `water_area` | Boxes and seed points for the water plan |
 
@@ -67,10 +99,13 @@ Settings in `config/regions.json` for a hill region:
 
 - **Roll back before replanning.** The region's own installed ground counts as finished otherwise. The planner refuses, but packaging tools don't.
 - **The survey counts saved plans as finished.** Before a full replan of a region, move its `plan.pickle` away and rerun `pe_world_survey.py`.
+- **Install each stage before planning the next.** A plan joins only to ground that is installed. Plans made ahead overlap each other instead of meeting.
 - **Original sea bed (`seabed_...`) lies 30 to 80 below mapped land.** It must be ignored under land, or it leaves pools and holes.
 - **Original cliffs and walls continue underground.** Joining their feet drags land below the sea, so planning cuts them at 1.5 above the water.
 - **Roads drawn over rivers hide the water** and can split a river or remove a narrow one. Check the list of separate waters, then add `channels`.
 - **Textures:** names with blend, trans, mix or edge make stripes when repeated. Textures with few smaller versions turn black in the distance. The dictionary `argalcode` holds the ground textures in use.
+- **Wait for the world before the screenshot tour.** The log says "world init" while the screen is still black or in the menu. Take one `look` first.
+- **Yellow-green river water in morning shots is the sun's reflection,** not a missing surface. Check `data/water.dat` before adding water.
 - **Bridge decks are not ground edges.** The tools detect raised pieces; land runs under them.
 - **Planned water in `config/regions.json` counts as existing** even before it is installed. Delete the region's `water` list before planning its water again.
 - **Python scripts in Git Bash** need relative or `C:/` paths, not `/c/...`.

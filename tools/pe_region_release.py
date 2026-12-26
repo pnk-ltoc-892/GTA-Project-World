@@ -294,6 +294,14 @@ def stage(root, name):
     built, matched = models(root, name, plan, region, recipe)
     revision = digest(encoded([parent.checksum, name, region, recipe, [digest(m["dff"]+m["col"]) for m in built]]))
     new = resources(built, recipe, "pr"+revision[:8])
+    grown_plants = None
+    if region.get("wetland"):
+        from pe_wetland import planted
+        taken = {r[2] for path in (root/"analysis/phase6_working_game/data").glob("pe*/*.ide") for r in fmt.ide(path.read_bytes(), lambda *a: None)}
+        taken |= {m[n] for m in built for n in ("id", "lod_id")}
+        extra, grown_plants = planted(root, name, plan, region, taken, collision)
+        revision = digest(encoded([revision, digest(b"".join(extra[k] for k in sorted(extra)))]))
+        new.update(extra)
     interiors, layer, removed = without_flat_ground(root, parent, plan, region["box"])
     previous = parent.manifest["coverage"]
     assets = {p: digest(v) for p, v in parent.payloads.items() if p not in ("data/gta.dat", "data/water.dat")}
@@ -310,6 +318,8 @@ def stage(root, name):
     record = dict(title=region["title"], tiles=len(built), triangles=sum(m["faces"] for m in built), land_xy=len(plan["land"])*plan["step"]**2,
                   model_ids=[min(m["id"] for m in built), max(m["lod_id"] for m in built)], removed=dict(removed),
                   plan=file_hash(folder/"plan.pickle"))
+    if grown_plants:
+        record["wetland"] = grown_plants
     done = {**previous.get("regions", {}).get("built", {}), name: record}
     coverage = dict(previous, previous=parent.checksum, parent_receipt=pointer["receipt"], batch="region-"+revision[:12],
                     interiors=layer, regions=dict(files=grown, built=done))

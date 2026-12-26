@@ -1,0 +1,25 @@
+{
+  "note": "Texture names that exist nowhere in the game, and the existing texture that stands in for each. Used by tools/pe_missing_textures.py.",
+  "area": "anneland",
+  "first_model": 12396,
+  "last_model": 12799,
+  "stand_ins": {
+    "ac_runway": "ws_runwaytarmac", "ac_blackline": "ws_runwaytarmac", "ac_grassblnd": "ac_tarblnd", "ac_white": "tarmacplainwhite_128",
+    "acharbortxd": "kbseawall_test", "acharbortxd2": "kbseawall_test",
+    "industrial_ss _78": "concrete_ss_580", "industrial_ss _961": "concrete_ss_620", "industrial_ss _1514": "concrete_ss_657",
+    "concrete_ss_08": "concrete_ss_06", "concrete_ss_88": "concrete_ss_78", "concrete_ss_97": "concrete_ss_103", "concrete_ss_631": "concrete_ss_635", "concrete_ss_639": "concrete_ss_638",
+    "metal_ss_81": "corrugated_fence", "metal_ss_567": "corrugated_fence", "metal_ss_589": "corrugated_fence02",
+    "window_ss_730": "fid_win", "window_ss_940": "fid_win", "images": "concrete_ss_79",
+    "dirty_brickfloor": "fid_pave", "at_floor": "fid_pave", "fid_floor": "fid_pave", "mazegrass": "grass0202", "ce_ground07.grass_path_law": "grass_path_128hv",
+    "court_fencewall": "fence_64", "court_fence": "fence_64", "mansiongate1": "gen_main_gate", "mansiongate2": "gen_main_gate",
+    "sob_wall": "at_wall", "ac_whitewin": "fid_win", "ac_whitewin2": "fid_win", "accoffeebuild5": "acstorefront12", "accoffeebuildwall": "acwhitebuild1", "old_door": "ac_housedoor", "old_wall": "at_wall2",
+    "fid_wall1": "fid_wall", "fid_wall2": "fid_wall", "fid_door": "ac_housedoor", "fid_bar": "acstorefront14", "fid_win1": "fid_win", "fid_win2": "fid_win",
+    "cst_wall": "acwhitebuild1", "cst_wall1": "acwhitebuild1", "cst_wall2": "acwhitebuild1", "cst_sign": "acstorefront4", "cst_door": "ac_housedoor",
+    "cc_wall": "cc_wall5", "cc_wall2": "cc_wall5", "cc_wall3": "cc_wall5", "cc_wall4": "cc_wall5", "cc_door": "ac_housedoor", "cc_win2": "cc_win",
+    "frateredor2": "at_wall", "ts_wall": "at_wall2", "ts_sign": "acstorefront5", "acstorefront11": "acstorefront12", "uni_sign": "acstorefront4", "pd_sign": "acstorefront4",
+    "(23)": "at_wall", "(27)": "at_wall", "(77)": "at_wall", "(79)": "at_wall", "(87)": "at_wall",
+    "bromoseltzertowertx1": "bromoseltzertowertx5", "bromoseltzertowertx2": "bromoseltzertowertx5", "bromoseltzertowertx3": "bromoseltzertowertx5", "bromoseltzertowertx4": "bromoseltzertowertx5",
+    "bromoseltzertowertx6": "bromoseltzertowertx5", "bromoseltzertowertx8": "bromoseltzertowertx14", "bromoseltzertowertx9": "bromoseltzertowertx14", "bromoseltzertowertx11": "bromoseltzertowertx14",
+    "bromoseltzertowertx12": "bromoseltzertowertx14", "bromoseltzertowertx13": "bromoseltzertowertx14"
+  }
+}

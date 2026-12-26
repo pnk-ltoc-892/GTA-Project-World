@@ -1,0 +1,144 @@
+{
+  "about": "Green shelf below old cliffs. Uses the texture file of the Liberty City cliffs, so new rock and grass match them.",
+  "spacing": 12.5,
+  "tile": 250,
+  "draw": [
+    299,
+    1299
+  ],
+  "dictionary": "upstate",
+  "relief_blur": 175,
+  "warp": 60,
+  "vary": [
+    0.7,
+    1.35
+  ],
+  "clear": {
+    "edge": 110,
+    "site": 60,
+    "route": 60,
+    "shore": 90
+  },
+  "route_slope": 0.05,
+  "route_limit": 0.07,
+  "route_pull": 0.03,
+  "route_rounds": 420,
+  "fill_shows": true,
+  "max_slope": 0.72,
+  "rock_slope": 1.15,
+  "hills": {
+    "low": 2,
+    "rise": 0,
+    "high": 2,
+    "smallest": 2500,
+    "skirt": 60,
+    "relief": 5
+  },
+  "ridges": {
+    "height": 6,
+    "skirt": 55,
+    "smallest": 1000,
+    "mountain_size": 50000,
+    "mountain": 10,
+    "mountain_skirt": 110
+  },
+  "knolls": {
+    "height": 6,
+    "skirt": 60,
+    "smallest": 6000
+  },
+  "shore_about": "Rise per metre from the waterline for each kind of bank, then the river bed's depth and how quickly it deepens.",
+  "shore": {
+    "offshore": 70,
+    "river": 170,
+    "depth": 9,
+    "deepen": 38,
+    "beach": 0.055,
+    "grass": 0.17,
+    "rock": 0.6,
+    "curve": 17,
+    "spacing": 9,
+    "row": 8
+  },
+  "tracks": {
+    "rise": 0.6,
+    "width": 55,
+    "bumps": 0.8,
+    "rough": 36,
+    "dirt": 6,
+    "scrub": 16,
+    "climb": {
+      "height": 7,
+      "wave": 210,
+      "half": 10,
+      "bank": 60,
+      "shortest": 120
+    }
+  },
+  "forest": {
+    "share": 0.07,
+    "fade": 0.09
+  },
+  "rock": [
+    0.5,
+    0.68
+  ],
+  "materials": {
+    "grass": {
+      "texture": "grass_128hv",
+      "uv": 14,
+      "surface": 9,
+      "match": true,
+      "day": 140,
+      "night": 35
+    },
+    "dry": {
+      "texture": "sw_grass01",
+      "uv": 14,
+      "surface": 12
+    },
+    "desert": {
+      "texture": "dirttracksgrass256",
+      "uv": 14,
+      "surface": 27
+    },
+    "scrub": {
+      "texture": "sw_grass01a",
+      "uv": 13,
+      "surface": 12
+    },
+    "forest": {
+      "texture": "forestfloor256",
+      "uv": 10.4,
+      "surface": 22
+    },
+    "track": {
+      "texture": "dirt_track",
+      "uv": 10,
+      "surface": 27
+    },
+    "rock": {
+      "texture": "cliffnew_grass_128",
+      "uv": 21,
+      "surface": 35,
+      "day": 85
+    },
+    "stone": {
+      "texture": "cliffnew_128",
+      "uv": 16,
+      "surface": 35,
+      "day": 85
+    },
+    "sand": {
+      "texture": "sandy_64hv",
+      "uv": 11,
+      "surface": 33
+    }
+  },
+  "relief_by": {
+    "brown": 12,
+    "rock": 10,
+    "hill": 5
+  },
+  "plain_green": true
+}

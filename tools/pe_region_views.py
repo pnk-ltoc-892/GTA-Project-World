@@ -30,7 +30,10 @@ $b.Save($out)
 
 
 def on_ground(region, places):
-    """Move each place to the nearest point of the region's new land and add its height."""
+    """Move each place to the nearest point of the region's new land and add its height. A seventh value is the
+    ground height itself, for releases that have no terrain plan."""
+    if all(len(place) == 7 for place in places):
+        return [(*place[:6], place[6]+2.5) for place in places]
     plan = pickle.loads((ROOT/"analysis/regions"/region/"plan.pickle").read_bytes())
     (ox, oy), step, ours = plan["origin"], plan["step"], Bins()
     for t in plan["triangles"]:
@@ -59,6 +62,10 @@ class Eye:
         x, y, z = unpack("<3f", self.read(unpack("<I", self.read(CAMERA+0x14, 4))[0]+0x10, 12))
         return degrees(atan2(-x, y)), degrees(asin(max(-1, min(1, z))))
 
+    def place(self):
+        matrix = unpack("<I", self.read(unpack("<I", self.read(PLAYER, 4))[0]+0x14, 4))[0]
+        return unpack("<3f", self.read(matrix+0x30, 12))
+
     def press(self, *names, **options):
         for name in names:
             if self.read(MENU, 1)[0]:
@@ -85,8 +92,15 @@ def main(pid, region, places):
     with tour.Teleporter() as slot:
         for name, x, y, yaw, pitch, climb, z in rows:
             slot.set(x, y, z, 0)
-            eye.press("ctrl+k", "down", "down", "space", "space", "down", "space")
-            sleep(3.5)
+            for attempt in range(3):
+                eye.press("ctrl+k", "down", "down", "space", "space", "down", "space")
+                sleep(3.5)
+                if max(abs(a-b) for a, b in zip(eye.place(), (x, y))) < 30:
+                    break
+                eye.press("o")  # the carpet was still out, and it blocks the teleporter
+                sleep(1.5)
+            else:
+                raise SystemExit(f"{name}: the player is still at {eye.place()}; look at the screen before going on")
             eye.press("o")  # carpet on
             sleep(1.2)
             if climb:

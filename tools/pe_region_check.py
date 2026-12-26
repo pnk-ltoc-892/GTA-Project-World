@@ -172,7 +172,7 @@ def check(root, name):
         cells = plan["keep_cells"]
         region = dict(region, keep_existing=lambda x, y: (floor(x/62.5), floor(y/62.5)) in cells, join_regions=True, far_banks_stand=True)
     geometry(root, region, plan, decoded, stem, rule)
-    known = {m["surface"] for m in recipe["materials"].values()}
+    known = {m["surface"] for path in (root/"config/recipes").glob("*.json") for m in json.loads(path.read_text()).get("materials", {}).values()}
     rule("collision surfaces come from the recipe", set(surfaces) <= known, dict(surfaces))
     texts = [p for p in (package/"payload").rglob("*.ipl")]
     current = json.loads((root/"analysis/active_construction_receipt.json").read_text())
@@ -183,6 +183,12 @@ def check(root, name):
     registry = (package/"payload/data/gta.dat").read_text("latin1").splitlines()
     imgs = sum(t.strip().upper().startswith("IMG ") for t in registry)
     rule("engine limits", added <= installed+500 and imgs < LIMITS["img"] and len(texts) < 1000, f"{added} project placements, {installed} installed now, {imgs} of {LIMITS['img']} archives")
+    from pe_water_release import LIST_LIMIT, list_entries, rectangles
+    water = package/"payload/data/water.dat"
+    present = rectangles((water if water.exists() else root/"analysis/phase6_working_game/data/water.dat").read_bytes())
+    waiting = [q for q in region.get("water", ()) if not any(q[0] < c and a < q[2] and q[1] < d and b < q[3] for a, b, c, d in present)]
+    used = list_entries(present+waiting)
+    rule("water list has room", used <= LIST_LIMIT, f"{used} of {LIST_LIMIT} entries; above the limit the game draws spikes or a black screen, so run pe_water_release.py water-tidy")
     ids = [r[2] for p in (package/"payload").rglob("*.ide") for r in fmt.ide(p.read_bytes(), lambda *a: None)]
     stock = {r[0] for r in index(root).execute("select distinct model_id from ide")}
     rule("model numbers are free", len(ids) == len(set(ids)) and not stock & set(ids), f"{len(ids)} project models")

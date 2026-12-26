@@ -27,6 +27,99 @@ Best fixed: **roads** = with the road and rail step, **objects** = with building
 | NE12 | 16892, 12488 | Open edges between airfield slabs | Original airfield | objects | Open |
 | NE13 | Region-wide | 510 of 9,849 points on mapped routes are steeper than 20% | Future roads and rail | roads | Open |
 
+## North: Central city and Farm belt
+
+Built from `north-farm-city` in `config/regions.json`. The North cape now meets its north side. Its west side is a temporary cut edge until the Snowfield is built.
+
+| ID | Place (x, y) | Issue | Touches | Best fixed | Status |
+|---|---|---|---|---|---|
+| NC1 | 4500 to 4760, 8500 to 9050 | Original farmland and roads (`pr_land55` and neighbours) look black. They are unchanged from the original game | Finished ground west of the farms | final | Open |
+| NC2 | 6525 to 6565, 9940 to 10000; 6288, 9938 | 30 low points beside the canal, where the inner-gap bed lies under mapped land | City canal | objects | Open |
+| NC3 | 4688, 7800 to 7825 | Three small holes at the waterline | River, south end | final | Open |
+| NC4 | 5900 to 6600, 8730 to 10210 | Most of the 93 edge pieces that are not joined, and steps of 3 to 5 beside city walls | Finished half of the city | objects | Open |
+| NC5 | 6612, 10162 | Steepest road spot, 60%. 133 of 6,147 points on mapped routes are steeper than 20% | Future roads | roads | Open |
+| NC6 | 4232 to 4250, 10560 to 10690 | Short open edges, up to 28 high | Foot of the snow mountain | final | Open |
+
+## North cape and Bridge islands
+
+Built from `north-cape` in `config/regions.json`. Its west side ends in the river beside the Snowfield.
+
+| ID | Place (x, y) | Issue | Touches | Best fixed | Status |
+|---|---|---|---|---|---|
+| CI1 | 8862 to 9181, 11279 to 11434; 11094 to 11224, 11376 to 11520 | 37 edge pieces not joined and short open edges at the foot of the city cliffs | Existing cliffs south of the islands | final | Open |
+| CI2 | 5247 to 5303, 11999 to 12077 | Short open edges, up to 12 high | River bank by the Snowfield | final | Open |
+| CI3 | 11362, 12088; 6000, 12525; 9962, 11900; 10562, 11575 | Steepest road spots, 28 to 40%, mostly where bridges will land. 59 of 2,465 points on mapped routes are steeper than 20% | Future bridges | roads | Open |
+| CI4 | Along the brown tracks | The ground beside the tracks has rows that look a little like ploughed land | Nothing | final | Open |
+
+## Snow, runway mountain, green hills, west coast and east shore
+
+| ID | Place (x, y) | Issue | Touches | Best fixed | Status |
+|---|---|---|---|---|---|
+| NW1 | `north-runway`, region-wide | 169 of 3,408 points on mapped routes are steeper than 20% | Future roads | roads | Open |
+| NW2 | `north-runway` | 10 points too high below bridges, 17 steps above 0.6, 18 small pits left dry | Original roads and edges | final | Open |
+| NW3 | 14846 to 15816, 8986 to 8995 | Our rock closes openings in the old cliffs; 61 steps where it meets their top edges. It reads as one cliff in game | Plateau cliffs | final | Open |
+| NW4 | `east-shore` | 38 points too high below bridges, 76 of 494 route points above 20% | Original bridges | roads | Open |
+
+## Last gap sets and repairs
+
+| ID | Place (x, y) | Issue | Touches | Best fixed | Status |
+|---|---|---|---|---|---|
+| LG1 | Many | Fills meet old edges with small steps or short open edges: 43 fills of `inner-gaps-2`, 6 of `-3`, 37 of `-4` have steps | Existing ground | final | Open |
+| LG2 | 9988, 8975 to 9088 | Small holes left along a quay cliff | `wee01` | final | Open |
+| LG3 | 12885, -1532 to 12474, -2523 | Fill `wee03` overlaps the river bed beside it, mostly under water | River | final | Open |
+| LG4 | Many | 1,150 slivers without ground, 0.39 km² together. `tools/pe_ground_scan.py scan` lists them. Largest: 7412, 9919; 17802, 11581; 7628, 10188; 7405, 9477 | Shorelines and old seams | final | Open |
+| LG5 | Airport near 7100, 4700 and its town | 74 textures are lost for good and use stand-ins, so signs and some walls differ from the author's | `missing-textures` | objects | Open |
+| LG6 | `carcer` map | 51 subway props (`ccsubwayprop`) never draw, same cause | Original objects | objects | Open |
+
+## Water and its bottoms
+
+| ID | Place (x, y) | Issue | Touches | Best fixed | Status |
+|---|---|---|---|---|---|
+| WA1 | 3800 to 5100, 7700 to 9300 | Original ground stands 4 to 10 above the sea where the map shows part of the river, so the river is narrower than on the map | `pr_land` ground | final | Open |
+| WA2 | 7340 to 8300, 700 to 920; 5900 to 6350, 940 to 1220; 8780 to 9200, 9460 to 9850 | Two desert streams and a hillside pond with sloping or open beds above sea level. Flat water can't stand in them, so they are dry | Original canyons | final | Open |
+| WA3 | 9450 to 10125, -5150 to -4225 | The west of this lake has an original bed only 0.7 deep, so you wade there, and a flat sand bank shows | `redl_seabed` | final | Open |
+| WA4 | 12937, -3737 | A dip in the ground 4.8 below the sea is now a swampy pool with palms, though the map shows land | `vclgrassd25` | final | Open |
+| WA5 | 11200, -5450 | City streets stand where the map shows a canal | Island city | roads | Open |
+| WA6 | Open sea more than 600 from any coast | Water without a bottom, as in the original San Andreas | Sea | final | Open |
+| WA7 | -5440, -620; 14900, -11250 | Two round patches of sea bed around stray dots on the pause map. Nothing shows above water | Open sea | final | Open |
+
+## South pilot
+
+Built from `south-pilot` in `config/regions.json`. The later stages now meet its west and south sides.
+
+| ID | Place (x, y) | Issue | Touches | Best fixed | Status |
+|---|---|---|---|---|---|
+| SP1 | 7642, -1660 to -1540 | The map hides a road here, but original road points run at heights 0 to 4 under new ground at about 26 to 50. It needs an underpass or a new height | Future road | roads | Open |
+| SP2 | 10034 to 10112, -1893 to -1832 | Narrow slots, up to about 15 wide, on both sides of a bridge approach | Existing bridge, west end | roads | Open |
+| SP3 | 9562, -2085 | Small hole in finished ground, there before our work | Original ground | final | Open |
+| SP4 | Region-wide | 14 of 1,687 points on mapped routes are steeper than 20%. Original road points were used as a guide only, so their heights must be fitted to the new ground | Future roads and rail | roads | Open |
+| SP5 | 7471 to 7610, -456 to -435; 9236 to 9464, -2652 to -2560; 9616 to 9658, -2664 to -2509 | Short open edges at the waterline | River and lake shores | final | Open |
+
+## South stages 1 to 6 and their borders
+
+Built from the `south-*` regions in `config/regions.json`.
+
+| ID | Place (x, y) | Issue | Touches | Best fixed | Status |
+|---|---|---|---|---|---|
+| SO1 | Region-wide | 364 of 23,823 points on mapped routes are steeper than 20%, most in the left city (142) and the airport and right city (95) | Future roads and rail | roads | Open |
+| SO2 | 3810, -3372 | Steepest spot on the borders, 36% | Future road by the river | roads | Open |
+| SO3 | 6960 to 8760, -1860 to -830 | An early test road the project generated crosses the desert. It is level with the land but its paving and bright verges don't match | Future roads | roads | Open |
+| SO4 | 9784 to 9864, -6424 to -6385 | Steps of 5 to 12 where new ground meets a factory yard's wall | Existing port, west side | objects | Open |
+| SO5 | 3635 to 3652, -996 to -985 | Step of 9 to 11 at the border with the Los Santos extension and inner gap 13 | River bank | final | Open |
+| SO6 | 8188, -8156; 8944, -6581; 8688, -7387; 9713, -6662; 10088, -6724 and nearby | About 0.03 km² of narrow sand bars and shore specks still under water | Shores | final | Open |
+| SO7 | 7611, -4464; 9358 to 9412, -4119 to -3429; 8809 to 8947, -6803 to -6329; 9684 to 9700, -5222 to -5193 | Short open edges, nearly all at the waterline | River, creeks and existing shores | final | Open |
+| SO8 | 3425, -3547 | One small hole | River mouth | final | Open |
+
+## Los Santos extension and Vice City gaps
+
+| ID | Place (x, y) | Issue | Touches | Best fixed | Status |
+|---|---|---|---|---|---|
+| LE1 | 2906, -1665; 2916, -1070; 3541 to 3684, -994 to -927 | Short open edges beside existing walls; 6 of 401 edge pieces not joined | Los Santos east edge | objects | Open |
+| LE2 | 3762 to 3775, -985 to -922 | A few river bed points have no water surface | River | with the north-west stage | Fixed 2026-12-26 |
+| VG1 | 13249, -9031 to -8291; 13427, -9022; 13823, -8861 | New ground meets the foot of the airport's retaining wall, up to 7 below its top | Airport edge | objects | Open |
+| VG2 | 11409 to 12500, -9000 to -6448 | About 90 short open edges on swamp banks at heights 0 to 1.5, and 7 pinpoint holes | Swamp islets | final | Open |
+| VG3 | 13188, -9038 | Steep spot on a mapped route beside the airport | Future road | roads | Open |
+
 ## Inner gaps and basin
 
 Open edges are short cracks where new ground stops just short of finished ground.
@@ -68,7 +161,7 @@ Gaps 3, 11, 14, 21 and 29 have no open issues.
 | BP1 | 6182 to 9468, 5849 to 8619 | 17 short open edges, mostly at the waterline | Shores and the city edge | final | Open |
 | BP2 | 6874, 7158; 6888, 6928; 8467, 5862; 8644, 6243; 9303, 8685; 9518, 6788; 9729, 7472 and nearby | 60 of 1,249 edge pieces not joined | Neighbouring finished ground | final | Open |
 | BP3 | y 8625, along the city edge | Older flat ground is much brighter than the new grass | Unfinished city edge | objects | Open |
-| BP4 | North of y 9300 | The bay's water has no bed under it | Bay | final | Open |
+| BP4 | North of y 9300 | The bay's water has no bed under it | Bay | final | Fixed 2026-12-26 |
 
 ## Argal river gap
 
@@ -84,3 +177,4 @@ Gaps 3, 11, 14, 21 and 29 have no open issues.
 | WM1 | Ground generated before the pilot | 7,371 of 19,376 cells of that ground cover road-coloured map pixels. Regions replace it as they are built | roads | Open |
 | WM2 | Anne-Argal South road | 174 of 178 sampled navigation points are more than 1 off the pavement height | roads | Open |
 | WM3 | Bullworth's zone `BLW01` | The zone box is about 5,000 west of the town, which stands at x 13347 to 14173, y 11461 to 12839 | objects | Open |
+| WM4 | 8850, 3400; 6900, 5450 and other original ground | Ground vanishes from far away and shows sky. It is solid up close | final | Open |

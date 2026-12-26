@@ -1,0 +1,179 @@
+{
+  "about": "Mostly flat farmland with a few grey tors. Heights come from the approved concept; crop plots stand on the olive fields.",
+  "spacing": 12.5,
+  "tile": 300,
+  "draw": [
+    299,
+    1299
+  ],
+  "dictionary": "argalcode",
+  "relief_blur": 175,
+  "warp": 60,
+  "vary": [
+    0.7,
+    1.35
+  ],
+  "clear": {
+    "edge": 110,
+    "site": 60,
+    "route": 60,
+    "shore": 60
+  },
+  "route_slope": 0.045,
+  "route_limit": 0.06,
+  "route_pull": 0.03,
+  "route_rounds": 420,
+  "fill_shows": true,
+  "max_slope": 0.7,
+  "rock_slope": 1.1,
+  "hills": {
+    "low": 0,
+    "rise": 0,
+    "high": 0,
+    "smallest": 2500,
+    "skirt": 60,
+    "relief": 2
+  },
+  "ridges": {
+    "height": 0,
+    "skirt": 55,
+    "smallest": 1000,
+    "mountain_size": 50000,
+    "mountain": 0,
+    "mountain_skirt": 110
+  },
+  "knolls": {
+    "height": 0,
+    "skirt": 60,
+    "smallest": 6000
+  },
+  "shore_about": "Rise per metre from the waterline for each kind of bank, then the river bed's depth and how quickly it deepens.",
+  "shore": {
+    "offshore": 70,
+    "river": 170,
+    "depth": 9,
+    "deepen": 38,
+    "beach": 0.055,
+    "grass": 0.17,
+    "rock": 0.6,
+    "curve": 17,
+    "spacing": 9,
+    "row": 8
+  },
+  "tracks": {
+    "rise": 0.5,
+    "width": 55,
+    "bumps": 0.35,
+    "rough": 36,
+    "dirt": 5,
+    "scrub": 15
+  },
+  "forest": {
+    "share": 0.07,
+    "fade": 0.09
+  },
+  "rock": [
+    0.5,
+    0.68
+  ],
+  "materials": {
+    "grass": {
+      "texture": "ce_ground01.desgreengrass",
+      "uv": 14,
+      "surface": 9,
+      "match": true,
+      "day": 140,
+      "night": 35
+    },
+    "dry": {
+      "texture": "ce_ground10.sw_grass01",
+      "uv": 14,
+      "surface": 12
+    },
+    "hay": {
+      "texture": "desmuddesgrsblend",
+      "uv": 13,
+      "surface": 12
+    },
+    "crop": {
+      "texture": "ce_ground07_sw_crops",
+      "uv": 12,
+      "surface": 12
+    },
+    "scrub": {
+      "texture": "ce_ground02.desertgravelgrass25",
+      "uv": 13,
+      "surface": 12
+    },
+    "forest": {
+      "texture": "ce_farmxref.forestfloor256",
+      "uv": 10.4,
+      "surface": 22
+    },
+    "track": {
+      "texture": "pr_dirtground1",
+      "uv": 10,
+      "surface": 27
+    },
+    "rock": {
+      "texture": "rock_country128",
+      "uv": 30,
+      "surface": 35,
+      "tint": [
+        [
+          106,
+          114,
+          126
+        ],
+        [
+          24,
+          27,
+          33
+        ]
+      ]
+    },
+    "stone": {
+      "texture": "cuntwlandcarparks_rocktq128",
+      "uv": 28,
+      "surface": 35,
+      "day": 85,
+      "tint": [
+        [
+          106,
+          112,
+          120
+        ],
+        [
+          24,
+          27,
+          33
+        ]
+      ]
+    },
+    "sand": {
+      "texture": "beach_sfs.ws_drysand",
+      "uv": 11,
+      "surface": 33
+    }
+  },
+  "relief_by": {
+    "rock": 6,
+    "brown": 2
+  },
+  "fields_about": "Plot size, the grass strip between plots, how far crops stay from track centres, and each cover's share of the plots. The rest stays grass.",
+  "fields": {
+    "size": [
+      170,
+      120
+    ],
+    "gap": 5,
+    "track": 5,
+    "shares": {
+      "crop": 0.42,
+      "hay": 0.32,
+      "dry": 0.24
+    },
+    "plain": 0.6
+  },
+  "plain_green": true
+}

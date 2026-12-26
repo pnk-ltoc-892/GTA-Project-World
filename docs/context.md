@@ -66,7 +66,7 @@ Region 14 is Bullworth, covered below. Region 16 has the same bounds as region 4
 
 ### World survey
 
-`tools/pe_world_survey.py` (about 30 seconds, read only) compares the pause map with the original game's ground and the regions built so far. It writes `world.json` and `world.png` to `analysis/region_boundaries`. After the north-east, on 2026-12-26: 302.0M of mapped land, 218.7M finished (72%), 83.3M missing, of which 26.8M is within 1,000 units of a finished edge. Two gaps hold most of the rest: north-west (39.8M) and south (35.3M). Its totals replace the earlier 119M missing estimate.
+`tools/pe_world_survey.py` (about 30 seconds, read only) compares the pause map with the original game's ground and the regions built so far. It writes `world.json` and `world.png` to `analysis/region_boundaries`. With every region built, on 2026-12-26: 302.0M of mapped land, 299.3M finished (99%), 2.7M called missing, nearly all of it original beaches, swamp and river beds under water.
 
 - The flat ground generated before the pilot counts as missing, because regions replace it.
 - 192 ground models that the reader can't open are counted by their footprint.
@@ -116,6 +116,70 @@ Terrain and water, installed in the working copy and approved by the owner on 20
 - `also` lists places the survey counts as finished but that have empty pockets: Bullworth, the west river bank, the plateau's east edge and the highway junction. Only places without ground are filled.
 - Original sea bed under mapped land is covered. Original cliffs and Bullworth's walls continue underground, so planning cuts them off just above water level; the models are unchanged.
 - The checker passes 10 of 14 rules. It fails open edges, joined edges (96.4%, 97% wanted), steps and small holes, mostly against walls and in Bullworth. The places are NE1 to NE13 in [KNOWN_ISSUES.md](../KNOWN_ISSUES.md).
+
+### South: gaps and pilot
+
+Terrain installed in the working copy on 2026-12-26 and since approved by the owner. The concept for the whole south is in `analysis/proposals/south` (`concept.py`, `view3d.py`, `review.html`).
+
+- **Los Santos extension** (`los-santos-east`, 0.6 km²): level ground at about 9 beside the city. **Vice City gaps** (`vice-gaps`, 2.0 km²): wetland, islets, airport edges and the southern island, all below 20. Both use `config/recipes/flat-coast.json`. The sea was already there, so they have no water package.
+- **South pilot** (`south-pilot`, 2.2 km²): a desert ridge up to 124, ponds, hills and river bank. It uses `config/recipes/hill-country.json`, whose shapes are borrowed from the snow mountain's lower slopes and the dry canyon.
+- `hills` in the settings places named hills. `settle` levels flat country to one height. `guides_below` drops road points that float in the sky. `soft_guides` uses original road heights as a hint instead of pinning the ground.
+- `climb` in the recipe makes brown tracks rise and fall in waves and cut through hills. `route_limit` caps the grade between neighbouring points of mapped roads and rail.
+- Measured on the pilot: tracks have a middle grade of 12%, 30% at the steep end, and 56% of their length is steeper than 10%. Road corridors: middle grade 7.8%, and 14 of 1,687 points above 20% in the project's check.
+
+### South: stages 1 to 6
+
+Terrain and water installed in the working copy on 2026-12-26 and since approved by the owner. The regions are `south-dry-north`, `south-east-city`, `south-north-west`, `south-west-city`, `south-hills`, `south-swamp`, `south-tip` and `south-seams` (the borders between stages, one island and the lake bed).
+
+- With every neighbour installed, `pe_region_check.py` finds one hole in the seven stages, and 10,668 of 10,717 edge pieces join. Run on an installed region it always fails "overlap", and can fail "engine limits", because it compares the region with itself.
+- The airport and both cities are level sites (`cities`). The swamp uses `config/recipes/wetland-coast.json`, with plants copied from the original swamp by `tools/pe_wetland.py`.
+- Every stage was looked at in game. What is left is SO1 to SO8 in [KNOWN_ISSUES.md](../KNOWN_ISSUES.md).
+
+### North: Central city and Farm belt
+
+Terrain and water (`north-farm-city`, 6.3 km²) installed in the working copy on 2026-12-26 and since approved by the owner. It uses `config/recipes/farm-plain.json`.
+
+- The farms and the city lie mostly between 5 and 16. The city ground takes its level from the finished half and the old road points (`cities` with no height).
+- `fields` in the recipe plants ploughed land, hay and dry grass in plots, only where the map draws olive fields and clear of tracks and roads.
+- `channels` marks three quays where the canal bed runs under a mapped road.
+- What is left is NC1 to NC6 in [KNOWN_ISSUES.md](../KNOWN_ISSUES.md).
+
+### North: North cape and Bridge islands
+
+Terrain and water (`north-cape`, 4.3 km²) installed in the working copy on 2026-12-26 and since approved by the owner. It uses `config/recipes/green-cape.json`.
+
+- The cape climbs from about 10 at the bridge end to about 45 beside the snow (`climbs`). The main bridge island is mostly 9 to 42 high with tops above 50.
+- The stage also fills the sea that was missing along the north coast, up to y 15000 and west to x -3100 (`sea`).
+- What is left is CI1 to CI4 in [KNOWN_ISSUES.md](../KNOWN_ISSUES.md).
+
+### North: snow, runway, green hills and west coast
+
+All installed on 2026-12-26 and since approved by the owner. Approved heights are in `config/heights/`.
+
+| Region | Area | Recipe | What it is |
+|---|---:|---|---|
+| `north-snow` | 11.4 km² | `snow-mountain` | Built-up snow mountain, towns on level ground at 88 and 112, peaks up to 276, off-road tracks |
+| `north-runway` | 8.2 km² | `granite-mountain` | Grey rock tops without snow, runway ground level at 138 |
+| `north-green` | 5.1 km² | `tor-farmland` | Mostly flat farmland with crop fields and tors |
+| `north-west-coast` | 5.4 km² | `city-coast` | Airport ground at 8, city ground at 12, off-road islands |
+
+### East shore, last gaps and repairs
+
+- `east-shore` (0.5 km², `cliff-shore`): the strip below the plateau cliffs, with the cliffs' own rock texture.
+- `inner-gaps-2`, `-3` and `-4`: 281 small fills, 3.3 km² together. They stay 0.3 below building floors.
+- `missing-textures`: 112 original objects (224 with distant versions) that never drew, most of them at the airport near 7100, 4700.
+- `water-tidy`: the project's added water in 1,790 pieces instead of 2,930, so the game's water list stays inside its limit.
+
+### Water and its bottoms
+
+`sea-floor` (installed on 2026-12-26, approved on 2026-12-27) gives all mapped water near land a surface to swim in and a solid bottom.
+
+- Water: about 100 km² added, nearly all of it sea off the east coast, plus the bay between the two eastern peninsulas, rivers, creeks and lakes. Three hill ponds have their own levels: 13 at 11020, -1390; 24 at 6500, 2100; 50 at 6090, 1710.
+- Bottom: 79.4 km² in 962 models, out to 600 from every coast and across every bay. Median depth 22; the outer edge ends near 58.
+- Depths follow the original cities, steep below hills and gentle at flat shores. Textures are San Andreas' own (`seabed`).
+- Checked in game: the player floats at nine of ten test places and, diving hard, is stopped 1 above the bottom at three. The tenth place was a river bank.
+- Limits used: 8,613 of 9,999 water list entries and 12,742 of 15,200 water corners.
+
 
 ## Known problems
 

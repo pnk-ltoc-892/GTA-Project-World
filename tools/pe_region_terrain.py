@@ -149,7 +149,8 @@ def installed_extras(root, box, keep=(), regions=False):
             with path.open("rb") as handle:
                 for _, name, start, size in img_directory(handle, len(data)):
                     if name.lower().endswith(".dff") and name[:-4].lower() in spots:
-                        meshes[name[:-4].lower()] = render_triangles(data[start:start+size])
+                        # Fading layers repeat the triangle they lie on; counted twice, its open edges would be missed.
+                        meshes[name[:-4].lower()] = list({tuple(sorted(f)): f for f in render_triangles(data[start:start+size])}.values())
     return [(f"built:{n}", "road", n, [tuple(tuple(a+b for a, b in zip(p, at)) for p in f) for f in faces])
             for n, faces in meshes.items() for at in spots[n]]
 
@@ -284,7 +285,8 @@ class Region:
 
     def shoreline(self, dry):
         """Ignore bridges drawn over water and ponds drawn inside towns."""
-        ring = [(i, j) for i in range(-2, 3) for j in range(-2, 3)]
+        wide = self.config.get("bridge_width", 2)  # grid steps; anything narrower than twice this counts as a bridge
+        ring = [(i, j) for i in range(-wide, wide+1) for j in range(-wide, wide+1)]
         solid = {k for k in dry if all(n in dry or not (0 <= n[0] < self.w and 0 <= n[1] < self.h)
                                        for n in ((k[0]+i, k[1]+j) for i, j in ring))}
         opened = {(k[0]+i, k[1]+j) for k in solid for i, j in ring} & dry
@@ -587,11 +589,14 @@ class Region:
             result[k] = z+(goal-z)*w if w else z
         return result
 
+    def on_track(self, k):
+        x, y = self.at(k)
+        return sum(self.map.track(x+a, y+b) for a in (-4, 0, 4) for b in (-4, 0, 4)) >= 2
+
     def raise_tracks(self, z, fixed, fade):
         """Unpaved tracks run on low, bumpy ridges."""
         t, clear = self.recipe["tracks"], self.recipe["clear"]
-        spots = [(a, b) for a in (-4, 0, 4) for b in (-4, 0, 4)]
-        lines = [k for k in self.land if sum(self.map.track(self.at(k)[0]+a, self.at(k)[1]+b) for a, b in spots) >= 2]
+        lines = [k for k in self.land if self.on_track(k)]
         self.track_distance = self.distance(lines, t["width"]*2)
         for k, d in self.track_distance.items():
             if k not in self.domain or k in fixed or self.shore[k] <= 0:

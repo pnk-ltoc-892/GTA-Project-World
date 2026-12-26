@@ -2,6 +2,7 @@
 
 select  find gaps with no original ground at all and list them in config/inner_gaps.json
 plan    plan every listed gap (heights, texture and light from its edges)
+review  list plans that may look wrong, to judge before staging
 stage   package all of them as one reversible release
 check   decode the package and check every gap
 """
@@ -9,6 +10,7 @@ from argparse import ArgumentParser
 from collections import Counter, defaultdict
 from math import ceil, floor, hypot
 from multiprocessing import Pool
+from os import environ
 from pathlib import Path
 from statistics import median
 from struct import iter_unpack, unpack_from
@@ -24,8 +26,9 @@ from pe_texture_color import fades_badly, levels
 from pe_world_build import digest, encoded, file_hash
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME, CELL, STEP = "inner-gaps", 62.5, 12.5
+NAME, CELL, STEP = environ.get("PE_GAPS", "inner-gaps"), 62.5, 12.5  # PE_GAPS=inner-gaps-2 works on the second set; a new set also needs an entry in config/regions.json
 FOLDER = ROOT/"analysis/regions"/NAME
+LIST = ROOT/f"config/{NAME.replace('-', '_')}.json"
 GROUND = ("grass", "grs", "dirt", "mud", "sand", "soil", "ground", "forest", "gravel", "crop", "field", "rock", "cliff", "mount", "desert", "scrub", "swamp")
 PAVED = ("road", "tar_", "hiway", "highway", "curb", "conc", "line", "pave", "sidew", "cros", "kerb", "bridge", "rail", "trax", "wall", "brick", "roof",
          "tree", "leaves", "fence", "window", "shadow", "water", "door", "tile", "carpark", "asph", "junct", "block", "sign", "bark", "plant", "bush", "seabed")
@@ -122,8 +125,9 @@ def select():
         return {owner[a+i, b+j] for a, b in chosen[n][0] for i in range(-4, 5) for j in range(-4, 5) if (a+i, b+j) in owner}
     groups = [sorted(k for n in g for k in chosen[n][0]) for g in pieces(range(len(chosen)), link)]
     groups.sort(key=lambda q: (-len(q), q))
-    rows = [dict(name=f"gap{n:02}", box=box(q), area=round(len(q)*CELL**2/1e6, 3), cells=q) for n, q in enumerate(groups)]
-    write(ROOT/"config/inner_gaps.json", ("[\n"+",\n".join(json.dumps(r) for r in rows)+"\n]\n").encode())
+    prefix = {"inner-gaps": "gap", "inner-gaps-2": "mor", "inner-gaps-4": "wee"}.get(NAME, "tin")  # model names must differ between the sets
+    rows = [dict(name=f"{prefix}{n:02}", box=box(q), area=round(len(q)*CELL**2/1e6, 3), cells=q) for n, q in enumerate(groups)]
+    write(LIST, ("[\n"+",\n".join(json.dumps(r) for r in rows)+"\n]\n").encode())
     print(len(rows), "groups from", len(chosen), "gaps,", round(sum(r["area"] for r in rows), 2), "km2; three large areas kept for later:", len(big))
     reasons = defaultdict(list)
     for q, why in left:
@@ -225,6 +229,27 @@ def loose_objects(models, looks):
     return found
 
 
+def small_seabed(face, area, longest=16.):
+    """Large sunken triangles cut to a finer size, so only their part under mapped land is replaced.
+
+    Always halving the longest edge gives neighbours the same new points along the edge they share.
+    """
+    if max(p[2] for p in face) >= -1 or (max(p[0] for p in face) < area[0] or min(p[0] for p in face) > area[2]
+                                         or max(p[1] for p in face) < area[1] or min(p[1] for p in face) > area[3]):
+        return [face]
+    out, stack = [], [tuple(face)]
+    while stack:
+        f = stack.pop()
+        size, i = max((round(hypot(f[i][0]-f[i-2][0], f[i][1]-f[i-2][1]), 3), i) for i in range(3))
+        if size <= longest:
+            out.append(f)
+            continue
+        a, b, c = f[i], f[i-2], f[i-1]
+        half = tuple((v+w)/2 for v, w in zip(*sorted((a, b))))
+        stack += [(a, half, c), (half, b, c)]
+    return out
+
+
 def without_seabed(models, land):
     """Leave out original sea bed lying where land is wanted; land(x, y) says where."""
     def sunk(face, title):
@@ -283,7 +308,7 @@ def without_raised(models, raised, objects=()):
 
 
 class Gap(Region):
-    smallest_piece = 8  # grid points; smaller pockets are left alone
+    smallest_piece = 8 if NAME == "inner-gaps" else 3  # grid points; smaller pockets are left alone
 
     def __init__(self, entry, targets, flat):
         cells = [tuple(k) for k in entry["cells"]]
@@ -293,7 +318,7 @@ class Gap(Region):
         extra = entry.get("settings", {})
         reach = 400
         config = dict(box=[x-200, y-200, u+200, v+200], longest=80, meet_foot_of_walls=True, seed=4100+int(entry["name"][3:]), sites=[], join_regions=True,
-                      guides=bool(extra.get("guides")), far_banks_stand=False, model_ids=[33994, 35822], smallest_water=20000,
+                      guides=bool(extra.get("guides")), far_banks_stand=False, model_ids=[33994, 35822], smallest_water=20000, bridge_width=2 if NAME in ("inner-gaps", "inner-gaps-2") else 1,
                       banks={"gap": dict(donors=[[x-reach, y-reach, u+reach, v+reach]] if self.area > .15 else [], relief=extra.get("relief", 3), grass="gap")})
         recipe = load(ROOT/"config/recipes/inner-gap.json")
         if not extra.get("tracks"):
@@ -304,7 +329,12 @@ class Gap(Region):
 
     def usable(self, models):
         """Finished surfaces that this kind of region has to respect."""
-        return models
+        if NAME == "inner-gaps":
+            return models
+        # The later sets also cover original sea bed lying under mapped land.
+        wanted = lambda x, y: (floor(x/CELL), floor(y/CELL)) in self.targets and not self.map.wet(x, y)
+        reach = self.x, self.y, self.u, self.v
+        return without_seabed([(pid, kind, title, [q for f in faces for q in small_seabed(f, reach)]) for pid, kind, title, faces in models], wanted)
 
     def survey(self):
         from pe_region_surfaces import water_polygons
@@ -351,7 +381,7 @@ class Gap(Region):
             (floor(self.at(k)[0]/STEP)+a, floor(self.at(k)[1]/STEP)+b) in covered for a in (-1, 0) for b in (-1, 0)) < 3}
         edge = list(land)
         for _ in range(28):
-            edge = [n for k in edge for n in self.around(k) if n in bare and n not in land]
+            edge = {n for k in edge for n in self.around(k) if n in bare and n not in land}
             land.update(edge)
         for q in pieces(land):
             if len(q) < self.smallest_piece:
@@ -444,11 +474,40 @@ class Gap(Region):
                 floors[k] = min(low, floors.get(k, 1e9))
         return floors
 
+    def building_floors(self):
+        """Building surfaces within 3 of the planned ground: aprons, yards and squares that count as buildings."""
+        floors, db, box = Bins(), index(ROOT), (self.x, self.u, self.y, self.v)
+        for *at, flags, path, offset, size in db.execute("""select p.x,p.y,p.z,p.qx,p.qy,p.qz,p.qw,p.flags,a.path,a.byte_offset,a.stored_bytes from placement p
+                join model_binding b on b.id=p.binding_id join asset a on a.id=b.dff_id join placement_spatial s on s.id=p.id
+                where p.interior=0 and p.is_lod=0 and p.category='building' and lower(coalesce(p.authored_name,'')) not like 'lod%'
+                and s.maxx>=? and s.minx<=? and s.maxy>=? and s.miny<=? and s.maxx-s.minx>20""", box).fetchall():
+            try:
+                with (ROOT/path).open("rb") as handle:
+                    handle.seek(offset or 0)
+                    for f in world_faces(handle.read(size), at[:3], fmt.instance_rotation(at[3:], flags or 0)):
+                        if upward(f):
+                            floors.add(f)
+            except (fmt.FormatError, IndexError, ValueError):
+                continue
+        found = {k: [h for h, _ in floors.heights(self.at(k)[0]+.01, self.at(k)[1]+.01) if abs(h-self.z[k]) < 3] for k in self.land}
+        return {k: min(z) for k, z in found.items() if z}
+
+    def pinned(self):
+        """Later sets do not follow sunken edges down: mapped land stays dry and drops off at its rim."""
+        fixed = super().pinned()
+        if NAME == "inner-gaps":
+            return fixed
+        return {k: z for k, z in fixed.items() if z > .5 or k not in self.land}
+
     def heights(self):
         super().heights()
         for k, low in self.buildings().items():
             if low < self.z[k] < low+4 and k not in self.rim_cells:
                 self.z[k] = low+.05
+        if NAME != "inner-gaps":  # stay hidden under floors that lie flat on the ground
+            for k, floor_z in self.building_floors().items():
+                if k not in self.rim_cells:
+                    self.z[k] = min(self.z[k], floor_z-.3)
         for k in self.domain-set(self.rim_cells):  # room below bridges
             over = [h for h, _ in self.decks.heights(*self.at(k))]
             if over:
@@ -575,7 +634,7 @@ def refuse_installed(name):
 
 def plan(only=None):
     refuse_installed(NAME)
-    entries = json.loads((ROOT/"config/inner_gaps.json").read_text("utf-8"))
+    entries = json.loads((LIST).read_text("utf-8"))
     targets = {tuple(k) for e in entries for k in e["cells"]}
     world = json.loads((ROOT/"analysis/region_boundaries/world.json").read_text("utf-8"))
     flat = frozenset({(a, b) for a, b, _ in world["missing"]}-targets)
@@ -602,6 +661,23 @@ def plans():
     return {p.parent.name: pickle.loads(p.read_bytes()) for p in sorted((FOLDER/"plans").glob("*/plan.pickle"))}
 
 
+def review():
+    """List plans that may look wrong. Delete a plan's folder to drop it; steep is right on a mountain, low on a river bed."""
+    found = plans()
+    for name, p in found.items():
+        z, land, points, edges = p["z"], p["land"], p["points"], Counter()
+        for t in p["triangles"]:
+            edges.update(tuple(sorted(e)) for e in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])))
+        heights = [sorted(points[i][2] for i in t) for t in p["triangles"]]
+        low = sum(z[k] < 0 for k in land)/len(land)
+        steep = sum(h[2]-h[0] > 14 and h[0] > -1 for h in heights)/len(heights)
+        doubled = sum(n > 2 for n in edges.values())
+        if low > .3 or steep > .3 or doubled:
+            (ox, oy), k = p["origin"], min(land)
+            print(f"{name} near {ox+k[0]*p['step']:.0f}, {oy+k[1]*p['step']:.0f}: {len(land)} points, {low:.0%} below water, {steep:.0%} steep, {doubled} doubled edges")
+    print(len(found), "plans,", round(sum(len(p["land"])*p["step"]**2 for p in found.values())/1e6, 2), "km2")
+
+
 # ---- stage and check
 
 def stage():
@@ -615,6 +691,8 @@ def stage():
         raise ValueError("The inner gaps are already installed; roll them back before staging again")
     built, taken, state, removed, land = [], set(), None, Counter(), 0
     for name, p in plans().items():
+        if NAME != "inner-gaps":  # the first set used up its own block of model numbers
+            p["region"]["model_ids"] = [15065, 15999] if NAME in ("inner-gaps-2", "inner-gaps-3") else [12620, 14382]
         made, _ = models(ROOT, name, p, p["region"], p["recipe"], name, taken)
         taken |= {m[k] for m in made for k in ("id", "lod_id")}
         built += made
@@ -639,8 +717,8 @@ def stage():
     files["data/gta.dat"] = supersede(before, assets, files)
     baseline = json.loads(parent.baseline)
     baseline["parent_release"] = dict(manifest=parent.checksum, revision=parent.manifest["world_revision"], resources=assets)
-    record = dict(title="Inner gaps", tiles=len(built), triangles=sum(m["faces"] for m in built), land_xy=land,
-                  model_ids=[min(taken), max(taken)], removed=dict(removed), plan=file_hash(ROOT/"config/inner_gaps.json"))
+    record = dict(title="Inner gaps" if NAME == "inner-gaps" else {"inner-gaps-2": "Small remaining gaps", "inner-gaps-3": "Islets and slivers"}.get(NAME, "Last small holes"), tiles=len(built), triangles=sum(m["faces"] for m in built), land_xy=land,
+                  model_ids=[min(taken), max(taken)], removed=dict(removed), plan=file_hash(LIST))
     coverage = dict(previous, previous=parent.checksum, parent_receipt=pointer["receipt"], batch="region-"+revision[:12], interiors=layer,
                     regions=dict(files=grown, built={**previous.get("regions", {}).get("built", {}), NAME: record}))
     package = stage_release(ROOT, FOLDER/"release"/revision[:12], analysis/"phase6_working_game", revision, coverage, encoded(baseline), before, files)
@@ -685,7 +763,7 @@ def check():
 
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("select", "plan", "stage", "check"))
+    parser.add_argument("action", choices=("select", "plan", "review", "stage", "check"))
     parser.add_argument("--only", nargs="*")
     args = parser.parse_args()
-    plan(args.only) if args.action == "plan" else dict(select=select, stage=stage, check=check)[args.action]()
+    plan(args.only) if args.action == "plan" else dict(select=select, review=review, stage=stage, check=check)[args.action]()
