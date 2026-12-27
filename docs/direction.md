@@ -42,6 +42,16 @@ Fill the incomplete parts of the game's world so they match the complete map sho
 - Scripts must be repeatable (fixed random seed), able to preview before writing, and easy to undo. Never overwrite hand-built areas.
 - Scripts should print short summaries, not large data dumps.
 
+## Whole regions, end to end
+
+Set by the owner on 2026-12-27. It replaces the order below for everything after terrain. The plan is [region-plan.md](region-plan.md).
+
+- Choose one region and build it complete: roads, rails, city plan, buildings, objects, traffic and pedestrians. Then go on to the next.
+- Start with regions that are already complete or partly complete, and expand from there.
+- Roads come first. Railways are laid as the map shows, but no trains run yet; that is later scope.
+- Traffic and pedestrians are added in every region, not at the end.
+- The owner checks each finished region once in game, quickly. Don't ask for in-game checks of parts.
+
 ## Order
 
 1. All terrain, together with water boundaries
@@ -95,6 +105,17 @@ The owner's notes from 2026-12-26. The aim is a diverse place, very different fr
 - **West city:** part flat, part raised, inspired by San Fierro but not a copy. The owner wants the central hill (75 in the first concept) flattened.
 - **West islands:** entirely off-road.
 - **Runway mountain:** mountains like the south-west of San Andreas, with a big mountain and a raised greyish top. The land around comes down to meet its neighbours.
+
+## Reading the map for routes
+
+The owner's rules from 2026-12-27. The full list is in `.claude/skills/world-connectivity/map-reading.md`.
+
+- Railways are only the dark red lines. Where two railway ends face each other, a tunnel joins them.
+- Roads and highways carry on. If the network continues across water and something is drawn between, it is a bridge.
+- Brown lines are off-road tracks and brown patches are off-road areas. Both are to be built.
+- Star-shaped junctions are a special case of highway. Runways are their own type. Bridges and tunnels are built with their road.
+- San Andreas (the whole state, bottom left) is complete, off-road network and Mount Chiliad included.
+- The unreadable places north of San Andreas and in the snowy mountains are finished off-road land.
 
 ## Approval
 

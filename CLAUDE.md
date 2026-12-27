@@ -4,6 +4,7 @@ Building the game's world to match its pause-menu map, connected end to end.
 
 Read these first:
 - [docs/SESSION_HANDOVER.md](docs/SESSION_HANDOVER.md): where the work stands, how to build a region, and lessons learned. Update it when a region is finished.
+- [docs/region-plan.md](docs/region-plan.md): the approved plan: which region is built next, what complete means, and the tools
 - [docs/direction.md](docs/direction.md): the owner's rules for this work. They override the other documents where they conflict.
 - [docs/terrain_toolkit.md](docs/terrain_toolkit.md): how to survey, fix or update terrain, and what each tool is for
 - [docs/terrain_for_routes.md](docs/terrain_for_routes.md): how roads, rails, bridges and tunnels must fit the finished terrain. Read it before planning any route

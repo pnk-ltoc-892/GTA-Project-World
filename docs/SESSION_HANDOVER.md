@@ -5,22 +5,57 @@ Written 2026-12-27 for a new session with no memory of the earlier ones. Read [d
 ## Where things stand
 
 - **Goal:** build the playable world to match the pause-menu map, connected end to end, by reusing what the game already has.
-- **Step 1 of 3 (terrain and water) is finished for the whole map and approved by the owner.** Step 2 is rail, roads and other connections. Step 3 is buildings, trees, lights and objects.
+- **Step 1 of 3 (terrain and water) is finished for the whole map and approved by the owner.** Since 2026-12-27 everything else is built region by region: roads, rails, buildings, objects and traffic together.
 - **Map:** 302.0 km² of mapped land, 299.3 finished (99%). A fine scan finds 0.39 km² with no surface at all, in 1,150 slivers; the largest is about 0.006 km².
-- **Approved by the owner:** all 29 tracker numbers, terrain and water. Nothing waits for review. The tracker is `config/region_status.json`.
-- **Left to build:** no region. Small leftovers are in the issues file.
-- **Installed in the working copy, oldest first:** Argal terrain, Argal water, bay terrain, bay water, inner-gaps terrain, inner-gaps water, north-east terrain, north-east water, Los Santos extension terrain, Vice City gaps terrain, south pilot terrain, south pilot water, then terrain and water for south stages 1, 2, 3, 4, 5a, 5b and 6, then the south borders terrain and water, then Central city and Farm belt terrain and water, then `north-cape`, `north-snow`, `north-runway`, `north-green`, `north-west-coast` and `east-shore`, `missing-textures`, `inner-gaps-2`, `inner-gaps-3`, `inner-gaps-4`, `sea-floor` and `water-tidy`. Only the newest can be undone, so undo in reverse order. The baseline has 20,103 files, all verified.
+- **Approved by the owner:** tracker numbers 1 to 29, terrain and water, and number 30, the road pilot. The tracker is `config/region_status.json`.
+- **Left to build:** no terrain. Ten regions of roads and city, in the order of [region-plan.md](region-plan.md).
+- **Installed in the working copy, oldest first:** Argal terrain, Argal water, bay terrain, bay water, inner-gaps terrain, inner-gaps water, north-east terrain, north-east water, Los Santos extension terrain, Vice City gaps terrain, south pilot terrain, south pilot water, then terrain and water for south stages 1, 2, 3, 4, 5a, 5b and 6, then the south borders terrain and water, then Central city and Farm belt terrain and water, then `north-cape`, `north-snow`, `north-runway`, `north-green`, `north-west-coast` and `east-shore`, `missing-textures`, `inner-gaps-2`, `inner-gaps-3`, `inner-gaps-4`, `sea-floor`, `water-tidy` and the road pilot `los-santos-coast`. Only the newest can be undone, so undo in reverse order. The baseline has 20,318 files, with the corrected map picture; all were verified on 2026-12-27 after the last drive.
 - **Branch:** `phase/9-urban-generation`.
 
-## Current task: rail and roads
+## Current task: region 1, the Los Santos extension
 
-The owner approved the terrain on 2026-12-26 and the water on 2026-12-27, and wants to continue with rails and roads in the next session.
+**The owner approved [region-plan.md](region-plan.md) on 2026-12-27.** Regions are now built complete, one at a time. Region 1 stands on the road pilot `los-santos-coast`, which the owner approved with the plan. Nothing of the city is placed yet.
 
-1. Read [terrain_for_routes.md](terrain_for_routes.md): slopes, town heights, the 136 bridges still to build, tunnels and water, and the one tool that is missing.
-2. Read [road-survey.md](road-survey.md), made in a separate session: how the original game builds roads, rail, bridges and junctions. Its rules are the `world-connectivity` skill in `.claude/skills`, and its scripts are in `tools/road-survey`. Its example pictures (`docs/road-progress`) and raw data (`data/road-network`) stay on the owner's PC, because they come from the game.
-3. Its next step, the survey of which roads and rails are missing, waits for the owner's go-ahead. Show the plan before building.
-4. Rows marked "roads" in [KNOWN_ISSUES.md](../KNOWN_ISSUES.md) are meant for this step. They list the steep stretches on mapped routes.
-5. To change terrain or water under a road, use [terrain_toolkit.md](terrain_toolkit.md). `water-tidy` stays the newest water release.
+The owner starts the new session with this message:
+
+```text
+Read docs/SESSION_HANDOVER.md, then docs/region-plan.md.
+I have approved that plan, and the road pilot as the base of region 1.
+Start region 1, the Los Santos extension, and build it complete.
+Begin with the traffic test on one street.
+```
+
+Next steps:
+
+1. **Traffic test:** write a few traffic and pedestrian points for one pilot street into `paths.img`, start the game, and see a car and a walker use them. `fla4` and `fla4_node_heights` in `tools/pe_world_formats.py` read the format; adding points is new. Undo must restore the archive exactly.
+2. Rerun the city survey from `blocks.py`, because the pilot's streets are new. Run its steps one at a time.
+3. Make the layout, ground and object tools, then build the region. Also drive the pilot's second highway bridge and make the dirt track clearer.
+4. One quick look in game, then give the owner pictures and a short list of places to visit. Region 2 waits for their yes.
+
+The plan allows starting the game for the traffic test and the quick look in each region. For anything else, ask first.
+
+About the roads:
+
+- The rules are the `world-connectivity` skill, [direction.md](direction.md) and [terrain_for_routes.md](terrain_for_routes.md). Missing roads and rails are in the map viewer: [map-viewer.md](map-viewer.md). Show all map results there. It was running at http://127.0.0.1:8765/ from the last session; check whether it still answers before starting one.
+- To build roads: add an area to `config/road_areas.json`, then run `tools/pe_road_cut.py <area> --stage`, `tools/pe_terrain_guard.py <area>` and `tools/pe_region_install.py install <area>`. Look at the result through `tools/pe_preview.py`.
+- Rows marked "roads" in [KNOWN_ISSUES.md](../KNOWN_ISSUES.md) are done with their region.
+- Still missing: joins on original ground, long and curved bridges, rails, tunnels, interchanges and trails over original land.
+
+The roads, the city survey and this plan were committed on 2026-12-27 as three commits. Leave `public/` and the owner's screenshots alone.
+
+The pause map was corrected on 2026-12-27, and the new picture is installed in the working copy:
+- 327 of 9,216 images in `radar.img` changed. `tools/pe_map_install.py restore` puts the original back. It is separate from the releases, so it can be undone at any time.
+- The viewer and `tools/road-survey` read the corrected picture while it is installed.
+- **The terrain tools (`pe_region_terrain.py`, `pe_world_survey.py`, `pe_pause_map_image.py`) still read the old picture,** because finished regions were built from it. New terrain in the corrected areas needs the new one.
+- Seen in game on 2026-12-27: the blip is on the road at one place in each of the six corrected areas. Pictures are in `analysis/regions/tour/mapcheck`, `pilot` and `drive`.
+
+What the pilot taught:
+- **Ground plans rebuild byte for byte,** so the cut is made in the plan and only touched tiles are replaced.
+- **Two mapped points closer than 7 units are one junction.** Kept apart, their surfaces overlap and the cut fails.
+- **Los Santos ends in a wall about 2 high** behind its promenade. Roads cross it on a ramp laid over the original models.
+- **Textures differ in direction.** `tar_1line256hv` runs sideways and `dirttracksgrass256` shows the full width. See `TURNED` and `FULL` in `pe_road_mesh.py`.
+- **The pilot's map lines are kept** in `analysis/regions/<area>/lines.json`, because the viewer renames lines once they are built.
+- **Upright kerb faces are in the collision** and must be left out when comparing it with the drawn surface.
 
 Commit only when the owner asks.
 
@@ -49,7 +84,7 @@ What the south taught:
 - **Compare planned heights with the approved concept before installing.**
 - **Roads set the heights.** Measure how high the mapped roads can climb before choosing town and peak heights.
 
-**Model numbers in use:** 35394 to 35822 (nearly full), 46396 to 48011, 18631 to 19836, 11682 to 12395 (runway mountain to east shore), 12396 to 12619 (missing textures), 42983 to 49452 where free (`sea-floor`), 12620 to 14190 where free (`inner-gaps-4`), 15065 to 15938 (`inner-gaps-2` and `-3`). Free: 19837 to 19999, 15939 to 15999, 14191 to 14382; untested: 64922 to 65535, 40070 to 40669, 49423 to 49999. The collision writer stores only 16 bits.
+**Model numbers in use:** 35394 to 35822 (nearly full; the road pilot has 35714 to 35745), 46396 to 48011, 18631 to 19836, 11682 to 12395 (runway mountain to east shore), 12396 to 12619 (missing textures), 42983 to 49452 where free (`sea-floor`), 12620 to 14190 where free (`inner-gaps-4`), 15065 to 15938 (`inner-gaps-2` and `-3`). Free: 19837 to 19999, 15939 to 15999, 14191 to 14382; untested: 64922 to 65535, 40070 to 40669, 49423 to 49999. The collision writer stores only 16 bits.
 
 ## How a region is built
 
@@ -91,7 +126,15 @@ Settings in `config/regions.json` for a hill region:
 
 - `tools/pe_game_tour.py launch --wait 45` prints the process id. Usually it goes straight into the world after 40 to 70 seconds; close the notice with `keys <pid> space`. If it says "still loading", the intro is playing: run `begin <pid>` to start a new game.
 - `tools/pe_region_views.py <pid> <region> places.json` takes aimed screenshots and makes one sheet in `analysis/regions/tour/<region>/_sheet.png`. It sends real key presses, so the game must stay in front.
-- `tools/pe_game_tour.py close <pid>`. Close only a game you started.
+- `tools/pe_game_tour.py close <pid>`. Close only a game you started. Then check that `CLEO/MapTeleporter.ini` in the working copy equals the one in `game/`.
+- Driving a road (`tools/game-check/`, routes and logs in `analysis/game-check`):
+  1. `route.py <area> <name> x,y x,y` plans the drive. Highway, streets, south and north of the pilot are saved.
+  2. `car.py <pid> x y z angle` takes the player there and into a car. Without a place it only gets into the nearest car.
+  3. `drive.py <pid> <name>[:back] 15 [metres for pictures]` drives and prints jolts, health and frame rate.
+  4. `sheet.py` puts the pictures on one sheet. `visit.py` is `pe_region_views.py` with the frame rate.
+- A typed phrase calls up a car. Avoid phrases with a B: that key freezes the player in a pose, and B again releases them.
+- Teleports sometimes land in the wrong place. If it keeps happening, restart the game.
+- The pilot, for comparison: usually 80 to 110 frames per second, with three single-frame dips to 23 to 31. The highway east with its bridge, the streets with the river bridge and all four joins were driven. The second highway bridge, the dirt track and most side streets were not.
 - By hand: O starts the flying carpet and J goes through the checkpoints.
 - A crash report in `std.data.dll` when the game closes is normal and was there before this work.
 - The camera has a warm haze in the morning, so colours in screenshots look browner than they are.
