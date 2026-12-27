@@ -10,7 +10,7 @@ Written 2026-12-27 for a new session with no memory of the earlier ones. Read [d
 - **Approved by the owner:** tracker numbers 1 to 29, terrain and water, and number 30, the road pilot. The tracker is `config/region_status.json`.
 - **Left to build:** no terrain. Ten regions of roads and city, in the order of [region-plan.md](region-plan.md).
 - **Installed in the working copy, oldest first:** Argal terrain, Argal water, bay terrain, bay water, inner-gaps terrain, inner-gaps water, north-east terrain, north-east water, Los Santos extension terrain, Vice City gaps terrain, south pilot terrain, south pilot water, then terrain and water for south stages 1, 2, 3, 4, 5a, 5b and 6, then the south borders terrain and water, then Central city and Farm belt terrain and water, then `north-cape`, `north-snow`, `north-runway`, `north-green`, `north-west-coast` and `east-shore`, `missing-textures`, `inner-gaps-2`, `inner-gaps-3`, `inner-gaps-4`, `sea-floor`, `water-tidy` and the road pilot `los-santos-coast`. Only the newest can be undone, so undo in reverse order. The baseline has 20,318 files, with the corrected map picture; all were verified on 2026-12-27 after the last drive.
-- **Branch:** `phase/9-urban-generation`.
+- **Branch:** `region/1-los-santos-extension`, started from `main`. Rules: [git-workflow.md](git-workflow.md).
 
 ## Current task: region 1, the Los Santos extension
 

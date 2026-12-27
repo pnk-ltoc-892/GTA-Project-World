@@ -12,12 +12,14 @@ Read these first:
 - [KNOWN_ISSUES.md](KNOWN_ISSUES.md): small issues left for the final pass, by place
 - [docs/regions.md](docs/regions.md): regions worked on and their status; update it whenever one changes
 - [docs/roadmap.md](docs/roadmap.md): owner decisions, objectives and their status
+- [docs/git-workflow.md](docs/git-workflow.md): one branch for each major task, and how it gets into `main`
 - [AGENTS.MD](AGENTS.MD): engineering rules
 
 Current rules:
 - Each roadmap objective needs the owner's go-ahead. Until the owner says otherwise, this overrides the standing authorization in `AGENTS.MD`.
 - Don't spend effort on small issues where new work meets existing development: record them in `KNOWN_ISSUES.md` and move on. Terrain we build ourselves must be essentially complete. Details are in `docs/direction.md`.
 - Never change `game/`. Construction goes only into `analysis/phase6_working_game`, through the installer.
+- Never work on `main` directly. Use the branch of the current task, such as `region/1-los-santos-extension`.
 - Never commit game files or anything from `game/` or `analysis/`.
 
 Python is not on PATH. From the project root:
