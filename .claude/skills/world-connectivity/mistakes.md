@@ -26,6 +26,10 @@ Limits are measured [M]; the reasons are ours [I].
 - Redland 03 (20% measured), Unzoned (60%) and Redland 02 (73%) are thin on evidence.
 - Learn from the original game only, never from roads or terrain we built.
 
+- Test every rule on San Andreas first: it is complete, so anything "missing" there is the rule's fault.
+- Don't judge a runway by its shape. A lone straight highway looks the same. Use the white centre line or the model's name (`rnway`).
+- Brown comes in two shades. The darker one draws bridge strips, trails and dirt areas.
+
 ## How well this skill predicts
 Places were locked before learning. Predictions were saved before measuring.
 

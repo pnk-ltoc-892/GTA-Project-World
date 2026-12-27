@@ -1,0 +1,9 @@
+{
+ "street": {"about": "Los Santos east street, continued: 10 wide with kerb and pavement", "half": 5, "side": "pave", "grade": 0.09, "surface": "street"},
+ "link": {"about": "Short piece between the two carriageways of a highway", "half": 5, "side": "pave", "grade": 0.09, "surface": "street"},
+ "highway": {"about": "One carriageway of the Los Santos coast highway, continued: 10 wide, pavement on the outside, grass between the carriageways", "half": 5, "side": "outer", "grade": 0.07, "surface": "highway"},
+ "ramp": {"about": "One-way highway end, both sides open", "half": 5, "side": null, "grade": 0.1, "surface": "highway"},
+ "lead": {"about": "Street that crosses the promenade into Los Santos", "half": 5, "side": null, "grade": 0.12, "surface": "street"},
+ "road": {"about": "Country road, two lanes, grass to its edge", "half": 5, "side": null, "grade": 0.1, "surface": "road"},
+ "track": {"about": "Dirt track", "half": 4, "side": null, "grade": 0.19, "surface": "track", "tolerance": 2}
+}

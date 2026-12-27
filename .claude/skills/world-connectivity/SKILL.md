@@ -15,12 +15,19 @@ Units are game units (1 unit is about 1 metre). Each rule is tagged **[M]** meas
 
 Scripts may bend and stretch a surface along a route. Bridges, tunnel entrances, signs and lights stay original pieces.
 
+## First, know what the line is
+Read [map-reading.md](map-reading.md) before classifying or planning anything: it has the owner's rules for railways, brown strips, bridges, highways, interchanges, runways and off-road areas.
+
 ## Decision guide
 | Situation | Use | Details |
 |---|---|---|
 | Thick or double black line | Highway: 10, 12.5, 15, 25 or 35 wide; median slope under 1%, keep under 7% | patterns: Highways |
 | Thin black line in open country | Road, 10 or 20 wide, no kerb, ground flush with its edge | patterns: Country roads |
 | Thin black line between buildings | Street, 10 wide, 0.15 kerb, 5-wide pavement | patterns: City streets |
+| Star or clover where highways meet | Interchange: plan its ramps and levels as one piece | connections: Interchanges |
+| Black band with a white centre line | Airport runway, never part of a highway | map-reading |
+| Brown patch | Off-road area: open dirt ground joined to the tracks around it | map-reading |
+| Strip across water, brown strips included | Bridge that joins the roads on both banks | patterns: Bridges |
 | Brown line, or grey in the snowfield | Track, 6 to 10 wide (up to 13 on some surfaces), no kerb, follows the hill | patterns: Off-road tracks |
 | Dark red line | Railway, 7 wide per track with ballast | patterns: Railways |
 | Grey line outside the snowfield | Tunnel on the line it continues | patterns: Tunnels |
@@ -43,6 +50,7 @@ Scripts may bend and stretch a surface along a route. Bridges, tunnel entrances,
 Aim for the middle to 90% range. Use the 99% value only where the map leaves no choice [I].
 
 ## Files
+- [map-reading.md](map-reading.md): what each mark on the pause map is
 - [patterns.md](patterns.md): each pattern, with real locations and measurements
 - [connections.md](connections.md): what may join what, and how
 - [terrain.md](terrain.md): how the ground meets each type. **Read this before building anything**

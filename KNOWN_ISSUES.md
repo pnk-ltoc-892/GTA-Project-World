@@ -116,6 +116,12 @@ Built from the `south-*` regions in `config/regions.json`.
 |---|---|---|---|---|---|
 | LE1 | 2906, -1665; 2916, -1070; 3541 to 3684, -994 to -927 | Short open edges beside existing walls; 6 of 401 edge pieces not joined | Los Santos east edge | objects | Open |
 | LE2 | 3762 to 3775, -985 to -922 | A few river bed points have no water surface | River | with the north-west stage | Fixed 2026-12-26 |
+| LE3 | 2921, -1510 | Half of the southern highway ramp's mouth crosses the original kerb, 0.17 high | Los Santos coast road | final | Open |
+| LE4 | 2891, -1140; 2921, -1345; 2930, -1432; 2925, -1510 | The new ramps cross the original promenade. Its walkers and their paths don't know about them | Los Santos promenade | with region 1's traffic | Open |
+| LE5 | 2925, -1510 | Ramp slope 11.3% and bank up to 7.9 high, because the promenade stands about 12 above the beach | Beach | final | Open |
+| LE6 | 3558, -1567; 3642, -1661 and 8 other places | Ground beside a bend is up to 0.14 off the road edge, in slivers about 0.02 wide | - | final | Open |
+| LE7 | 3000 to 3800, -1900 to -850 | The north road over original land and nine short trails are not built yet | North-west hills and Los Santos | with region 1 | Open |
+| LE8 | 2931, -1432 | One drive up the northern highway ramp lost 40 of 1,000 car health at the top. Cause not recorded, probably a walker crossing; no original object stands on the new roads | Los Santos promenade | with region 1's traffic | Open |
 | VG1 | 13249, -9031 to -8291; 13427, -9022; 13823, -8861 | New ground meets the foot of the airport's retaining wall, up to 7 below its top | Airport edge | objects | Open |
 | VG2 | 11409 to 12500, -9000 to -6448 | About 90 short open edges on swamp banks at heights 0 to 1.5, and 7 pinpoint holes | Swamp islets | final | Open |
 | VG3 | 13188, -9038 | Steep spot on a mapped route beside the airport | Future road | roads | Open |
@@ -178,3 +184,5 @@ Gaps 3, 11, 14, 21 and 29 have no open issues.
 | WM2 | Anne-Argal South road | 174 of 178 sampled navigation points are more than 1 off the pavement height | roads | Open |
 | WM3 | Bullworth's zone `BLW01` | The zone box is about 5,000 west of the town, which stands at x 13347 to 14173, y 11461 to 12839 | objects | Open |
 | WM4 | 8850, 3400; 6900, 5450 and other original ground | Ground vanishes from far away and shows sky. It is solid up close | final | Open |
+| WM5 | Far north-east from 16000, 9000; 12500 to 16000, 9000 to 10500; Argal 9500 to 11500, 3500 to 4500; 11500 to 13000, 1500 to 2000; 3000 to 5500, -500 to 1500 | The pause map was drawn 20 to 130 units off the real roads, so the blip sat beside the road. Corrected picture installed with `tools/pe_map_install.py`; blip seen on the road in all six areas | - | Fixed 2026-12-27 |
+| WM6 | North-east, about 16000 to 18000, 9000 to 12000 | River banks and beaches we built from the old picture are up to about 125 units off the corrected map | final | Open |

@@ -154,8 +154,48 @@ def tiles(plan, size):
     return dict(sorted(groups.items()))
 
 
-def models(root, name, plan, region, recipe, stem=None, taken=()):
+def tile_model(plan, faces, origin, recipe, light, title, distant, near, far):
+    """One ground tile: near model, distant copy and collision, from the plan's faces with these numbers."""
     order = plan.get("order", LAYERS)
+    lookup, vertices, uv, day, night = {}, [], [], [], []
+    drawn = []  # (pass, layer, face): solid bases first, then layers that fade over them
+    solid_lookup, solid, solid_faces, surfaces = {}, [], [], []
+    for n in faces:
+        corners = plan["triangles"][n]
+        for depth, cover in enumerate(plan["stacks"][n]):
+            material = recipe["materials"][cover]
+            shift = [round(o/material["uv"]) for o in origin[:2]]
+            row = []
+            for i in corners:
+                x, y, z = plan["points"][i][:3]
+                alpha = round(255*plan["weights"][i].get(cover, 0)) if depth else 255
+                if (i, cover, alpha) not in lookup:
+                    lookup[i, cover, alpha] = len(vertices)
+                    vertices.append((x-origin[0], y-origin[1], z-origin[2]))
+                    uv.append((x/material["uv"]-shift[0], y/material["uv"]-shift[1]))
+                    a, b = light.color(x, y, cover, material["texture"])
+                    day.append((*a[:3], alpha))
+                    night.append((*b[:3], alpha))
+                row.append(lookup[i, cover, alpha])
+            drawn.append((min(depth, 1), order.index(cover), tuple(row)))
+        hard = []
+        for i in corners:
+            if i not in solid_lookup:
+                solid_lookup[i] = len(solid)
+                solid.append(tuple(p-o for p, o in zip(plan["points"][i][:3], origin)))
+            hard.append(solid_lookup[i])
+        solid_faces.append(tuple(hard))
+        surfaces.append(recipe["materials"][plan["cover"][n]]["surface"])
+    passes = sorted({d[:2] for d in drawn})
+    drawn.sort(key=lambda d: d[:2])
+    triangles, assigned = [d[2] for d in drawn], [passes.index(d[:2]) for d in drawn]
+    textures = tuple(recipe["materials"][order[layer]]["texture"] for _, layer in passes)
+    make = lambda label: dff(vertices, triangles, uv, textures, label, face_materials=assigned, colors=(day, night))
+    return dict(name=title, id=near, lod=distant, lod_id=far, origin=origin, dictionary=recipe["dictionary"], faces=len(faces), dff=make(title), lod_dff=make(distant),
+                col=collision(solid, solid_faces, surfaces, title, near))
+
+
+def models(root, name, plan, region, recipe, stem=None, taken=()):
     light = Lighting(root, plan, recipe)
     if missing := {m["texture"] for m in recipe["materials"].values()}-set(light.average):
         raise ValueError(f"Textures missing from {recipe['dictionary']}: {missing}")
@@ -169,44 +209,8 @@ def models(root, name, plan, region, recipe, stem=None, taken=()):
     stem = stem or "".join(p[:3] for p in name.split("-"))
     for number, (key, faces) in enumerate(tiles(plan, recipe["tile"]).items()):
         origin = tuple(round((a+b)/2) for a, b in extent(plan, faces))
-        lookup, vertices, uv, day, night = {}, [], [], [], []
-        drawn = []  # (pass, layer, face): solid bases first, then layers that fade over them
-        solid_lookup, solid, solid_faces, surfaces = {}, [], [], []
-        for n in faces:
-            corners = plan["triangles"][n]
-            for depth, cover in enumerate(plan["stacks"][n]):
-                material = recipe["materials"][cover]
-                shift = [round(o/material["uv"]) for o in origin[:2]]
-                row = []
-                for i in corners:
-                    x, y, z = plan["points"][i][:3]
-                    alpha = round(255*plan["weights"][i].get(cover, 0)) if depth else 255
-                    if (i, cover, alpha) not in lookup:
-                        lookup[i, cover, alpha] = len(vertices)
-                        vertices.append((x-origin[0], y-origin[1], z-origin[2]))
-                        uv.append((x/material["uv"]-shift[0], y/material["uv"]-shift[1]))
-                        a, b = light.color(x, y, cover, material["texture"])
-                        day.append((*a[:3], alpha))
-                        night.append((*b[:3], alpha))
-                    row.append(lookup[i, cover, alpha])
-                drawn.append((min(depth, 1), order.index(cover), tuple(row)))
-            hard = []
-            for i in corners:
-                if i not in solid_lookup:
-                    solid_lookup[i] = len(solid)
-                    solid.append(tuple(p-o for p, o in zip(plan["points"][i][:3], origin)))
-                hard.append(solid_lookup[i])
-            solid_faces.append(tuple(hard))
-            surfaces.append(recipe["materials"][plan["cover"][n]]["surface"])
-        passes = sorted({d[:2] for d in drawn})
-        drawn.sort(key=lambda d: d[:2])
-        triangles, assigned = [d[2] for d in drawn], [passes.index(d[:2]) for d in drawn]
         near, far = next(free), next(free)
-        title, distant = f"{stem}{number:03}", f"lod{stem}{number:03}"
-        textures = tuple(recipe["materials"][order[layer]]["texture"] for _, layer in passes)
-        make = lambda label: dff(vertices, triangles, uv, textures, label, face_materials=assigned, colors=(day, night))
-        result.append(dict(name=title, id=near, lod=distant, lod_id=far, origin=origin, key=key, dictionary=recipe["dictionary"], faces=len(faces), dff=make(title), lod_dff=make(distant),
-                           col=collision(solid, solid_faces, surfaces, title, near)))
+        result.append(dict(tile_model(plan, faces, origin, recipe, light, f"{stem}{number:03}", f"lod{stem}{number:03}", near, far), key=key))
     stems = {m[k] for m in result for k in ("name", "lod")}
     marks = ",".join("?"*len(stems))
     if index(root).execute(f"select 1 from asset where lower(stem) in ({marks}) limit 1", tuple(stems)).fetchone():

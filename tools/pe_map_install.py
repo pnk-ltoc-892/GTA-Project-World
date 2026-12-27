@@ -1,0 +1,106 @@
+"""Put the corrected pause map images into the working copy, or take them out again.
+
+pe_map_install.py [dry-run | install | restore]
+Overwrites only the pictures of the changed tiles inside radar.img; sizes and places stay. The original comes from
+game/, which is only read. The game must be closed. Make the images with pe_map_correct.py first.
+"""
+from argparse import ArgumentParser
+from hashlib import sha256
+from io import BytesIO
+from pathlib import Path
+import json
+import os
+import pickle
+import subprocess
+
+from pe_baseline_verify import update_working_copy_baseline
+from pe_prototype_patch import walk_file
+from pe_world_formats import img_directory
+from pe_world_radar import radar_texture
+
+ROOT = Path(__file__).resolve().parents[1]
+ARCHIVE = "S&S/Cdimages/default/radar.img"
+SIZE = 32768
+
+
+def digest(data):
+    return sha256(data).hexdigest()
+
+
+def places(data):
+    """{tile number: (start, size)} of the map images in the archive."""
+    return {int(name[5:-4]): (start, size) for _, name, start, size in img_directory(BytesIO(data), len(data))
+            if name.startswith("radar") and name.endswith(".txd") and name[5:-4].isdigit()}
+
+
+def patched(data, tiles):
+    """The archive with new pictures for some tiles."""
+    out, where = bytearray(data), places(data)
+    for number, picture in tiles.items():
+        start, size = where[number]
+        entry = data[start:start+size]
+        old = radar_texture(entry)[1]
+        at = entry.find(old)
+        if len(picture) != SIZE or at < 0 or entry.find(old, at+1) >= 0:
+            raise ValueError(f"Map image {number} can't be replaced safely")
+        out[start+at:start+at+SIZE] = picture
+    return bytes(out)
+
+
+def differences(a, b):
+    """Tiles whose entry differs between two archives. Refuses changes anywhere else."""
+    where = places(a)
+    if len(a) != len(b) or where != places(b):
+        raise ValueError("The archives are laid out differently")
+    changed, end = [], 0
+    for number, (start, size) in sorted(where.items(), key=lambda q: q[1]):
+        if a[end:start] != b[end:start]:
+            raise ValueError("Something outside the map images changed")
+        if a[start:start+size] != b[start:start+size]:
+            changed.append(number)
+        end = start+size
+    if a[end:] != b[end:]:
+        raise ValueError("Something outside the map images changed")
+    return sorted(changed)
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("action", nargs="?", default="dry-run", choices=("dry-run", "install", "restore"))
+    action = parser.parse_args().action
+    if "gta_sa.exe" in subprocess.run(["tasklist"], capture_output=True, text=True).stdout.lower():
+        raise SystemExit("Close the game first")
+    copy = ROOT/"analysis/phase6_working_game"
+    target, receipt = walk_file(copy, ARCHIVE), ROOT/"analysis/map_correction/receipt.json"
+    original, current = walk_file(ROOT/"game", ARCHIVE).read_bytes(), target.read_bytes()
+    ours = json.loads(receipt.read_text())["installed"] if receipt.exists() else None
+    if digest(current) not in (digest(original), ours):
+        raise SystemExit("The installed map is neither the original nor a build of this tool; nothing changed")
+    tiles = pickle.loads((ROOT/"analysis/map_correction/tiles.pickle").read_bytes())
+    wanted = original if action == "restore" else patched(original, tiles)
+    changed = differences(original, wanted)
+    if action != "restore" and (set(changed) != set(tiles) or any(radar_texture(wanted[s:s+n])[1] != tiles[k] for k, (s, n) in places(wanted).items() if k in tiles)):
+        raise SystemExit("The new archive doesn't hold exactly the corrected images; nothing changed")
+    if action != "dry-run":
+        if action == "install":
+            receipt.write_text(json.dumps(dict(archive=ARCHIVE, original=digest(original), installed=digest(wanted), tiles=len(changed), active=True)))
+        temporary = target.with_name("radar.img.new")
+        temporary.write_bytes(wanted)
+        os.replace(temporary, target)
+        if target.read_bytes() != wanted:
+            raise SystemExit("The written archive differs; run restore")
+        active = json.loads((ROOT/"analysis/active_construction_receipt.json").read_text())["manifest_sha256"]
+        kept = json.loads(receipt.read_text())
+        receipt.write_text(json.dumps(dict(kept, active=action == "install")))  # the map tools read the picture that is installed
+        update_working_copy_baseline(ROOT, copy, active, [baseline_name(copy)])
+    print(json.dumps(dict(action=action, images_changed=len(changed), sha256=digest(wanted), written=action != "dry-run")))
+
+
+def baseline_name(copy):
+    """The archive's path as the baseline spells it."""
+    rows = json.loads((ROOT/"analysis/working_copy_sha256_baseline.json").read_text("utf-8"))["files"]
+    return next((r["rel_path"] for r in rows if r["rel_path"].replace("\\", "/").lower() == ARCHIVE.lower()), ARCHIVE)
+
+
+if __name__ == "__main__":
+    main()

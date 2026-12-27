@@ -1,7 +1,7 @@
 """Fit a retained terrain triangulation to a quantized, connected road overlay."""
 from collections import Counter, defaultdict
 from fractions import Fraction
-from math import hypot
+from math import atan2, hypot
 
 from pe_terrain_engine import cross, triangulate_polygon
 from pe_world_build_geometry import Spatial
@@ -40,20 +40,49 @@ def perimeter(faces):
 
 
 def triangulate_loops(segments):
-    following = dict(segments)
-    if len(following)!=len(segments) or set(following)!=set(following.values()):
+    """Fill the directed boundary of what is left of one face. A boundary may touch itself in a point."""
+    segments = {(a,b) for a,b in segments if a[:2]!=b[:2] and (b,a) not in segments}
+    following,arriving = defaultdict(list),Counter()
+    for a,b in segments:
+        following[a].append(b)
+        arriving[b] += 1
+    if any(len(v)!=arriving[p] for p,v in following.items()) or set(arriving)-set(following):
         raise ValueError("Clipped terrain boundary has an unpaired or branching vertex")
     faces = []
     while following:
         start = p = min(following)
-        loop = []
-        while p in following:
+        loop,came = [],None
+        while True:
             loop.append(p)
-            p = following.pop(p)
-        if p!=start or len(loop)<3 or sum(cross(loop[0],a,b) for a,b in edges(loop))<=0:
-            raise ValueError("Clipped terrain contains an unsupported hole or collapsed ring")
-        faces.extend(tuple(loop[i] for i in tri) for tri in triangulate_polygon(loop))
+            choices = following[p]
+            if len(choices)>1 and came is not None:
+                # Keep to the sharpest left turn, so parts that only touch here stay separate loops.
+                def turning(c):
+                    ux,uy,vx,vy = p[0]-came[0],p[1]-came[1],c[0]-p[0],c[1]-p[1]
+                    return atan2(ux*vy-uy*vx,ux*vx+uy*vy)
+                choices.sort(key=turning)
+            came,after = p,choices.pop()
+            if not following[p]:
+                del following[p]
+            p = after
+            if p==start:
+                break
+            if p in loop:  # a part that closes on the way is its own loop
+                k = loop.index(p)
+                faces.extend(filled(loop[k:]))
+                del loop[k:]
+                came = loop[-1] if loop else None
+        faces.extend(filled(loop))
     return faces
+
+
+def filled(loop):
+    area = sum(cross(loop[0],a,b) for a,b in edges(loop)) if len(loop)>2 else 0
+    if area==0 and len(loop)<5:
+        return []  # snapped to nothing
+    if area<=0:
+        raise ValueError("Clipped terrain contains an unsupported hole or collapsed ring")
+    return [tuple(loop[i] for i in tri) for tri in triangulate_polygon(loop)]
 
 
 def fit_terrain(parent,extension):

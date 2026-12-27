@@ -157,8 +157,12 @@ def stage(path,texture=None,curbs=None,crossing=None,additional=()):
                    stock_junctions=junctions)
 
 
-def publish(root,parent,pointer,directory,revision,reports,resources,removed,kind,water=None,**updates):
-    """Carry the verified parent and independent local resources into a single rollback unit."""
+def publish(root,parent,pointer,directory,revision,reports,resources,removed,kind,water=None,swapped=None,regional=None,built=None,**updates):
+    """Carry the verified parent and independent local resources into a single rollback unit.
+
+    swapped: new bytes for region files the parent already has. regional: new region files, recorded under built.
+    """
+    swapped=swapped or {}
     analysis=root/'analysis'
     previous=parent.manifest['coverage']
     files={}
@@ -167,8 +171,10 @@ def publish(root,parent,pointer,directory,revision,reports,resources,removed,kin
     grown=previous.get('regions',{}).get('files',[])
     append_resources(files,{p:parent.payloads[p] for p in assets if p not in layer['files'] and p not in grown and assets[p] not in removed},revision)
     if grown:
-        carried=append_resources(files,{p:parent.payloads[p] for p in grown},revision)
-        updates.setdefault('regions',dict(previous['regions'],files=carried))
+        if set(swapped)-set(grown): raise ValueError('Only region files can be swapped')
+        carried=append_resources(files,{p:swapped.get(p,parent.payloads[p]) for p in grown},revision)
+        carried+=append_resources(files,regional or {},revision)
+        updates.setdefault('regions',dict(previous['regions'],files=carried,built={**previous['regions']['built'],**(built or {})}))
     append_resources(files,resources,revision)
     paths=append_resources(files,{p:parent.payloads[p] for p in layer['files']},revision)
     before=parent.payloads['data/gta.dat']

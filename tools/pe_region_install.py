@@ -38,7 +38,7 @@ def main(action, region):
     if "gta_sa.exe" in subprocess.run(["tasklist"], capture_output=True, text=True).stdout.lower():
         raise SystemExit("Close the game first")
     folder = ROOT/"analysis/regions"/region
-    water = bool(json.loads((ROOT/"config/regions.json").read_text("utf-8"))[region].get("water"))
+    water = bool(json.loads((ROOT/"config/regions.json").read_text("utf-8")).get(region, {}).get("water"))  # tile releases have no region settings
     if action == "install":
         shutil.copy(ROOT/"analysis/working_copy_sha256_baseline.json", folder/"baseline_before_install.json")
         trial("apply", package(folder, "staged.json"), "terrain")

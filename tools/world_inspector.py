@@ -84,6 +84,10 @@ def main(argv=None):
         from pe_world_build import main as world_build
         return world_build(argv[1:])
 
+    if argv[:1] == ["serve"]:
+        from pe_map_server import main as map_server
+        return map_server(argv[1:])
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workspace",type=Path,default=Path(__file__).resolve().parent.parent)
     parser.add_argument("--database",type=Path,help="defaults to analysis/project_eagle_world.sqlite under workspace")
@@ -91,6 +95,7 @@ def main(argv=None):
     commands.add_parser("build",help="generate the SQLite index")
     view = commands.add_parser("view",help="open the desktop inspector")
     view.add_argument("--smoke",action="store_true",help="render and exercise map controls before closing")
+    commands.add_parser("serve",help="open the road and rail map in the browser (local only)")
     commands.add_parser("validate",help="check installed landmark and graph fixtures")
     item = commands.add_parser("object",help="return placement and resolution metadata")
     item.add_argument("id",type=int,help="placement ID")

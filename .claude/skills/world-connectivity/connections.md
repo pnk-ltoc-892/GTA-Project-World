@@ -41,6 +41,12 @@ Use 7 to 10. Never go under 5.5.
 205 measured. One lane, one way; 10 to 17 wide; 130 to 230 long; climbing 2.5 to 9; steepest part usually 6 to 13%; tightest curve usually 29 to 92 radius. Most connect a highway to an ordinary road, not to a street.
 Real places: (4139, 212), (1728, 4708), (12524, -2377), (14284, 1899).
 
+## Interchanges
+Star or clover junctions of highways. 62 are on the map: 36 built, 9 part-built, 17 missing. The viewer lists each with its pieces.
+- They are 180 to 700 across [M]. Real, complete ones to learn from: (-1979, 6741), (9527, 9566), (13486, -3528), (1618, -1511).
+- Design one as a whole before building any highway that enters it [owner]. Order: levels first, then through roads, then ramps [I].
+- Use the ramp and clearance figures above.
+
 ## Where routes end [M]
 - Streets end in car parks and yards, or at the edge of a block. Highway ends in the original are mostly unfinished stubs. Don't copy them.
 - Only 28 track ends exist. They lead to something: a farm, a beach, a viewpoint, a camp [I].

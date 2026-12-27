@@ -1,0 +1,112 @@
+{
+ "los-santos-coast": {
+  "title": "Road pilot beside Los Santos",
+  "plan": "los-santos-east",
+  "box": [
+   2880,
+   -1950,
+   3812,
+   -840
+  ],
+  "kinds": {
+   "highway": "highway",
+   "city road": "street",
+   "outer road": "road",
+   "off-road track": "track",
+   "highway interchange": "highway"
+  },
+  "leave": [
+   "IC-621E9",
+   "OR-K236S",
+   "OR-QQQ8E",
+   "TR-1BXB1",
+   "TR-2AWS3",
+   "TR-4SQP9",
+   "TR-4YGX1",
+   "TR-NB8C2",
+   "TR-P45SV",
+   "TR-PNCD5",
+   "TR-T4CB5",
+   "TR-VPYGS"
+  ],
+  "types": {
+   "HW-NQ4JR": "lead",
+   "CR-2TX3E": "lead",
+   "HW-JXE5H": "ramp",
+   "HW-FPSKX": "ramp",
+   "HW-J0XKP": "street",
+   "HW-WPVA1": "street",
+   "CR-AAZM1": "highway"
+  },
+  "leave_about": "Trails on finished original land, trails that lead to a bridge of a later stage, and lines that go on outside the pilot",
+  "merge": 22,
+  "spacing": 26,
+  "bridges": [
+   {
+    "edge": "OR-WB11T",
+    "at": [
+     3679,
+     -1305
+    ],
+    "model": "cs_roadbridge04",
+    "deck": 7.0
+   },
+   {
+    "edge": "HW-TVZ5G",
+    "at": [
+     3606,
+     -1640
+    ],
+    "model": "cs_roadbridge04",
+    "deck": 7.2
+   },
+   {
+    "edge": "HW-MBD9A",
+    "at": [
+     3606,
+     -1620
+    ],
+    "model": "cs_roadbridge04",
+    "deck": 7.2
+   }
+  ],
+  "stem": "lscoastrd",
+  "model_ids": [
+   35440,
+   35822
+  ],
+  "leads": {
+   "HW-NQ4JR": [
+    2891.4,
+    -1140,
+    9.9
+   ],
+   "CR-2TX3E": [
+    2920.8,
+    -1345,
+    9.9
+   ],
+   "HW-FPSKX": [
+    2929.8,
+    -1432.4,
+    9.9
+   ],
+   "HW-JXE5H": [
+    2925.3,
+    -1509.6,
+    9.9
+   ]
+  },
+  "accepted": [
+   {
+    "at": [
+     2959,
+     -1503
+    ],
+    "radius": 20,
+    "limit": 8,
+    "why": "The southern highway end comes down from the promenade, 12 high, beside the beach. The bank there is up to 7.9 high."
+   }
+  ]
+ }
+}
