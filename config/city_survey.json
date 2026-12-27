@@ -1,0 +1,315 @@
+{
+ "districts": {
+  "Los Santos": {
+   "LDT": [
+    "Downtown",
+    "downtown"
+   ],
+   "PER1": [
+    "Pershing Square",
+    "downtown"
+   ],
+   "UNITY": [
+    "Unity Station",
+    "downtown"
+   ],
+   "LINT": [
+    "Interchange",
+    "downtown"
+   ],
+   "COM": [
+    "Commerce",
+    "downtown"
+   ],
+   "CONF": [
+    "Conference Center",
+    "downtown"
+   ],
+   "ROD": [
+    "Rodeo",
+    "shopping"
+   ],
+   "MKT": [
+    "Market",
+    "shopping"
+   ],
+   "MARKST": [
+    "Market Station",
+    "shopping"
+   ],
+   "VIN": [
+    "Vinewood",
+    "shopping"
+   ],
+   "SUN": [
+    "Temple",
+    "shopping"
+   ],
+   "RIH": [
+    "Richman",
+    "villas"
+   ],
+   "MUL": [
+    "Mulholland",
+    "villas"
+   ],
+   "MULINT": [
+    "Mulholland Intersection",
+    "villas"
+   ],
+   "CHC": [
+    "Las Colinas",
+    "homes"
+   ],
+   "ELS": [
+    "East Los Santos",
+    "homes"
+   ],
+   "IWD": [
+    "Idlewood",
+    "homes"
+   ],
+   "JEF": [
+    "Jefferson",
+    "homes"
+   ],
+   "GLN": [
+    "Glen Park",
+    "homes"
+   ],
+   "GAN": [
+    "Ganton",
+    "homes"
+   ],
+   "LFL": [
+    "Los Flores",
+    "homes"
+   ],
+   "ELCO": [
+    "El Corona",
+    "homes"
+   ],
+   "LMEX": [
+    "Little Mexico",
+    "homes"
+   ],
+   "LIND": [
+    "Willowfield",
+    "industrial"
+   ],
+   "LDOC": [
+    "Ocean Docks",
+    "docks"
+   ],
+   "LAIR": [
+    "Airport",
+    "airport"
+   ],
+   "BLUF": [
+    "Verdant Bluffs",
+    "park"
+   ],
+   "VERO": [
+    "Verona Beach",
+    "beach"
+   ],
+   "EBE": [
+    "East Beach",
+    "beach"
+   ],
+   "SMB": [
+    "Santa Maria Beach",
+    "beach"
+   ],
+   "MAR": [
+    "Marina",
+    "beach"
+   ],
+   "PLS": [
+    "Playa del Seville",
+    "beach"
+   ]
+  }
+ },
+ "fill_areas": {
+  "Central city": [
+   4700,
+   7400,
+   8000,
+   11950
+  ],
+  "West city": [
+   -4100,
+   9300,
+   -1300,
+   13000
+  ],
+  "Basin town": [
+   1400,
+   4400,
+   3400,
+   6062
+  ],
+  "Left city (south)": [
+   2700,
+   -6000,
+   5000,
+   -3000
+  ],
+  "Right city and suburb (south)": [
+   6700,
+   -4400,
+   9700,
+   -2100
+  ],
+  "Los Santos extension": [
+   2800,
+   -1960,
+   3860,
+   -840
+  ],
+  "Cape town": [
+   6800,
+   12000,
+   7600,
+   12800
+  ],
+  "Highway town": [
+   1900,
+   11600,
+   2700,
+   12400
+  ],
+  "High town": [
+   1500,
+   10900,
+   2300,
+   11600
+  ],
+  "South-west town": [
+   5100,
+   -7000,
+   6100,
+   -6100
+  ],
+  "Lake town": [
+   5000,
+   -3700,
+   5900,
+   -2800
+  ],
+  "Tip town": [
+   7400,
+   -8800,
+   8300,
+   -8000
+  ],
+  "East island towns": [
+   8700,
+   -7700,
+   9800,
+   -6700
+  ],
+  "Argal town": [
+   11200,
+   2300,
+   13200,
+   5000
+  ],
+  "Vice City north-west gap": [
+   10900,
+   -8700,
+   12200,
+   -7300
+  ],
+  "North-east port": [
+   15200,
+   11300,
+   18300,
+   13900
+  ],
+  "Upstate east shore": [
+   14900,
+   8300,
+   16300,
+   10100
+  ],
+  "Half-built city (south-east)": [
+   10900,
+   -3500,
+   13500,
+   -800
+  ],
+  "Jackalope city": [
+   5400,
+   -900,
+   8300,
+   2300
+  ]
+ },
+ "countryside": [
+  "SA countryside",
+  "Unzoned",
+  "Redland 02",
+  "Redland 03",
+  "Redland 04",
+  "Redland 05",
+  "Redland 06",
+  "Redland 07",
+  "Redland 08",
+  "SA desert",
+  "Upstate Liberty",
+  "Cheyenne/Frostwater",
+  "Rose City countryside"
+ ],
+ "corrections": {
+  "structure": {
+   "": "airyelrm_las balcony_kbolt01 balcony_kbolt02 blockk_lae2 bonaplaza_lan bonaplazagr_lan brg_lae2 bunksteps1_lan burnsfakeint ci_watertank ci_watertank01 clubgate01_lax conc_bblok containercrane_04 countclub02_law2 crdboxes2_las crgostntrmp cxrf_oiltank cxrf_watertwr dckcanpy dk_cargoshp03d dk_cargoshp05d dkcargohull2bd dkcargohull2cd dockwall_las2 dummybuild46_law escl_la ferris01tr_law2 fightplaza1_lan fightplaza2_lan filmstud3 helipad1_las imcompstrs02 imnrmpy1_las2 indust1las2_las indust1las_las la_chem_piping laalley1_lan2 laalley2_lan2 lacmcanop1_lan ladocks2_las2 laebuildsit01 lamotsig2_la lan2officeflrs las2_brigtower las2dkwar01 las2dkwar02 las2dkwar03 las2dkwar04 las2dkwar107 lasblastde_las lasbrid1_las lasbrid1sjm_lae lasdkrtgrp1 lasdkrtgrp2 lasntrk1im03 lasntrk3 lasstepsa_las laxrf_cargotop laxrf_refineryalpha laxrf_refinerybase laxrf_scrapbox lhroofst14 libtwrhelipd_lan2 nwdkbridd_las2 policest01_lan pylon_big1_ rbigcrate_las redockrane_las ref_oiltank01 refchimny01 refinerybox1 refthinchim1 sanmonbhut1_law2 sanpdmdocka_las2 sanpedbigbrid_las2 sanpedbigslt_las2 shpfireesc_lan skyscrapn203 stordrablas2 stordralas2 supports07_lan sweet_faux_ent tcecuntun tcelawcuntuna_law2 trailer5_01 trailer6_01 trntrk8_las tunent01_law2 vengym_law veropolice_law2"
+  },
+  "sign": {
+   "": "bigbillbrd billbd1 billbd2 billbd3"
+  },
+  "plant": {
+   "": "sm_des_josh_lrg1"
+  },
+  "road or paving": {
+   "": "bchcostair_las bchcostrd6_las2 century02_law2 ground01_lan2 halgroundlan2 laplaza2_lan lawngrndasas nwcstrd4_las2 tallbldgrn"
+  },
+  "ground": {
+   "": "cehollyhil10 geopark01_law2 grnd02_lae2 grndlawn hillpalos01_las lae2_ground01 lae2_ground04 lae2_ground08 lae2_ground12 lae2_ground15 lae2_ground16 lae2_landhub07 laeidlewood02 laemacpark01 laeskateparkla lasgrifsteps2 lawborder2a_law2 lawborder2b_law2 lawborder2c_law2 lbeachblok1z_lae2 manns02_lawn newbit01_lawn rockliff1_las sunset19_lawn tcelalandbiv_03 tcelandbivf4v_03 twintjail2_lan wattspark1_lae2"
+  },
+  "same": {
+   "house": "barrio6a_lae2 barrio6b_lae2 bevbrkhus1 bevman2_law2 bevman_law2 burgho01_lae2 carlshou1_lae2 cenewhillhus cenwlaw4 compbigho2_lae compbigho3_lae compmedhos1_lae compmedhos2_lae compmedhos3_lae compmedhos4_lae compmedhos5_lae conhoos2 conhoos3 conhoos4 conhoos5 crlsafhus_las crlsafhus_las2 hblues01_lawn gaz9_law laechicano01 laechicano01b laechicano01c laechicano02 laechicano05 laechicano06 laechicano08 laechicano09 laechicano10 laechicano11 laecompmedhos518 mcstraps_lae2 nwccumphus1_las nwccumphus2_las nwlaw2husjm3_law2 nwlaw2husjm4_law2 rydhou01_lae2 sweetshou1_lae2 tcehilouse02 tcenewhillhus02 trailer_large1_01 trailer_large2_01 trailer_large3_01 trailer_large4_01 vencanhou01_lax",
+   "apartments": "archwindshop_law barrio3b_lae beachblok01_lae2 beachblok7_lae2 compproj01_la ebeachap1_lae2 ebeachap2_lae2 ebeachap3_lae2 gaz12_law hblues02_lawn lae2_bigblock lae2_blockn laeglenpark04 laeglenpark05 laeidleproj01 laeidleproj02 las2xref01_lax lawnhousegreyls lawnhousegreyrs lawnhousereda lngbeblok2_lae longbeblok1_lae manns03_lawn midranhus2_las midranhus_las offven01_law offven01_law01 offven05_law offven05_law01 sanclifft04_law2 sunset02_law2 templb1_lae2 wdpanelhs08_law wdpanelhs09_law wilshire1_law wilshire2_law wilshire5_law wilshire6_law",
+   "hotel": "bonaventura_lan chateau01_lawn hothol02_law01 laejeffers02 rodeo03_law2 sanclifft02_law2 sunset03_law2",
+   "shop": "barrio03a_lae compomark_lae2 cunte_whisky filler02_law fredricks01_lawn furniture_lae gaz10_law gaz11_law gaz15_law gaz16_law gaz19_law gaz22_law gaz25_law gaz26_law gaz27_law gaz2bld_law gaz3_law gaz4_law gaz7_law holbuild01_law las2plaza1bit laeidlewood11 lawn_holbuild21 manns04_lawn manns05_lawn melblok02_lawn melblok06_lawn melblok12_lawn melrose10_law mexcrnrxc_las2 nwspltbild1_las2 nwspltbild2_las2 nwspltbild3_las2 nwspltbild4_las2 offvensp02_law pawnshp_lae2 pigpenblok1_lae2 rodeo01_law2 rodeo02_law2 rodeo05_law2 rodeo06_law2 sanpedbeaut sanpedmexq3_las2 sanpedmexq4_las2 snpdpess1_las snpedmtsp1_las snpedshprk1_las2 snpedshprk_las2 snpedtatshp sunset01_law2 sunset04_law2 sunset05_law2 sunset08_law2 sunset09_law2 sunset11_law2 sunset15_lawn sunset17_lawn sunset22_lawn trainstat01_lawn unionliq_las venblue01_law venice01b_law2 venice04_law2 vineblock1_lawn",
+   "office": "bigbuillawn century01_law2 cityhallblock1_lan cityhallblock2_lan ctddwwnblk_las2 decoblok1_lan decoblok2_lan dwntwnbit1_las dwntwnbit1b_las dwntwnbit2_las dwntwnbit2b_las dwntwnbit3_las dwntwnbit4_las eastcolumb1_lan holbuild02_law holbuild10_law holpacific2_law holsign03n_law lacityhall3_lan lacityhall4_lan ladtbuild2_lan2 ladtbuild3_lan2 lan2buildblk01 lawnbuildg newbuildsm01 newdbbuild_lan04 offbloka_lan studoff02_law studoff_law wilshire7_law",
+   "public": "cem02_law cineblock1_lae2 country_law2 expo_lan griffithoblas gwforum1_lae ja_gerrartlaw lacmabase1_lan lacmentr1_lan laehospital1 laejeffers06 lacityhall2_lan manns01_lawn mis1_lan newbuildsm02 policest02_lan staplaz_law staples_lan twintjail1_lan unmainstat_las",
+   "garage or fuel": "autoshpblok_lae2 bombshop_las carimp2_lan carimp_lan cjsaveg laesprayshop mstorcp1_lae2 mstorcp2_lae2 mstorcp4_lae2 spray01_lawn",
+   "industrial": "carter_ground ci_astage ci_bstage dckwrkhut filmstud1 hydro3_lae las2lnew3_las2 dambuild1_lae2 powerstat1_lae2 studiobld03_law tvstudio01_law2 unionstwar_las",
+   "airport": "airprtwlkto1_las airprtwlkto2_las airpurt2_las airtwer_las arhang_las lasairprt3 lasairprt5 lasairprterm1_las lasairprterm2_las lasundrairprt2 lasundrairprt3"
+  }
+ },
+ "landmarks": "airtwer_las bonaventura_lan capitrec1_lawn cineblock1_lae2 fredricks01_lawn griffithoblas gwforum1_lae ja_gerrartlaw lacityhall2_lan laehospital1 lasairprt5 librtow1_lan manns01_lawn policest02_lan sanpedlithus_law2 twintjail1_lan unmainstat_las ferris01tr_law2 powerstat1_lae2",
+ "services": {
+  "police station": "police_station_ind police_station_sub copshop_sfe nwfwcopstation littleha_police apolicest sw_copshop kydl_policestat nbeach_police vgnpolicebuild1 vgnpolicebuild2 gtw_policestat lace_copstat police_com policest02_lan deco_polbuild",
+  "fire station": "cmn_firestat firestation fwfiredept dwtn_builds23",
+  "hospital or clinic": "nd_hospital laehospital1 cmn_hospital wash_hospital hospital_law com_hospital rchospital cc_clarkhosp vc_vchospital des_stmedicentre_ hospital01_lvs hospital_ind hospital_sub kydl_clinic lthaclinic gtw_gthospital hosbibal_sfw hosbibal3_sfw hosbibal4_sfw wash_hosp02 wash_hosp03",
+  "church": "nd_trinitychurch nd_oldnorthchurch church_sfe ch_church cms_church cc_stmarychurch nepchurch por_chapel lcc_t3_church greekchurch kychapel vegaschurchy1 chapel_sfn cmcathedral clnm_cthdrlfcde lanstap wddngchpl02_lvs vgschurch01_lvs cuntw_weechurch_",
+  "school or college": "cms_university rcunibuild1 rcunibuild2 rcunibuild3 rcunibuild4 rcunibuild5 vegascollege_lvs",
+  "town hall or court": "nd_cityhall courthse_vgn courthse_vgn01 cityhall_sfs cityhall2_sfs lacityhall1_lan cms_cityhall cc_city_hall ros_townhall townhallbig icindpndnchall court1_lan nd_statecapitol smwbuild44 vgsecrthse iccityhall",
+  "bank": "vegasnbank1 gtw_lcbank dwtn_bank cmn_smlbank bw_bus_29",
+  "museum, theatre or gallery": "museum expo_lan fs_opera rcconferencecenter rctheatre ufo_museum lcc_observatory griffithoblas artgallery_sfs lacmabase1_lan cms_museum",
+  "cinema": "rccinema cw2_cinemablock cinemark2_lae2 cineblock1_lae2 manns01_lawn",
+  "railway station": "station unmainstat_las ty_station_east vgnprtlstation vgnprtlstation_01 vgnprtlstation03 vgseprtlstation1 vgseprtlstation2 station03_sfs",
+  "airport terminal": "apair_terminal apterminalfront lasairprterm1_las ap_terminalb1_vcs ap_terminalb2_vcs gtw_airterminal",
+  "power substation": "lac_substation lcc_substationa",
+  "prison": "twintjail1_lan",
+  "stadium or arena": "stadium_sfse vegastadium cm_stadium clnm_stadium rcstadium cc_stadium38 gwforum1_lae staples_lan dt_stadium_entrance"
+ },
+ "joined": {
+  "Los Santos extension": "Los Santos",
+  "Vice City north-west gap": "Vice City"
+ },
+ "not_for_filling": "corvinsign_sfse ci_guardhouse1 clnm_cthdrlfcde lgreece_builds11 hotelbits_sfe03 cm111 vgnpolicecpark station03_sfs dt_stadium_entrance hashblock1_10_sfs"
+}
