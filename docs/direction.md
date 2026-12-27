@@ -42,6 +42,14 @@ Fill the incomplete parts of the game's world so they match the complete map sho
 - Scripts must be repeatable (fixed random seed), able to preview before writing, and easy to undo. Never overwrite hand-built areas.
 - Scripts should print short summaries, not large data dumps.
 
+## Reuse first, and the pause map as a reference
+
+Set by the owner on 2026-12-27 as the ground plan for all further work. It overrides older rules here that ask to match the pause map exactly. Details are in [region-plan.md](region-plan.md).
+
+- Rely heavily on the parts the game already uses: whole city blocks, buildings, bridges, tunnels, interchanges and junctions. Fit them in new combinations instead of building our own.
+- The pause map is a reference. If something would take too much time as drawn, change the layout so that something that exists in the game fits with a small change.
+- Keep the map of what we really build as the **Real-map**, beside the pause map, with the same copy in the map viewer under "Real-map". The game's own pause menu shows it too.
+
 ## Whole regions, end to end
 
 Set by the owner on 2026-12-27. It replaces the order below for everything after terrain. The plan is [region-plan.md](region-plan.md).
@@ -51,6 +59,7 @@ Set by the owner on 2026-12-27. It replaces the order below for everything after
 - Roads come first. Railways are laid as the map shows, but no trains run yet; that is later scope.
 - Traffic and pedestrians are added in every region, not at the end.
 - The owner checks each finished region once in game, quickly. Don't ask for in-game checks of parts.
+- Note down what works and what doesn't while building, in [lessons.md](lessons.md), and use it for the next region.
 
 ## Order
 

@@ -1,6 +1,6 @@
 # Session handover
 
-Written 2026-12-27 for a new session with no memory of the earlier ones. Read [direction.md](direction.md) (the owner's rules) first, then this. Details per region are in [context.md](context.md); open small issues are in [KNOWN_ISSUES.md](../KNOWN_ISSUES.md).
+Written 2026-12-27 for a new session with no memory of the earlier ones. Read [direction.md](direction.md) (the owner's rules) first, then this, then [lessons.md](lessons.md) (what works and what doesn't; add to it while building). Details per region are in [context.md](context.md); open small issues are in [KNOWN_ISSUES.md](../KNOWN_ISSUES.md).
 
 ## Where things stand
 
@@ -14,7 +14,7 @@ Written 2026-12-27 for a new session with no memory of the earlier ones. Read [d
 
 ## Current task: region 1, the Los Santos extension
 
-**The owner approved [region-plan.md](region-plan.md) on 2026-12-27.** Regions are now built complete, one at a time. Region 1 stands on the road pilot `los-santos-coast`, which the owner approved with the plan. Nothing of the city is placed yet.
+**The owner approved [region-plan.md](region-plan.md) on 2026-12-27.** Regions are now built complete, one at a time. Region 1 stands on the road pilot `los-santos-coast`, which the owner approved with the plan. Nothing of the city is placed yet. **Read its first section, "Ground plan: reuse first": existing parts come before our own work, the pause map is only a reference, and the Real-map records what is really built.**
 
 The owner starts the new session with this message:
 
@@ -29,7 +29,7 @@ Next steps:
 
 1. **Traffic test:** write a few traffic and pedestrian points for one pilot street into `paths.img`, start the game, and see a car and a walker use them. `fla4` and `fla4_node_heights` in `tools/pe_world_formats.py` read the format; adding points is new. Undo must restore the archive exactly.
 2. Rerun the city survey from `blocks.py`, because the pilot's streets are new. Run its steps one at a time.
-3. Make the layout, ground and object tools, then build the region. Also drive the pilot's second highway bridge and make the dirt track clearer.
+3. Make the block copying tool (`pe_block_copy.py`) and the parts list first, then only the layout, ground and object tools that are still needed, and build the region. Save its shapes for the Real-map (`tools/pe_real_map.py`). Also drive the pilot's second highway bridge and make the dirt track clearer.
 4. One quick look in game, then give the owner pictures and a short list of places to visit. Region 2 waits for their yes.
 
 The plan allows starting the game for the traffic test and the quick look in each region. For anything else, ask first.

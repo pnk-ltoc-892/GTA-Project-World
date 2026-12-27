@@ -18,7 +18,7 @@ Set on 2026-12-27, when the owner asked for a separate branch for each major tas
 1. Start from an up-to-date `main`: `git switch main`, `git pull --ff-only`, `git switch -c region/2-half-built-city`.
 2. Commit in small, complete steps, each with one subject and passing tests. The first line says what the commit does.
 3. Push the branch as a backup.
-4. When the owner has approved the result in game, update the documents on the branch and run all tests.
+4. When the owner has approved the result in game, update the documents on the branch, [lessons.md](lessons.md) included, and run all tests.
 5. Merge with `git merge --no-ff <branch>`, so the region stays visible in the history. Tag it, such as `region-1`, and push `main` with the tag.
 6. Start the next branch from the new `main`.
 
