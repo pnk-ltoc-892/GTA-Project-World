@@ -61,7 +61,7 @@ dl{display:grid;grid-template-columns:92px 1fr;gap:4px 8px;margin:0}dt{color:var
 const $=id=>document.getElementById(id),cv=$("map"),cx=cv.getContext("2d");
 const COL=["#e5262b","#ff7a1a","#b36bff","#2f7bff","#ffd21f","#a5672e","#111111"],PINK="#ff5fc8",WIDE=[4.2,4.2,4.6,2.6,2.8,2.4,2.6],RAIL=6;
 const KNOWN=["highway","highway interchange","airport runway","city road","outer road","off-road track","rail"]; // colours go by this order
-const VIEWS=["Intended","Built","Both","Swipe","Side by side"],BACKS={map:"Pause map",old:"Old map",game:"In-game now",plain:"Plain"};
+const VIEWS=["Intended","Built","Both","Swipe","Side by side"],BACKS={map:"Pause map",real:"Real-map",old:"Old map",game:"In-game now",plain:"Plain"};
 const ICONS=["intersection","bridge","tunnel","ramp","station","rail crossing","dead end","interchange"],IW=[.16,.05,.045,.13,.03,.09,.13,.018];
 const WORLD=24000;
 let meta,segs,icons,faults=[],areas=[],works=[],showAreas=true,pickedArea=null,showUnf=true,pickedFault=null,uncovered=null,ids=new Map,view="Both",back="map",opacity=.7,region="",split=.5,picked=null,pickedIcon=null,showUnc=false;
