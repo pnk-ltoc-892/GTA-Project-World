@@ -24,6 +24,8 @@ Set by the owner on 2026-12-27, after the plan below was approved. **Where the t
 - **Parts:** in an early trial none of three original road models fitted the slopes. Then the ground and the map were fixed; now both may give way to the part.
 - **Variety:** neighbouring blocks never use the same source, a source is used only a few times in a city, some buildings and objects are swapped for others of the same size, and famous landmarks are never copied.
 
+**Since 2026-12-27 buildings are placed by neighbourhood** ([direction.md](direction.md)): each area copies the rows of one real neighbourhood. That overrides the table and the points above where they differ.
+
 ### When the layout may change
 
 - **May change:** the course of a road between its ends, the form of a junction or interchange, the place of a bridge, block sizes, and which buildings stand where.
@@ -42,7 +44,7 @@ Set by the owner on 2026-12-27, after the plan below was approved. **Where the t
 | Tool | What it does | First needed |
 |---|---|---|
 | `pe_real_map.py` | Draws the Real-map | Made on 2026-12-27 |
-| `pe_block_copy.py` | Finds the best finished blocks for an empty one and copies them with everything that belongs to them | Region 1 |
+| `pe_neighbourhoods.py`, `pe_neighbourhood_plan.py`, `pe_yard_ground.py`, `pe_plan_page.py` | Read real neighbourhoods lot by lot, choose houses that fit our streets and terrain, draw their ground, and show the plan beside the real places. Since 2026-12-28 with `pe_house_study.py`, `pe_house_plots.py` and `pe_layers.py`: house, plot and fence are made separately, in layers. They replaced block copying after the owner's look on 2026-12-27 | Region 1 |
 | Parts list | Every original bridge, tunnel, interchange and junction with its size, ends, heights and slopes, so scripts can pick one that fits | Region 1 for junctions, then the first region with each kind |
 
 `pe_city_layout.py`, `pe_city_ground.py` and `pe_city_objects.py` below then only fill what block copying leaves.

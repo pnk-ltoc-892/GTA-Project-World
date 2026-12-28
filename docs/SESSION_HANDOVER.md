@@ -2,35 +2,45 @@
 
 Written 2026-12-27 for a new session with no memory of the earlier ones. Read [direction.md](direction.md) (the owner's rules) first, then this, then [lessons.md](lessons.md) (what works and what doesn't; add to it while building). Details per region are in [context.md](context.md); open small issues are in [KNOWN_ISSUES.md](../KNOWN_ISSUES.md).
 
+
+**Next region: Vice City** (owner, 2026-12-28), before the three southern cities. Only planning so far; nothing built.
+- Vice City parts only; see [direction.md](direction.md).
+- Proposed order: highways, cloverleaf (about 13390, -6850) and long bridges; the north-west island town; southern islands and city gaps; swamp roads and tracks. Test one long bridge and the cloverleaf in game first.
+- The original highway (`vclhighway..`) ends near 13420, -6280. Continue it from there.
+- `pe_neighbourhoods.py vice-city` reads 346 lots. 109 building models are complete on all sides and at most 60 across.
+- Still to do before building: Vice City plot and fence styles; the plan page.
+
 ## Where things stand
 
 - **Goal:** build the playable world to match the pause-menu map, connected end to end, by reusing what the game already has.
 - **Step 1 of 3 (terrain and water) is finished for the whole map and approved by the owner.** Since 2026-12-27 everything else is built region by region: roads, rails, buildings, objects and traffic together.
 - **Map:** 302.0 km² of mapped land, 299.3 finished (99%). A fine scan finds 0.39 km² with no surface at all, in 1,150 slivers; the largest is about 0.006 km².
-- **Approved by the owner:** tracker numbers 1 to 29, terrain and water, and number 30, the road pilot. The tracker is `config/region_status.json`.
-- **Left to build:** no terrain. Ten regions of roads and city, in the order of [region-plan.md](region-plan.md).
-- **Installed in the working copy, oldest first:** Argal terrain, Argal water, bay terrain, bay water, inner-gaps terrain, inner-gaps water, north-east terrain, north-east water, Los Santos extension terrain, Vice City gaps terrain, south pilot terrain, south pilot water, then terrain and water for south stages 1, 2, 3, 4, 5a, 5b and 6, then the south borders terrain and water, then Central city and Farm belt terrain and water, then `north-cape`, `north-snow`, `north-runway`, `north-green`, `north-west-coast` and `east-shore`, `missing-textures`, `inner-gaps-2`, `inner-gaps-3`, `inner-gaps-4`, `sea-floor`, `water-tidy` and the road pilot `los-santos-coast`. Only the newest can be undone, so undo in reverse order. The baseline has 20,318 files, with the corrected map picture; all were verified on 2026-12-27 after the last drive.
-- **Branch:** `region/1-los-santos-extension`, started from `main`. Rules: [git-workflow.md](git-workflow.md).
+- **Approved by the owner:** tracker numbers 1 to 29, terrain and water, number 30, the road pilot, and number 31, region 1's city. The tracker is `config/region_status.json`.
+- **Left to build:** no terrain. Nine regions of roads and city, in the order of [region-plan.md](region-plan.md).
+- **Installed in the working copy, oldest first:** Argal terrain, Argal water, bay terrain, bay water, inner-gaps terrain, inner-gaps water, north-east terrain, north-east water, Los Santos extension terrain, Vice City gaps terrain, south pilot terrain, south pilot water, then terrain and water for south stages 1, 2, 3, 4, 5a, 5b and 6, then the south borders terrain and water, then Central city and Farm belt terrain and water, then `north-cape`, `north-snow`, `north-runway`, `north-green`, `north-west-coast` and `east-shore`, `missing-textures`, `inner-gaps-2`, `inner-gaps-3`, `inner-gaps-4`, `sea-floor`, `water-tidy`, the road pilot `los-santos-coast` and the city `los-santos-city`. Only the newest can be undone, so undo in reverse order. The baseline has 20,536 files, with the Real-map and the traffic points; all were verified on 2026-12-27.
+- **Branch:** `region/3-vice-city`, started from `main` once region 1 was merged and tagged `region-1`. Rules: [git-workflow.md](git-workflow.md).
 
-## Current task: region 1, the Los Santos extension
+## Finished: region 1, the Los Santos extension
 
-**The owner approved [region-plan.md](region-plan.md) on 2026-12-27.** Regions are now built complete, one at a time. Region 1 stands on the road pilot `los-santos-coast`, which the owner approved with the plan. Nothing of the city is placed yet. **Read its first section, "Ground plan: reuse first": existing parts come before our own work, the pause map is only a reference, and the Real-map records what is really built.**
+**The owner approved [region-plan.md](region-plan.md) on 2026-12-27.** Regions are now built complete, one at a time. Region 1 stands on the road pilot `los-santos-coast`, which the owner approved with the plan. The city, traffic and Real-map are installed (tracker number 31); **the owner approved them on 2026-12-28.** **Read its first section, "Ground plan: reuse first": existing parts come before our own work, the pause map is only a reference, and the Real-map records what is really built.**
 
-The owner starts the new session with this message:
+**The owner refused the first city on 2026-12-27** because buildings looked randomly placed; roads, traffic and the rest were fine. The owner agreed to place by neighbourhood ([direction.md](direction.md)) and to redo region 1's buildings before region 2. The owner then found floating objects, unfinished-looking and askew buildings in the second city, and asked to match the terrain of both places and to place each building on its own. They liked most of the third city but saw misplaced fences and mixed or broken ground, so since 2026-12-28 houses, ground and fences are made separately and in layers ([direction.md](direction.md), "House, ground, fence"). The fourth city is installed: 160 houses, each on a plot planned for its place. Shopping streets take shops from four similar districts. Its plan page is `analysis/regions/los-santos-city/plan/index.html`. Traffic is unchanged. What is left out is in [KNOWN_ISSUES.md](../KNOWN_ISSUES.md) under LC1 to LC5.
 
-```text
-Read docs/SESSION_HANDOVER.md, then docs/region-plan.md.
-I have approved that plan, and the road pilot as the base of region 1.
-Start region 1, the Los Santos extension, and build it complete.
-Begin with the traffic test on one street.
-```
+To build a city on finished roads, in this order, with the game closed for installs:
+
+1. Read the source city: `tools/pe_neighbourhoods.py <city>`. A new city needs its roadway and pavement textures in `config/neighbourhoods.json`. Then add the region's `areas` to `config/region_builds.json`: which real neighbourhood each plot copies, and the buildings it must have.
+2. Once for each source city: `tools/pe_house_study.py <city>` measures its paths, drives and fences; put the results as `plots` and `fences` in `config/neighbourhoods.json`, only with solid textures. `tools/pe_neighbourhood_plan.py <region>` then plans in layers: houses, plots (`pe_house_plots.py`), fences, plants, lamps (`pe_layers.py` checks each pair). It plans the city and `tools/pe_plan_page.py <region>` shows it beside the real places. **Show that page to the owner before building.** Then `tools/pe_region_complete.py <region> check` and `stage`.
+3. `tools/pe_region_install.py install <region>`.
+4. `tools/pe_region_complete.py <region> map`, `tools/pe_real_map.py`, then `tools/pe_map_install.py install`.
+5. Add the area to `config/paths.json`, then `tools/pe_paths.py dry-run` and `install`. `restore` puts the original traffic back.
+6. In game: `tools/game-check/visit.py`, `traffic.py` and `drive.py`.
+
+To change an installed city, roll it back first: a release can't be staged twice.
 
 Next steps:
 
-1. **Traffic test:** write a few traffic and pedestrian points for one pilot street into `paths.img`, start the game, and see a car and a walker use them. `fla4` and `fla4_node_heights` in `tools/pe_world_formats.py` read the format; adding points is new. Undo must restore the archive exactly.
-2. Rerun the city survey from `blocks.py`, because the pilot's streets are new. Run its steps one at a time.
-3. Make the block copying tool (`pe_block_copy.py`) and the parts list first, then only the layout, ground and object tools that are still needed, and build the region. Save its shapes for the Real-map (`tools/pe_real_map.py`). Also drive the pilot's second highway bridge and make the dirt track clearer.
-4. One quick look in game, then give the owner pictures and a short list of places to visit. Region 2 waits for their yes.
+1. The owner looks at region 1. Fix what they find.
+2. Region 2 only after their yes.
 
 The plan allows starting the game for the traffic test and the quick look in each region. For anything else, ask first.
 
@@ -44,7 +54,7 @@ About the roads:
 The roads, the city survey and this plan were committed on 2026-12-27 as three commits. Leave `public/` and the owner's screenshots alone.
 
 The pause map was corrected on 2026-12-27, and the new picture is installed in the working copy:
-- 327 of 9,216 images in `radar.img` changed. `tools/pe_map_install.py restore` puts the original back. It is separate from the releases, so it can be undone at any time.
+- 333 of 9,216 images in `radar.img` changed, 6 of them for region 1's Real-map. `tools/pe_map_install.py restore` puts the original back. It is separate from the releases, so it can be undone at any time.
 - The viewer and `tools/road-survey` read the corrected picture while it is installed.
 - **The terrain tools (`pe_region_terrain.py`, `pe_world_survey.py`, `pe_pause_map_image.py`) still read the old picture,** because finished regions were built from it. New terrain in the corrected areas needs the new one.
 - Seen in game on 2026-12-27: the blip is on the road at one place in each of the six corrected areas. Pictures are in `analysis/regions/tour/mapcheck`, `pilot` and `drive`.
