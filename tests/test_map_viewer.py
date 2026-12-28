@@ -14,6 +14,15 @@ import pe_map_server as server
 import pe_map_tiles as tiles
 
 
+class NameTests(unittest.TestCase):
+    def test_page_holds_every_city_name_once(self):
+        self.assertNotIn("/*NAMES*/", page.PAGE)
+        names = [n["name"] for n in page.NAMES]
+        self.assertEqual(len(names), len(set(names)))
+        self.assertTrue({"Left city", "Lake town", "Los Santos"} <= set(names))
+        self.assertTrue(all(n["built"] or n["box"][0] < n["at"][0] < n["box"][2] for n in page.NAMES))
+
+
 class ServerTests(unittest.TestCase):
     def setUp(self):
         self.one = server.open_server(18765)

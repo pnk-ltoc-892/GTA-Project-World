@@ -24,7 +24,8 @@ The desktop window (`world_inspector.py view`) still works as before.
 - **Background:** pause map, Real-map, the game as installed now, or plain, with an opacity slider.
 - **Switches:** each type, status and icon group. The region list filters lines, icons and the summary.
 - **Click** a line or icon for its details. **Copy coordinates** copies the segment's ID, start, middle and end.
-- **Search:** a region name, or the ID of a segment, structure or off-road area.
+- **Names** (switch under Names): cities in white are finished, yellow ones are still to build. They come from `config/map_names.json`; search finds them too.
+- **Search:** a city or region name, or the ID of a segment, structure or off-road area.
 - **Off-road areas** (switch under Type) are filled brown when built and hatched when missing.
 - **Bridges, tunnels and interchanges** follow their icon switches. Pink instead of white means missing or unfinished.
 - **Map lines no segment covers:** shows, dotted, everything the tracing left out.
