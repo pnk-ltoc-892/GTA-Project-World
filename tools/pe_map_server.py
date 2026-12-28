@@ -17,7 +17,7 @@ import pe_map_page  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 STORE = ROOT/"data/road-network/viewer"
 FILES = re.compile(r"/(meta|segments|icons|uncovered|unfinished|areas|structures|cells/\d_-?\d+_-?\d+)\.json")
-TILES = re.compile(r"/tiles/(map|old|game)/(\d_\d+_\d+)\.png")
+TILES = re.compile(r"/tiles/(map|real|old|game)/(\d_\d+_\d+)\.png")
 PORT = 8765
 
 
@@ -91,8 +91,8 @@ class Handler(BaseHTTPRequestHandler):
         if m := TILES.fullmatch(path):
             file = STORE/f"tiles/{m[1]}/{m[2]}.png"
             if file.exists():
-                # the page adds the data version to the address, so a kept copy is never out of date
-                return self.reply(file.read_bytes(), "image/png", Cache_Control="max-age=604800")
+                # the page adds the data version to the address, so a kept copy is never out of date; the Real-map can change on its own
+                return self.reply(file.read_bytes(), "image/png", Cache_Control="no-cache" if m[1] == "real" else "max-age=604800")
         self.reply(b"not found", "text/plain", 404)
 
     def do_POST(self):

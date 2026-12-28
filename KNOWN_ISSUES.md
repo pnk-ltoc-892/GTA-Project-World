@@ -160,6 +160,18 @@ Open edges are short cracks where new ground stops just short of finished ground
 
 Gaps 3, 11, 14, 21 and 29 have no open issues.
 
+## Los Santos extension city
+
+| ID | Place (x, y) | Issue | Touches | Best fixed | Status |
+|---|---|---|---|---|---|
+| LC1 | 2918 to 2945, -1302 to -1160 | Four buildings the pause map draws on Los Santos' own promenade are not built | Original promenade | final | Open |
+| LC2 | 3639, -1296 to 3733, -1313 | The country road over the river has no traffic: it ends behind the bridge | Region 2's road | objects | Open |
+| LC3 | All crossings | No traffic signals; cars give way by themselves | - | final | Open |
+| LC4 | 3589, -1256 | Ground too uneven for the single house on the map; left green | River bank | final | Open |
+| LC5 | 3172 to 3452, -1538 to -1652 | The map's large round seaside building is replaced by two beach houses from Santa Maria Beach and a green shore | - | - | Changed on purpose |
+| LC6 | Whole city | Seen once, 2026-12-27, with the second city: after a teleport the world and minimap stopped drawing. Not seen again in two later starts, also not in the same order. Cause unknown. `tools/game-check/loader.py <pid>` shows whether loading hangs | - | final | Watch |
+| LC7 | Plot 44, about 1,500 square units in the east homes | No house suits its ground; garden and trees only | - | final | Open |
+
 ## Bay peninsula
 
 | ID | Place (x, y) | Issue | Touches | Best fixed | Status |

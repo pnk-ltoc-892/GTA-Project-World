@@ -42,6 +42,38 @@ Fill the incomplete parts of the game's world so they match the complete map sho
 - Scripts must be repeatable (fixed random seed), able to preview before writing, and easy to undo. Never overwrite hand-built areas.
 - Scripts should print short summaries, not large data dumps.
 
+## Reuse first, and the pause map as a reference
+
+Set by the owner on 2026-12-27 as the ground plan for all further work. It overrides older rules here that ask to match the pause map exactly. Details are in [region-plan.md](region-plan.md).
+
+- Rely heavily on the parts the game already uses: whole city blocks, buildings, bridges, tunnels, interchanges and junctions. Fit them in new combinations instead of building our own.
+- The pause map is a reference. If something would take too much time as drawn, change the layout so that something that exists in the game fits with a small change.
+- Keep the map of what we really build as the **Real-map**, beside the pause map, with the same copy in the map viewer under "Real-map". The game's own pause menu shows it too.
+
+## Place by neighbourhood
+
+Set by the owner on 2026-12-27 after looking at region 1. It holds for every region from now on.
+
+- **Decide what kind of neighbourhood a place is first,** then find a similar one in a finished city and copy how it is put together. Never place buildings picked at random.
+- **Copy groups with their surroundings:** a house with its garage, fence, driveway, garden and ground. What belongs together stays together. A mansion never stands among small houses; where there is room, 2 or 3 stand together with proper boundaries.
+- **Every building faces its road** and stands on the kind of ground it had in the original.
+- **Understand both places, the original and ours, and match their terrain:** choose a building whose original ground is like the ground here, or shape our ground to the building. No building may look unfinished, hang in the air or stand askew.
+- **Place every building on its own merits.** Bring its original neighbours along only where the ground allows it. Its own garage, yard and fences still come with it.
+- **Fill gaps from the same neighbourhood,** or with its gardens, parking and trees.
+- The layout may change freely. The goal is an extended world that feels like the same one.
+- **Show the owner a plan page before building:** each area beside the real place it copies.
+- Region 1's buildings are redone this way first, then region 2 starts.
+
+## House, ground, fence: separately, and in layers
+
+Set by the owner on 2026-12-28 after walking through region 1. Where it conflicts with "Place by neighbourhood", this one counts: a house no longer brings its original yard and fences.
+
+- **Place the house alone** (with its own garage). Then plan its ground for the place where it stands: lawn, footpath, drive, edge around the house, sloping into our terrain. Never copy ground from around the original house.
+- **Draw the fence last, and only if there is room.** It follows the plot's own bounds, in a kind that fits the neighbourhood.
+- **A house is a candidate only if** it has room for its own plot, and its ground can be shaped to meet the street and the land around it.
+- **Study the original game first** for how houses, yards and fences are laid out. Correct placement comes before following the map; change our map where needed and keep the Real-map equal.
+- **Build a region in layers, each finished and checked before the next:** roads, houses, plots, fences, plants, street objects, traffic. The region is still delivered whole. A later layer always gives way to an earlier one, never the other way round.
+
 ## Whole regions, end to end
 
 Set by the owner on 2026-12-27. It replaces the order below for everything after terrain. The plan is [region-plan.md](region-plan.md).
@@ -51,6 +83,7 @@ Set by the owner on 2026-12-27. It replaces the order below for everything after
 - Roads come first. Railways are laid as the map shows, but no trains run yet; that is later scope.
 - Traffic and pedestrians are added in every region, not at the end.
 - The owner checks each finished region once in game, quickly. Don't ask for in-game checks of parts.
+- Note down what works and what doesn't while building, in [lessons.md](lessons.md), and use it for the next region.
 
 ## Order
 
@@ -90,6 +123,11 @@ Set by the owner on 2026-12-26, with the terrain concept in `analysis/proposals/
 - **Water is real water** (owner, 2026-12-26): something to swim in, with a solid bottom that limits the depth. Take depths from how San Andreas' own cities are built and from the land around. Built by `tools/pe_sea_floor.py`.
 - **Darker green is wetland** (owner, 2026-12-26): the whole of such a place should feel like Vice City's swamp, with the same dark green ground, water bodies and many of the same trees. Built by `tools/pe_wetland.py`.
 - On 2026-12-26 the owner approved the gaps, the pilot and building the rest of the south.
+
+## The Vice City region
+
+- **Vice City parts only** (owner, 2026-12-28): the whole region, the north-west island town included, must resemble Vice City. Use only Vice City's own buildings and objects, none from another city.
+- It is built before the three southern cities.
 
 ## The north-west
 

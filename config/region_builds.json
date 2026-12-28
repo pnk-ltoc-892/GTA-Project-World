@@ -1,0 +1,332 @@
+{
+ "about": "How each region's city is filled by tools/pe_block_copy.py. homes and town: building models looked at by eye and approved for each kind of plot; nothing else is used. town_boxes: plots whose middle lies inside are town, the others homes. green: a point inside each plot that stays without buildings. first: buildings the place needs, set at the nearest free street front before anything else.",
+ "los-santos-city": {
+  "title": "Los Santos extension: city",
+  "area": "los-santos-coast",
+  "place": "Los Santos extension",
+  "seed": 7101,
+  "smallest": 420,
+  "apart": 130,
+  "model_ids": [
+   35440,
+   35822
+  ],
+  "stem": "lscoastct",
+  "lowest": 3.0,
+  "map_file": "01-los-santos-extension.json",
+  "open": [
+   {
+    "why": "south-west block beside the highway end",
+    "ring": [
+     [
+      2966,
+      -1398
+     ],
+     [
+      3074,
+      -1431
+     ],
+     [
+      3058,
+      -1472
+     ],
+     [
+      2982,
+      -1450
+     ],
+     [
+      2956,
+      -1434
+     ]
+    ]
+   },
+   {
+    "why": "seaside place south of the highway",
+    "ring": [
+     [
+      3174,
+      -1546
+     ],
+     [
+      3215,
+      -1550
+     ],
+     [
+      3262,
+      -1556
+     ],
+     [
+      3300,
+      -1559
+     ],
+     [
+      3452,
+      -1584
+     ],
+     [
+      3440,
+      -1606
+     ],
+     [
+      3300,
+      -1602
+     ],
+     [
+      3262,
+      -1652
+     ],
+     [
+      3190,
+      -1652
+     ],
+     [
+      3156,
+      -1640
+     ]
+    ]
+   },
+   {
+    "why": "house beside the river road",
+    "ring": [
+     [
+      3556,
+      -1254
+     ],
+     [
+      3610,
+      -1280
+     ],
+     [
+      3622,
+      -1258
+     ],
+     [
+      3570,
+      -1232
+     ]
+    ]
+   }
+  ],
+  "areas": [
+   {
+    "name": "shopping street",
+    "city": "los-santos",
+    "districts": [
+     "Willowfield",
+     "East Los Santos",
+     "Ganton",
+     "El Corona"
+    ],
+    "uses": [
+     "shop",
+     "office"
+    ],
+    "plots": [
+     10,
+     18,
+     27
+    ],
+    "like": "Shops and offices of Willowfield, with their car parks",
+    "paved": true,
+    "tree_every": 700,
+    "repeat": 3,
+    "apart": 85,
+    "map": "paving",
+    "plot_style": "shops"
+   },
+   {
+    "name": "centre",
+    "city": "los-santos",
+    "districts": [
+     "Market",
+     "Marina"
+    ],
+    "uses": [
+     "shop",
+     "office",
+     "hotel",
+     "apartments"
+    ],
+    "plots": [
+     9,
+     16,
+     26,
+     35
+    ],
+    "like": "Shopping blocks of Market with the burger bar from next-door Marina and a hotel from next-door Temple",
+    "paved": true,
+    "tree_every": 700,
+    "map": "paving",
+    "plot_style": "Market"
+   },
+   {
+    "name": "seaside",
+    "city": "los-santos",
+    "districts": [
+     "Santa Maria Beach"
+    ],
+    "plots": [
+     43
+    ],
+    "like": "Large walled beach houses of Santa Maria, between the coast road and the beach",
+    "uses": [
+     "house"
+    ],
+    "repeat": 2,
+    "tree_every": 500,
+    "map": "light green",
+    "plot_style": "Santa Maria Beach"
+   },
+   {
+    "name": "north homes",
+    "city": "los-santos",
+    "districts": [
+     "Jefferson"
+    ],
+    "uses": [
+     "house",
+     "apartments"
+    ],
+    "plots": [
+     4
+    ],
+    "like": "Small houses of Jefferson",
+    "plot_style": "Jefferson"
+   },
+   {
+    "name": "west homes",
+    "city": "los-santos",
+    "districts": [
+     "Idlewood"
+    ],
+    "uses": [
+     "house",
+     "apartments"
+    ],
+    "plots": [
+     1,
+     5,
+     6,
+     11,
+     12,
+     13
+    ],
+    "like": "House rows of Idlewood",
+    "repeat": 3,
+    "plot_style": "Idlewood"
+   },
+   {
+    "name": "south-west homes",
+    "city": "los-santos",
+    "districts": [
+     "El Corona"
+    ],
+    "uses": [
+     "house",
+     "apartments"
+    ],
+    "plots": [
+     0,
+     3,
+     42
+    ],
+    "like": "Houses with driveways of El Corona",
+    "repeat": 3,
+    "apart": 100,
+    "plot_style": "El Corona"
+   },
+   {
+    "name": "bungalow courts",
+    "city": "los-santos",
+    "districts": [
+     "Glen Park"
+    ],
+    "uses": [
+     "house",
+     "apartments"
+    ],
+    "plots": [
+     19,
+     20,
+     21,
+     22
+    ],
+    "like": "Bungalow courts of Glen Park",
+    "repeat": 3,
+    "apart": 95,
+    "plot_style": "Glen Park"
+   },
+   {
+    "name": "east homes",
+    "city": "los-santos",
+    "districts": [
+     "Ganton"
+    ],
+    "uses": [
+     "house",
+     "apartments"
+    ],
+    "plots": [
+     25,
+     28,
+     29,
+     31,
+     38,
+     44
+    ],
+    "like": "Ganton, with its bar and grocery shop",
+    "repeat": 3,
+    "plot_style": "Ganton"
+   },
+   {
+    "name": "south-east homes",
+    "city": "los-santos",
+    "districts": [
+     "Willowfield"
+    ],
+    "uses": [
+     "house",
+     "apartments"
+    ],
+    "plots": [
+     33,
+     34,
+     37,
+     39,
+     40,
+     41,
+     17
+    ],
+    "like": "Apartment rows and houses of Willowfield",
+    "repeat": 3,
+    "plot_style": "Willowfield"
+   },
+   {
+    "name": "greens",
+    "city": "los-santos",
+    "districts": [
+     "Glen Park",
+     "Marina"
+    ],
+    "plots": [
+     2,
+     7,
+     8,
+     14,
+     15,
+     23,
+     24,
+     30,
+     32,
+     36
+    ],
+    "build": false,
+    "like": "Park strips of Glen Park and Marina",
+    "yard": "grass_128hv",
+    "tree_every": 160,
+    "map": "light green",
+    "plot_style": "Glen Park"
+   }
+  ]
+ }
+}

@@ -21,13 +21,15 @@ The desktop window (`world_inspector.py view`) still works as before.
 
 - **Move:** drag to pan and scroll to zoom. Short lines appear as you zoom in.
 - **Views:** Intended, Built, Both, Swipe (drag the white handle) and Side by side.
-- **Background:** pause map, the game as installed now, or plain, with an opacity slider.
+- **Background:** pause map, Real-map, the game as installed now, or plain, with an opacity slider.
 - **Switches:** each type, status and icon group. The region list filters lines, icons and the summary.
 - **Click** a line or icon for its details. **Copy coordinates** copies the segment's ID, start, middle and end.
-- **Search:** a region name, or the ID of a segment, structure or off-road area.
+- **Names** (switch under Names): cities in white are finished, yellow ones are still to build. They come from `config/map_names.json`; search finds them too.
+- **Search:** a city or region name, or the ID of a segment, structure or off-road area.
 - **Off-road areas** (switch under Type) are filled brown when built and hatched when missing.
 - **Bridges, tunnels and interchanges** follow their icon switches. Pink instead of white means missing or unfinished.
 - **Map lines no segment covers:** shows, dotted, everything the tracing left out.
+- **Real-map:** the map as we really built it. It starts as a copy of the pause map; each region draws what it built differently (`tools/pe_real_map.py`). The coloured lines still come from the pause map.
 - **Old map:** the pause map as the game shipped it. "Pause map" is the corrected picture installed on 2026-12-27, and the coloured lines are traced from it.
 - **Refresh:** processes whatever changed in the game or the scripts, then reloads. With no changes it takes a few seconds.
 
@@ -78,7 +80,8 @@ It does not judge missing bridge supports, small cracks or how natural a slope l
 | File | Purpose |
 |---|---|
 | `tools/pe_map_game.py` | Draws the installed game from above and marks road, track and rail surfaces |
-| `tools/pe_map_tiles.py` | Cuts both backgrounds into zoom tiles |
+| `tools/pe_map_tiles.py` | Cuts the backgrounds into zoom tiles |
+| `tools/pe_real_map.py` | Draws the Real-map from the shapes each region saves |
 | `tools/pe_map_build.py` | Matches the pause map with the game. Run it alone to update the data; `--all` starts from scratch |
 | `tools/pe_map_classify.py` | Decides highway, interchange, runway or road |
 | `tools/pe_map_server.py`, `tools/pe_map_page.py` | The local server and the page |

@@ -1,5 +1,9 @@
 """The page of the map viewer. Kept in a Python file so that the project's Git rules include it."""
 
+from pathlib import Path
+import json
+
+NAMES = json.loads((Path(__file__).resolve().parents[1]/"config/map_names.json").read_text("utf-8"))["names"]
 PAGE = r"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Project Eagle road and rail map</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
@@ -41,7 +45,7 @@ dl{display:grid;grid-template-columns:92px 1fr;gap:4px 8px;margin:0}dt{color:var
 #tip{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#5a2430;padding:5px 12px;border-radius:5px}
 </style></head><body>
 <aside id="left"><h1>Road and rail map</h1>
-<input type="search" id="find" placeholder="Segment ID or region" aria-label="Search by segment ID or region"><div id="hits"></div>
+<input type="search" id="find" placeholder="City, region or segment ID" aria-label="Search by segment ID or region"><div id="hits"></div>
 <h2>View</h2><div class="row" id="views"></div>
 <h2>Background</h2><div class="row" id="backs"></div>
 <label>Opacity <output id="opv">70%</output><input type="range" id="op" min="0" max="100" value="70"></label>
@@ -50,6 +54,7 @@ dl{display:grid;grid-template-columns:92px 1fr;gap:4px 8px;margin:0}dt{color:var
 <label class="sw"><input type="checkbox" id="ars" checked><canvas id="arsw" width="104" height="36" style="width:52px;height:18px;background:#8fa3a8;border-radius:3px"></canvas><span>Off-road area</span><small id="arsn"></small></label>
 <h2>Status</h2><div id="stats"></div>
 <h2>Icons <small>(filled = built, hollow = missing)</small></h2><div id="marks"></div>
+<h2>Names</h2><label class="sw"><input type="checkbox" id="nam" checked><span>Cities: <b>white</b> finished, <b style="color:#ffd34d">yellow</b> still to build</span></label>
 <h2>Check</h2><label class="sw"><input type="checkbox" id="unf" checked><span>Unfinished edges and ends of built roads</span><small id="unfn"></small></label><label class="sw"><input type="checkbox" id="unc"><span>Map lines no segment covers</span></label>
 <h2>Data</h2><div class="row"><button id="refresh">Refresh</button><button id="sum" aria-pressed="true">Summary</button></div><p class="note" id="state" role="status"></p>
 </aside>
@@ -61,7 +66,7 @@ dl{display:grid;grid-template-columns:92px 1fr;gap:4px 8px;margin:0}dt{color:var
 const $=id=>document.getElementById(id),cv=$("map"),cx=cv.getContext("2d");
 const COL=["#e5262b","#ff7a1a","#b36bff","#2f7bff","#ffd21f","#a5672e","#111111"],PINK="#ff5fc8",WIDE=[4.2,4.2,4.6,2.6,2.8,2.4,2.6],RAIL=6;
 const KNOWN=["highway","highway interchange","airport runway","city road","outer road","off-road track","rail"]; // colours go by this order
-const VIEWS=["Intended","Built","Both","Swipe","Side by side"],BACKS={map:"Pause map",old:"Old map",game:"In-game now",plain:"Plain"};
+const VIEWS=["Intended","Built","Both","Swipe","Side by side"],BACKS={map:"Pause map",real:"Real-map",old:"Old map",game:"In-game now",plain:"Plain"};
 const ICONS=["intersection","bridge","tunnel","ramp","station","rail crossing","dead end","interchange"],IW=[.16,.05,.045,.13,.03,.09,.13,.018];
 const WORLD=24000;
 let meta,segs,icons,faults=[],areas=[],works=[],showAreas=true,pickedArea=null,showUnf=true,pickedFault=null,uncovered=null,ids=new Map,view="Both",back="map",opacity=.7,region="",split=.5,picked=null,pickedIcon=null,showUnc=false;
@@ -247,6 +252,20 @@ function drawFaults(g,v,w,h){
     g.beginPath();p.forEach((c,i)=>g[i?"lineTo":"moveTo"](X(c[0]),Y(c[1])));g.strokeStyle="#fff";g.lineWidth=r+2.6;g.stroke();g.strokeStyle="#ff8a00";g.lineWidth=r;g.stroke();
   }
 }
+// city names stay the same size; where two would touch, the place still to build keeps its name
+const names=/*NAMES*/[];let showNames=true;
+function drawNames(g,w,h){
+  if(!showNames)return;const s=cam.s,size=Math.max(13,Math.min(24,11+s*60)),taken=[];
+  g.save();g.font=`700 ${size}px system-ui,sans-serif`;g.textAlign="center";g.textBaseline="middle";g.lineJoin="round";
+  for(const n of[...names].sort((a,b)=>a.built-b.built)){
+    const x=w/2+(n.at[0]-cam.x)*s,y=h/2-(n.at[1]-cam.y)*s,r=g.measureText(n.name).width/2+4,t=size/2+3;
+    if(x<-r||x>w+r||y<-t||y>h+t)continue;
+    const spot=[0,1,-1,2,-2].map(k=>y+k*t*2).find(v=>!taken.some(q=>Math.abs(q[0]-x)<q[2]+r&&Math.abs(q[1]-v)<t*2));if(spot===undefined)continue;
+    taken.push([x,spot,r]);g.strokeStyle="#081520";g.lineWidth=5;g.strokeText(n.name,x,spot);g.fillStyle=n.built?"#ffffff":"#ffd34d";g.fillText(n.name,x,spot);
+  }
+  g.restore();
+}
+function goName(n){const b=n.box||[n.at[0]-1200,n.at[1]-1200,n.at[0]+1200,n.at[1]+1200];fit([b[0]-150,b[1]-150,b[2]+150,b[3]+150])}
 // line work is drawn once per position and moved as a picture while the map is in motion
 const sheets={};let moving=0;
 function sheet(v,w,h){
@@ -264,7 +283,7 @@ function pane(v,x,w,clip){
   const o=sheet(v,w,H),f=cam.s/o.cam.s;
   cx.globalAlpha=1;cx.imageSmoothingEnabled=true;
   cx.drawImage(o.c,w/2-w/2*f+(o.cam.x-cam.x)*cam.s,H/2-H/2*f-(o.cam.y-cam.y)*cam.s,w*f,H*f);
-  leftover(cx,w,H);selection(cx,w,H);cx.restore();
+  leftover(cx,w,H);selection(cx,w,H);drawNames(cx,w,H);cx.restore();
 }
 let queued=false,settle=0;
 function kick(){if(!queued){queued=true;requestAnimationFrame(frame)}}
@@ -353,6 +372,7 @@ function go(n){const p=segs[n][11],xs=p.map(q=>q[0]),ys=p.map(q=>q[1]),m=Math.ma
 $("find").oninput=e=>{
   const q=e.target.value.trim().toLowerCase(),h=$("hits");h.textContent="";if(!q)return;
   const add=(t,f)=>{const b=document.createElement("button");b.textContent=t;b.onclick=f;h.append(b)};
+  for(const n of names)if(n.name.toLowerCase().includes(q))add(n.name+(n.built?"":", still to build"),()=>goName(n));
   const reg=[...$("region").options].filter(o=>o.value&&o.textContent.toLowerCase().includes(q)).slice(0,6);
   for(const o of reg)add(o.textContent,()=>setRegion(o.value));
   let c=0;for(const[id,n]of ids)if(id.toLowerCase().includes(q)&&c++<8)add(`${id}  ${meta.types[segs[n][1]]}, ${meta.statuses[segs[n][2]]}`,()=>go(n));
@@ -377,6 +397,7 @@ function switches(el,kind,names,count){
 function setRegion(v){region=v;$("region").value=v;picked=pickedIcon=pickedArea=null;$("info").hidden=true;if(v)fit(meta.boxes[v.slice(2)]);else whole();table();kick()}
 $("region").onchange=e=>setRegion(e.target.value);
 $("op").oninput=e=>{opacity=e.target.value/100;$("opv").textContent=e.target.value+"%";kick()};
+$("nam").onchange=e=>{showNames=e.target.checked;kick()};
 $("ars").onchange=e=>{showAreas=e.target.checked;kick()};
 $("unf").onchange=e=>{showUnf=e.target.checked;kick()};
 $("unc").onchange=async e=>{showUnc=e.target.checked;if(showUnc&&!uncovered)uncovered=await get("/uncovered.json");kick()};
@@ -436,3 +457,4 @@ choice($("views"),VIEWS.map(v=>[v,v]),()=>view,setView);choice($("backs"),Object
 load().then(()=>{size();whole()}).catch(e=>fail("Could not load the map data: "+e.message));
 </script></body></html>
 """
+PAGE = PAGE.replace("/*NAMES*/[]", json.dumps(NAMES))

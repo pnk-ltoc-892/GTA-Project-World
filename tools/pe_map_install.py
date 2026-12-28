@@ -1,8 +1,9 @@
-"""Put the corrected pause map images into the working copy, or take them out again.
+"""Put the Real-map into the working copy as the game's pause map, or take it out again.
 
 pe_map_install.py [dry-run | install | restore]
 Overwrites only the pictures of the changed tiles inside radar.img; sizes and places stay. The original comes from
-game/, which is only read. The game must be closed. Make the images with pe_map_correct.py first.
+game/, which is only read. The game must be closed. The Real-map is the corrected pause map (pe_map_correct.py) with
+what the regions built differently (pe_real_map.py). Run install again after a region changed it.
 """
 from argparse import ArgumentParser
 from hashlib import sha256
@@ -64,6 +65,25 @@ def differences(a, b):
     return sorted(changed)
 
 
+def pictures(corrected, own):
+    """The corrected pause map with the Real-map's own images over it."""
+    return {**corrected, **own}
+
+
+def real_map(active):
+    """The Real-map's own images. They are drawn on the corrected map, so that has to be installed first."""
+    import pe_real_map as real
+    if not real.saved():
+        return {}
+    if not active:
+        print("Installing the corrected map only; run install again to add the Real-map's own changes")
+        return {}
+    file = real.FOLDER/"tiles.pickle"
+    if not file.exists() or pickle.loads(file.read_bytes())["key"] != real.key():
+        raise SystemExit("The Real-map is out of date; run pe_real_map.py first")
+    return real.tiles()
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("action", nargs="?", default="dry-run", choices=("dry-run", "install", "restore"))
@@ -73,10 +93,13 @@ def main():
     copy = ROOT/"analysis/phase6_working_game"
     target, receipt = walk_file(copy, ARCHIVE), ROOT/"analysis/map_correction/receipt.json"
     original, current = walk_file(ROOT/"game", ARCHIVE).read_bytes(), target.read_bytes()
-    ours = json.loads(receipt.read_text())["installed"] if receipt.exists() else None
+    known = json.loads(receipt.read_text()) if receipt.exists() else {}
+    ours = known.get("installed")
     if digest(current) not in (digest(original), ours):
         raise SystemExit("The installed map is neither the original nor a build of this tool; nothing changed")
     tiles = pickle.loads((ROOT/"analysis/map_correction/tiles.pickle").read_bytes())
+    if action != "restore":
+        tiles = pictures(tiles, real_map(known.get("active")))
     wanted = original if action == "restore" else patched(original, tiles)
     changed = differences(original, wanted)
     if action != "restore" and (set(changed) != set(tiles) or any(radar_texture(wanted[s:s+n])[1] != tiles[k] for k, (s, n) in places(wanted).items() if k in tiles)):

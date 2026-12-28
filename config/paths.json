@@ -1,0 +1,10 @@
+{
+ "about": "Road areas that get traffic and pedestrian points from tools/pe_paths.py. leave: roads without traffic. one_way: the direction each highway carriageway is driven. joins: the original point a road continues to, by its place.",
+ "areas": [
+  {"area": "los-santos-coast",
+   "leave": ["OR-WB11Ta", "OR-WB11Tb"], "leave_why": "Country road that ends behind its bridge until region 2; cars would turn round on the bridge.",
+   "one_way": {"HW-JXE5H": "east", "HW-E3RGE": "east", "HW-NSSHE": "east", "HW-NQRQ6": "east", "HW-TVZ5Ga": "east", "HW-TVZ5Gb": "east",
+               "HW-FPSKX": "west", "HW-JHYK8": "west", "HW-3RREN": "west", "HW-Y61NR": "west", "HW-MBD9Aa": "west", "HW-MBD9Ab": "west"},
+   "joins": {"HW-NQ4JR": [2888, -1137], "CR-2TX3E": [2919, -1353], "HW-JXE5H": [2919, -1513], "HW-FPSKX": [2926, -1421]}}
+ ]
+}

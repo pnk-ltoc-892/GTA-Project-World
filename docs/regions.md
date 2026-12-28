@@ -34,5 +34,6 @@ Written by `tools/pe_region_map.py` from `config/region_status.json`. Edit that 
 | 28 | Repacked water | Approved | green | 0.0 km² | -4700 to 18300 | -9800 to 13200 | Same water in fewer pieces; cures grey spikes and a black screen | Run again after adding water | 2026-12-26 |
 | 29 | Sea, lake and river bottoms with missing water | Approved | green | 0.0 km² | -6000 to 21000 | -13000 to 16000 | Swimmable water off the whole east coast, in rivers, lakes and three hill ponds; solid bottoms under all water near land | Streams that lie above sea level | 2026-12-26 |
 | 30 | Road pilot beside Los Santos | Approved | green | 0.0 km² | 2880 to 3812 | -1950 to -840 | Streets, coast highway, one track, 3 bridges, 4 joins with Los Santos | Traffic, lamps, buildings, trees | 2026-12-27 |
+| 31 | Los Santos extension: city, traffic and walkers | Approved | green | 0.0 km² | 2940 to 3630 | -1660 to -1040 | 160 houses from similar Los Santos neighbourhoods, each on its own planned plot with path and fence, with yards, plants, lamps, traffic and pedestrians joined to Los Santos, Real-map | Traffic signals; country road over the river has no traffic until region 2 | 2026-12-27 |
 
 The numbered map is `analysis/regions/region_map.png` on the owner's PC. Marks: blue = proposed, orange = being built, yellow = waiting for review, green = approved.
