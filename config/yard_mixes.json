@@ -1,0 +1,146 @@
+{
+ "about": "Ground of a house's own plot (tools/pe_yard_mix.py). Owner's rule 2026-12-29: no single brown layer round every house. Towns and farmland mix concrete, pathway and terrain from house to house; cities are mostly concrete, with different textures. Surfaces are seamless ones from around the finished city's own houses. 'terrain' is the ground our land has there. A city that isn't listed keeps the style of its neighbourhood (Vice City).",
+ "country": [
+  {"name": "terrain with a pathway", "share": 5, "front": "terrain", "back": "terrain", "path": "paving", "drive": "gravel"},
+  {"name": "terrain with a concrete walk", "share": 4, "front": "terrain", "back": "terrain", "path": "concrete", "drive": "concrete"},
+  {"name": "concrete yard, terrain behind", "share": 4, "front": "concrete", "back": "terrain", "path": "paving", "drive": "concrete"},
+  {"name": "paved yard, terrain behind", "share": 3, "front": "paving", "back": "terrain", "path": "concrete", "drive": "concrete"},
+  {"name": "lawn with a pathway", "share": 3, "front": "grass", "back": "grass", "path": "paving", "drive": "concrete"},
+  {"name": "gravel yard, terrain behind", "share": 2, "front": "gravel", "back": "terrain", "path": "concrete", "drive": "gravel"},
+  {"name": "all concrete", "share": 2, "front": "concrete", "back": "concrete", "path": "paving", "drive": "concrete"},
+  {"name": "lawn, gravel behind", "share": 2, "front": "grass", "back": "gravel", "path": "concrete", "drive": "concrete"},
+  {"name": "worked earth behind", "share": 1, "front": "terrain", "back": "earth", "path": "gravel", "drive": "gravel"}
+ ],
+ "city": [
+  {"name": "concrete", "share": 6, "front": "concrete", "back": "concrete", "path": "paving", "drive": "concrete"},
+  {"name": "two concretes", "share": 5, "front": "concrete", "back": "concrete 2", "path": "paving", "drive": "concrete"},
+  {"name": "paved front, concrete behind", "share": 4, "front": "paving", "back": "concrete", "path": "concrete", "drive": "concrete"},
+  {"name": "concrete front, paved behind", "share": 3, "front": "concrete", "back": "paving", "path": "paving", "drive": "concrete"},
+  {"name": "concrete with a rough back", "share": 2, "front": "concrete", "back": "gravel", "path": "paving", "drive": "concrete"}
+ ],
+ "garden": [
+  {"name": "lawn in front, concrete behind", "share": 2, "front": "grass", "back": "concrete", "path": "paving", "drive": "concrete"},
+  {"name": "concrete in front, lawn behind", "share": 2, "front": "concrete", "back": "grass", "path": "paving", "drive": "concrete"}
+ ],
+ "surfaces": {
+  "sa-countryside": {
+   "concrete": ["heliconcrete", "concretenewb256", "dustyconcrete", "bow_abattoir_conc2"],
+   "paving": ["crazypave", "pavementhexagon", "brickred2", "slab64"],
+   "gravel": ["desertstones256", "sw_stones"],
+   "grass": ["desgreengrass", "grasstype4", "sw_grass01", "sfn_grass1"],
+   "earth": ["des_dirt2"]
+  },
+  "sa-desert": {
+   "concrete": ["parking2plain", "concretenewb256", "concretemanky"],
+   "paving": ["des_dustconc"],
+   "gravel": ["des_scrub1"],
+   "grass": ["grassdead1", "desgrassbrn"],
+   "earth": ["des_dirt1", "des_dirt2"]
+  },
+  "cheyenne-frostwater": {
+   "concrete": ["fwconcrete", "fwconcrete2", "lncntrysideconcrete", "lnconcrete"],
+   "paving": ["fwtile1", "concretenewb256"],
+   "gravel": ["desertstones256", "sw_stones"],
+   "grass": ["sw_grass01", "fwdirtygrass", "desgreengrass"],
+   "earth": ["fwmud"]
+  },
+  "upstate-liberty": {
+   "concrete": ["concretenewb256128", "concretebigb256", "parking2plain"],
+   "paving": ["monobloc_256128", "patio_64", "pave02_128"],
+   "gravel": ["concretemanky"],
+   "grass": ["grass_128hv", "sw_grass01"],
+   "earth": ["dirtkb_64hv"]
+  },
+  "cottonmouth": {
+   "concrete": ["lncntrysideconcrete", "airport_concrete", "concrete_int"],
+   "paving": ["der_pavetile", "hub_paving001", "brick_floor02", "cia_gardenfloor"],
+   "gravel": ["gb_pavement"],
+   "grass": ["cia_grass", "sor_grass"],
+   "earth": []
+  },
+  "los-santos": {
+   "concrete": ["greyground256", "concretenewb256", "bow_abattoir_conc2", "heliconcrete"],
+   "paving": ["crazypave", "sl_plazatile01", "brickred2", "pave04_128"],
+   "gravel": ["concretedust2_256128"],
+   "grass": ["sjmscorclawn", "yardgrass1", "desgreengrass", "grasstype10"],
+   "earth": []
+  },
+  "san-fierro": {
+   "concrete": ["concretenewb256", "sf_concrete1", "heliconcrete", "ws_rotten_concrete1"],
+   "paving": ["slab64", "drivetile_02", "pavetilealley256128", "monobloc_256128"],
+   "gravel": ["gravelkb_128"],
+   "grass": ["desgreengrass", "grass_128hv", "sfn_grass1"],
+   "earth": []
+  },
+  "las-venturas": {
+   "concrete": ["greyground256", "concretenewb256", "greyground256128", "bow_abattoir_conc2"],
+   "paving": ["pavementhexagon", "brickred", "slab64", "monobloc_256128"],
+   "gravel": ["concretedust2_256128"],
+   "grass": ["yardgrass1", "desgreengrass", "bow_church_grass_gen"],
+   "earth": []
+  },
+  "carcer-city": {
+   "concrete": ["il_conc", "chu_concrete", "ws_sub_pen_conc2", "bow_concrete_grey"],
+   "paving": ["bow_bigpave", "upt_precinct_concretetile", "gb_der_pavetile"],
+   "gravel": ["bow_abattoir_conc2"],
+   "grass": ["cia_grass", "sor_grass"],
+   "earth": []
+  },
+  "liberty-city": {
+   "concrete": ["concretenewb256128", "concretebigb256128", "pave01_128", "concretenew256"],
+   "paving": ["pave04_128", "monobloc_256128", "pave02_128"],
+   "gravel": ["concretemanky"],
+   "grass": ["grass_128hv"],
+   "earth": []
+  },
+  "independence": {
+   "concrete": ["concretenewb256128", "pave01_128", "bow_abattoir_conc2", "sf_concrete1"],
+   "paving": ["pave04_128", "pave02_128"],
+   "gravel": ["concretemanky"],
+   "grass": ["grass_128hv", "cia_grass"],
+   "earth": []
+  },
+  "rose-city": {
+   "concrete": ["rcconcrete", "rcconcrete2", "rcconcrete3", "lncntrysideconcrete"],
+   "paving": ["rccobble", "rcconcretewhitetiles", "rcalleyway"],
+   "gravel": ["rcconcreteold"],
+   "grass": ["rcgrass", "fwdirtygrass"],
+   "earth": []
+  },
+  "jackalope": {
+   "concrete": ["bow_abattoir_conc2", "concretemanky", "phx_pave"],
+   "paving": ["paveb256", "concretenewb256"],
+   "gravel": ["des_scrub1"],
+   "grass": ["sfn_grass1", "sw_grass01", "grasstype4"],
+   "earth": ["des_dirt2"]
+  },
+  "redland-05": {
+   "concrete": ["heliconcrete", "concretenewb256", "bow_abattoir_conc", "sf_concrete1"],
+   "paving": ["ac_pave", "wb_pave2", "acgray2", "crazypave"],
+   "gravel": ["concretedust2_256128"],
+   "grass": ["grasstype10", "grass0202"],
+   "earth": []
+  },
+  "redland-06": {
+   "concrete": ["bow_abattoir_conc2", "ws_airpt_concrete", "concretenewb256"],
+   "paving": ["pchsidewalk2", "busttiles", "crazypave"],
+   "gravel": ["bow_abattoir_conc"],
+   "grass": ["grasstype10", "rcgrass"],
+   "earth": []
+  },
+  "redland-07": {
+   "concrete": ["bow_abattoir_conc2", "concretenewb256", "bow_abattoir_conc"],
+   "paving": ["concretemanky"],
+   "gravel": ["desertstones256"],
+   "grass": ["grasstype4", "rcgrass"],
+   "earth": []
+  },
+  "unzoned": {
+   "concrete": ["greyground256", "concretenewb256", "lnconcrete"],
+   "paving": ["sl_plazatile01", "paveb256"],
+   "gravel": ["greyground256128"],
+   "grass": ["desgreengrass"],
+   "earth": []
+  }
+ }
+}

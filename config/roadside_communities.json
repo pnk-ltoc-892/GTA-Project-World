@@ -1,0 +1,35 @@
+{
+ "about": "Small communities along country roads (owner, 2026-12-29): fuel stations, grocery shops, places to eat, farms, hamlets and beach stops, every few stretches of road, first where a new region meets one that is already built. Read by tools/pe_roadside.py. Distances in game units. The original has a fuel station about every 900, in the countryside as well.",
+ "apart": 450,
+ "fuel_apart": 900,
+ "from_city": 90,
+ "from_highway": 45,
+ "from_junction": 24,
+ "border": 700,
+ "lowest": 2.6,
+ "source": {"city": "sa-countryside", "wall": "concretenewb256", "lamp": ["mlamppost"], "pavement": ["dustyconcrete"], "yard_seen": ["dustyconcrete"]},
+ "kinds": {
+  "fuel stop": {"wide": 110, "deep": 58, "uneven": 3.0, "weight": 1.0, "plot_style": "sa-countryside/shops", "uses": ["shop"], "districts": ["DILLI", "MONT", "PALO", "BLUEB"],
+   "must": [["sw_gas01"], ["des_bluecafe01", "cluckinbell1_cn2", "sw_shopflat04"]]},
+  "food and grocery": {"wide": 130, "deep": 55, "uneven": 3.5, "weight": 1.0, "plot_style": "sa-countryside/shops", "uses": ["shop", "house"], "districts": ["DILLI", "MONT", "PALO", "BLUEB", "CARSO"],
+   "must": [["cluckinbell1_cn2", "des_bluecafe01"], ["des_stwnshop01", "des_stripblock1", "smalltwnbld05"]]},
+  "hamlet": {"wide": 190, "deep": 50, "uneven": 5.0, "weight": 1.3, "plot_style": "sa-countryside/homes", "uses": ["house", "low building"], "districts": ["BLUEB", "MONT", "CARSO", "ANGPI"],
+   "must": [["des_stwnshop01", "smalltwnbld05", "sw_shopflat04"]]},
+  "farm": {"wide": 130, "deep": 85, "uneven": 5.0, "weight": 1.1, "plot_style": "sa-countryside/HBARNS", "uses": [], "districts": ["RED", "BLUAC", "FARM"],
+   "must": [["ce_dblbarn01"], ["sw_tempbarn01", "truth_barn04"], ["sw_woodhaus03", "sw_woodhaus04", "conhoos1"]]},
+  "beach stop": {"wide": 100, "deep": 50, "uneven": 3.5, "weight": 1.0, "sea_within": 170, "plot_style": "sa-countryside/shops", "uses": ["shop"], "districts": ["PALO", "MONT", "BLUEB"],
+   "must": [["des_bluecafe01", "cluckinbell1_cn2"], ["des_stwnshop01", "smalltwnbld05"]]}
+ },
+ "about_beside": "What stands along country roads and highways. gap: one row at this distance; per_km: single things; near: only this close to a community; off: from the edge of the lanes; turn: degrees between the model and the direction to the road, as most of them stand in the original.",
+ "beside": {
+  "road": {
+   "wire pole": {"gap": 52, "off": 4.5, "turn": 0, "names": ["telgrphpole02"]},
+   "lamp": {"gap": 38, "near": 90, "off": 1.0, "turn": 0, "names": ["mlamppost"]},
+   "road sign": {"per_km": 1.0, "off": 2.2, "turn": 0, "names": ["hghwysgn02"]},
+   "billboard": {"per_km": 0.5, "off": 17, "turn": 270, "names": ["billbd2", "billbd1"]},
+   "bench or table": {"per_km": 0.4, "off": 5, "turn": 0, "names": ["parkbench1"]}},
+  "highway": {
+   "wire pole": {"gap": 56, "off": 13, "turn": 0, "names": ["telgrphpole02"]},
+   "billboard": {"per_km": 0.8, "off": 24, "turn": 270, "names": ["billbd1", "billbd2"]}}
+ }
+}

@@ -14,14 +14,16 @@ import json
 import pickle
 
 import pe_tile_release as tiles_in
+import pe_wetland_clear as wetland
 import pe_world_formats as fmt
 from pe_prototype_formats import dff, img
 from pe_region_release import Lighting, collision, tile_model, tiles
 from pe_region_surfaces import index
 from pe_region_terrain import region_config
-from pe_road_mesh import KERB, LOOKS, meshed, q
-from pe_road_net import BRIDGES, at, plan as road_plan
+from pe_road_mesh import KERB, LOOKS, meshed, q, use
+from pe_road_net import BRIDGES, at, plan as road_plan, raised_ends, raised_widths, spaced
 from pe_terrain_join import fit_terrain
+from pe_settings import settings  # noqa: E402
 
 BANK, REACH = 4., 40.  # width of a bank for each unit of height, and the most it may take
 LIGHT = {"lae2roadscoast": ((126, 125, 122, 255), (31, 21, 10, 255)), "cunteroads2": ((120, 120, 114, 255), (26, 22, 16, 255))}  # close to the original roads' own
@@ -37,11 +39,126 @@ def height(tri, x, y):
     return u*az+v*bz+(1-u-v)*cz if min(u, v, 1-u-v) > -.0005 else None
 
 
+def ground_plan(root, name):
+    """(folder of the plan, stem of its tiles). Gap fills are named set/piece, such as inner-gaps/gap03."""
+    if "/" in name:
+        group, piece = name.split("/")
+        return root/"analysis/regions"/group/"plans"/piece, piece
+    return root/"analysis/regions"/name, "".join(p[:3] for p in name.split("-"))
+
+
+def worn_ground(root, region, kept={}):
+    """The ground a finished region left behind: dict(city, parts={plan name: plan}, history={plan name: [regions]}), or None."""
+    path = root/"analysis/regions"/region/"ground.pickle"
+    if not path.exists():
+        return None
+    key = path, path.stat().st_mtime_ns
+    if key not in kept:
+        kept.clear()
+        kept[key] = pickle.loads(path.read_bytes())
+    return kept[key]
+
+
+def worn_by(root, name, area):
+    """{plan name: the region that changed it last}, for the plans of this area that installed regions have built on.
+
+    Two regions may lie on one ground plan and share tiles. The later one is cut from the ground the earlier one left, or
+    its tiles would put grass back where the other's roads and yards are."""
+    from pe_settings import settings as saved
+    built = tiles_in.parent_of(root)[1].manifest["coverage"]["regions"]["built"]
+    mine, best = {area["plan"]} if isinstance(area["plan"], str) else {*area["plan"]}, {}
+    for region, row in saved(root, "road_areas").items():
+        plans = {row["plan"]} if isinstance(row["plan"], str) else {*row["plan"]}
+        if region == name or region not in built or not plans & mine:
+            continue
+        left = worn_ground(root, region)
+        if left is None or left["city"] not in built:
+            raise SystemExit(f"{region} is installed on the same ground, but its finished ground is not saved. Install its city, or run: pe_region_complete.py <its city> ground")
+        for plan in plans & mine:
+            past = left["history"][plan]
+            if name not in past and len(past) > best.get(plan, (0,))[0]:
+                best[plan] = len(past), region
+    return {plan: region for plan, (_, region) in sorted(best.items())}
+
+
+def wear(root, name, city, area, plan, new, changed, without=frozenset()):
+    """Save the ground a region leaves behind, for the regions built after it on the same plans."""
+    out = dict(city=city, parts={}, history={})
+    for part in ground_parts(root, area):
+        own, lookup = part["plan"], {}
+        homes = own.get("home") or home_tiles(root, part)
+        kept = dict(own, points=[], weights=[], triangles=[], cover=[], stacks=[], home=[])
+        for i in range(len(own["triangles"])):
+            n = i+part["start"]
+            for p in changed.get(n, [n]):
+                if (n, p) in without:
+                    continue
+                row = []
+                for k in p if isinstance(p, tuple) else plan["triangles"][n]:
+                    if k not in lookup:
+                        lookup[k] = len(kept["points"])
+                        kept["points"].append(new["points"][k])
+                        kept["weights"].append(new["weights"][k])
+                    row.append(lookup[k])
+                kept["triangles"].append(tuple(row))
+                look = plan if isinstance(p, tuple) else new
+                kept["cover"].append(look["cover"][n])
+                kept["stacks"].append(look["stacks"][n])
+                kept["home"].append(homes[i])
+        out["parts"][part["name"]] = kept
+        past = area.get("worn", {}).get(part["name"])
+        out["history"][part["name"]] = [*(worn_ground(root, past)["history"][part["name"]] if past else []), name]
+    path = root/"analysis/regions"/name/"ground.pickle"
+    path.with_suffix(".new").write_bytes(pickle.dumps(out, 4))
+    path.with_suffix(".new").replace(path)
+    return out
+
+
+def recipe_of(root, part):
+    return part["plan"]["recipe"] if "/" in part["name"] else region_config(root, part["name"])[1]
+
+
+def home_tiles(root, part):
+    """The number of the tile every triangle of an untouched plan belongs to."""
+    home = [0]*len(part["plan"]["triangles"])
+    for number, faces in enumerate(tiles(part["plan"], recipe_of(root, part)["tile"]).values()):
+        for n in faces:
+            home[n] = number
+    return home
+
+
+def ground_parts(root, area):
+    """The ground plans an area lies on, one or several: [dict(name, stem, plan, start)]; start = its first triangle in the joined plan."""
+    names, parts, start, worn = area["plan"], [], 0, area.get("worn", {})
+    for name in [names] if isinstance(names, str) else names:
+        folder, stem = ground_plan(root, name)
+        plan = worn_ground(root, worn[name])["parts"][name] if name in worn else pickle.loads((folder/"plan.pickle").read_bytes())
+        parts.append(dict(name=name, stem=stem, plan=plan, start=start))
+        start += len(plan["triangles"])
+    return parts
+
+
+def joined(parts):
+    """One plan for the cut. A single plan is returned as it is."""
+    if len(parts) == 1:
+        return parts[0]["plan"]
+    out = dict(points=[], weights=[], triangles=[], cover=[], stacks=[], joined=True)
+    for part in parts:
+        shift = len(out["points"])
+        plan = part["plan"]
+        out["points"] += plan["points"]
+        out["weights"] += plan["weights"]
+        out["cover"] += plan["cover"]
+        out["stacks"] += plan["stacks"]
+        out["triangles"] += [tuple(i+shift for i in t) for t in plan["triangles"]]
+    return out
+
+
 class Ground:
     """The planned triangles of a region, by place."""
     def __init__(self, plan):
         self.points, self.triangles = plan["points"], plan["triangles"]
-        self.cells = defaultdict(list)
+        self.cells, self.fine = defaultdict(list), {}
         for n, t in enumerate(self.triangles):
             xs, ys = [self.points[i][0] for i in t], [self.points[i][1] for i in t]
             for i in range(floor(min(xs)/SIZE), floor(max(xs)/SIZE)+1):
@@ -50,8 +167,16 @@ class Ground:
 
     def under(self, x, y):
         """(height, triangle) of the ground at a place, or (None, None)."""
-        best = None, None
-        for n in self.cells.get((floor(x/SIZE), floor(y/SIZE)), ()):
+        best, key = (None, None), (floor(x/5), floor(y/5))
+        near = self.fine.get(key)
+        if near is None:  # the few triangles that reach this 5-unit square, found once
+            x0, y0 = key[0]*5-.01, key[1]*5-.01
+            near = self.fine[key] = []
+            for n in self.cells.get((floor(x/SIZE), floor(y/SIZE)), ()):
+                a, b, c = (self.points[i] for i in self.triangles[n])
+                if min(a[0], b[0], c[0]) <= x0+5.02 and max(a[0], b[0], c[0]) >= x0 and min(a[1], b[1], c[1]) <= y0+5.02 and max(a[1], b[1], c[1]) >= y0:
+                    near.append(n)
+        for n in near:
             z = height([self.points[i] for i in self.triangles[n]], x, y)
             if z is not None and (best[0] is None or z > best[0]):
                 best = z, n
@@ -110,6 +235,11 @@ def leads(area, net, stock):
     """Lines that start on an original street: exact first height, then just clear of everything they cross."""
     fixed, least, flare = [], [], {}
     for name, (x, y, z) in area["leads"].items():
+        far = lambda n: min(hypot(p[0]-x, p[1]-y) for p in (net.edges[n]["points"][0], net.edges[n]["points"][-1]))
+        if area.get("transitions") and (name not in net.edges or far(name) > 30):  # merged into another line, or split: take the line that ends there now
+            name = min((n for n in net.edges if "fine" not in net.edges[n]), key=far, default=None)
+            if name is None or far(name) > 30:
+                continue
         e = net.edges[name]
         end = 0 if hypot(e["points"][0][0]-x, e["points"][0][1]-y) < hypot(e["points"][-1][0]-x, e["points"][-1][1]-y) else 1
         pts = e["points"] if end == 0 else e["points"][::-1]
@@ -123,8 +253,8 @@ def leads(area, net, stock):
         for k in range(1, 60):
             s = k if end == 0 else e["length"]-k
             p, u = at(e["points"], s)
-            around = [stock(p[0]+m*u[0]-o*u[1], p[1]+m*u[1]+o*u[0]) for o in (-8, -6, -4, -2, 0, 2, 4, 6, 8) for m in (-1, 0, 1)]
-            around = [v for v in around if v is not None]
+            around = [stock(p[0]+m*u[0]-o*u[1], p[1]+m*u[1]+o*u[0], z+1.5+.15*k) for o in (-8, -6, -4, -2, 0, 2, 4, 6, 8) for m in (-1, 0, 1)]
+            around = [v for v in around if v is not None]  # what stands higher, a bridge or a roof, is not in the way
             if around:
                 least.append((*p, max(around)+.07))
     return fixed, least, flare
@@ -164,14 +294,126 @@ def skirts(mesh, ground, stock):
     return faces
 
 
+def turned(changed, points, alike=lambda m, n: True, rounds=8):
+    """Rounds of turned_once: a piece may wait for its neighbour to be turned first."""
+    count, gone = 0, set()  # sides taken away never come back
+    for _ in range(rounds):
+        now = turned_once(changed, points, alike, gone)
+        count += now
+        if not now:
+            break
+    return count
+
+
+def turned_once(changed, points, alike, gone, thin=.12, rise=.06):
+    """Remove hair-thin ground pieces that stand like a wall. Works on {old triangle: [pieces]} in place; returns how many.
+
+    Where the road's edge bends a little in height, a piece can join three corners that lie almost in one line. The ground behind
+    it then runs straight past the bend, and a step stays between road and ground. The pair gets its shared side the other way.
+    alike(m, n): whether two old triangles look the same, so that a piece of one may take land from the other.
+    """
+    flat = lambda a, b, c: (points[b][0]-points[a][0])*(points[c][1]-points[a][1])-(points[b][1]-points[a][1])*(points[c][0]-points[a][0])
+    far = lambda a, b: hypot(points[b][0]-points[a][0], points[b][1]-points[a][1])
+    side, wall = {}, []
+    def note(n, row, least=rise):
+        for i in range(3):
+            side[row[i], row[i-2]] = n
+        a, b, c = max((row[i:]+row[:i] for i in range(3)), key=lambda t: far(t[2], t[0]))  # c to a is the longest side, b the corner beside it
+        size, long = abs(flat(a, b, c)), far(c, a)
+        if long > .1 and size/long < thin:
+            t = max(0., min(1., far(a, b)/long))
+            if abs(points[a][2]+t*(points[c][2]-points[a][2])-points[b][2]) >= least:
+                wall.append((n, a, b, c, size/long))
+    for n, rows in changed.items():
+        for row in rows:
+            if not isinstance(row, int):
+                note(n, tuple(row))
+    count, asked = 0, set()
+    while wall:
+        n, a, b, c, width = wall.pop()
+        row = next((r for r in changed[n] if not isinstance(r, int) and {*r} == {a, b, c}), None)
+        joins = lambda r: not isinstance(r, int) and r is not row and any((r[i], r[i-2]) == (a, c) for i in range(3))
+        m = n if any(map(joins, changed[n])) else side.get((a, c))
+        if row is None or m is None or m != n and not alike(m, n):
+            continue
+        pair = next(filter(joins, changed[m]), None)
+        if pair is None:
+            continue
+        d = next(v for v in pair if v not in (a, c))
+        one, two, way = flat(a, b, d), flat(b, c, d), flat(a, c, d)
+        if frozenset((b, d)) not in gone and one*way > 0 and two*way > 0 and min(abs(one)/max(far(a, b), far(b, d), far(d, a)), abs(two)/max(far(b, c), far(c, d), far(d, b))) > width:
+            changed[n] = [(a, b, d) if r is row else r for r in changed[n]]  # in one ground triangle the next line works on this list
+            changed[m] = [(b, c, d) if r is pair else r for r in changed[m]]
+            count += 1
+            gone.add(frozenset((a, c)))
+            note(n, (a, b, d))
+            note(m, (b, c, d))
+        elif frozenset(pair) not in asked and abs(way)/max(far(a, c), far(c, d), far(d, a)) < thin:
+            asked.add(frozenset(pair))
+            note(m, tuple(pair), -1.)  # as thin itself: it has to be turned first
+    return count
+
+
+def stitched(changed, triangles, points, weights, border, near=.1, apart=.02):
+    """Where two ground plans meet, one may have points on the border that the other's longer edge passes by. That is no
+    matter while both are flat there, but it opens a crack once a road moves one end of the edge. The changed triangles take
+    over the points on their edges. `border` holds the numbers of all points on the edge of a plan. Changes all lists in place
+    and returns how many points were taken over."""
+    cells, count = defaultdict(set), 0
+    for i in border:
+        cells[floor(points[i][0]/SIZE), floor(points[i][1]/SIZE)].add(i)
+    def thin(a, b, c):  # a sliver along the edge: its own third corner is as near as any other point
+        (ax, ay), (bx, by), (cx, cy) = (points[i][:2] for i in (a, b, c))
+        return abs((bx-ax)*(cy-ay)-(by-ay)*(cx-ax)) < 3*near*hypot(bx-ax, by-ay)
+    def between(a, b):
+        """[(how far along, number)] of the border points on the edge from a to b that lie off its line in height."""
+        (ax, ay, az), (bx, by, bz) = points[a][:3], points[b][:3]
+        long, out = hypot(bx-ax, by-ay), {}
+        if long < .5:
+            return []
+        for i in range(floor(min(ax, bx)/SIZE), floor(max(ax, bx)/SIZE)+1):
+            for j in range(floor(min(ay, by)/SIZE), floor(max(ay, by)/SIZE)+1):
+                for k in cells.get((i, j), ()):
+                    x, y, z = points[k][:3]
+                    t = ((x-ax)*(bx-ax)+(y-ay)*(by-ay))/long**2
+                    if .2 < t*long < long-.2 and hypot(ax+t*(bx-ax)-x, ay+t*(by-ay)-y) < near:
+                        out[round(x, 2), round(y, 2)] = t, k
+        out = sorted(out.values())
+        return out if any(abs(az+t*(bz-az)-points[k][2]) > apart for t, k in out) else []
+    for n, rows in list(changed.items()):
+        todo, done, split = [triangles[r] if isinstance(r, int) else r for r in rows], [], False
+        while todo:
+            t = todo.pop()
+            for a, b, c in ((t[0], t[1], t[2]), (t[1], t[2], t[0]), (t[2], t[0], t[1])):
+                found = [] if thin(a, b, c) else between(a, b)
+                if found:
+                    row = [a]
+                    for u, k in found:
+                        row.append(len(points))
+                        points.append((*points[k][:3], "road"))
+                        weights.append({w: weights[a].get(w, 0)*(1-u)+weights[b].get(w, 0)*u for w in {*weights[a], *weights[b]}})
+                    todo += [(p, q_, c) for p, q_ in zip(row, [*row[1:], b])]
+                    split, count = True, count+len(found)
+                    break
+            else:
+                done.append(t)
+        if split:
+            changed[n] = done
+    return count
+
+
 def cut(plan, ground, mesh, pull):
     """The plan with the road taken out of it. Returns (new plan, {old triangle: [new triangles]}, refined road faces)."""
     points = [tuple(p[:3]) for p in plan["points"]]
     edge = Counter()
+    # where two plans meet, the same place has a point in each; compare places there, so both move together
+    name = (lambda i: tuple(round(v*128) for v in points[i])) if plan.get("joined") else (lambda i: i)
     for t in plan["triangles"]:
         for a, b in zip(t, (*t[1:], t[0])):
-            edge[a, b] += 1
+            edge[name(a), name(b)] += 1
     rim = {i for a, b in edge if (b, a) not in edge for i in (a, b)}  # shared with other ground: never moves
+    if plan.get("joined"):
+        rim = {i for i in range(len(points)) if name(i) in rim}
     moved = {}
     boxes = {(floor(p[0]/SIZE)+i, floor(p[1]/SIZE)+j) for f in mesh.faces for p in f["p"] for i in (-2, -1, 0, 1, 2) for j in (-2, -1, 0, 1, 2)}
     near = sorted({n for c in boxes for n in ground.cells.get(c, ())})
@@ -216,6 +458,9 @@ def cut(plan, ground, mesh, pull):
                 row.append(i)
             rows.append(tuple(row))
         changed[n] = rows
+    turned(changed, new["points"], lambda m, n: plan["cover"][m] == plan["cover"][n] and plan["stacks"][m] == plan["stacks"][n])
+    if plan.get("joined"):
+        stitched(changed, plan["triangles"], new["points"], weights, rim)
     new["weights"] = weights
     faces = []
     for f, parts in zip(mesh.faces, road):
@@ -326,35 +571,85 @@ def resources(root, built, bridges, tag, draw=(299, 1299)):
     return {"r.img": img(entries), "r.ide": text("objs", rows), "r.ipl": text("inst", lines)}
 
 
+def uncover(plan, new, changed, x, y):
+    """Where two ground plans already lay over each other on the seabed and a road raises both, take away the lower, hidden sheet."""
+    found = []
+    for n, t in enumerate(plan["triangles"]):
+        for p in changed.get(n, [n]):
+            a, b, c = (new["points"][i] for i in (p if isinstance(p, tuple) else t))
+            d = (b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1])
+            if abs(d) < 1e-9:
+                continue
+            u, v = ((b[1]-c[1])*(x-c[0])+(c[0]-b[0])*(y-c[1]))/d, ((c[1]-a[1])*(x-c[0])+(a[0]-c[0])*(y-c[1]))/d
+            if min(u, v, 1-u-v) >= 0:
+                found.append((u*a[2]+v*b[2]+(1-u-v)*c[2], n))
+    if len({n for _, n in found}) != 2:
+        raise SystemExit(f"Not two sheets at {x}, {y}: {found}")
+    changed[min(found)[1]] = []
+
+
 def build(root, name):
     """Everything in memory: the cut plan, the changed triangles and the road's faces."""
     area, types, net, _ = road_plan(root, name)
-    with (root/"analysis/regions"/area["plan"]/"plan.pickle").open("rb") as handle:
-        plan = pickle.load(handle)
+    use(area.get("looks"))
+    LIGHT.update({book: tuple((*c, 255) for c in pair) for book, pair in area.get("light", {}).items()})
+    area = dict(area, worn=worn_by(root, name, area))  # kept with the roads, so that the same ground is found again
+    parts = ground_parts(root, area)
+    plan = joined(parts)
     ground = Ground(plan)
     boxes = [(x-14, y-24, x+66, y+24) for x, y, _ in area.get("leads", {}).values()]
     stock = Stock(root, boxes)
     fixed, least, flare = leads(area, net, stock) if boxes else ([], [], {})
     fixed += [(*e, b["deck"]) for b in net.bridges for e in b["ends"]]
+    if area.get("meets"):  # a street begins at the height of the bridge or highway it leads on from
+        ends = raised_ends(root, area)
+        for x, y, half in raised_widths(root, area):
+            for n, rows in net.arms().items():
+                if len(rows) == 1 and hypot(x-net.nodes[n][0], y-net.nodes[n][1]) < 1.5:
+                    flare.setdefault(rows[0], (half, min(16., .4*net.edges[rows[0][0]]["length"]), "on"))
+        fixed += [p for n, rows in net.arms().items() if len(rows) == 1 for p in ends if hypot(p[0]-net.nodes[n][0], p[1]-net.nodes[n][1]) < 1.5]
+    least = least+[tuple(p) for p in area.get("least", ())]  # places set by hand, such as a level crossing over original rails
+    if "dry" in area:  # streets over low or flooded ground stay this high; the ground beside them is raised to a bank
+        least = least+[(*p, area["dry"]) for e in net.edges.values() for p in spaced(e["points"], 3.)]
     def level(x, y):
         z = ground.under(x, y)[0]
         return z if z is not None else stock(x, y)
-    mesh = meshed(net, types, level, fixed, least, flare)
+    mesh = meshed(net, types, level, fixed, least, flare, change=area.get("transitions", False))
+    if getattr(mesh, "unsettled", None):
+        raise SystemExit("Roads still lie on each other here. Put one line of each place under \"leave\" in the area's settings, or move its points:\n"+"\n".join(f"  near {x:.0f}, {y:.0f}: {' '.join(names)}" for (x, y), names in mesh.unsettled.items()))
     pull = Pull(mesh.rim, ground)
     new, changed, faces, moved = cut(plan, ground, mesh, pull)
+    for spot in area.get("hidden", ()):
+        uncover(plan, new, changed, *spot)
     faces = faces+kerb_faces(mesh)+skirts(mesh, ground, stock)
-    return dict(area=area, net=net, mesh=mesh, plan=plan, new=new, changed=changed, faces=faces, moved=moved, ground=ground, stock=stock)
+    return dict(area=area, net=net, mesh=mesh, plan=plan, new=new, changed=changed, faces=faces, moved=moved, ground=ground, stock=stock, parts=parts)
+
+
+BURIED = 4.  # how far below its place the one face of a covered tile lies
 
 
 def rebuilt(root, area, result, parent):
     """The touched ground tiles with their old numbers, names and places."""
-    region, recipe = region_config(root, area["plan"])
-    plan, new = result["plan"], result["new"]
-    light = Lighting(root, plan, recipe)
     where = tiles_in.installed_tiles(parent)
-    stem = "".join(p[:3] for p in area["plan"].split("-"))
-    models, first = {}, len(plan["triangles"])
-    for number, (key, faces) in enumerate(tiles(plan, recipe["tile"]).items()):
+    models = {}
+    for part in result["parts"]:
+        models.update(rebuilt_part(root, part, result, where))
+    return models
+
+
+def rebuilt_part(root, part, result, where):
+    plan, own, models = result["plan"], part["plan"], {}
+    recipe = recipe_of(root, part)
+    light, stem = Lighting(root, own, recipe), part["stem"]
+    new = result["new"] if plan is own else {**{k: v for k, v in own.items() if k == "order"}, **result["new"]}
+    groups = defaultdict(list)
+    if "home" in own:  # ground that an earlier region has changed keeps the tiles it had
+        for n, number in enumerate(own["home"]):
+            groups[number].append(n)
+    else:
+        groups.update(enumerate(tiles(own, recipe["tile"]).values()))
+    for number, faces in sorted(groups.items()):
+        faces = [n+part["start"] for n in faces]
         if not any(n in result["changed"] for n in faces):
             continue
         rows = []
@@ -368,6 +663,16 @@ def rebuilt(root, area, result, parent):
                     rows.append(len(new["triangles"])-1)
                 else:
                     rows.append(p)
+        if not rows:  # plots cover the whole tile, but a model needs a face: one of its own, out of sight below them
+            n, first = faces[0], len(new["points"])
+            for i in plan["triangles"][n]:
+                x, y, z = plan["points"][i][:3]
+                new["points"].append((x, y, z-BURIED))
+                new["weights"].append(plan["weights"][i])
+            new["triangles"].append((first, first+1, first+2))
+            new["cover"].append(plan["cover"][n])
+            new["stacks"].append(plan["stacks"][n])
+            rows.append(len(new["triangles"])-1)
         title = f"{stem}{number:03}"
         old = where[title]
         origin = tuple(round(v) for v in old["origin"])
@@ -394,29 +699,72 @@ def summary(result):
                 ground_points_moved=len(lift), most_moved=round(max(lift, default=0), 2), typical_move=round(lift[len(lift)//2], 2) if lift else 0)
 
 
+def network(root, name):
+    """The area's raised roads (pe_highway.py) and its trimmed copies of originals (pe_original_trim.py).
+
+    Returns (road models, new files, original placement lists the new files take the place of).
+    """
+    import pe_original_trim as trim
+    area = settings(root, "highways")[name]
+    folder = root/"analysis/regions"/name
+    use(area["looks"])
+    LIGHT.update({book: tuple((*c, 255) for c in pair) for book, pair in area["light"].items()})
+    own = [LIGHT[look["book"]] for look in settings(root, "road_areas")[area["streets"]].get("looks", {}).values() if look["book"] in LIGHT]
+    for look in area["looks"].values():  # a book without light of its own is as bright as the region's streets
+        if look["book"] not in LIGHT:
+            LIGHT[look["book"]] = tuple(tuple(round(sum(v[k][i] for v in own)/len(own)) for i in range(4)) for k in (0, 1))
+    free = free_numbers(root, *area["model_ids"])
+    built = road_models(pickle.loads((folder/"highway.pickle").read_bytes())["faces"], area["stem"], free)
+    copies = pickle.loads((folder/"trim.pickle").read_bytes())
+    for m in copies:
+        trim.finish(m, next(free))
+    files = {"h"+k: v for k, v in resources(root, built, [], "rd"+area["stem"]).items()}
+    if not copies:
+        return built, files, []
+    entries = [(m["title"]+".dff", bytes(m["mesh"])) for m in copies]+[("vtsolid.col" if name == "vice-highways" else area["stem"]+"ts.col", b"".join(bytes(m["solid"]) for m in copies))]
+    rows = []
+    for m in copies:
+        parts = [v.strip() for v in m["raw"].split(",")]
+        rows.append(", ".join([str(m["id"]), m["title"], *parts[2:]]))
+    lists = trim.lists(root, copies)
+    files.update({"t.img": img(entries), "t.ide": "\r\n".join(["objs", *rows, "end", ""]).encode("ascii")})
+    files.update({f"t{k}.ipl": v for k, (_, v) in enumerate(sorted(lists.items()))})
+    return built, files, [p.split("/", 1)[1] for p in sorted(lists)]
+
+
 def stage(root, name, result):
     area = result["area"]
     loaded = tiles_in.parent_of(root)
     models = rebuilt(root, area, result, loaded[1])
     built = road_models(result["faces"], area["stem"], free_numbers(root, *area["model_ids"]))
     extra = resources(root, built, result["net"].bridges, "rd"+area["stem"])
+    unlisted = []
+    if "network" in area:
+        highways, more, unlisted = network(root, area["network"])
+        built, extra = built+highways, {**extra, **more}
+    areas = [name]+([area["network"]] if "network" in area else [])
+    plants, placed, counts = wetland.cleared(loaded[1], wetland.zones_of(areas), lambda x, y: result["ground"].under(x, y)[0])
+    print("wetland beside the roads:", ", ".join(f"{v} {k}" for k, v in counts.items()) or "nothing too close")
+    models.update(plants)
     record = dict(title=area["title"], roads=len(built), model_ids=[built[0]["id"], built[-1]["lod_id"]], **{k: v for k, v in summary(result).items() if k in ("length", "bridges", "junctions")})
-    package = tiles_in.stage(root, name, models, extra, record, loaded)
+    package = tiles_in.stage(root, name, models, extra, record, loaded, unlisted, placed)
     return package, models, built
 
 
 def main(root, name, staging):
     result = build(root, name)
     print(json.dumps(summary(result)))
+    if result["mesh"].left_out:
+        print("left out, because they lay on another road:", *result["mesh"].left_out)
     folder = root/"analysis/regions"/name
     folder.mkdir(parents=True, exist_ok=True)
     kept = {k: result[k] for k in ("area", "new", "changed", "faces", "moved")}
     kept["rim"], kept["bridges"] = result["mesh"].rim, result["net"].bridges
     kept["edges"], kept["nodes"] = result["net"].edges, result["net"].nodes
+    (folder/"roads.pickle").write_bytes(pickle.dumps(kept, 4))  # first: the release asks it where the roads lie
     if staging:
         package, models, built = stage(root, name, result)
         print("tiles replaced", len(models), "road models", len(built), package.name[:12])
-    (folder/"roads.pickle").write_bytes(pickle.dumps(kept, 4))
 
 
 if __name__ == "__main__":

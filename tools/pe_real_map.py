@@ -23,7 +23,7 @@ sys.path[:0] = [str(ROOT/"tools"), str(ROOT/"tools/road-survey")]
 from pe_map_correct import encode  # noqa: E402
 
 FOLDER = ROOT/"analysis/real_map"
-COLOURS = {'building': (255, 255, 255), 'paving': (152, 152, 152), 'dark green': (49, 101, 41), 'light green': (123, 138, 57), 'brown': (115, 97, 82), 'water': (115, 134, 173), 'sand': (222, 190, 99), 'road': (0, 0, 0), 'rail': (74, 8, 8), 'under': (99, 105, 99), 'snow': (220, 232, 231)}
+COLOURS = {'building': (255, 255, 255), 'paving': (152, 152, 152), 'dark green': (49, 101, 41), 'swamp': (0, 57, 8), 'light green': (123, 138, 57), 'brown': (115, 97, 82), 'water': (115, 134, 173), 'sand': (222, 190, 99), 'road': (0, 0, 0), 'rail': (74, 8, 8), 'under': (99, 105, 99), 'snow': (220, 232, 231)}
 PX = 256/500
 
 

@@ -2,7 +2,7 @@
 
 Agreed on 2026-12-25. This is the current roadmap and replaces [FULL_WORLD_CONSTRUCTION_ROADMAP.md](FULL_WORLD_CONSTRUCTION_ROADMAP.md). The findings behind it are in [context.md](context.md).
 
-**Since 2026-12-27 the work goes region by region: each region is built complete, in the order of [region-plan.md](region-plan.md).** The owner approved that plan and region 1, the Los Santos extension. Each later region needs the owner's yes to the one before. The objectives below say what has to be true in the end.
+**Since 2026-12-27 the work goes region by region: each region is built complete, in the order of [region-plan.md](region-plan.md).** The owner approved region 1, the Los Santos extension, and on 2026-12-28 the whole plan for the remaining regions, so they are built one after another with one test in game at the end of each round. The objectives below say what has to be true in the end.
 
 ## Owner decisions
 

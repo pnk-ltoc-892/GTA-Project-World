@@ -1,0 +1,5539 @@
+{
+ "about": "Measured by tools/city-rules/yards.py for every finished city; don't edit. Entries of the same name in neighbourhoods.json, made by hand, win.",
+ "cities": {
+  "bullworth": {
+   "road": [
+    "zrc_street1l_swap_d",
+    "zrc_bikepath_swap_d",
+    "gk_asphalt_swap_d",
+    "zrc_asphalt_swap_d",
+    "gk_asphalt2_d",
+    "zin_alleyroad_swap_d",
+    "zpo_asphalt_swap_d",
+    "zrc_street2_swap_d",
+    "zbu_asphalt_edge_swap_d"
+   ],
+   "pavement": [
+    "zrc_mosspath_swap_d",
+    "zbu_sidewalkm_swap_d",
+    "zrc_planks_swap_d",
+    "zrc_bgcobble_swap_d",
+    "zrc_alleyedge3_swap_d",
+    "zrc_curbing_swap_d",
+    "zrc_sidewalk_swap_d",
+    "po_parkingz_d",
+    "bu_crossstripes_swap_d",
+    "gb_sheen3_swap_d",
+    "zrc_bgcobble2_swap_d"
+   ]
+  },
+  "carcer-city": {
+   "road": [
+    "pr_hiwayrd2",
+    "upt_road",
+    "pr_hiwayrd1a",
+    "road_yellowline256hv",
+    "chu_road",
+    "cia_road_blank",
+    "der_road",
+    "cc_roaddt",
+    "upt_dottedroad",
+    "cc_hiway1",
+    "bow_bigroad",
+    "indust_road",
+    "cc_roaddtmid",
+    "road_nolinescob2",
+    "bow_road_cntr3",
+    "road_1line256hv128",
+    "upt_road_crossing",
+    "upt_road_clean",
+    "crossing_law",
+    "road_whiteline256hv",
+    "newroad256hv",
+    "der_roadmiddle",
+    "bow_road_cntr2",
+    "upt_road_crack",
+    "der_road_crossing3_m",
+    "bow_road_cntr_2",
+    "bow_road_cntr",
+    "tar_1linefreewy",
+    "cos_hiwaymid_256",
+    "road_1line256hv",
+    "road_yellowline256hv128",
+    "upt_road1",
+    "upt_roadmiddle",
+    "upt_roadmid",
+    "new_road",
+    "bow_road_cntr4",
+    "cc_hiwaymid",
+    "ind_road_b",
+    "bow_bigroad_cross3_m",
+    "cc_hiwaystrip",
+    "bow_road_cntr_cross3_marked",
+    "lahillsla_roads.crossing_law",
+    "cos_hiwayout_256",
+    "ind_road_crossing2",
+    "road_blank256hv2",
+    "road_nolinescob128",
+    "pr_hiwayrd1",
+    "cuntroad01_law",
+    "cos_hiwayins_256"
+   ],
+   "pavement": [
+    "gb_sidewalk",
+    "block2",
+    "upt_paving",
+    "der_paveroad_s",
+    "bow_bigpave",
+    "bow_sidewalk",
+    "chu_sidewalkslab",
+    "conc_slabgrey_256128",
+    "bow_sidewalk_drain",
+    "cc_dtfloor",
+    "crossing_carcer",
+    "bow_concrete_grey",
+    "mp_gravfloor_g",
+    "sl_pavement",
+    "der_crossing",
+    "upt_precinct_concretetile",
+    "concrete_weathered01",
+    "ccsuburbsidewalk",
+    "bow_bigpave2_s",
+    "est_woodchip",
+    "cc_plot2",
+    "der_pave",
+    "mp_conc_g",
+    "bow_abattoir_conc2",
+    "chu_concrete",
+    "pavedark128"
+   ]
+  },
+  "cheyenne-frostwater": {
+   "road": [
+    "cos_hiwaymid_256",
+    "rctarroad",
+    "fwtarcustom1",
+    "dt_road",
+    "roadnew4_512",
+    "cos_hiwayins_256",
+    "fwroad2",
+    "roaddgrassblnd",
+    "fwroad1",
+    "fwindusroad",
+    "fwroadclean",
+    "crossing_law2",
+    "cos_hiwayout_256",
+    "fwroad2broke",
+    "fwsaltflathighway",
+    "lnroadside",
+    "fwroad2strip",
+    "fwroad1broke",
+    "road_yellowline256hv128",
+    "lnroadblend",
+    "tar_1line256hv",
+    "crossing_law",
+    "lnroadblenddark",
+    "des_roadedge1",
+    "cos_hiwayinssaltflats",
+    "fwsubsroad",
+    "fwdowntowncrackedroad",
+    "fwdowntowncrackedroadwhite",
+    "fwstrippedroad",
+    "fwstreettiles",
+    "cos_hiwayout_256fwvariant"
+   ],
+   "pavement": [
+    "fwsaltflat",
+    "fwindussidewalk4",
+    "fwsidewalk",
+    "lnfarmland",
+    "fwwestsidewalk",
+    "fwindussidewalk1"
+   ]
+  },
+  "cottonmouth": {
+   "road": [
+    "der_road",
+    "der_road2",
+    "road_no_yellowline256hv",
+    "upt_road",
+    "cv_highway",
+    "road_yellowline256hv",
+    "dt_road",
+    "bow_road_cntr2",
+    "alo_bridgeroad",
+    "cia_road_blank",
+    "der_roadmiddle",
+    "lnroadblend902",
+    "alo_hiway",
+    "aloroadfucked",
+    "alo_bridgeroad2",
+    "alos_roadgrass",
+    "lnroadblend90",
+    "cunteroads2.tar_1line256hv",
+    "crossing_law",
+    "dt_road2s2",
+    "alo_hiwayblnd",
+    "alo_hiwaymid",
+    "sf_road5",
+    "upt_road_crossing",
+    "dtss_road2s2",
+    "sub_road002",
+    "upt_roadmid",
+    "aloroad",
+    "road26_256",
+    "cv_highway4",
+    "der_roadextra",
+    "upt_roadwhite",
+    "sub_road001",
+    "cv_highway3",
+    "cia_roadgrass",
+    "subroadmiddle",
+    "roadblankcrossing",
+    "cm_roadmiddle",
+    "sub_roadcross",
+    "der_road3",
+    "ciaroadblend",
+    "bowroadmiddle",
+    "chu_road",
+    "der_strippedroad"
+   ],
+   "pavement": [
+    "der_pavetile",
+    "alosmud",
+    "desertgryard256",
+    "beach59",
+    "hub_paving001",
+    "seabed",
+    "cia_sidewalk01",
+    "txsubsdwalk",
+    "tole_ground001",
+    "rockblend",
+    "concretenewb256",
+    "hub_wood0004",
+    "brick_floor02",
+    "sub_pavetile",
+    "gb_pavement"
+   ]
+  },
+  "independence": {
+   "road": [
+    "road_yellowline256hv",
+    "cos_hiwaymid_256",
+    "road_1line256hv128",
+    "road_whiteline256hv",
+    "newroad256hv",
+    "road_yellowline256hv128",
+    "cos_hiwayout_256",
+    "cos_hiwayins_256",
+    "roadnew4_512",
+    "road_blank256hv",
+    "road_blank256hv2",
+    "road_blanktrans128hv",
+    "new_road",
+    "dt_road",
+    "crossing_law",
+    "cos_hiwayins_2",
+    "road_cross256hv128",
+    "road_cross256hv",
+    "cos_hiwayins_256conc",
+    "road_blank256hvstriped",
+    "fwstrippedroad",
+    "tar_mix256hv",
+    "road_2line256hv"
+   ],
+   "pavement": [
+    "paveb256",
+    "curb_64h"
+   ]
+  },
+  "jackalope": {
+   "road": [
+    "phx_ctyroad1",
+    "cos_hiwaymid_256",
+    "tar_1line256hv",
+    "zion_road_normal",
+    "phx_hiwaymid2",
+    "des_roadedge1",
+    "phx_hiway",
+    "cos_hiwayout_256",
+    "phx_estacadeborder",
+    "cs_roads_tar_1line256hv",
+    "roadnew4_512",
+    "crossing_law",
+    "phx_hiwaymid1",
+    "des_1line256",
+    "zion_road_sandy",
+    "asfalt_small",
+    "phx_hiwayins",
+    "tar_freewyleft",
+    "road_2line256hv128",
+    "crossing_law2",
+    "njhiway",
+    "dt_road"
+   ],
+   "pavement": [
+    "phx_pave",
+    "vgs_rockbot1a",
+    "concretegroundl1_256",
+    "des_scrub1",
+    "hiwayinside5_256",
+    "hiwayinside3_256"
+   ]
+  },
+  "las-venturas": {
+   "road": [
+    "vegasroad1_256",
+    "hiwaymidlle_256",
+    "tar_1line256hv",
+    "crossing_law",
+    "hiwayend_256",
+    "vegastriproad1_256",
+    "cos_hiwaymid_256",
+    "dt_road_stoplinea",
+    "vegasroad3_256",
+    "des_roadedge1",
+    "tar_1linefreewy",
+    "tar_lineslipway",
+    "vegasroad2_256",
+    "tar_freewyleft",
+    "crossing_law3",
+    "roadnew4_256",
+    "crossing_law2",
+    "tar_venturasjoin",
+    "cos_hiwayout_256",
+    "hiwaygravel1_256",
+    "des_roadedge2"
+   ],
+   "pavement": [
+    "hiwayinside5_256",
+    "hiwayinside2_256",
+    "hiwayinside4_256",
+    "hiwayinside_256",
+    "hiwayoutside_256",
+    "vegaspavement2_256",
+    "hiwayinside3_256"
+   ]
+  },
+  "liberty-city": {
+   "road": [
+    "road_yellowline256hv",
+    "road_1line256hv",
+    "road_2line256hv",
+    "road_blank256hv",
+    "road_1line256hv128",
+    "road_whiteline256hv",
+    "road_blanktrans128hv",
+    "newroad256hv",
+    "tar_1line256hv",
+    "road_cross256hv",
+    "tar_mix256hv",
+    "concroadslab_256128",
+    "road_nolinescob2",
+    "roadpuddle",
+    "road_blanktrans64hv",
+    "road_blanktransb"
+   ],
+   "pavement": [
+    "bridgegrid",
+    "indust2342",
+    "tunnelsidewalk",
+    "curb_64h",
+    "pavedark128",
+    "pave02_128",
+    "road_pavetrans",
+    "mud_patchy_64",
+    "steel256128"
+   ]
+  },
+  "los-santos": {
+   "road": [
+    "snpedtest1",
+    "cos_hiwaymid_256",
+    "dt_road",
+    "crossing_law",
+    "cos_hiwayout_256",
+    "snpdwargrn1",
+    "craproad1_lae",
+    "tar_1line256hv",
+    "craproad5_lae",
+    "hiwaymidlle_256",
+    "cuntroad01_law",
+    "laroad_offroad1",
+    "tar_1line256hvblend",
+    "craproad6_lae",
+    "roadnew4_256",
+    "craproad7_lae7",
+    "dt_road_stoplinea",
+    "tarmacplain_bank",
+    "cos_hiwayins_256",
+    "plaintarmac1",
+    "roaddgrassblnd",
+    "laroad_centre1",
+    "sl_freew2road1",
+    "craproad2_lae",
+    "tar_freewyright"
+   ],
+   "pavement": [
+    "sjmhoodlawn41",
+    "sidelatino1_lae",
+    "kbpavement_test",
+    "ws_nicepave",
+    "sidewalk4_lae",
+    "dockpave_256",
+    "pavemiddirt_law",
+    "newpavement",
+    "vegaspavement2_256",
+    "sjmhoodlawn42",
+    "backalley1_lae",
+    "backstageceiling1_128",
+    "greyground256128",
+    "pavebsand256",
+    "desertgravelgrass256",
+    "starpaveb_law",
+    "trainground2",
+    "bow_abattoir_conc2",
+    "indund_64",
+    "concretemanky",
+    "block2",
+    "nicepavegras_la"
+   ]
+  },
+  "redland-04": {
+   "road": [
+    "cos_hiwaymid_256",
+    "tar_1line256hv",
+    "dt_road",
+    "zion_road_normal",
+    "cos_hiwayins_256",
+    "roadyellowgrassblend",
+    "des_roadedge1",
+    "cos_hiwayout_256",
+    "roadnew4_512",
+    "njhiway",
+    "grssroad",
+    "ac_ghettoroad",
+    "road_yellowline256hv",
+    "sth_dotline",
+    "zion_roadedge",
+    "lnroadblend90",
+    "njroad1",
+    "cunteroads2.tar_1line256hv",
+    "njhiwayout",
+    "roadnjgrassblend",
+    "mountainsfs_dt_road",
+    "freeways2_sfse_dt_road2grasstype4",
+    "fwstrippedroad",
+    "vegasroad2_256",
+    "road_2line256hv128",
+    "cos_hiwayins_2",
+    "njhiwaymid",
+    "njroadfucked2",
+    "phx_estacadeborder",
+    "desgrasstrail",
+    "cs_roads_tar_1line256hv",
+    "sw_farmroad01",
+    "des_1line256",
+    "hiwaybland",
+    "phx_hiwayins",
+    "ac_gcrosswalk",
+    "road_whiteline256hv_1",
+    "crossing_law"
+   ],
+   "pavement": [
+    "desertgryard256",
+    "paveb256",
+    "ac_pave",
+    "sfn_rocktbrn128",
+    "des_scrub1",
+    "desertstones256"
+   ]
+  },
+  "redland-05": {
+   "road": [
+    "cos_hiwaymid_256",
+    "road_yellowline256hv",
+    "ac_yelloline",
+    "dt_road",
+    "wb_rd1",
+    "wb_rd2b",
+    "tar_1line256hv",
+    "cos_hiwayins_256",
+    "wb_rd3",
+    "pr_hiwayrd2",
+    "wb_rd3flip",
+    "tar_1line256hvblenddrtdot",
+    "sth_yellowline",
+    "pr_hiwayrd2a",
+    "grssroad",
+    "sth_dotline",
+    "cos_hiwayout_256",
+    "ac_ghettoroad",
+    "cunteroads2.tar_1line256hv",
+    "roadmiddle",
+    "roadnew4_256",
+    "ac_crosswalk",
+    "wb_rd3a",
+    "pr_hiwayrd1",
+    "wb_rd2a",
+    "cos_hiwayins_2",
+    "fwstrippedroad",
+    "road_2line256hv",
+    "ac_groadmiddle",
+    "pr_hiwayrd1a",
+    "cos_hiwayins_256conc",
+    "lahillsla_roads.crossing_law",
+    "ac_gcrosswalk",
+    "road_whiteline256hv",
+    "tarmacplain_bank",
+    "lahillsroadscoast_tar_1line256h",
+    "road_blank256hv"
+   ],
+   "pavement": [
+    "ac_pave",
+    "desertstones256",
+    "rock_country128blnd",
+    "paveb256",
+    "wb_junc1",
+    "sth_middle"
+   ]
+  },
+  "redland-06": {
+   "road": [
+    "pchroaddark1",
+    "road_yellowline256hv",
+    "ws_freeway3",
+    "cv_highway",
+    "lnroadblend90",
+    "cos_hiwaymid_256",
+    "dt_road",
+    "road_argals256hv",
+    "roadtotowerargalt",
+    "pchroaddark3",
+    "pchcrosswalkdark",
+    "freeway2_las2_dt_road",
+    "crossing_law",
+    "mountainsfs_dt_road",
+    "road_whiteline256hv_1",
+    "cos_hiwayout_256",
+    "cv_highway4",
+    "cos_hiwaymid_testbv_peachhre",
+    "dt_road2s2",
+    "freeways2_sfse_dt_road2grasstype4",
+    "leodx2t_road",
+    "hiwaymidlle_256",
+    "cunteroads2.tar_1line256hv",
+    "roads_lahills_snpedtest1",
+    "cv_highway3",
+    "roadnew4_256",
+    "road_testv2",
+    "roads_lahills_roadnew4_256",
+    "lnroadblenddark",
+    "road_testv1",
+    "roads_lahills_roadnew4blend_256",
+    "road26_256",
+    "roads_lawn_sjmhoodlawn41",
+    "road_no_yellowline256hv",
+    "roads_lahills_snpedtest1v3",
+    "ws_freeway2",
+    "pchroadmiddle",
+    "sg_rodovia1",
+    "road_2line256hv",
+    "lnroadblendmud",
+    "road_cross256hv128",
+    "country_road_crossing"
+   ],
+   "pavement": [
+    "desertgryard256",
+    "caravanprk_sfn_desertgryard256",
+    "beach59",
+    "hiwayinside4_256",
+    "paveb256",
+    "mainla150",
+    "pchsidewalk2"
+   ]
+  },
+  "redland-07": {
+   "road": [
+    "cos_hiwaymid_256",
+    "sg_rodovia1",
+    "mountainsfs_dt_road",
+    "road_argals256hv",
+    "lnroadblenddark",
+    "sg_rodovia2",
+    "roadtotowerargalt",
+    "cos_hiwaymid_testbv_peachhre",
+    "road_testv2",
+    "sg_rodoviaborda",
+    "roads_lahills_snpedtest1",
+    "freeways2_sfse_dt_road2grasstype4",
+    "freeway2_las2_dt_road",
+    "cos_hiwayout_256",
+    "sg_rodoviatest2",
+    "dt_road",
+    "sg_rodoviabordav2",
+    "road_whiteline256hv_1",
+    "road_v05",
+    "road_testv1",
+    "road_yellowline256hv",
+    "vgsnhighway_dt_road",
+    "roads_lawn_sjmhoodlawn41",
+    "road_country0",
+    "njroad2clean",
+    "roads_lahills_roadnew4_256",
+    "country_road_crossing",
+    "cos_hiwayins_256",
+    "freeway2_las2_dt_roadv2",
+    "crossing_law2",
+    "roads_lahills_roadnew4blend_256",
+    "mountainsfs_dt_roadclear",
+    "njbrickroad",
+    "road_parking_test01v_1",
+    "njhiwayout",
+    "njroad1",
+    "roadyellowgrassblend",
+    "cunteroads2.tar_1line256hv",
+    "njhiway",
+    "roads_lahills_snpedtest1v3",
+    "road_automagy0",
+    "hiwaybland"
+   ],
+   "pavement": [
+    "hiwayoutside_256",
+    "caravanprk_sfn_desertgryard256",
+    "sg_calçadafudida",
+    "ce_ground03_cs_rockdnew",
+    "paveb256",
+    "desgregrasdns",
+    "",
+    "desertgryard256",
+    "law2_roadsb_dockpave_256",
+    "caravanprk_sfn_sfn_rocktbrn128"
+   ]
+  },
+  "rose-city": {
+   "road": [
+    "rctarroad",
+    "rcroad2",
+    "ys_roadmid",
+    "rcroadclean",
+    "cos_hiwaymid_256",
+    "rcroad3",
+    "rcroad1",
+    "rchighway2",
+    "rchighway2smooth",
+    "ys_roadmidnot",
+    "rchighway1smooth",
+    "roadnew4_512",
+    "rccrossing",
+    "rchighway1",
+    "ys_roadmid1way",
+    "cos_hiwayins_256",
+    "crossing_law2",
+    "ys_roadmid1waynot",
+    "cos_hiwayout_256",
+    "crossing_law",
+    "mountaintrack",
+    "fwindusroad",
+    "rchighwayconc",
+    "rchawthorneroad",
+    "tar_1line256hv",
+    "rcroadtrans",
+    "dt_road"
+   ],
+   "pavement": [
+    "ys_roadside",
+    "rcbrokersidewalk",
+    "rcconcrete2",
+    "rcbrokersidewalk2",
+    "rcsidewalk1",
+    "rcplanter",
+    "rcconcrete3"
+   ]
+  },
+  "rose-city-countryside": {
+   "road": [
+    "cos_hiwaymid_256",
+    "fwtarcustom1",
+    "rctarroad",
+    "ys_roadmid",
+    "roadnew4_512",
+    "cos_hiwayins_256",
+    "mountaintrack",
+    "ys_roadmidnot",
+    "ys_roadmid1way",
+    "road_yellowline256hv128",
+    "ys_roadmid1waynot",
+    "crossing_law",
+    "lnroadblend",
+    "cos_hiwayout_256",
+    "lnroadside"
+   ],
+   "pavement": [
+    "ys_roadside",
+    "rock_country128blndrc"
+   ]
+  },
+  "sa-countryside": {
+   "road": [
+    "tar_1line256hv",
+    "tar_1line256hvblenddrt",
+    "tar_1linefreewy",
+    "cos_hiwaymid_256",
+    "roadnew4_256",
+    "tar_freewyleft",
+    "tar_freewyright",
+    "sf_road5",
+    "cw2_mounttrail",
+    "roadnew4_512",
+    "ws_freeway3",
+    "cw2_mounttrailblank",
+    "newcrop3",
+    "snpedtest1",
+    "sw_farmroad01",
+    "tar_1line256hvblend2",
+    "tar_lineslipway",
+    "cos_hiwayout_256",
+    "des_roadedge1",
+    "cw2_weeroad1",
+    "cw2_mountroad",
+    "des_roadedge2",
+    "tar_1line256hvgtravel",
+    "desmudtrail",
+    "cos_hiwayins_256",
+    "roadblendcunt",
+    "crossing_law",
+    "dt_road",
+    "dt_road2grasstype4",
+    "cos_hiwayins_256light",
+    "cuntroad01_law",
+    "ws_freeway2",
+    "sf_junction2",
+    "tar_1line256hvblend",
+    "sf_junction5",
+    "tar_1line256hvblenddrtdot",
+    "dt_road_stoplinea",
+    "des_1line256",
+    "hiwaymidlle_256",
+    "tar_1line256hvlightsand"
+   ],
+   "pavement": [
+    "desertstones256",
+    "pavebsand256",
+    "brngrss2stones",
+    "pavea256",
+    "desertgravelgrass256"
+   ]
+  },
+  "sa-desert": {
+   "road": [
+    "tar_1line256hv",
+    "des_1line256",
+    "roadnew4_256",
+    "des_roadedge1",
+    "tar_1linefreewy",
+    "tar_freewyleft",
+    "tar_lineslipway",
+    "trail_wall1"
+   ],
+   "pavement": [
+    "pavebsand256"
+   ]
+  },
+  "san-fierro": {
+   "road": [
+    "sf_road5",
+    "ws_freeway3",
+    "sf_junction5",
+    "dt_road",
+    "sf_junction3",
+    "dt_road2grasstype4",
+    "ws_freeway2",
+    "tar_1line256hv",
+    "tar_1line256hvblenddrt",
+    "ws_runwaytarmac",
+    "ws_asphalt2",
+    "ws_freeway4",
+    "roadblendcunt",
+    "dt_road_stoplinea",
+    "crossing_law"
+   ],
+   "pavement": [
+    "sf_pave6",
+    "golf_fairway1",
+    "ws_alley_conc3",
+    "ws_oldpainted2",
+    "golf_fairway2",
+    "golf_gravelpath",
+    "ws_rotten_concrete1",
+    "concretenewb256128",
+    "parking2plain",
+    "crazy paving",
+    "block2",
+    "ferry_build14"
+   ]
+  },
+  "unzoned": {
+   "road": [
+    "wb_rd3",
+    "wb_rd1",
+    "tar_1line256hv",
+    "wb_rd4",
+    "wb_rd3d",
+    "wb_rd3c",
+    "des_roadedge1",
+    "des_1line256",
+    "ni_countrysideroad2",
+    "charlestownroadtx1",
+    "ni_countrysideroad1",
+    "cos_hiwaymid_256",
+    "roadnew4_512",
+    "ni_countrysideroad8",
+    "road_yellowline256hv128",
+    "ni_countrysideroad7",
+    "lnroadblend",
+    "cos_hiwayins_256light",
+    "sfn_roadssfn.sf_road5",
+    "lnroadside",
+    "cos_hiwayout_256",
+    "fwstrippedroad",
+    "crossing_law",
+    "vgsnhighway.hiwaymidlle_256",
+    "ws_freeway2",
+    "charlestownroadtx2",
+    "lnroadblenddesert",
+    "roadnew4_256",
+    "ni_countrysideroad3",
+    "roads_tunnellahills.tunwill1law2",
+    "airoads_las.weewall256"
+   ],
+   "pavement": [
+    "boston_pave1",
+    "overpassbellytx",
+    "paveb256",
+    "wb_junc2",
+    "lnconcrete",
+    "newdublinharbortx2",
+    "boston_pave2",
+    "des_scrub1",
+    "banding9_64hv",
+    "twointernationalplacetx38"
+   ]
+  },
+  "upstate-liberty": {
+   "road": [
+    "tar_1lineb",
+    "road_yellowline256hv",
+    "road_blanktrans128hv",
+    "road_blank256hv",
+    "road_yellowline_white",
+    "road_2line256hv",
+    "tar_1linetransb",
+    "wb_rd1",
+    "ni_countrysideroad2",
+    "road_blanktransb",
+    "wb_rd3d",
+    "wb_rd3",
+    "ni_countrysideroad1",
+    "sandytar_64hv",
+    "tar_mix256hv",
+    "ni_countrysideroad3",
+    "airoads_las.weewall256",
+    "tar_mixtransb"
+   ],
+   "pavement": [
+    "tunnelsidewalk",
+    "concretemanky"
+   ]
+  },
+  "vice-city": {
+   "road": [
+    "road2_256",
+    "cv_highway",
+    "dt_road",
+    "dt_road2s2",
+    "cv_highway4",
+    "key_noline",
+    "road_yellowline256hv128",
+    "crossing_law",
+    "njroad1",
+    "tarmacplain_bank",
+    "tar_1line256hv",
+    "new road",
+    "road2w_pkg_256 copy",
+    "roosveltbridgetarmac",
+    "road3_256",
+    "keyhighwaymiddle",
+    "dtss_road2s2",
+    "cv_highway3",
+    "key_road",
+    "dt2s_road",
+    "leodx2t_road",
+    "road26_256",
+    "cia_road_blank",
+    "ap_roadcorn1",
+    "vcroadmiddle",
+    "tar_2line128",
+    "dt_road_stoplinea",
+    "cos_hiwayout_256",
+    "whiteroadline_32",
+    "leodt22_road",
+    "road1256"
+   ],
+   "pavement": [
+    "paveb256",
+    "beach59",
+    "kbpavement_testconc",
+    "kbpavementgrass256",
+    "dockpave_256",
+    "mainla150",
+    "vegaspavement2_256",
+    "lnconcrete",
+    "golf_path1",
+    "kbpavement_test",
+    "pavebsand256",
+    "pavea256",
+    "beach1504",
+    "concretemanky",
+    "dt_pavement",
+    "bridgewalkway",
+    "swampblend",
+    "alley256",
+    "bigbrick",
+    "concretebare0003_4_m",
+    "swampseabed",
+    "sjmmidgras",
+    "mainla169",
+    "newpavement",
+    "key_pave",
+    "mainla3696"
+   ]
+  }
+ },
+ "fences": {
+  "carcer-city/cliffwall_64hv": {
+   "texture": "cliffwall_64hv",
+   "height": 2.4,
+   "repeat": 12,
+   "shape": "wall",
+   "v": [
+    0.34,
+    0.08
+   ]
+  },
+  "cottonmouth/cem_gen_wall002": {
+   "texture": "cem_gen_wall002",
+   "height": 1.5,
+   "repeat": 1.9,
+   "shape": "wall",
+   "v": [
+    0.99,
+    0.01
+   ]
+  },
+  "cottonmouth/cem_gen_wall004": {
+   "texture": "cem_gen_wall004",
+   "height": 1.4,
+   "repeat": 3.2,
+   "shape": "wall",
+   "v": [
+    0.44,
+    0.25
+   ]
+  },
+  "cottonmouth/cia_brickwall01": {
+   "texture": "cia_brickwall01",
+   "height": 1.0,
+   "repeat": 2.2,
+   "shape": "wall",
+   "v": [
+    0.62,
+    0.38
+   ]
+  },
+  "cottonmouth/cia_brickwall05": {
+   "texture": "cia_brickwall05",
+   "height": 1.8,
+   "repeat": 4.0,
+   "shape": "wall",
+   "v": [
+    1.0,
+    0.0
+   ]
+  },
+  "cottonmouth/est_railing": {
+   "texture": "est_railing",
+   "height": 1.0,
+   "repeat": 1.9,
+   "shape": "wall",
+   "v": [
+    1.0,
+    0.05
+   ]
+  },
+  "cottonmouth/gb_pharmwall02_s": {
+   "texture": "gb_pharmwall02_s",
+   "height": 2.4,
+   "repeat": 5.7,
+   "shape": "wall",
+   "v": [
+    1.0,
+    0.0
+   ]
+  },
+  "cottonmouth/impound_wall01": {
+   "texture": "impound_wall01",
+   "height": 1.6,
+   "repeat": 4.0,
+   "shape": "wall",
+   "v": [
+    1.0,
+    -0.0
+   ]
+  },
+  "cottonmouth/ind_stonewall": {
+   "texture": "ind_stonewall",
+   "height": 2.0,
+   "repeat": 2.0,
+   "shape": "wall",
+   "v": [
+    1.0,
+    0.0
+   ]
+  },
+  "cottonmouth/ind_warehouse_wall_b": {
+   "texture": "ind_warehouse_wall_b",
+   "height": 1.5,
+   "repeat": 3.0,
+   "shape": "wall",
+   "v": [
+    1.0,
+    0.0
+   ]
+  },
+  "cottonmouth/muppet_street_wall": {
+   "texture": "muppet_street_wall",
+   "height": 0.5,
+   "repeat": 2.0,
+   "shape": "wall",
+   "v": [
+    1.0,
+    0.0
+   ]
+  },
+  "las-venturas/alleywall3": {
+   "texture": "alleywall3",
+   "height": 0.8,
+   "repeat": 9.5,
+   "shape": "wall",
+   "v": [
+    0.51,
+    0.34
+   ]
+  },
+  "las-venturas/badhousewall01_128": {
+   "texture": "badhousewall01_128",
+   "height": 1.0,
+   "repeat": 1.5,
+   "shape": "wall",
+   "v": [
+    1.0,
+    0.5
+   ]
+  },
+  "las-venturas/badhousewall02_256": {
+   "texture": "badhousewall02_256",
+   "height": 0.8,
+   "repeat": 12,
+   "shape": "wall",
+   "v": [
+    0.19,
+    0.0
+   ]
+  },
+  "las-venturas/badhousewallc01_128": {
+   "texture": "badhousewallc01_128",
+   "height": 1.0,
+   "repeat": 1.8,
+   "shape": "wall",
+   "v": [
+    1.0,
+    0.0
+   ]
+  },
+  "las-venturas/badhousewalld06_128": {
+   "texture": "badhousewalld06_128",
+   "height": 1.0,
+   "repeat": 1.0,
+   "shape": "wall",
+   "v": [
+    1.0,
+    0.0
+   ]
+  },
+  "las-venturas/highshopwall1256": {
+   "texture": "highshopwall1256",
+   "height": 1.4,
+   "repeat": 8.2,
+   "shape": "wall",
+   "v": [
+    0.43,
+    0.0
+   ]
+  },
+  "las-venturas/railwy_tun": {
+   "texture": "railwy_tun",
+   "height": 2.4,
+   "repeat": 12,
+   "shape": "wall",
+   "v": [
+    0.0,
+    0.5
+   ]
+  },
+  "las-venturas/sw_stresswall1": {
+   "texture": "sw_stresswall1",
+   "height": 1.6,
+   "repeat": 4.0,
+   "shape": "wall",
+   "v": [
+    1.0,
+    0.41
+   ]
+  },
+  "las-venturas/veg_hedge1_256": {
+   "texture": "veg_hedge1_256",
+   "height": 1.8,
+   "repeat": 2.7,
+   "shape": "hedge",
+   "v": [
+    0.66,
+    0.34
+   ]
+  },
+  "las-venturas/vgnhsewall1_256": {
+   "texture": "vgnhsewall1_256",
+   "height": 2.0,
+   "repeat": 2.7,
+   "shape": "wall",
+   "v": [
+    1.0,
+    0.0
+   ]
+  },
+  "liberty-city/fencekb_64h": {
+   "texture": "fencekb_64h",
+   "height": 0.7,
+   "repeat": 0.8,
+   "shape": "boards",
+   "v": [
+    1.0,
+    0.0
+   ]
+  },
+  "los-santos/ahoodfence2": {
+   "texture": "ahoodfence2",
+   "height": 2.1,
+   "repeat": 2.2,
+   "shape": "boards",
+   "v": [
+    1.0,
+    0.0
+   ]
+  },
+  "los-santos/boardgate_law": {
+   "texture": "boardgate_law",
+   "height": 1.5,
+   "repeat": 2.0,
+   "shape": "boards",
+   "v": [
+    0.21,
+    0.0
+   ]
+  },
+  "los-santos/carparkwall12_256": {
+   "texture": "carparkwall12_256",
+   "height": 2.1,
+   "repeat": 5.0,
+   "shape": "wall",
+   "v": [
+    1.0,
+    0.0
+   ]
+  },
+  "los-santos/compfence1_lae": {
+   "texture": "compfence1_lae",
+   "height": 1.8,
+   "repeat": 7.7,
+   "shape": "boards",
+   "v": [
+    0.51,
+    0.0
+   ]
+  },
+  "los-santos/compfence2_lae": {
+   "texture": "compfence2_lae",
+   "height": 2.4,
+   "repeat": 2.5,
+   "shape": "boards",
+   "v": [
+    -0.0,
+    -1.0
+   ]
+  },
+  "los-santos/compfence6_lae": {
+   "texture": "compfence6_lae",
+   "height": 2.2,
+   "repeat": 2.9,
+   "shape": "boards",
+   "v": [
+    -0.0,
+    -0.86
+   ]
+  },
+  "los-santos/comptwall16": {
+   "texture": "comptwall16",
+   "height": 1.8,
+   "repeat": 5.7,
+   "shape": "wall",
+   "v": [
+    0.52,
+    0.21
+   ]
+  },
+  "los-santos/comptwall3": {
+   "texture": "comptwall3",
+   "height": 1.7,
+   "repeat": 4.1,
+   "shape": "wall",
+   "v": [
+    0.97,
+    0.19
+   ]
+  },
+  "los-santos/crencouwall1": {
+   "texture": "crencouwall1",
+   "height": 2.2,
+   "repeat": 2.9,
+   "shape": "wall",
+   "v": [
+    -0.0,
+    -0.86
+   ]
+  },
+  "los-santos/des_ranchwall1": {
+   "texture": "des_ranchwall1",
+   "height": 1.0,
+   "repeat": 3.4,
+   "shape": "wall",
+   "v": [
+    1.0,
+    0.0
+   ]
+  },
+  "los-santos/dryhedge_128": {
+   "texture": "dryhedge_128",
+   "height": 1.2,
+   "repeat": 3.0,
+   "shape": "hedge",
+   "v": [
+    0.94,
+    0.36
+   ]
+  },
+  "los-santos/fence1": {
+   "texture": "fence1",
+   "height": 2.4,
+   "repeat": 3.2,
+   "shape": "boards",
+   "v": [
+    1.0,
+    0.0
+   ]
+  },
+  "los-santos/hedge": {
+   "texture": "hedge",
+   "height": 1.0,
+   "repeat": 1.6,
+   "shape": "hedge",
+   "v": [
+    -0.0,
+    -0.58
+   ]
+  },
+  "los-santos/hedge1": {
+   "texture": "hedge1",
+   "height": 1.4,
+   "repeat": 3.0,
+   "shape": "hedge",
+   "v": [
+    0.76,
+    0.16
+   ]
+  },
+  "los-santos/hedgealphad1": {
+   "texture": "hedgealphad1",
+   "height": 1.3,
+   "repeat": 3.2,
+   "shape": "hedge",
+   "v": [
+    0.99,
+    0.14
+   ]
+  },
+  "los-santos/lostonclad1": {
+   "texture": "lostonclad1",
+   "height": 1.2,
+   "repeat": 3.0,
+   "shape": "wall",
+   "v": [
+    0.47,
+    0.0
+   ]
+  },
+  "los-santos/newall10_seamless": {
+   "texture": "newall10_seamless",
+   "height": 1.7,
+   "repeat": 3.0,
+   "shape": "wall",
+   "v": [
+    0.74,
+    0.42
+   ]
+  },
+  "los-santos/newall9b_16c128": {
+   "texture": "newall9b_16c128",
+   "height": 1.6,
+   "repeat": 4.5,
+   "shape": "wall",
+   "v": [
+    1.0,
+    0.0
+   ]
+  },
+  "los-santos/roughwall_kb_semless": {
+   "texture": "roughwall_kb_semless",
+   "height": 1.5,
+   "repeat": 3.1,
+   "shape": "wall",
+   "v": [
+    0.51,
+    0.22
+   ]
+  },
+  "los-santos/sjmlawarwall5": {
+   "texture": "sjmlawarwall5",
+   "height": 1.5,
+   "repeat": 9.6,
+   "shape": "wall",
+   "v": [
+    1.0,
+    0.78
+   ]
+  },
+  "los-santos/stonewall3_la": {
+   "texture": "stonewall3_la",
+   "height": 2.4,
+   "repeat": 8.0,
+   "shape": "wall",
+   "v": [
+    1.0,
+    0.0
+   ]
+  },
+  "los-santos/sw_wallbrick_06": {
+   "texture": "sw_wallbrick_06",
+   "height": 1.0,
+   "repeat": 3.2,
+   "shape": "wall",
+   "v": [
+    0.61,
+    0.25
+   ]
+  },
+  "los-santos/wallgreyred128": {
+   "texture": "wallgreyred128",
+   "height": 1.5,
+   "repeat": 3.3,
+   "shape": "wall",
+   "v": [
+    -0.0,
+    -1.0
+   ]
+  },
+  "los-santos/wallwindblank_256": {
+   "texture": "wallwindblank_256",
+   "height": 2.2,
+   "repeat": 3.1,
+   "shape": "wall",
+   "v": [
+    -0.0,
+    -0.98
+   ]
+  },
+  "los-santos/ws_rottenwall": {
+   "texture": "ws_rottenwall",
+   "height": 1.5,
+   "repeat": 3.0,
+   "shape": "wall",
+   "v": [
+    0.89,
+    0.04
+   ]
+  },
+  "redland-05/concretewall22_256": {
+   "texture": "concretewall22_256",
+   "height": 2.4,
+   "repeat": 4.3,
+   "shape": "wall",
+   "v": [
+    0.84,
+    0.35
+   ]
+  },
+  "redland-06/bow_warehousewall": {
+   "texture": "bow_warehousewall",
+   "height": 0.6,
+   "repeat": 4.6,
+   "shape": "wall",
+   "v": [
+    0.56,
+    0.13
+   ]
+  },
+  "redland-07/trail_wall1": {
+   "texture": "trail_wall1",
+   "height": 2.3,
+   "repeat": 12,
+   "shape": "wall",
+   "v": [
+    1.0,
+    0.0
+   ]
+  },
+  "sa-countryside/des_ranchwall1": {
+   "texture": "des_ranchwall1",
+   "height": 1.5,
+   "repeat": 4.0,
+   "shape": "wall",
+   "v": [
+    0.6,
+    0.28
+   ]
+  },
+  "sa-countryside/hedge2": {
+   "texture": "hedge2",
+   "height": 2.4,
+   "repeat": 10.6,
+   "shape": "hedge",
+   "v": [
+    0.31,
+    0.05
+   ]
+  },
+  "sa-countryside/lostonclad1": {
+   "texture": "lostonclad1",
+   "height": 2.0,
+   "repeat": 5.0,
+   "shape": "wall",
+   "v": [
+    1.0,
+    0.0
+   ]
+  },
+  "sa-countryside/newall5-2": {
+   "texture": "newall5-2",
+   "height": 2.0,
+   "repeat": 6.5,
+   "shape": "wall",
+   "v": [
+    0.93,
+    0.0
+   ]
+  },
+  "sa-countryside/ws_carparkwall1": {
+   "texture": "ws_carparkwall1",
+   "height": 1.0,
+   "repeat": 9.2,
+   "shape": "wall",
+   "v": [
+    -1.0,
+    0.78
+   ]
+  },
+  "sa-countryside/ws_rottenwall": {
+   "texture": "ws_rottenwall",
+   "height": 2.0,
+   "repeat": 4.2,
+   "shape": "wall",
+   "v": [
+    0.65,
+    0.0
+   ]
+  },
+  "san-fierro/plainwoodenfence1_256": {
+   "texture": "plainwoodenfence1_256",
+   "height": 1.9,
+   "repeat": 2.4,
+   "shape": "boards",
+   "v": [
+    1.0,
+    0.0
+   ]
+  },
+  "san-fierro/veg_hedge1_256": {
+   "texture": "veg_hedge1_256",
+   "height": 0.5,
+   "repeat": 2.0,
+   "shape": "hedge",
+   "v": [
+    1.0,
+    0.0
+   ]
+  },
+  "san-fierro/ws_altz_wall10": {
+   "texture": "ws_altz_wall10",
+   "height": 1.4,
+   "repeat": 5.0,
+   "shape": "wall",
+   "v": [
+    1.0,
+    0.0
+   ]
+  },
+  "upstate-liberty/conc_wall2_128h": {
+   "texture": "conc_wall2_128h",
+   "height": 2.4,
+   "repeat": 4.0,
+   "shape": "wall",
+   "v": [
+    1.0,
+    0.0
+   ]
+  },
+  "upstate-liberty/newall3_16c128": {
+   "texture": "newall3_16c128",
+   "height": 1.6,
+   "repeat": 5.0,
+   "shape": "wall",
+   "v": [
+    1.0,
+    0.0
+   ]
+  },
+  "upstate-liberty/newall6_16c128": {
+   "texture": "newall6_16c128",
+   "height": 1.5,
+   "repeat": 3.6,
+   "shape": "wall",
+   "v": [
+    1.0,
+    0.06
+   ]
+  },
+  "upstate-liberty/subindwall2": {
+   "texture": "subindwall2",
+   "height": 1.8,
+   "repeat": 5.0,
+   "shape": "wall",
+   "v": [
+    1.0,
+    0.02
+   ]
+  },
+  "vice-city/decoacwallbtm1_256": {
+   "texture": "decoacwallbtm1_256",
+   "height": 2.2,
+   "repeat": 4.4,
+   "shape": "wall",
+   "v": [
+    1.0,
+    0.0
+   ]
+  },
+  "vice-city/fence1": {
+   "texture": "fence1",
+   "height": 2.4,
+   "repeat": 3.1,
+   "shape": "boards",
+   "v": [
+    -0.0,
+    -0.94
+   ]
+  },
+  "vice-city/hedge2_128": {
+   "texture": "hedge2_128",
+   "height": 1.4,
+   "repeat": 2.0,
+   "shape": "hedge",
+   "v": [
+    0.22,
+    0.77
+   ]
+  },
+  "vice-city/wall256hi": {
+   "texture": "wall256hi",
+   "height": 1.8,
+   "repeat": 4.5,
+   "shape": "wall",
+   "v": [
+    1.0,
+    0.0
+   ]
+  },
+  "vice-city/whitewall256": {
+   "texture": "whitewall256",
+   "height": 2.1,
+   "repeat": 3.4,
+   "shape": "wall",
+   "v": [
+    1.0,
+    0.21
+   ]
+  }
+ },
+ "plots": {
+  "bullworth/apartments": {
+   "lawn": [
+    "zbu_sidewalkm_swap_d"
+   ],
+   "path": "zbu_sidewalkm_swap_d",
+   "drive": "zbu_sidewalkm_swap_d",
+   "apron": "zbu_sidewalkm_swap_d",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 1,
+    "green": 0.58
+   },
+   "paved": true,
+   "wall": "zbu_sidewalkm_swap_d"
+  },
+  "bullworth/downtown": {
+   "lawn": [
+    "zrc_cobble_swap_d"
+   ],
+   "path": "zrc_cobble_swap_d",
+   "drive": "zrc_cobble_swap_d",
+   "apron": "zrc_cobble_swap_d",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 2,
+    "green": 0.5
+   },
+   "paved": true,
+   "wall": "zrc_cobble_swap_d"
+  },
+  "bullworth/homes": {
+   "lawn": [
+    "zrc_grasst_swap_d",
+    "zrc_grasse_swap_d"
+   ],
+   "path": "zrc_mosspath_swap_d",
+   "drive": "zrc_mosspath_swap_d",
+   "apron": "zrc_mosspath_swap_d",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 1,
+    "green": 0.62
+   },
+   "wall": "zrc_mosspath_swap_d"
+  },
+  "bullworth/industrial": {
+   "lawn": [
+    "zbu_sidewalkm_swap_d"
+   ],
+   "path": "zbu_sidewalkm_swap_d",
+   "drive": "zbu_sidewalkm_swap_d",
+   "apron": "zbu_sidewalkm_swap_d",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 3,
+    "green": 0.62
+   },
+   "paved": true,
+   "wall": "zbu_sidewalkm_swap_d"
+  },
+  "bullworth/public": {
+   "lawn": [
+    "zrc_mosspath_swap_d"
+   ],
+   "path": "zrc_mosspath_swap_d",
+   "drive": "zrc_mosspath_swap_d",
+   "apron": "zrc_mosspath_swap_d",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 1,
+    "green": 0.26
+   },
+   "paved": true,
+   "wall": "zrc_mosspath_swap_d"
+  },
+  "bullworth/shops": {
+   "lawn": [
+    "zrc_bgcobble2_swap_d"
+   ],
+   "path": "zrc_bgcobble2_swap_d",
+   "drive": "zrc_bgcobble2_swap_d",
+   "apron": "zrc_bgcobble2_swap_d",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 5,
+    "green": 0.22
+   },
+   "paved": true,
+   "wall": "zrc_bgcobble2_swap_d"
+  },
+  "carcer-city/WAP": {
+   "lawn": [
+    "est_grass2"
+   ],
+   "path": "pavementhexagon",
+   "drive": "pavementhexagon",
+   "apron": "pavementhexagon",
+   "front": 0.14,
+   "side": 0.0,
+   "back": 0.0,
+   "drive_share": 0.0,
+   "no_path": true,
+   "fences": {
+    "front": [
+     "carcer-city/cliffwall_64hv"
+    ],
+    "back": [
+     "carcer-city/cliffwall_64hv"
+    ]
+   },
+   "seen": {
+    "houses": 7,
+    "setback": 20.0,
+    "beside": 6.0,
+    "behind": 0.0,
+    "path": 0.0,
+    "path_width": null,
+    "drive_width": null,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "carcer-city/apartments": {
+   "lawn": [
+    "chu_concrete"
+   ],
+   "path": "chu_concrete",
+   "drive": "chu_concrete",
+   "apron": "chu_concrete",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 6,
+    "green": 0.0
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "carcer-city/downtown": {
+   "lawn": [
+    "cc_airportconcrete"
+   ],
+   "path": "cc_airportconcrete",
+   "drive": "cc_airportconcrete",
+   "apron": "cc_airportconcrete",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 88,
+    "green": 0.04
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "carcer-city/homes": {
+   "lawn": [
+    "cia_grass"
+   ],
+   "path": "il_conc",
+   "drive": "il_conc",
+   "apron": "il_conc",
+   "front": 0.14,
+   "side": 0.0,
+   "back": 0.0,
+   "drive_share": 0.0,
+   "seen": {
+    "lots": 27,
+    "green": 0.14
+   },
+   "fences": {
+    "front": [
+     "carcer-city/cliffwall_64hv"
+    ],
+    "back": [
+     "carcer-city/cliffwall_64hv"
+    ]
+   },
+   "wall": "concretenewb256"
+  },
+  "carcer-city/industrial": {
+   "lawn": [
+    "upt_concfloorclean"
+   ],
+   "path": "upt_concfloorclean",
+   "drive": "upt_concfloorclean",
+   "apron": "upt_concfloorclean",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 42,
+    "green": 0.1
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "carcer-city/public": {
+   "lawn": [
+    "il_pave1midd"
+   ],
+   "path": "il_pave1midd",
+   "drive": "il_pave1midd",
+   "apron": "il_pave1midd",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 36,
+    "green": 0.3
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "carcer-city/shops": {
+   "lawn": [
+    "concretenewb256128"
+   ],
+   "path": "concretenewb256128",
+   "drive": "concretenewb256128",
+   "apron": "concretenewb256128",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 93,
+    "green": 0.08
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "cheyenne-frostwater/FWST3": {
+   "lawn": [
+    "sw_grass01"
+   ],
+   "path": "fwconcrete2",
+   "drive": "fwconcrete2",
+   "apron": "fwconcrete2",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0.0,
+   "no_path": true,
+   "seen": {
+    "houses": 6,
+    "setback": 9.5,
+    "beside": 6.0,
+    "behind": 0.0,
+    "path": 0.0,
+    "path_width": null,
+    "drive_width": null,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "cheyenne-frostwater/apartments": {
+   "lawn": [
+    "fwconcrete2"
+   ],
+   "path": "fwconcrete2",
+   "drive": "fwconcrete2",
+   "apron": "fwconcrete2",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 0,
+    "green": 0.0
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "cheyenne-frostwater/downtown": {
+   "lawn": [
+    "fwconcrete"
+   ],
+   "path": "fwconcrete",
+   "drive": "fwconcrete",
+   "apron": "fwconcrete",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 4,
+    "green": 0.0
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "cheyenne-frostwater/homes": {
+   "lawn": [
+    "sw_grass01"
+   ],
+   "path": "fwconcrete",
+   "drive": "fwconcrete",
+   "apron": "fwconcrete",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 8,
+    "green": 0.66
+   },
+   "wall": "concretenewb256"
+  },
+  "cheyenne-frostwater/industrial": {
+   "lawn": [
+    "fwconcrete2"
+   ],
+   "path": "fwconcrete2",
+   "drive": "fwconcrete2",
+   "apron": "fwconcrete2",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 3,
+    "green": 0.0
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "cheyenne-frostwater/public": {
+   "lawn": [
+    "fwtile1"
+   ],
+   "path": "fwtile1",
+   "drive": "fwtile1",
+   "apron": "fwtile1",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 1,
+    "green": 0.25
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "cheyenne-frostwater/shops": {
+   "lawn": [
+    "fwconcrete"
+   ],
+   "path": "fwconcrete",
+   "drive": "fwconcrete",
+   "apron": "fwconcrete",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 14,
+    "green": 0.01
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "cottonmouth/CM10": {
+   "lawn": [
+    "cia_grass"
+   ],
+   "path": "bow_abattoir_conc",
+   "drive": "cia_sidewalk01",
+   "apron": "bow_abattoir_conc",
+   "front": 0.19,
+   "side": 0.25,
+   "back": 0.0,
+   "drive_share": 0.25,
+   "fences": {
+    "front": [
+     "cottonmouth/cia_brickwall05",
+     "cottonmouth/cia_brickwall01"
+    ],
+    "back": [
+     "cottonmouth/impound_wall01",
+     "cottonmouth/ind_stonewall"
+    ]
+   },
+   "seen": {
+    "houses": 16,
+    "setback": 5.0,
+    "beside": 6.0,
+    "behind": 0.0,
+    "path": 0.0,
+    "path_width": null,
+    "drive_width": 4.0,
+    "see_through": []
+   },
+   "wall": "concretemanky"
+  },
+  "cottonmouth/COTTONM": {
+   "lawn": [
+    "cia_grass",
+    "was_scrpyd_ground_muddier"
+   ],
+   "path": "upt_conc floorclean",
+   "drive": "bow_pavement_b",
+   "apron": "upt_conc floorclean",
+   "front": 0.12,
+   "side": 0.41,
+   "back": 0.06,
+   "drive_share": 0.18,
+   "fences": {
+    "front": [
+     "cottonmouth/est_railing",
+     "cottonmouth/gb_pharmwall02_s"
+    ],
+    "back": [
+     "cottonmouth/cem_gen_wall004",
+     "cottonmouth/cem_gen_wall002"
+    ]
+   },
+   "seen": {
+    "houses": 17,
+    "setback": 4.5,
+    "beside": 6.0,
+    "behind": 0.0,
+    "path": 0.0,
+    "path_width": null,
+    "drive_width": 7.0,
+    "see_through": []
+   },
+   "wall": "concretemanky"
+  },
+  "cottonmouth/apartments": {
+   "lawn": [
+    "airport_concrete"
+   ],
+   "path": "airport_concrete",
+   "drive": "airport_concrete",
+   "apron": "airport_concrete",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 4,
+    "green": 1.0
+   },
+   "paved": true,
+   "wall": "concretemanky"
+  },
+  "cottonmouth/downtown": {
+   "lawn": [
+    "airport_concrete"
+   ],
+   "path": "airport_concrete",
+   "drive": "airport_concrete",
+   "apron": "airport_concrete",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 36,
+    "green": 0.12
+   },
+   "paved": true,
+   "wall": "concretemanky"
+  },
+  "cottonmouth/homes": {
+   "lawn": [
+    "cia_grass"
+   ],
+   "path": "stolenbuild03",
+   "drive": "stolenbuild03",
+   "apron": "stolenbuild03",
+   "front": 0.12,
+   "side": 0.41,
+   "back": 0.06,
+   "drive_share": 0.18,
+   "seen": {
+    "lots": 54,
+    "green": 0.41
+   },
+   "fences": {
+    "front": [
+     "cottonmouth/est_railing",
+     "cottonmouth/gb_pharmwall02_s"
+    ],
+    "back": [
+     "cottonmouth/cem_gen_wall004",
+     "cottonmouth/cem_gen_wall002"
+    ]
+   },
+   "wall": "concretemanky"
+  },
+  "cottonmouth/industrial": {
+   "lawn": [
+    "de_conrete003"
+   ],
+   "path": "de_conrete003",
+   "drive": "de_conrete003",
+   "apron": "de_conrete003",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 17,
+    "green": 0.27
+   },
+   "paved": true,
+   "wall": "concretemanky"
+  },
+  "cottonmouth/open land": {
+   "lawn": [
+    "airport_concrete"
+   ],
+   "path": "airport_concrete",
+   "drive": "airport_concrete",
+   "apron": "airport_concrete",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0.0,
+   "no_path": true,
+   "paved": true,
+   "seen": {
+    "houses": 20,
+    "setback": 0.5,
+    "beside": 3.7,
+    "behind": 0.0,
+    "path": 0.0,
+    "path_width": null,
+    "drive_width": null,
+    "see_through": []
+   },
+   "wall": "concretemanky"
+  },
+  "cottonmouth/public": {
+   "lawn": [
+    "cia_sidewalk01"
+   ],
+   "path": "cia_sidewalk01",
+   "drive": "cia_sidewalk01",
+   "apron": "cia_sidewalk01",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 12,
+    "green": 0.51
+   },
+   "paved": true,
+   "wall": "concretemanky"
+  },
+  "cottonmouth/shops": {
+   "lawn": [
+    "bow_abattoir_conc"
+   ],
+   "path": "bow_abattoir_conc",
+   "drive": "bow_abattoir_conc",
+   "apron": "bow_abattoir_conc",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 17,
+    "green": 0.16
+   },
+   "paved": true,
+   "wall": "concretemanky"
+  },
+  "independence/apartments": {
+   "lawn": [
+    "bow_abattoir_conc"
+   ],
+   "path": "bow_abattoir_conc",
+   "drive": "bow_abattoir_conc",
+   "apron": "bow_abattoir_conc",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 1,
+    "green": 0.0
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "independence/downtown": {
+   "lawn": [
+    "floor_tileone_256"
+   ],
+   "path": "floor_tileone_256",
+   "drive": "floor_tileone_256",
+   "apron": "floor_tileone_256",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 16,
+    "green": 0.11
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "independence/homes": {
+   "lawn": [
+    "trava_tem",
+    "zoo_grass"
+   ],
+   "path": "platoo",
+   "drive": "platoo",
+   "apron": "platoo",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 12,
+    "green": 0.0
+   },
+   "wall": "concretenewb256"
+  },
+  "independence/industrial": {
+   "lawn": [
+    "floor_tileone_256"
+   ],
+   "path": "floor_tileone_256",
+   "drive": "floor_tileone_256",
+   "apron": "floor_tileone_256",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 4,
+    "green": 0.01
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "independence/open land": {
+   "lawn": [
+    "bow_abattoir_conc"
+   ],
+   "path": "bow_abattoir_conc",
+   "drive": "bow_abattoir_conc",
+   "apron": "bow_abattoir_conc",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0.0,
+   "no_path": true,
+   "paved": true,
+   "seen": {
+    "houses": 6,
+    "setback": 22.0,
+    "beside": 6.0,
+    "behind": 0.0,
+    "path": 0.0,
+    "path_width": null,
+    "drive_width": null,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "independence/public": {
+   "lawn": [
+    "platoo"
+   ],
+   "path": "platoo",
+   "drive": "platoo",
+   "apron": "platoo",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 7,
+    "green": 0.02
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "independence/shops": {
+   "lawn": [
+    "bow_abattoir_conc"
+   ],
+   "path": "bow_abattoir_conc",
+   "drive": "bow_abattoir_conc",
+   "apron": "bow_abattoir_conc",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 21,
+    "green": 0.0
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "jackalope/JKPC2": {
+   "lawn": [
+    "des_dirt2",
+    "desertgryard256"
+   ],
+   "path": "concrete_int",
+   "drive": "concrete_int",
+   "apron": "concrete_int",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0.03,
+   "no_path": true,
+   "seen": {
+    "houses": 33,
+    "setback": 6.0,
+    "beside": 6.0,
+    "behind": 10.0,
+    "path": 0.03,
+    "path_width": 1.0,
+    "drive_width": 3.5,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "jackalope/JKPES": {
+   "lawn": [
+    "lm_sand"
+   ],
+   "path": "edge_floor",
+   "drive": "edge_floor",
+   "apron": "edge_floor",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0.0,
+   "no_path": true,
+   "seen": {
+    "houses": 5,
+    "setback": 0.5,
+    "beside": 6.0,
+    "behind": 14.0,
+    "path": 0.0,
+    "path_width": null,
+    "drive_width": null,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "jackalope/apartments": {
+   "lawn": [
+    "concrete_int"
+   ],
+   "path": "concrete_int",
+   "drive": "concrete_int",
+   "apron": "concrete_int",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 1,
+    "green": 0.0
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "jackalope/downtown": {
+   "lawn": [
+    "concretemanky"
+   ],
+   "path": "concretemanky",
+   "drive": "concretemanky",
+   "apron": "concretemanky",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 15,
+    "green": 0.18
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "jackalope/homes": {
+   "lawn": [
+    "des_dirt2",
+    "lm_sand"
+   ],
+   "path": "bankofamericatx9",
+   "drive": "bankofamericatx9",
+   "apron": "bankofamericatx9",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 51,
+    "green": 0.71
+   },
+   "wall": "concretenewb256"
+  },
+  "jackalope/industrial": {
+   "lawn": [
+    "concretemanky"
+   ],
+   "path": "concretemanky",
+   "drive": "concretemanky",
+   "apron": "concretemanky",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 7,
+    "green": 0.26
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "jackalope/open land": {
+   "lawn": [
+    "des_dirt1"
+   ],
+   "path": "concrete_int",
+   "drive": "concrete_int",
+   "apron": "concrete_int",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0.0,
+   "seen": {
+    "houses": 9,
+    "setback": 11.5,
+    "beside": 6.0,
+    "behind": 0.0,
+    "path": 0.22,
+    "path_width": 2.5,
+    "drive_width": null,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "jackalope/public": {
+   "lawn": [
+    "concrete_int"
+   ],
+   "path": "concrete_int",
+   "drive": "concrete_int",
+   "apron": "concrete_int",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 3,
+    "green": 0.09
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "jackalope/shops": {
+   "lawn": [
+    "concretemanky"
+   ],
+   "path": "concretemanky",
+   "drive": "concretemanky",
+   "apron": "concretemanky",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 10,
+    "green": 0.06
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "las-venturas/CREE": {
+   "lawn": [
+    "des_dirt1"
+   ],
+   "path": "vegaspavement2_256",
+   "drive": "vegaspavement2_256",
+   "apron": "ws_carparknew2",
+   "front": 0.0,
+   "side": 0.29,
+   "back": 0.0,
+   "drive_share": 0.43,
+   "fences": {
+    "front": [
+     "las-venturas/railwy_tun"
+    ],
+    "back": [
+     "las-venturas/railwy_tun"
+    ]
+   },
+   "seen": {
+    "houses": 7,
+    "setback": 2.0,
+    "beside": 6.0,
+    "behind": 2.0,
+    "path": 0.43,
+    "path_width": 1.5,
+    "drive_width": 7.5,
+    "see_through": [
+     "upt_fence_mesh",
+     "upt_fence_mesh"
+    ]
+   },
+   "wall": "concretenewb256"
+  },
+  "las-venturas/JTN": {
+   "lawn": [
+    "grassgrnbrn256"
+   ],
+   "path": "concretedust2_256128",
+   "drive": "concretedust2_256128",
+   "apron": "concretedust2_256128",
+   "front": 0.14,
+   "side": 0.14,
+   "back": 0.14,
+   "drive_share": 0.0,
+   "no_path": true,
+   "fences": {
+    "front": [
+     "las-venturas/highshopwall1256",
+     "las-venturas/vgnhsewall1_256"
+    ],
+    "back": [
+     "las-venturas/vgnhsewall1_256",
+     "las-venturas/highshopwall1256"
+    ]
+   },
+   "seen": {
+    "houses": 7,
+    "setback": 0.5,
+    "beside": -0.1,
+    "behind": 14.0,
+    "path": 0.0,
+    "path_width": null,
+    "drive_width": null,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "las-venturas/LVA": {
+   "lawn": [
+    "des_dirt1"
+   ],
+   "path": "concretenew256",
+   "drive": "concretenew256",
+   "apron": "concretenew256",
+   "front": 0.08,
+   "side": 0.08,
+   "back": 0.0,
+   "drive_share": 0.0,
+   "no_path": true,
+   "fences": {
+    "front": [
+     "las-venturas/sw_stresswall1"
+    ],
+    "back": [
+     "las-venturas/sw_stresswall1"
+    ]
+   },
+   "seen": {
+    "houses": 12,
+    "setback": 20.0,
+    "beside": 6.0,
+    "behind": 14.0,
+    "path": 0.0,
+    "path_width": null,
+    "drive_width": null,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "las-venturas/PRP": {
+   "lawn": [
+    "grassgrnbrn256",
+    "des_dirt1"
+   ],
+   "path": "vegaspavement2_256",
+   "drive": "vegaspavement2_256",
+   "apron": "vegaspavement2_256",
+   "front": 0.01,
+   "side": 0.08,
+   "back": 0.03,
+   "drive_share": 0.06,
+   "no_path": true,
+   "fences": {
+    "front": [
+     "las-venturas/vgnhsewall1_256",
+     "las-venturas/alleywall3"
+    ],
+    "back": [
+     "las-venturas/vgnhsewall1_256",
+     "las-venturas/alleywall3"
+    ]
+   },
+   "seen": {
+    "houses": 87,
+    "setback": 0.5,
+    "beside": -0.0,
+    "behind": 5.0,
+    "path": 0.0,
+    "path_width": null,
+    "drive_width": 6.5,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "las-venturas/REDW": {
+   "lawn": [
+    "yardgrass1"
+   ],
+   "path": "vegaspavement2_256",
+   "drive": "vegaspavement2_256",
+   "apron": "ap_tarmac",
+   "front": 0.0,
+   "side": 0.39,
+   "back": 0.08,
+   "drive_share": 0.19,
+   "fences": {
+    "front": [
+     "las-venturas/highshopwall1256",
+     "las-venturas/badhousewall01_128"
+    ],
+    "back": [
+     "las-venturas/vgnhsewall1_256",
+     "las-venturas/badhousewall01_128"
+    ]
+   },
+   "seen": {
+    "houses": 36,
+    "setback": 0.5,
+    "beside": 6.0,
+    "behind": 0.0,
+    "path": 0.06,
+    "path_width": 2.0,
+    "drive_width": 3.5,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "las-venturas/RSE": {
+   "lawn": [
+    "des_dirt1",
+    "des_scrub1"
+   ],
+   "path": "vegaspavement2_256",
+   "drive": "concretenewb256",
+   "apron": "greyground256",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0.12,
+   "seen": {
+    "houses": 8,
+    "setback": 5.5,
+    "beside": 5.1,
+    "behind": 12.0,
+    "path": 0.12,
+    "path_width": 2.0,
+    "drive_width": 8.0,
+    "see_through": [
+     "upt_fence_mesh",
+     "upt_fence_mesh"
+    ]
+   },
+   "wall": "concretenewb256"
+  },
+  "las-venturas/RSW": {
+   "lawn": [
+    "bow_church_grass_gen",
+    "des_dirt1"
+   ],
+   "path": "vegaspavement2_256",
+   "drive": "greyground256",
+   "apron": "vegaspavement2_256",
+   "front": 0.0,
+   "side": 0.24,
+   "back": 0.02,
+   "drive_share": 0.02,
+   "no_path": true,
+   "fences": {
+    "front": [
+     "las-venturas/badhousewall01_128",
+     "las-venturas/badhousewallc01_128"
+    ],
+    "back": [
+     "las-venturas/badhousewalld06_128",
+     "las-venturas/badhousewall01_128"
+    ]
+   },
+   "seen": {
+    "houses": 50,
+    "setback": 5.0,
+    "beside": -0.0,
+    "behind": 0.0,
+    "path": 0.02,
+    "path_width": 2.0,
+    "drive_width": 4.0,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "las-venturas/apartments": {
+   "lawn": [
+    "vegaspavement2_256"
+   ],
+   "path": "vegaspavement2_256",
+   "drive": "vegaspavement2_256",
+   "apron": "vegaspavement2_256",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 20,
+    "green": 0.49
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "las-venturas/downtown": {
+   "lawn": [
+    "concretenewb256"
+   ],
+   "path": "concretenewb256",
+   "drive": "concretenewb256",
+   "apron": "concretenewb256",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 43,
+    "green": 0.43
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "las-venturas/homes": {
+   "lawn": [
+    "grassgrnbrn256",
+    "des_dirt1"
+   ],
+   "path": "ap_tarmac",
+   "drive": "ap_tarmac",
+   "apron": "ap_tarmac",
+   "front": 0.01,
+   "side": 0.08,
+   "back": 0.03,
+   "drive_share": 0.06,
+   "seen": {
+    "lots": 235,
+    "green": 0.28
+   },
+   "fences": {
+    "front": [
+     "las-venturas/vgnhsewall1_256",
+     "las-venturas/alleywall3"
+    ],
+    "back": [
+     "las-venturas/vgnhsewall1_256",
+     "las-venturas/alleywall3"
+    ]
+   },
+   "wall": "concretenewb256"
+  },
+  "las-venturas/industrial": {
+   "lawn": [
+    "greyground256"
+   ],
+   "path": "greyground256",
+   "drive": "greyground256",
+   "apron": "greyground256",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 14,
+    "green": 0.25
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "las-venturas/public": {
+   "lawn": [
+    "greyground256"
+   ],
+   "path": "greyground256",
+   "drive": "greyground256",
+   "apron": "greyground256",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 14,
+    "green": 0.35
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "las-venturas/shops": {
+   "lawn": [
+    "greyground256128"
+   ],
+   "path": "greyground256128",
+   "drive": "greyground256128",
+   "apron": "greyground256128",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 70,
+    "green": 0.12
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "liberty-city/SWANKS": {
+   "lawn": [
+    "grass_128hv"
+   ],
+   "path": "path_64",
+   "drive": "path_64",
+   "apron": "path_64",
+   "front": 0.75,
+   "side": 0.25,
+   "back": 0.0,
+   "drive_share": 0.75,
+   "fences": {
+    "front": [
+     "liberty-city/fencekb_64h"
+    ],
+    "back": [
+     "liberty-city/fencekb_64h"
+    ]
+   },
+   "seen": {
+    "houses": 8,
+    "setback": 36.5,
+    "beside": 6.0,
+    "behind": 3.0,
+    "path": 0.0,
+    "path_width": null,
+    "drive_width": 5.5,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "liberty-city/apartments": {
+   "lawn": [
+    "stonhotel_1_128"
+   ],
+   "path": "stonhotel_1_128",
+   "drive": "stonhotel_1_128",
+   "apron": "stonhotel_1_128",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 29,
+    "green": 0.25
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "liberty-city/downtown": {
+   "lawn": [
+    "concretebig3_256"
+   ],
+   "path": "concretebig3_256",
+   "drive": "concretebig3_256",
+   "apron": "concretebig3_256",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 127,
+    "green": 0.19
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "liberty-city/homes": {
+   "lawn": [
+    "grass_128hv"
+   ],
+   "path": "concretenewb256128",
+   "drive": "concretenewb256128",
+   "apron": "concretenewb256128",
+   "front": 0.75,
+   "side": 0.25,
+   "back": 0.0,
+   "drive_share": 0.75,
+   "seen": {
+    "lots": 20,
+    "green": 0.48
+   },
+   "fences": {
+    "front": [
+     "liberty-city/fencekb_64h"
+    ],
+    "back": [
+     "liberty-city/fencekb_64h"
+    ]
+   },
+   "wall": "concretenewb256"
+  },
+  "liberty-city/industrial": {
+   "lawn": [
+    "concretenew256"
+   ],
+   "path": "concretenew256",
+   "drive": "concretenew256",
+   "apron": "concretenew256",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 27,
+    "green": 0.16
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "liberty-city/public": {
+   "lawn": [
+    "newgrnd2_128"
+   ],
+   "path": "newgrnd2_128",
+   "drive": "newgrnd2_128",
+   "apron": "newgrnd2_128",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 11,
+    "green": 0.66
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "liberty-city/shops": {
+   "lawn": [
+    "concretenewb256128"
+   ],
+   "path": "concretenewb256128",
+   "drive": "concretenewb256128",
+   "apron": "concretenewb256128",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 64,
+    "green": 0.16
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "los-santos/East Los Santos": {
+   "lawn": [
+    "grasstype7",
+    "grass_dry_64hv"
+   ],
+   "path": "concretemanky",
+   "drive": "concretemanky",
+   "apron": "concretemanky",
+   "front": 0.48,
+   "side": 0.67,
+   "back": 0.43,
+   "drive_share": 0.05,
+   "no_path": true,
+   "fences": {
+    "front": [
+     "los-santos/comptwall16",
+     "los-santos/newall10_seamless"
+    ],
+    "back": [
+     "los-santos/comptwall16",
+     "los-santos/newall10_seamless"
+    ]
+   },
+   "seen": {
+    "houses": 21,
+    "setback": 5.5,
+    "beside": 6.0,
+    "behind": 6.0,
+    "path": 0.0,
+    "path_width": null,
+    "drive_width": 3.0,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "los-santos/El Corona": {
+   "lawn": [
+    "lasunion994",
+    "sjmscorclawn"
+   ],
+   "path": "bow_abattoir_conc2",
+   "drive": "bow_abattoir_conc2",
+   "apron": "bow_abattoir_conc2",
+   "front": 0.44,
+   "side": 0.8,
+   "back": 0.56,
+   "drive_share": 0.2,
+   "fences": {
+    "front": [
+     "los-santos/hedge",
+     "los-santos/wallgreyred128"
+    ],
+    "back": [
+     "los-santos/fence1",
+     "los-santos/hedge"
+    ]
+   },
+   "seen": {
+    "houses": 25,
+    "setback": 6.0,
+    "beside": 6.0,
+    "behind": 14.0,
+    "path": 0.12,
+    "path_width": 2.0,
+    "drive_width": 4.5,
+    "see_through": [
+     "lasjmfence1"
+    ]
+   },
+   "wall": "concretenewb256"
+  },
+  "los-santos/Ganton": {
+   "lawn": [
+    "grassdry_128hv",
+    "sjmscorclawn"
+   ],
+   "path": "pavetilealley256128",
+   "drive": "pavetilealley256128",
+   "apron": "kbpavement_test",
+   "front": 0.22,
+   "side": 0.74,
+   "back": 0.26,
+   "drive_share": 0.09,
+   "no_path": true,
+   "fences": {
+    "front": [
+     "los-santos/ws_rottenwall",
+     "los-santos/wallwindblank_256"
+    ],
+    "back": [
+     "los-santos/ws_rottenwall",
+     "los-santos/dryhedge_128"
+    ]
+   },
+   "seen": {
+    "houses": 23,
+    "setback": 5.5,
+    "beside": 6.0,
+    "behind": 0.0,
+    "path": 0.04,
+    "path_width": 2.0,
+    "drive_width": 5.5,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "los-santos/Glen Park": {
+   "lawn": [
+    "grassdead1",
+    "bow_church_grass_gen"
+   ],
+   "path": "sl_plazatile01",
+   "drive": "concretebig4256",
+   "apron": "sl_plazatile01",
+   "front": 1.0,
+   "side": 1.0,
+   "back": 0.83,
+   "drive_share": 0.17,
+   "fences": {
+    "front": [
+     "los-santos/lostonclad1",
+     "los-santos/hedgealphad1"
+    ],
+    "back": [
+     "los-santos/lostonclad1",
+     "los-santos/hedgealphad1"
+    ]
+   },
+   "seen": {
+    "houses": 12,
+    "setback": 6.5,
+    "beside": 6.0,
+    "behind": 11.0,
+    "path": 0.0,
+    "path_width": null,
+    "drive_width": 4.5,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "los-santos/Idlewood": {
+   "lawn": [
+    "sjmscorclawn",
+    "dirtgaz64b"
+   ],
+   "path": "stones256128",
+   "drive": "stones256128",
+   "apron": "concretenewgery256",
+   "front": 0.33,
+   "side": 0.93,
+   "back": 0.73,
+   "drive_share": 0.0,
+   "no_path": true,
+   "fences": {
+    "front": [
+     "los-santos/ahoodfence2",
+     "los-santos/hedgealphad1"
+    ],
+    "back": [
+     "los-santos/ahoodfence2",
+     "los-santos/hedgealphad1"
+    ]
+   },
+   "seen": {
+    "houses": 15,
+    "setback": 7.5,
+    "beside": 2.0,
+    "behind": 14.0,
+    "path": 0.07,
+    "path_width": 1.0,
+    "drive_width": null,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "los-santos/Jefferson": {
+   "lawn": [
+    "grass"
+   ],
+   "path": "ws_carpark2",
+   "drive": "ws_carpark2",
+   "apron": "ws_carpark2",
+   "front": 0.72,
+   "side": 0.85,
+   "back": 0.77,
+   "drive_share": 0.1,
+   "fences": {
+    "front": [
+     "los-santos/hedgealphad1",
+     "los-santos/newall9b_16c128"
+    ],
+    "back": [
+     "los-santos/boardgate_law",
+     "los-santos/newall9b_16c128"
+    ]
+   },
+   "seen": {
+    "houses": 39,
+    "setback": 7.0,
+    "beside": 4.5,
+    "behind": 14.0,
+    "path": 0.03,
+    "path_width": 2.0,
+    "drive_width": 4.0,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "los-santos/Las Colinas": {
+   "lawn": [
+    "dirtkb_64hv",
+    "desgreengrass"
+   ],
+   "path": "pavetilealley256128",
+   "drive": "pavetilealley256128",
+   "apron": "kbpavement_test",
+   "front": 0.2,
+   "side": 0.5,
+   "back": 0.28,
+   "drive_share": 0.17,
+   "fences": {
+    "front": [
+     "los-santos/roughwall_kb_semless",
+     "los-santos/sw_wallbrick_06"
+    ],
+    "back": [
+     "los-santos/roughwall_kb_semless",
+     "los-santos/sw_wallbrick_06"
+    ]
+   },
+   "seen": {
+    "houses": 54,
+    "setback": 4.5,
+    "beside": 6.0,
+    "behind": 7.0,
+    "path": 0.13,
+    "path_width": 2.0,
+    "drive_width": 5.0,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "los-santos/Los Flores": {
+   "lawn": [
+    "grass_dry_64hv",
+    "sjmhoodlawn9s"
+   ],
+   "path": "kbpavement_test",
+   "drive": "kbpavement_test",
+   "apron": "kbpavement_test",
+   "front": 0.83,
+   "side": 0.33,
+   "back": 0.0,
+   "drive_share": 0.0,
+   "no_path": true,
+   "fences": {
+    "front": [
+     "los-santos/hedge1"
+    ],
+    "back": [
+     "los-santos/hedge1"
+    ]
+   },
+   "seen": {
+    "houses": 6,
+    "setback": 5.0,
+    "beside": 6.0,
+    "behind": 0.0,
+    "path": 0.0,
+    "path_width": null,
+    "drive_width": null,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "los-santos/Marina": {
+   "lawn": [
+    "grass_128hv",
+    "sandnew_law"
+   ],
+   "path": "dockpave_256",
+   "drive": "dockpave_256",
+   "apron": "dockpave_256",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0.37,
+   "seen": {
+    "houses": 19,
+    "setback": 8.5,
+    "beside": 6.0,
+    "behind": 0.0,
+    "path": 0.0,
+    "path_width": null,
+    "drive_width": 4.5,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "los-santos/Richman": {
+   "lawn": [
+    "grass_128hv",
+    "desgreengrass"
+   ],
+   "path": "bow_abattoir_conc2",
+   "drive": "bow_abattoir_conc2",
+   "apron": "bow_abattoir_conc2",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0.33,
+   "seen": {
+    "houses": 6,
+    "setback": 4.0,
+    "beside": 6.0,
+    "behind": 0.0,
+    "path": 0.0,
+    "path_width": null,
+    "drive_width": 6.0,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "los-santos/Rodeo": {
+   "lawn": [
+    "grass_128hv"
+   ],
+   "path": "crazypave",
+   "drive": "crazypave",
+   "apron": "crazypave",
+   "front": 0.17,
+   "side": 0.0,
+   "back": 0.0,
+   "drive_share": 0.0,
+   "no_path": true,
+   "fences": {
+    "front": [
+     "los-santos/stonewall3_la"
+    ],
+    "back": [
+     "los-santos/stonewall3_la"
+    ]
+   },
+   "seen": {
+    "houses": 6,
+    "setback": 5.5,
+    "beside": 6.0,
+    "behind": 0.0,
+    "path": 0.0,
+    "path_width": null,
+    "drive_width": null,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "los-santos/Willowfield": {
+   "lawn": [
+    "dirtgaz64b",
+    "ws_traingravel"
+   ],
+   "path": "bow_abattoir_conc2",
+   "drive": "bow_abattoir_conc2",
+   "apron": "concretenewb256",
+   "front": 0.0,
+   "side": 0.38,
+   "back": 0.38,
+   "drive_share": 0.38,
+   "fences": {
+    "front": [
+     "los-santos/sjmlawarwall5",
+     "los-santos/carparkwall12_256"
+    ],
+    "back": [
+     "los-santos/carparkwall12_256",
+     "los-santos/comptwall3"
+    ]
+   },
+   "seen": {
+    "houses": 16,
+    "setback": 2.5,
+    "beside": 6.0,
+    "behind": 1.0,
+    "path": 0.12,
+    "path_width": 2.5,
+    "drive_width": 5.5,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "los-santos/apartments": {
+   "lawn": [
+    "greyground256"
+   ],
+   "path": "greyground256",
+   "drive": "greyground256",
+   "apron": "greyground256",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 93,
+    "green": 0.4
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "los-santos/downtown": {
+   "lawn": [
+    "sl_blokpave2"
+   ],
+   "path": "sl_blokpave2",
+   "drive": "sl_blokpave2",
+   "apron": "sl_blokpave2",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 70,
+    "green": 0.13
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "los-santos/homes": {
+   "lawn": [
+    "grasstype4-3",
+    "sjmscorclawn"
+   ],
+   "path": "sjmcargr",
+   "drive": "sjmcargr",
+   "apron": "sjmcargr",
+   "front": 0.2,
+   "side": 0.5,
+   "back": 0.28,
+   "drive_share": 0.17,
+   "seen": {
+    "lots": 255,
+    "green": 0.6
+   },
+   "fences": {
+    "front": [
+     "los-santos/roughwall_kb_semless",
+     "los-santos/sw_wallbrick_06"
+    ],
+    "back": [
+     "los-santos/roughwall_kb_semless",
+     "los-santos/sw_wallbrick_06"
+    ]
+   },
+   "wall": "concretenewb256"
+  },
+  "los-santos/industrial": {
+   "lawn": [
+    "ws_carparknew2a"
+   ],
+   "path": "ws_carparknew2a",
+   "drive": "ws_carparknew2a",
+   "apron": "ws_carparknew2a",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 39,
+    "green": 0.17
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "los-santos/public": {
+   "lawn": [
+    "sl_plazatile01"
+   ],
+   "path": "sl_plazatile01",
+   "drive": "sl_plazatile01",
+   "apron": "sl_plazatile01",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 28,
+    "green": 0.38
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "los-santos/shops": {
+   "lawn": [
+    "bow_abattoir_floor_clean"
+   ],
+   "path": "bow_abattoir_floor_clean",
+   "drive": "bow_abattoir_floor_clean",
+   "apron": "bow_abattoir_floor_clean",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 124,
+    "green": 0.31
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "redland-04/apartments": {
+   "lawn": [
+    "des_dam_conc"
+   ],
+   "path": "des_dam_conc",
+   "drive": "des_dam_conc",
+   "apron": "des_dam_conc",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 0,
+    "green": 0.0
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "redland-04/downtown": {
+   "lawn": [
+    "des_dam_conc"
+   ],
+   "path": "des_dam_conc",
+   "drive": "des_dam_conc",
+   "apron": "des_dam_conc",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 5,
+    "green": 1.0
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "redland-04/homes": {
+   "lawn": [
+    "des_dirt1"
+   ],
+   "path": "des_panelconc",
+   "drive": "des_panelconc",
+   "apron": "des_panelconc",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 7,
+    "green": 0.58
+   },
+   "wall": "concretenewb256"
+  },
+  "redland-04/industrial": {
+   "lawn": [
+    "des_panelconc"
+   ],
+   "path": "des_panelconc",
+   "drive": "des_panelconc",
+   "apron": "des_panelconc",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 1,
+    "green": 0.74
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "redland-04/open land": {
+   "lawn": [
+    "desgreengrass",
+    "ws_crops"
+   ],
+   "path": "des_panelconc",
+   "drive": "des_panelconc",
+   "apron": "des_dam_conc",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0.14,
+   "seen": {
+    "houses": 7,
+    "setback": 9.5,
+    "beside": 6.0,
+    "behind": 0.0,
+    "path": 0.14,
+    "path_width": 1.0,
+    "drive_width": 5.0,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "redland-04/public": {
+   "lawn": [
+    "des_dam_conc"
+   ],
+   "path": "des_dam_conc",
+   "drive": "des_dam_conc",
+   "apron": "des_dam_conc",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 1,
+    "green": 0.0
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "redland-04/shops": {
+   "lawn": [
+    "des_panelconc"
+   ],
+   "path": "des_panelconc",
+   "drive": "des_panelconc",
+   "apron": "des_panelconc",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 3,
+    "green": 0.0
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "redland-05/ACBZ": {
+   "lawn": [
+    "grasstype3"
+   ],
+   "path": "concretenewb256",
+   "drive": "concretenewb256",
+   "apron": "concretenewb256",
+   "front": 0.86,
+   "side": 0.71,
+   "back": 0.71,
+   "drive_share": 0.29,
+   "fences": {
+    "front": [
+     "redland-05/concretewall22_256"
+    ],
+    "back": [
+     "redland-05/concretewall22_256"
+    ]
+   },
+   "seen": {
+    "houses": 7,
+    "setback": 1.5,
+    "beside": 6.0,
+    "behind": 5.0,
+    "path": 0.0,
+    "path_width": null,
+    "drive_width": 4.0,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "redland-05/apartments": {
+   "lawn": [
+    "concretenewb256"
+   ],
+   "path": "concretenewb256",
+   "drive": "concretenewb256",
+   "apron": "concretenewb256",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 0,
+    "green": 0.0
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "redland-05/downtown": {
+   "lawn": [
+    "wb_pave2"
+   ],
+   "path": "wb_pave2",
+   "drive": "wb_pave2",
+   "apron": "wb_pave2",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 23,
+    "green": 0.31
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "redland-05/homes": {
+   "lawn": [
+    "grasstype3",
+    "grasstype10"
+   ],
+   "path": "plot0",
+   "drive": "plot0",
+   "apron": "plot0",
+   "front": 0.86,
+   "side": 0.71,
+   "back": 0.71,
+   "drive_share": 0.29,
+   "seen": {
+    "lots": 8,
+    "green": 0.0
+   },
+   "fences": {
+    "front": [
+     "redland-05/concretewall22_256"
+    ],
+    "back": [
+     "redland-05/concretewall22_256"
+    ]
+   },
+   "wall": "concretenewb256"
+  },
+  "redland-05/industrial": {
+   "lawn": [
+    "concretenewb256"
+   ],
+   "path": "concretenewb256",
+   "drive": "concretenewb256",
+   "apron": "concretenewb256",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 3,
+    "green": 0.15
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "redland-05/public": {
+   "lawn": [
+    "plot0"
+   ],
+   "path": "plot0",
+   "drive": "plot0",
+   "apron": "plot0",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 9,
+    "green": 0.03
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "redland-05/shops": {
+   "lawn": [
+    "plot0"
+   ],
+   "path": "plot0",
+   "drive": "plot0",
+   "apron": "plot0",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 26,
+    "green": 0.04
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "redland-06/PTCS1": {
+   "lawn": [
+    "boatx2"
+   ],
+   "path": "plaza_tiledfloor01",
+   "drive": "bow_abattoir_conc",
+   "apron": "plaza_tiledfloor01",
+   "front": 0.0,
+   "side": 0.24,
+   "back": 0.0,
+   "drive_share": 0.12,
+   "fences": {
+    "front": [
+     "redland-06/bow_warehousewall"
+    ],
+    "back": [
+     "redland-06/bow_warehousewall"
+    ]
+   },
+   "seen": {
+    "houses": 17,
+    "setback": 4.5,
+    "beside": 6.0,
+    "behind": 0.0,
+    "path": 0.06,
+    "path_width": 1.5,
+    "drive_width": 8.0,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "redland-06/apartments": {
+   "lawn": [
+    "concretenewb256"
+   ],
+   "path": "concretenewb256",
+   "drive": "concretenewb256",
+   "apron": "concretenewb256",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 3,
+    "green": 0.0
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "redland-06/downtown": {
+   "lawn": [
+    "fancy_slab128"
+   ],
+   "path": "fancy_slab128",
+   "drive": "fancy_slab128",
+   "apron": "fancy_slab128",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 68,
+    "green": 0.15
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "redland-06/homes": {
+   "lawn": [
+    "boatx2",
+    "desertgryard256"
+   ],
+   "path": "bow_abattoir_conc2",
+   "drive": "bow_abattoir_conc2",
+   "apron": "bow_abattoir_conc2",
+   "front": 0.0,
+   "side": 0.24,
+   "back": 0.0,
+   "drive_share": 0.12,
+   "seen": {
+    "lots": 17,
+    "green": 0.0
+   },
+   "fences": {
+    "front": [
+     "redland-06/bow_warehousewall"
+    ],
+    "back": [
+     "redland-06/bow_warehousewall"
+    ]
+   },
+   "wall": "concretenewb256"
+  },
+  "redland-06/industrial": {
+   "lawn": [
+    "floor_tileone_256"
+   ],
+   "path": "floor_tileone_256",
+   "drive": "floor_tileone_256",
+   "apron": "floor_tileone_256",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 5,
+    "green": 0.0
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "redland-06/public": {
+   "lawn": [
+    "plaza_tiledfloor01"
+   ],
+   "path": "plaza_tiledfloor01",
+   "drive": "plaza_tiledfloor01",
+   "apron": "plaza_tiledfloor01",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 5,
+    "green": 0.03
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "redland-06/shops": {
+   "lawn": [
+    "ws_carpark2"
+   ],
+   "path": "ws_carpark2",
+   "drive": "ws_carpark2",
+   "apron": "ws_carpark2",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 30,
+    "green": 0.15
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "redland-07/apartments": {
+   "lawn": [
+    "scum_sfse_concretenewb256"
+   ],
+   "path": "scum_sfse_concretenewb256",
+   "drive": "scum_sfse_concretenewb256",
+   "apron": "scum_sfse_concretenewb256",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 0,
+    "green": 0.0
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "redland-07/downtown": {
+   "lawn": [
+    "rustyspeckle"
+   ],
+   "path": "rustyspeckle",
+   "drive": "rustyspeckle",
+   "apron": "rustyspeckle",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 4,
+    "green": 0.38
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "redland-07/homes": {
+   "lawn": [
+    "ce_ground01.desgreengrass"
+   ],
+   "path": "bow_abattoir_conc",
+   "drive": "bow_abattoir_conc",
+   "apron": "bow_abattoir_conc",
+   "front": 0.0,
+   "side": 0.17,
+   "back": 0.0,
+   "drive_share": 0.0,
+   "seen": {
+    "lots": 6,
+    "green": 0.4
+   },
+   "fences": {
+    "front": [
+     "redland-07/trail_wall1"
+    ],
+    "back": [
+     "redland-07/trail_wall1"
+    ]
+   },
+   "wall": "concretenewb256"
+  },
+  "redland-07/industrial": {
+   "lawn": [
+    "scum_sfse_concretenewb256"
+   ],
+   "path": "scum_sfse_concretenewb256",
+   "drive": "scum_sfse_concretenewb256",
+   "apron": "scum_sfse_concretenewb256",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 3,
+    "green": 1.0
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "redland-07/open land": {
+   "lawn": [
+    "cpt_s11"
+   ],
+   "path": "scum_sfse_concretenewb256",
+   "drive": "scum_sfse_concretenewb256",
+   "apron": "scum_sfse_concretenewb256",
+   "front": 0.0,
+   "side": 0.17,
+   "back": 0.0,
+   "drive_share": 0.0,
+   "no_path": true,
+   "fences": {
+    "front": [
+     "redland-07/trail_wall1"
+    ],
+    "back": [
+     "redland-07/trail_wall1"
+    ]
+   },
+   "seen": {
+    "houses": 6,
+    "setback": 6.0,
+    "beside": 6.0,
+    "behind": 0.0,
+    "path": 0.0,
+    "path_width": null,
+    "drive_width": null,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "redland-07/public": {
+   "lawn": [
+    "scum_sfse_concretenewb256"
+   ],
+   "path": "scum_sfse_concretenewb256",
+   "drive": "scum_sfse_concretenewb256",
+   "apron": "scum_sfse_concretenewb256",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 0,
+    "green": 0.0
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "redland-07/shops": {
+   "lawn": [
+    "rustyspeckle"
+   ],
+   "path": "rustyspeckle",
+   "drive": "rustyspeckle",
+   "apron": "rustyspeckle",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 4,
+    "green": 0.47
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "rose-city/RCBTH //Buckthorn": {
+   "lawn": [
+    "rcconcrete3"
+   ],
+   "path": "rcconcrete2",
+   "drive": "rcconcrete2",
+   "apron": "rcconcrete3",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0.14,
+   "paved": true,
+   "seen": {
+    "houses": 7,
+    "setback": 0.5,
+    "beside": 6.0,
+    "behind": 0.0,
+    "path": 0.14,
+    "path_width": 1.0,
+    "drive_width": 5.0,
+    "see_through": []
+   },
+   "wall": "rcconcrete3"
+  },
+  "rose-city/RCSH //Sunny Hill": {
+   "lawn": [
+    "rcconcrete2"
+   ],
+   "path": "rcconcrete3",
+   "drive": "rcbrokersidewalk",
+   "apron": "rcconcrete2",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0.12,
+   "paved": true,
+   "seen": {
+    "houses": 32,
+    "setback": 0.5,
+    "beside": 6.0,
+    "behind": 0.0,
+    "path": 0.19,
+    "path_width": 2.0,
+    "drive_width": 5.0,
+    "see_through": []
+   },
+   "wall": "rcconcrete2"
+  },
+  "rose-city/ROSE01": {
+   "lawn": [
+    "rcconcreteold"
+   ],
+   "path": "rcconcrete3",
+   "drive": "rcconcrete3",
+   "apron": "rcconcreteold",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0.16,
+   "paved": true,
+   "seen": {
+    "houses": 38,
+    "setback": 0.5,
+    "beside": 6.0,
+    "behind": 0.0,
+    "path": 0.13,
+    "path_width": 2.0,
+    "drive_width": 4.0,
+    "see_through": []
+   },
+   "wall": "rcconcreteold"
+  },
+  "rose-city/apartments": {
+   "lawn": [
+    "rcconcreteold"
+   ],
+   "path": "rcconcreteold",
+   "drive": "rcconcreteold",
+   "apron": "rcconcreteold",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 0,
+    "green": 0.0
+   },
+   "paved": true,
+   "wall": "rcconcreteold"
+  },
+  "rose-city/downtown": {
+   "lawn": [
+    "plot0"
+   ],
+   "path": "plot0",
+   "drive": "plot0",
+   "apron": "plot0",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 21,
+    "green": 0.01
+   },
+   "paved": true,
+   "wall": "plot0"
+  },
+  "rose-city/homes": {
+   "lawn": [
+    "rcgrass",
+    "rcgrassycliff"
+   ],
+   "path": "rcbrokersidewalk",
+   "drive": "rcbrokersidewalk",
+   "apron": "rcbrokersidewalk",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 80,
+    "green": 0.05
+   },
+   "wall": "rcbrokersidewalk"
+  },
+  "rose-city/industrial": {
+   "lawn": [
+    "rcconcrete2"
+   ],
+   "path": "rcconcrete2",
+   "drive": "rcconcrete2",
+   "apron": "rcconcrete2",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 11,
+    "green": 0.0
+   },
+   "paved": true,
+   "wall": "rcconcrete2"
+  },
+  "rose-city/public": {
+   "lawn": [
+    "rcconcrete"
+   ],
+   "path": "rcconcrete",
+   "drive": "rcconcrete",
+   "apron": "rcconcrete",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 10,
+    "green": 0.02
+   },
+   "paved": true,
+   "wall": "rcconcrete"
+  },
+  "rose-city/shops": {
+   "lawn": [
+    "rcconcreteold"
+   ],
+   "path": "rcconcreteold",
+   "drive": "rcconcreteold",
+   "apron": "rcconcreteold",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 39,
+    "green": 0.0
+   },
+   "paved": true,
+   "wall": "rcconcreteold"
+  },
+  "sa-countryside/ANGPI": {
+   "lawn": [
+    "grasstype4",
+    "des_dirt2track"
+   ],
+   "path": "was_scrpyd_floor_hangar",
+   "drive": "was_scrpyd_floor_hangar",
+   "apron": "was_scrpyd_floor_hangar",
+   "front": 0.37,
+   "side": 0.26,
+   "back": 0.0,
+   "drive_share": 0.0,
+   "no_path": true,
+   "fences": {
+    "front": [
+     "sa-countryside/ws_rottenwall"
+    ],
+    "back": [
+     "sa-countryside/ws_rottenwall"
+    ]
+   },
+   "seen": {
+    "houses": 19,
+    "setback": 5.5,
+    "beside": 6.0,
+    "behind": 10.0,
+    "path": 0.0,
+    "path_width": null,
+    "drive_width": null,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "sa-countryside/BLUEB": {
+   "lawn": [
+    "desertgryard256"
+   ],
+   "path": "heliconcrete",
+   "drive": "heliconcrete",
+   "apron": "heliconcrete",
+   "front": 0.33,
+   "side": 0.56,
+   "back": 0.22,
+   "drive_share": 0.0,
+   "no_path": true,
+   "fences": {
+    "front": [
+     "sa-countryside/newall5-2"
+    ],
+    "back": [
+     "sa-countryside/newall5-2"
+    ]
+   },
+   "seen": {
+    "houses": 9,
+    "setback": 8.5,
+    "beside": 6.0,
+    "behind": 3.0,
+    "path": 0.0,
+    "path_width": null,
+    "drive_width": null,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "sa-countryside/CARSO": {
+   "lawn": [
+    "des_dirtgrassmixbmp",
+    "des_dirt2"
+   ],
+   "path": "des_dustconc",
+   "drive": "des_dustconc",
+   "apron": "des_dustconc",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0.0,
+   "no_path": true,
+   "seen": {
+    "houses": 8,
+    "setback": 32.0,
+    "beside": 6.0,
+    "behind": 14.0,
+    "path": 0.0,
+    "path_width": null,
+    "drive_width": null,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "sa-countryside/ELQUE": {
+   "lawn": [
+    "des_dirt2",
+    "desgrassbrn"
+   ],
+   "path": "dustyconcrete",
+   "drive": "dustyconcrete",
+   "apron": "dustyconcrete",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0.0,
+   "no_path": true,
+   "seen": {
+    "houses": 19,
+    "setback": 5.5,
+    "beside": 6.0,
+    "behind": 14.0,
+    "path": 0.0,
+    "path_width": null,
+    "drive_width": null,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "sa-countryside/HBARNS": {
+   "lawn": [
+    "desgreengrass",
+    "desmud"
+   ],
+   "path": "dustyconcrete",
+   "drive": "dustyconcrete",
+   "apron": "dustyconcrete",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0.0,
+   "no_path": true,
+   "seen": {
+    "houses": 5,
+    "setback": 5.5,
+    "beside": 6.0,
+    "behind": 2.0,
+    "path": 0.0,
+    "path_width": null,
+    "drive_width": null,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "sa-countryside/MONT": {
+   "lawn": [
+    "des_dirt2",
+    "desertgryard256"
+   ],
+   "path": "dustyconcrete",
+   "drive": "dustyconcrete",
+   "apron": "dustyconcrete",
+   "front": 0.06,
+   "side": 0.12,
+   "back": 0.06,
+   "drive_share": 0.0,
+   "no_path": true,
+   "fences": {
+    "front": [
+     "sa-countryside/ws_carparkwall1"
+    ],
+    "back": [
+     "sa-countryside/ws_carparkwall1"
+    ]
+   },
+   "seen": {
+    "houses": 16,
+    "setback": 0.5,
+    "beside": 6.0,
+    "behind": 0.0,
+    "path": 0.0,
+    "path_width": null,
+    "drive_width": null,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "sa-countryside/MUL": {
+   "lawn": [
+    "grass_128hv",
+    "newgrnd1brn_128"
+   ],
+   "path": "carpark_128",
+   "drive": "carpark_128",
+   "apron": "carpark_128",
+   "front": 0.13,
+   "side": 0.13,
+   "back": 0.0,
+   "drive_share": 0.0,
+   "no_path": true,
+   "fences": {
+    "front": [
+     "sa-countryside/des_ranchwall1",
+     "sa-countryside/hedge2"
+    ],
+    "back": [
+     "sa-countryside/hedge2",
+     "sa-countryside/des_ranchwall1"
+    ]
+   },
+   "seen": {
+    "houses": 15,
+    "setback": 12.5,
+    "beside": 6.0,
+    "behind": 0.0,
+    "path": 0.0,
+    "path_width": null,
+    "drive_width": null,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "sa-countryside/RED": {
+   "lawn": [
+    "sw_grass01",
+    "grasstype4"
+   ],
+   "path": "desertstones256",
+   "drive": "desertstones256",
+   "apron": "desertstones256",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0.0,
+   "no_path": true,
+   "seen": {
+    "houses": 10,
+    "setback": 14.5,
+    "beside": 6.0,
+    "behind": 14.0,
+    "path": 0.0,
+    "path_width": null,
+    "drive_width": null,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "sa-countryside/SUNNN": {
+   "lawn": [
+    "desertgryard256",
+    "sfn_grass1"
+   ],
+   "path": "greyground256128",
+   "drive": "greyground256128",
+   "apron": "greyground256128",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0.17,
+   "seen": {
+    "houses": 6,
+    "setback": 7.5,
+    "beside": 6.0,
+    "behind": 7.0,
+    "path": 0.33,
+    "path_width": 1.5,
+    "drive_width": 5.0,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "sa-countryside/apartments": {
+   "lawn": [
+    "greyground256128"
+   ],
+   "path": "greyground256128",
+   "drive": "greyground256128",
+   "apron": "greyground256128",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 9,
+    "green": 0.67
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "sa-countryside/downtown": {
+   "lawn": [
+    "dustyconcrete"
+   ],
+   "path": "dustyconcrete",
+   "drive": "dustyconcrete",
+   "apron": "dustyconcrete",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 34,
+    "green": 0.9
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "sa-countryside/homes": {
+   "lawn": [
+    "grasstype10"
+   ],
+   "path": "dustyconcrete",
+   "drive": "dustyconcrete",
+   "apron": "dustyconcrete",
+   "front": 0.37,
+   "side": 0.26,
+   "back": 0.0,
+   "drive_share": 0.0,
+   "seen": {
+    "lots": 125,
+    "green": 0.67
+   },
+   "fences": {
+    "front": [
+     "sa-countryside/ws_rottenwall"
+    ],
+    "back": [
+     "sa-countryside/ws_rottenwall"
+    ]
+   },
+   "wall": "concretenewb256"
+  },
+  "sa-countryside/industrial": {
+   "lawn": [
+    "ws_carparknew2"
+   ],
+   "path": "ws_carparknew2",
+   "drive": "ws_carparknew2",
+   "apron": "ws_carparknew2",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 19,
+    "green": 0.57
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "sa-countryside/public": {
+   "lawn": [
+    "drvin_ground1"
+   ],
+   "path": "drvin_ground1",
+   "drive": "drvin_ground1",
+   "apron": "drvin_ground1",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 11,
+    "green": 0.78
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "sa-countryside/shops": {
+   "lawn": [
+    "carlot1_lan"
+   ],
+   "path": "carlot1_lan",
+   "drive": "carlot1_lan",
+   "apron": "carlot1_lan",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 41,
+    "green": 0.4
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "sa-desert/PAYAS": {
+   "lawn": [
+    "des_dirt2",
+    "des_dirt1"
+   ],
+   "path": "concretenewb256",
+   "drive": "concretenewb256",
+   "apron": "concretenewb256",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0.0,
+   "seen": {
+    "houses": 9,
+    "setback": 4.5,
+    "beside": 6.0,
+    "behind": 14.0,
+    "path": 0.11,
+    "path_width": 1.5,
+    "drive_width": null,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "sa-desert/apartments": {
+   "lawn": [
+    "concretenewb256"
+   ],
+   "path": "concretenewb256",
+   "drive": "concretenewb256",
+   "apron": "concretenewb256",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 1,
+    "green": 1.0
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "sa-desert/downtown": {
+   "lawn": [
+    "concretenewb256"
+   ],
+   "path": "concretenewb256",
+   "drive": "concretenewb256",
+   "apron": "concretenewb256",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 3,
+    "green": 0.93
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "sa-desert/homes": {
+   "lawn": [
+    "des_dirt2",
+    "des_dirt1"
+   ],
+   "path": "concretenewb256",
+   "drive": "concretenewb256",
+   "apron": "concretenewb256",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 12,
+    "green": 1.0
+   },
+   "wall": "concretenewb256"
+  },
+  "sa-desert/industrial": {
+   "lawn": [
+    "concretenewb256"
+   ],
+   "path": "concretenewb256",
+   "drive": "concretenewb256",
+   "apron": "concretenewb256",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 0,
+    "green": 0.0
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "sa-desert/public": {
+   "lawn": [
+    "concretenewb256"
+   ],
+   "path": "concretenewb256",
+   "drive": "concretenewb256",
+   "apron": "concretenewb256",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 1,
+    "green": 1.0
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "sa-desert/shops": {
+   "lawn": [
+    "concretenewb256"
+   ],
+   "path": "concretenewb256",
+   "drive": "concretenewb256",
+   "apron": "concretenewb256",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 11,
+    "green": 0.95
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "san-fierro/DOH": {
+   "lawn": [
+    "bow_church_dirt",
+    "desgreengrass"
+   ],
+   "path": "ws_rotten_concrete1",
+   "drive": "ws_rotten_concrete1",
+   "apron": "ws_rotten_concrete1",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0.0,
+   "no_path": true,
+   "seen": {
+    "houses": 6,
+    "setback": 0.5,
+    "beside": 6.0,
+    "behind": 0.0,
+    "path": 0.0,
+    "path_width": null,
+    "drive_width": null,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "san-fierro/OCEAF": {
+   "lawn": [
+    "desgreengrass",
+    "bow_church_dirt"
+   ],
+   "path": "concretenewb256",
+   "drive": "concretenewb256",
+   "apron": "concretenewb256",
+   "front": 0.57,
+   "side": 0.73,
+   "back": 0.03,
+   "drive_share": 0.76,
+   "fences": {
+    "front": [
+     "san-fierro/veg_hedge1_256",
+     "san-fierro/plainwoodenfence1_256"
+    ],
+    "back": [
+     "san-fierro/plainwoodenfence1_256",
+     "san-fierro/ws_altz_wall10"
+    ]
+   },
+   "seen": {
+    "houses": 97,
+    "setback": 6.0,
+    "beside": 0.0,
+    "behind": 14.0,
+    "path": 0.64,
+    "path_width": 2.0,
+    "drive_width": 3.0,
+    "see_through": [
+     "ws_woodyhedge",
+     "ws_woodyhedge",
+     "ws_woodyhedge"
+    ]
+   },
+   "wall": "concretenewb256"
+  },
+  "san-fierro/apartments": {
+   "lawn": [
+    "was_scrpyd_floor_hangar"
+   ],
+   "path": "was_scrpyd_floor_hangar",
+   "drive": "was_scrpyd_floor_hangar",
+   "apron": "was_scrpyd_floor_hangar",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 27,
+    "green": 0.11
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "san-fierro/downtown": {
+   "lawn": [
+    "ws_floortiles2"
+   ],
+   "path": "ws_floortiles2",
+   "drive": "ws_floortiles2",
+   "apron": "ws_floortiles2",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 55,
+    "green": 0.25
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "san-fierro/homes": {
+   "lawn": [
+    "desgreengrass",
+    "bow_church_dirt"
+   ],
+   "path": "dustyconcrete",
+   "drive": "dustyconcrete",
+   "apron": "dustyconcrete",
+   "front": 0.57,
+   "side": 0.73,
+   "back": 0.03,
+   "drive_share": 0.76,
+   "seen": {
+    "lots": 109,
+    "green": 0.25
+   },
+   "fences": {
+    "front": [
+     "san-fierro/veg_hedge1_256",
+     "san-fierro/plainwoodenfence1_256"
+    ],
+    "back": [
+     "san-fierro/plainwoodenfence1_256",
+     "san-fierro/ws_altz_wall10"
+    ]
+   },
+   "wall": "concretenewb256"
+  },
+  "san-fierro/industrial": {
+   "lawn": [
+    "ws_rotten_concrete1"
+   ],
+   "path": "ws_rotten_concrete1",
+   "drive": "ws_rotten_concrete1",
+   "apron": "ws_rotten_concrete1",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 4,
+    "green": 0.18
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "san-fierro/public": {
+   "lawn": [
+    "slab64"
+   ],
+   "path": "slab64",
+   "drive": "slab64",
+   "apron": "slab64",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 16,
+    "green": 0.7
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "san-fierro/shops": {
+   "lawn": [
+    "ws_carpark2"
+   ],
+   "path": "ws_carpark2",
+   "drive": "ws_carpark2",
+   "apron": "ws_carpark2",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 78,
+    "green": 0.53
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "unzoned/FRTWIL //Fort Williamson": {
+   "lawn": [
+    "des_dirt1"
+   ],
+   "path": "concretenewb256",
+   "drive": "concretenewb256",
+   "apron": "concretenewb256",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0.4,
+   "seen": {
+    "houses": 5,
+    "setback": 10.0,
+    "beside": 6.0,
+    "behind": 9.0,
+    "path": 0.2,
+    "path_width": 1.0,
+    "drive_width": 5.0,
+    "see_through": []
+   },
+   "wall": "concretenewb256"
+  },
+  "unzoned/apartments": {
+   "lawn": [
+    "concretenewb256"
+   ],
+   "path": "concretenewb256",
+   "drive": "concretenewb256",
+   "apron": "concretenewb256",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 1,
+    "green": 0.0
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "unzoned/downtown": {
+   "lawn": [
+    "newdublinharbortx3"
+   ],
+   "path": "newdublinharbortx3",
+   "drive": "newdublinharbortx3",
+   "apron": "newdublinharbortx3",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 16,
+    "green": 0.04
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "unzoned/homes": {
+   "lawn": [
+    "des_dirt1",
+    "des_dirt2"
+   ],
+   "path": "rodeo3sjm",
+   "drive": "rodeo3sjm",
+   "apron": "rodeo3sjm",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 19,
+    "green": 0.69
+   },
+   "wall": "concretenewb256"
+  },
+  "unzoned/industrial": {
+   "lawn": [
+    "concretenewb256"
+   ],
+   "path": "concretenewb256",
+   "drive": "concretenewb256",
+   "apron": "concretenewb256",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 0,
+    "green": 0.0
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "unzoned/public": {
+   "lawn": [
+    "cityhalltx9"
+   ],
+   "path": "cityhalltx9",
+   "drive": "cityhalltx9",
+   "apron": "cityhalltx9",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 4,
+    "green": 0.0
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "unzoned/shops": {
+   "lawn": [
+    "des_panelconc"
+   ],
+   "path": "des_panelconc",
+   "drive": "des_panelconc",
+   "apron": "des_panelconc",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 14,
+    "green": 0.56
+   },
+   "paved": true,
+   "wall": "concretenewb256"
+  },
+  "upstate-liberty/LIBERTY": {
+   "lawn": [
+    "sw_grass01"
+   ],
+   "path": "concretemanky",
+   "drive": "path_64",
+   "apron": "concretemanky",
+   "front": 0.01,
+   "side": 0.01,
+   "back": 0.01,
+   "drive_share": 0.44,
+   "fences": {
+    "front": [
+     "upstate-liberty/conc_wall2_128h",
+     "upstate-liberty/newall6_16c128"
+    ],
+    "back": [
+     "upstate-liberty/subindwall2",
+     "upstate-liberty/conc_wall2_128h"
+    ]
+   },
+   "seen": {
+    "houses": 173,
+    "setback": 14.0,
+    "beside": 6.0,
+    "behind": 14.0,
+    "path": 0.23,
+    "path_width": 2.0,
+    "drive_width": 4.0,
+    "see_through": []
+   },
+   "wall": "concretemanky"
+  },
+  "upstate-liberty/SUB_ZON": {
+   "lawn": [
+    "grass_128hv"
+   ],
+   "path": "concretebigb256",
+   "drive": "concretebigb256",
+   "apron": "concretebigb256",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0.53,
+   "seen": {
+    "houses": 15,
+    "setback": 15.5,
+    "beside": 6.0,
+    "behind": 14.0,
+    "path": 0.07,
+    "path_width": 1.5,
+    "drive_width": 3.5,
+    "see_through": []
+   },
+   "wall": "concretemanky"
+  },
+  "upstate-liberty/ULAC2": {
+   "lawn": [
+    "grass_128hv"
+   ],
+   "path": "path_64",
+   "drive": "path_64",
+   "apron": "concretenewb256128",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0.22,
+   "seen": {
+    "houses": 60,
+    "setback": 10.5,
+    "beside": 6.0,
+    "behind": 14.0,
+    "path": 0.98,
+    "path_width": 1.5,
+    "drive_width": 3.5,
+    "see_through": []
+   },
+   "wall": "concretemanky"
+  },
+  "upstate-liberty/apartments": {
+   "lawn": [
+    "monobloc_256128"
+   ],
+   "path": "monobloc_256128",
+   "drive": "monobloc_256128",
+   "apron": "monobloc_256128",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 6,
+    "green": 0.31
+   },
+   "paved": true,
+   "wall": "concretemanky"
+  },
+  "upstate-liberty/downtown": {
+   "lawn": [
+    "concretemanky"
+   ],
+   "path": "concretemanky",
+   "drive": "concretemanky",
+   "apron": "concretemanky",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 33,
+    "green": 0.57
+   },
+   "paved": true,
+   "wall": "concretemanky"
+  },
+  "upstate-liberty/homes": {
+   "lawn": [
+    "grass_128hv",
+    "des_dirt2"
+   ],
+   "path": "concretebuild64",
+   "drive": "concretebuild64",
+   "apron": "concretebuild64",
+   "front": 0.01,
+   "side": 0.01,
+   "back": 0.01,
+   "drive_share": 0.44,
+   "seen": {
+    "lots": 258,
+    "green": 0.74
+   },
+   "fences": {
+    "front": [
+     "upstate-liberty/conc_wall2_128h",
+     "upstate-liberty/newall6_16c128"
+    ],
+    "back": [
+     "upstate-liberty/subindwall2",
+     "upstate-liberty/conc_wall2_128h"
+    ]
+   },
+   "wall": "concretemanky"
+  },
+  "upstate-liberty/industrial": {
+   "lawn": [
+    "concretebuild64"
+   ],
+   "path": "concretebuild64",
+   "drive": "concretebuild64",
+   "apron": "concretebuild64",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 16,
+    "green": 0.36
+   },
+   "paved": true,
+   "wall": "concretemanky"
+  },
+  "upstate-liberty/open land": {
+   "lawn": [
+    "grass_128hv"
+   ],
+   "path": "path_64",
+   "drive": "path_64",
+   "apron": "path_64",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0.78,
+   "seen": {
+    "houses": 9,
+    "setback": 14.5,
+    "beside": 6.0,
+    "behind": 14.0,
+    "path": 0.44,
+    "path_width": 1.0,
+    "drive_width": 3.5,
+    "see_through": []
+   },
+   "wall": "concretemanky"
+  },
+  "upstate-liberty/public": {
+   "lawn": [
+    "monobloc_256128"
+   ],
+   "path": "monobloc_256128",
+   "drive": "monobloc_256128",
+   "apron": "monobloc_256128",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 13,
+    "green": 0.83
+   },
+   "paved": true,
+   "wall": "concretemanky"
+  },
+  "upstate-liberty/shops": {
+   "lawn": [
+    "concretemanky"
+   ],
+   "path": "concretemanky",
+   "drive": "concretemanky",
+   "apron": "concretemanky",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 14,
+    "green": 0.3
+   },
+   "paved": true,
+   "wall": "concretemanky"
+  },
+  "vice-city/BEACH1": {
+   "lawn": [
+    "bow_church_grass_gen",
+    "bow_grass_gryard"
+   ],
+   "path": "ws_alley_conc1",
+   "drive": "ws_alley_conc1",
+   "apron": "ws_alley_conc1",
+   "front": 0.71,
+   "side": 0.71,
+   "back": 0.43,
+   "drive_share": 0.14,
+   "fences": {
+    "front": [
+     "vice-city/hedge2_128"
+    ],
+    "back": [
+     "vice-city/decoacwallbtm1_256",
+     "vice-city/hedge2_128"
+    ]
+   },
+   "seen": {
+    "houses": 7,
+    "setback": 5.0,
+    "beside": 6.0,
+    "behind": 5.0,
+    "path": 0.57,
+    "path_width": 2.0,
+    "drive_width": 3.0,
+    "see_through": [
+     "upt_fence_mesh",
+     "upt_fence_mesh"
+    ]
+   },
+   "wall": "concretebigb256128"
+  },
+  "vice-city/BEACH3": {
+   "lawn": [
+    "whitesand_256",
+    "beach59"
+   ],
+   "path": "concretebigblu4256128",
+   "drive": "concretebigblu4256128",
+   "apron": "concretebigblu4256128",
+   "front": 0.08,
+   "side": 0.54,
+   "back": 0.38,
+   "drive_share": 0.08,
+   "no_path": true,
+   "fences": {
+    "front": [
+     "vice-city/whitewall256"
+    ],
+    "back": [
+     "vice-city/whitewall256"
+    ]
+   },
+   "seen": {
+    "houses": 13,
+    "setback": 0.5,
+    "beside": 6.0,
+    "behind": 2.0,
+    "path": 0.0,
+    "path_width": null,
+    "drive_width": 4.5,
+    "see_through": []
+   },
+   "wall": "concretebigb256128"
+  },
+  "vice-city/HAITI": {
+   "lawn": [
+    "upt_conc floorclean"
+   ],
+   "path": "upt_conc floorclean",
+   "drive": "upt_conc floorclean",
+   "apron": "upt_conc floorclean",
+   "front": 0.0,
+   "side": 0.07,
+   "back": 0.03,
+   "drive_share": 0.03,
+   "no_path": true,
+   "fences": {
+    "front": [
+     "vice-city/wall256hi",
+     "vice-city/fence1"
+    ],
+    "back": [
+     "vice-city/fence1",
+     "vice-city/wall256hi"
+    ]
+   },
+   "paved": true,
+   "seen": {
+    "houses": 30,
+    "setback": 7.5,
+    "beside": 3.0,
+    "behind": 7.0,
+    "path": 0.0,
+    "path_width": null,
+    "drive_width": 5.0,
+    "see_through": []
+   },
+   "wall": "concretebigb256128"
+  },
+  "vice-city/HAVANA": {
+   "lawn": [
+    "mainla12"
+   ],
+   "path": "ap_tarmac",
+   "drive": "ap_tarmac",
+   "apron": "ap_tarmac",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0.0,
+   "seen": {
+    "houses": 7,
+    "setback": 4.0,
+    "beside": 6.0,
+    "behind": 8.0,
+    "path": 0.43,
+    "path_width": 2.5,
+    "drive_width": null,
+    "see_through": []
+   },
+   "wall": "concretebigb256128"
+  },
+  "vice-city/apartments": {
+   "lawn": [
+    "concretemanky"
+   ],
+   "path": "concretemanky",
+   "drive": "concretemanky",
+   "apron": "concretemanky",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 13,
+    "green": 0.68
+   },
+   "paved": true,
+   "wall": "concretebigb256128"
+  },
+  "vice-city/downtown": {
+   "lawn": [
+    "light_concrete"
+   ],
+   "path": "light_concrete",
+   "drive": "light_concrete",
+   "apron": "light_concrete",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 44,
+    "green": 0.48
+   },
+   "paved": true,
+   "wall": "concretebigb256128"
+  },
+  "vice-city/homes": {
+   "lawn": [
+    "mainla57",
+    "grass_128hv"
+   ],
+   "path": "backstageceiling1_128",
+   "drive": "backstageceiling1_128",
+   "apron": "backstageceiling1_128",
+   "front": 0.0,
+   "side": 0.07,
+   "back": 0.03,
+   "drive_share": 0.03,
+   "seen": {
+    "lots": 62,
+    "green": 0.36
+   },
+   "fences": {
+    "front": [
+     "vice-city/wall256hi",
+     "vice-city/fence1"
+    ],
+    "back": [
+     "vice-city/fence1",
+     "vice-city/wall256hi"
+    ]
+   },
+   "wall": "concretebigb256128"
+  },
+  "vice-city/industrial": {
+   "lawn": [
+    "golf_path2"
+   ],
+   "path": "golf_path2",
+   "drive": "golf_path2",
+   "apron": "golf_path2",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 29,
+    "green": 0.52
+   },
+   "paved": true,
+   "wall": "concretebigb256128"
+  },
+  "vice-city/public": {
+   "lawn": [
+    "ap_tarmac"
+   ],
+   "path": "ap_tarmac",
+   "drive": "ap_tarmac",
+   "apron": "ap_tarmac",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 23,
+    "green": 0.27
+   },
+   "paved": true,
+   "wall": "concretebigb256128"
+  },
+  "vice-city/shops": {
+   "lawn": [
+    "ap_termafloor"
+   ],
+   "path": "ap_termafloor",
+   "drive": "ap_termafloor",
+   "apron": "ap_termafloor",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "drive_share": 0,
+   "seen": {
+    "lots": 109,
+    "green": 0.12
+   },
+   "paved": true,
+   "wall": "concretebigb256128"
+  }
+ }
+}

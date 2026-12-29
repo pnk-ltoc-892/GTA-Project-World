@@ -17,7 +17,7 @@ import pe_neighbourhoods as hoods  # noqa: E402
 import pe_region_complete as build  # noqa: E402
 import pe_road_cut as cut  # noqa: E402
 import pe_world_formats as fmt  # noqa: E402
-from pe_neighbourhood_plan import cities  # noqa: E402
+from pe_neighbourhood_plan import cities, towns_of  # noqa: E402
 from pe_simple_png import png  # noqa: E402
 from pe_topview import View  # noqa: E402
 
@@ -90,7 +90,7 @@ def main(region):
     settings, city, *_ = build.load(ROOT, region)
     folder = ROOT/"analysis/regions"/region/"plan"
     folder.mkdir(parents=True, exist_ok=True)
-    known = {n: v[0] for n, v in cities({a["city"] for a in settings["areas"]}).items()}
+    known = {n: v[0] for n, v in cities(towns_of(settings)).items()}
     jobs, cards = [], []
     for n, a in enumerate(settings["areas"]):
         lots = [r for r in city["lots"] if r["area"] == a["name"]]

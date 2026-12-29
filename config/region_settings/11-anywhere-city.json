@@ -1,0 +1,1111 @@
+{
+ "road_areas": {
+  "11-anywhere-city": {
+   "title": "Anywhere City: roads",
+   "plan": [
+    "inner-gaps-2/mor18",
+    "inner-gaps/gap09"
+   ],
+   "box": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "kinds": {},
+   "add": {
+    "CR-Y8XQ1": {
+     "type": "street",
+     "points": [
+      [
+       6292,
+       4823
+      ],
+      [
+       6305.5,
+       4823.0
+      ],
+      [
+       6319.0,
+       4823.0
+      ]
+     ],
+     "heights": [
+      27.44,
+      27.3,
+      27.3
+     ]
+    },
+    "CR-J0Y2Q": {
+     "type": "street",
+     "points": [
+      [
+       6321,
+       4669
+      ],
+      [
+       6328.3,
+       4676.0
+      ],
+      [
+       6335.7,
+       4683.0
+      ],
+      [
+       6343.0,
+       4690.0
+      ],
+      [
+       6353.0,
+       4702.0
+      ]
+     ],
+     "heights": [
+      26.84,
+      26.9,
+      26.9,
+      26.9,
+      26.9
+     ]
+    },
+    "CR-7C6HT": {
+     "type": "street",
+     "points": [
+      [
+       6356,
+       4702
+      ],
+      [
+       6364.1,
+       4694.0
+      ],
+      [
+       6372.2,
+       4686.0
+      ],
+      [
+       6380.3,
+       4678.0
+      ],
+      [
+       6388.4,
+       4670.0
+      ],
+      [
+       6396.6,
+       4662.0
+      ],
+      [
+       6404.7,
+       4654.0
+      ],
+      [
+       6412.8,
+       4646.0
+      ],
+      [
+       6420.9,
+       4638.0
+      ],
+      [
+       6429.0,
+       4630.0
+      ]
+     ],
+     "heights": [
+      26.9,
+      26.9,
+      26.9,
+      26.9,
+      26.9,
+      26.9,
+      26.9,
+      26.9,
+      26.9,
+      26.77
+     ]
+    },
+    "CR-2SYJV": {
+     "type": "street",
+     "points": [
+      [
+       6415,
+       4755
+      ],
+      [
+       6423.8,
+       4746.5
+      ],
+      [
+       6432.5,
+       4738.0
+      ],
+      [
+       6441.2,
+       4729.5
+      ],
+      [
+       6450.0,
+       4721.0
+      ],
+      [
+       6458.8,
+       4712.5
+      ],
+      [
+       6467.5,
+       4704.0
+      ],
+      [
+       6476.2,
+       4695.5
+      ],
+      [
+       6485.0,
+       4687.0
+      ]
+     ],
+     "heights": [
+      26.6,
+      26.9,
+      26.9,
+      26.9,
+      26.9,
+      26.9,
+      26.9,
+      26.9,
+      26.77
+     ]
+    },
+    "TR-ZZ7AF": {
+     "type": "track",
+     "points": [
+      [
+       7644,
+       4901
+      ],
+      [
+       7654.9,
+       4904.0
+      ],
+      [
+       7665.8,
+       4907.0
+      ],
+      [
+       7676.6,
+       4910.0
+      ],
+      [
+       7687.5,
+       4913.0
+      ],
+      [
+       7698.4,
+       4916.0
+      ],
+      [
+       7709.2,
+       4919.0
+      ],
+      [
+       7720.1,
+       4922.0
+      ],
+      [
+       7731.0,
+       4925.0
+      ],
+      [
+       7742.5,
+       4929.0
+      ],
+      [
+       7754.0,
+       4933.0
+      ],
+      [
+       7765.5,
+       4937.0
+      ],
+      [
+       7777.0,
+       4941.0
+      ],
+      [
+       7788.5,
+       4945.0
+      ],
+      [
+       7800.0,
+       4949.0
+      ],
+      [
+       7811.5,
+       4953.0
+      ],
+      [
+       7823.0,
+       4957.0
+      ],
+      [
+       7830.0,
+       4955.0
+      ],
+      [
+       7835.0,
+       4940.0
+      ],
+      [
+       7842.8,
+       4949.8
+      ],
+      [
+       7850.5,
+       4959.5
+      ],
+      [
+       7858.2,
+       4969.2
+      ],
+      [
+       7866.0,
+       4979.0
+      ]
+     ],
+     "heights": [
+      25.9,
+      25.9,
+      25.9,
+      25.9,
+      25.9,
+      25.9,
+      26.0,
+      26.0,
+      26.2,
+      25.9,
+      25.6,
+      25.6,
+      25.5,
+      25.5,
+      25.5,
+      26.3,
+      26.3,
+      27.5,
+      28.5,
+      28.5,
+      27.7,
+      26.9,
+      26.1
+     ]
+    }
+   },
+   "leads": {
+    "CR-J0Y2Q": [
+     6321,
+     4669,
+     26.84
+    ],
+    "CR-Y8XQ1": [
+     6292,
+     4823,
+     27.44
+    ],
+    "CR-7C6HT": [
+     6429,
+     4630,
+     26.77
+    ],
+    "CR-2SYJV": [
+     6485,
+     4687,
+     26.77
+    ]
+   },
+   "merge": 22,
+   "spacing": 26,
+   "transitions": true,
+   "stem": "anywhrds",
+   "model_ids": [
+    145900,
+    146899
+   ],
+   "network": "11-anywhere-city-highways",
+   "looks": {
+    "street": {
+     "texture": "ac_yelloline",
+     "book": "lodsmwbuild299_grp1",
+     "surface": 1,
+     "period": 5.0
+    },
+    "road": {
+     "texture": "road_yellowline256hv",
+     "book": "lodsmwagrocoop_grp6",
+     "surface": 1,
+     "period": 5.0
+    },
+    "highway": {
+     "texture": "cos_hiwaymid_256",
+     "book": "goldenflare",
+     "surface": 1,
+     "period": 5.0
+    },
+    "crossing": {
+     "texture": "ac_crosswalk",
+     "book": "lodsmwbuild299_grp1",
+     "surface": 1,
+     "period": 20.0
+    },
+    "pave": {
+     "texture": "ac_pave",
+     "book": "lodsmwbuild299_grp1",
+     "surface": 4,
+     "period": 5.0,
+     "turned": true,
+     "full": true
+    }
+   },
+   "light": {
+    "lodsmwbuild299_grp1": [
+     [
+      100,
+      100,
+      100
+     ],
+     [
+      35,
+      35,
+      35
+     ]
+    ],
+    "lodsmwagrocoop_grp6": [
+     [
+      100,
+      100,
+      100
+     ],
+     [
+      35,
+      35,
+      35
+     ]
+    ],
+    "goldenflare": [
+     [
+      144,
+      141,
+      138
+     ],
+     [
+      35,
+      35,
+      35
+     ]
+    ]
+   }
+  }
+ },
+ "highways": {
+  "11-anywhere-city-highways": {
+   "light": {},
+   "trim": {
+    "parts": {}
+   },
+   "title": "Anywhere City: highways and bridges",
+   "lines": {
+    "hw1": {
+     "profile": "twin",
+     "points": [
+      [
+       5627.0,
+       4660.0
+      ],
+      [
+       5670.1,
+       4646.9
+      ],
+      [
+       5715.9,
+       4634.8
+      ],
+      [
+       5761.7,
+       4622.6
+      ],
+      [
+       5807.5,
+       4610.4
+      ],
+      [
+       5853.8,
+       4597.9
+      ],
+      [
+       5899.9,
+       4585.5
+      ],
+      [
+       5946.0,
+       4573.0
+      ],
+      [
+       5992.2,
+       4560.5
+      ],
+      [
+       6038.4,
+       4548.0
+      ],
+      [
+       6090.4,
+       4534.0
+      ],
+      [
+       6137.2,
+       4521.7
+      ],
+      [
+       6190.2,
+       4495.5
+      ],
+      [
+       6237.0,
+       4483.0
+      ],
+      [
+       6271.0,
+       4476.0
+      ]
+     ],
+     "heights": [
+      11.72,
+      11.57,
+      9.94,
+      11.91,
+      12.37,
+      11.7,
+      11.81,
+      10.92,
+      11.7,
+      13.9,
+      16.96,
+      19.44,
+      22.09,
+      24.75,
+      26.67
+     ]
+    },
+    "or-8e1pd-b1": {
+     "profile": "road",
+     "points": [
+      [
+       7014.2,
+       5635.8
+      ],
+      [
+       7025.5,
+       5631.5
+      ],
+      [
+       7036.8,
+       5627.2
+      ],
+      [
+       7048.0,
+       5623.0
+      ],
+      [
+       7057.0,
+       5615.0
+      ],
+      [
+       7066.0,
+       5607.0
+      ],
+      [
+       7075.0,
+       5599.0
+      ],
+      [
+       7084.0,
+       5591.0
+      ],
+      [
+       7090.0,
+       5581.8
+      ],
+      [
+       7096.0,
+       5572.5
+      ],
+      [
+       7102.0,
+       5563.2
+      ],
+      [
+       7108.0,
+       5554.0
+      ],
+      [
+       7116.0,
+       5545.0
+      ],
+      [
+       7129.0,
+       5536.0
+      ],
+      [
+       7141.0,
+       5529.5
+      ],
+      [
+       7153.0,
+       5523.0
+      ],
+      [
+       7164.0,
+       5520.0
+      ],
+      [
+       7175.0,
+       5517.0
+      ]
+     ],
+     "heights": [
+      22.06,
+      20.95,
+      19.84,
+      18.73,
+      17.62,
+      16.52,
+      15.42,
+      14.31,
+      13.31,
+      12.3,
+      11.28,
+      10.97,
+      12.07,
+      13.51,
+      14.75,
+      16.0,
+      17.05,
+      18.08
+     ],
+     "grade": 0.09
+    },
+    "hw4": {
+     "profile": "road",
+     "points": [
+      [
+       6472,
+       5224
+      ],
+      [
+       6512.6,
+       5193.7
+      ],
+      [
+       6556.0,
+       5159.0
+      ]
+     ],
+     "heights": [
+      43.73,
+      41.14,
+      38.3
+     ]
+    },
+    "hw3": {
+     "profile": "road",
+     "points": [
+      [
+       6181,
+       4524
+      ],
+      [
+       6230.7,
+       4588.3
+      ],
+      [
+       6237.0,
+       4606.0
+      ]
+     ],
+     "heights": [
+      21.44,
+      26.03,
+      27.05
+     ],
+     "from": "hw1"
+    },
+    "cr-hh293-b1": {
+     "profile": "road",
+     "points": [
+      [
+       6198,
+       5384
+      ],
+      [
+       6205.0,
+       5376.0
+      ],
+      [
+       6212.0,
+       5368.0
+      ],
+      [
+       6220.8,
+       5359.5
+      ],
+      [
+       6229.7,
+       5351.0
+      ],
+      [
+       6238.5,
+       5342.5
+      ],
+      [
+       6247.3,
+       5334.0
+      ],
+      [
+       6256.2,
+       5325.5
+      ],
+      [
+       6265.0,
+       5317.0
+      ]
+     ],
+     "heights": [
+      5.5,
+      5.5,
+      5.78,
+      6.64,
+      7.51,
+      8.39,
+      9.27,
+      10.14,
+      11.01
+     ],
+     "grade": 0.08
+    },
+    "hw5": {
+     "profile": "road",
+     "points": [
+      [
+       6196,
+       4494
+      ],
+      [
+       6192.2,
+       4448.2
+      ],
+      [
+       6208.0,
+       4419.0
+      ]
+     ],
+     "heights": [
+      13.4,
+      12.11,
+      11.64
+     ],
+     "from": "hw1"
+    }
+   },
+   "interchanges": [],
+   "looks": {
+    "lane": {
+     "texture": "cos_hiwaymid_256",
+     "book": "goldenflare",
+     "surface": 1,
+     "period": 5.0
+    },
+    "median": {
+     "texture": "lncntrysideconcrete",
+     "book": "leoredl",
+     "surface": 1,
+     "period": 8.0
+    },
+    "concrete": {
+     "texture": "lncntrysideconcrete",
+     "book": "leoredl",
+     "surface": 1,
+     "period": 8.0
+    },
+    "road": {
+     "texture": "road_yellowline256hv",
+     "book": "lodsmwagrocoop_grp6",
+     "surface": 1,
+     "period": 5.0
+    },
+    "bank": {
+     "texture": "soilmud0091_1_350",
+     "book": "leoredl",
+     "surface": 27,
+     "period": 5.0
+    }
+   },
+   "ground": [
+    "inner-gaps-2/mor18",
+    "inner-gaps-3/tin50",
+    "inner-gaps/gap09",
+    "inner-gaps/gap17"
+   ],
+   "streets": "11-anywhere-city",
+   "stem": "anywhhwy",
+   "model_ids": [
+    145400,
+    145899
+   ]
+  }
+ },
+ "region_builds": {
+  "11-anywhere-city-city": {
+   "title": "Anywhere City",
+   "area": "11-anywhere-city",
+   "clear": [
+    "11-anywhere-city",
+    "11-anywhere-city-highways"
+   ],
+   "place": "Anywhere City",
+   "seed": 7311,
+   "open": [],
+   "street_things": true,
+   "lowest": 2.2,
+   "map_file": "11-anywhere-city.json",
+   "smallest": 420,
+   "apart": 130,
+   "stem": "anywhcty",
+   "model_ids": [
+    146900,
+    147799
+   ],
+   "areas": [
+    {
+     "name": "Anywhere City homes 1",
+     "city": "redland-05",
+     "districts": [
+      "ACBZ"
+     ],
+     "uses": [
+      "house",
+      "small building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B608_468"
+     ],
+     "like": "homes of ACBZ",
+     "paved": false,
+     "pavement": [
+      "ac_pave"
+     ],
+     "yard_seen": [
+      "ac_pave",
+      "ac_dotline",
+      "bow_abattoir_conc"
+     ],
+     "lamp": [],
+     "plants": [
+      "smwtree138",
+      "smwgrass150"
+     ],
+     "plot_style": "redland-05/ACBZ",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "Anywhere City homes 2",
+     "city": "redland-05",
+     "districts": [
+      "ACBZ"
+     ],
+     "uses": [
+      "house",
+      "small building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B611_523"
+     ],
+     "like": "homes of ACBZ",
+     "paved": false,
+     "pavement": [
+      "ac_pave"
+     ],
+     "yard_seen": [
+      "ac_pave",
+      "ac_dotline",
+      "bow_abattoir_conc"
+     ],
+     "lamp": [],
+     "plants": [
+      "smwtree138",
+      "smwgrass150"
+     ],
+     "plot_style": "redland-05/ACBZ",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "Anywhere City homes 3",
+     "city": "redland-05",
+     "districts": [
+      "ACBZ"
+     ],
+     "uses": [
+      "house",
+      "small building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B635_429"
+     ],
+     "like": "homes of ACBZ",
+     "paved": false,
+     "pavement": [
+      "ac_pave"
+     ],
+     "yard_seen": [
+      "ac_pave",
+      "ac_dotline",
+      "bow_abattoir_conc"
+     ],
+     "lamp": [],
+     "plants": [
+      "smwtree138",
+      "smwgrass150"
+     ],
+     "plot_style": "redland-05/ACBZ",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "Anywhere City shops 4",
+     "city": "independence",
+     "districts": [
+      "IC08",
+      "IC11"
+     ],
+     "uses": [
+      "shop",
+      "mid-height building",
+      "office",
+      "garage or fuel",
+      "apartments",
+      "hotel",
+      "low building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B667_423",
+      "B675_401"
+     ],
+     "like": "shops of IC08, IC11",
+     "paved": true,
+     "pavement": [
+      "curb_64h"
+     ],
+     "yard_seen": [
+      "concretenewb256128",
+      "pave04_128",
+      "pave01_128"
+     ],
+     "lamp": [
+      "lamppost1",
+      "lamppost2"
+     ],
+     "plants": [],
+     "plot_style": "independence/shops",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "Anywhere City shops 5",
+     "city": "independence",
+     "districts": [
+      "IC08",
+      "IC11"
+     ],
+     "uses": [
+      "shop",
+      "mid-height building",
+      "office",
+      "garage or fuel",
+      "apartments",
+      "hotel",
+      "low building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B687_444",
+      "B689_464"
+     ],
+     "like": "shops of IC08, IC11",
+     "paved": true,
+     "pavement": [
+      "curb_64h"
+     ],
+     "yard_seen": [
+      "concretenewb256128",
+      "pave04_128",
+      "pave01_128"
+     ],
+     "lamp": [
+      "lamppost1",
+      "lamppost2"
+     ],
+     "plants": [],
+     "plot_style": "independence/shops",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "Anywhere City homes 6",
+     "city": "redland-05",
+     "districts": [
+      "ACBZ"
+     ],
+     "uses": [
+      "house",
+      "small building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B696_397"
+     ],
+     "like": "homes of ACBZ",
+     "paved": false,
+     "pavement": [
+      "ac_pave"
+     ],
+     "yard_seen": [
+      "ac_pave",
+      "ac_dotline",
+      "bow_abattoir_conc"
+     ],
+     "lamp": [],
+     "plants": [
+      "smwtree138",
+      "smwgrass150"
+     ],
+     "plot_style": "redland-05/ACBZ",
+     "wall": "concretenewb256"
+    }
+   ],
+   "essential": [
+    {
+     "service": "police station",
+     "model": 153630,
+     "name": "apolicest",
+     "block": "B689_464",
+     "at": [
+      6924.6,
+      4676.28
+     ]
+    },
+    {
+     "service": "fire station",
+     "model": 42323,
+     "name": "fwfiredept",
+     "block": "B687_444",
+     "at": [
+      6850.08,
+      4427.59
+     ]
+    },
+    {
+     "service": "hospital or clinic",
+     "model": 31468,
+     "name": "kydl_clinic",
+     "block": "B667_423",
+     "at": [
+      6699.74,
+      4260.5
+     ]
+    },
+    {
+     "service": "church",
+     "model": 18235,
+     "name": "cuntw_weechurch_",
+     "block": "B689_464",
+     "at": [
+      6871.61,
+      4616.49
+     ]
+    },
+    {
+     "service": "fuel station",
+     "model": 16107,
+     "name": "des_ngassta",
+     "block": "B687_444",
+     "at": [
+      6870.61,
+      4405.61
+     ]
+    },
+    {
+     "service": "grocery shop",
+     "model": 12843,
+     "name": "cos_liquorshop",
+     "block": "B667_423",
+     "at": [
+      6717.75,
+      4241.92
+     ]
+    },
+    {
+     "service": "restaurant or fast food",
+     "model": 10288,
+     "name": "tempsf_4_sfe2",
+     "block": "B608_468",
+     "at": [
+      6047.8,
+      4669.26
+     ]
+    },
+    {
+     "service": "restaurant or fast food",
+     "model": 31258,
+     "name": "ky_limecafe",
+     "block": "B675_401",
+     "at": [
+      6707.77,
+      4031.1
+     ]
+    },
+    {
+     "service": "bar or club",
+     "model": 16146,
+     "name": "des_ufoinn",
+     "block": "B675_401",
+     "at": [
+      6739.09,
+      4004.16
+     ]
+    },
+    {
+     "service": "hotel or motel",
+     "model": 31454,
+     "name": "kydl_hotel",
+     "block": "B635_429",
+     "at": [
+      6329.21,
+      4291.48
+     ]
+    }
+   ]
+  }
+ },
+ "paths": {
+  "areas": [
+   {
+    "area": "11-anywhere-city",
+    "leave": [],
+    "one_way": {},
+    "joins": {},
+    "raised": "11-anywhere-city-highways",
+    "unbuilt": [],
+    "ends": true
+   }
+  ]
+ }
+}

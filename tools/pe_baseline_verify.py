@@ -5,6 +5,7 @@ from argparse import ArgumentParser
 import datetime as dt
 import hashlib
 import json
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import re
 
@@ -37,8 +38,7 @@ def verify_working_copy_baseline(workspace: Path, target: Path, baseline_path: P
     if not entries:
         raise ValueError("Working-copy SHA-256 baseline has no file entries")
     target_root = Path(target).resolve()
-    verified = 0
-    for item in entries:
+    def check(item):
         rel = item["rel_path"]
         expected = item["sha256"]
         if not SHA256_RE.fullmatch(expected):
@@ -51,7 +51,9 @@ def verify_working_copy_baseline(workspace: Path, target: Path, baseline_path: P
         _, actual = file_sha256(fp)
         if actual != expected:
             raise ValueError(f"Working-copy SHA-256 mismatch for {rel}: expected {expected}, got {actual}")
-        verified += 1
+        return 1
+    with ThreadPoolExecutor(6) as readers:  # several files at a time; the first wrong one stops it
+        verified = sum(readers.map(check, entries))
     return {
         "verified": verified,
         "total": len(entries),

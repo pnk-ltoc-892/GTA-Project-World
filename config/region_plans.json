@@ -1,0 +1,888 @@
+{
+ "approved": true,
+ "approved_on": "2026-12-28",
+ "about": "Which places, routes and styles belong to each remaining region. Read by tools/city-rules (plan_region, plan_choice, plan_docs, plan_proposal). styles: cities to copy with their wanted share of the ground. prefer: neighbourhoods taken first, by kind of block or for 'any' kind. setting: ground, plants and yards of another place (snow). why: owner = the owner's words of 2026-12-28, half = the built half of the same place, ours = our own best match.",
+ "regions": [
+  {
+   "id": "02-half-built-city",
+   "number": 2,
+   "title": "Half-built city (south-east)",
+   "places": {
+    "Half-built city (south-east)": {
+     "resembles": "its own built half (Peachtree), with San Fierro homes and Carcer City industry where that half has none",
+     "why": "half",
+     "styles": {
+      "redland-06": 3,
+      "san-fierro": 1,
+      "carcer-city": 1
+     },
+     "prefer": {
+      "any": [
+       "redland-06/PTCS1"
+      ],
+      "homes": [
+       "san-fierro/OCEAF"
+      ],
+      "industrial": [
+       "carcer-city/CAP"
+      ],
+      "shops": [
+       "redland-06/PTCSS",
+       "redland-06/RDVLS"
+      ]
+     }
+    }
+   },
+   "route_areas": [],
+   "sites": [
+    {
+     "type": "station",
+     "place": "Half-built city (south-east)",
+     "why": "a city with a railway"
+    },
+    {
+     "type": "stadium",
+     "place": "Half-built city (south-east)",
+     "why": "cities of this size have one"
+    }
+   ],
+   "wave": 2,
+   "layout": []
+  },
+  {
+   "id": "04-argal-town",
+   "number": 4,
+   "title": "Argal town and the river gap",
+   "places": {
+    "Argal town": {
+     "resembles": "Independence next door, a Carcer City main street and Upstate Liberty homes",
+     "why": "ours",
+     "styles": {
+      "independence": 2,
+      "carcer-city": 1,
+      "upstate-liberty": 1
+     },
+     "prefer": {
+      "downtown": [
+       "carcer-city/DNT",
+       "carcer-city/CNT"
+      ],
+      "shops": [
+       "carcer-city/DNT",
+       "carcer-city/LIT"
+      ],
+      "homes": [
+       "upstate-liberty/LIBERTY2",
+       "upstate-liberty/ULAC2"
+      ]
+     }
+    }
+   },
+   "route_areas": [
+    "argal-river"
+   ],
+   "sites": [
+    {
+     "type": "marina or pier",
+     "place": "Argal town",
+     "why": "river town"
+    }
+   ],
+   "wave": 1,
+   "layout": [
+    "First region with the new tools: it has a highway, a river, bridges and a town in a small space"
+   ]
+  },
+  {
+   "id": "05-jackalope-city",
+   "number": 5,
+   "title": "Jackalope city",
+   "places": {
+    "Jackalope city": {
+     "resembles": "Las Venturas and the desert towns around it, growing out of the built Jackalope part",
+     "why": "owner",
+     "styles": {
+      "las-venturas": 3,
+      "jackalope": 2,
+      "sa-desert": 1
+     },
+     "prefer": {
+      "homes": [
+       "las-venturas/RSW",
+       "las-venturas/PRP",
+       "jackalope/JKPC2"
+      ],
+      "shops": [
+       "las-venturas/LOT",
+       "las-venturas/REDE",
+       "las-venturas/STAR"
+      ],
+      "downtown": [
+       "las-venturas/ROCE",
+       "las-venturas/BONE"
+      ],
+      "industrial": [
+       "las-venturas/VAIR"
+      ],
+      "apartments": [
+       "las-venturas/PILL",
+       "las-venturas/OVS"
+      ]
+     }
+    }
+   },
+   "route_areas": [
+    "south-dry-north",
+    "south-pilot"
+   ],
+   "sites": [
+    {
+     "type": "station",
+     "place": "Jackalope city",
+     "why": "a city with a railway"
+    },
+    {
+     "type": "stadium",
+     "place": "Jackalope city",
+     "why": "cities of this size have one"
+    }
+   ],
+   "wave": 2,
+   "layout": []
+  },
+  {
+   "id": "06-central-city",
+   "number": 6,
+   "title": "Central city, Farm belt and Bay peninsula",
+   "places": {
+    "Central city": {
+     "resembles": "an even mix of Los Santos, Las Venturas, San Fierro and Carcer City, one city to a district",
+     "why": "owner",
+     "styles": {
+      "los-santos": 1,
+      "las-venturas": 1,
+      "san-fierro": 1,
+      "carcer-city": 1
+     },
+     "prefer": {
+      "downtown": [
+       "los-santos/Downtown",
+       "los-santos/Commerce",
+       "san-fierro/SFDWT",
+       "carcer-city/DWN",
+       "carcer-city/CNT",
+       "las-venturas/ROCE"
+      ],
+      "shops": [
+       "los-santos/Market",
+       "las-venturas/LOT",
+       "las-venturas/STAR",
+       "carcer-city/DNT"
+      ],
+      "homes": [
+       "san-fierro/OCEAF",
+       "los-santos/Jefferson",
+       "las-venturas/REDW"
+      ],
+      "apartments": [
+       "las-venturas/PILL",
+       "las-venturas/OVS",
+       "los-santos/Temple"
+      ],
+      "industrial": [
+       "carcer-city/CAP",
+       "las-venturas/VAIR"
+      ]
+     }
+    }
+   },
+   "route_areas": [
+    "north-farm-city",
+    "bay-peninsula"
+   ],
+   "sites": [
+    {
+     "type": "harbour",
+     "place": "Central city",
+     "why": "longest water front, drawn paved"
+    },
+    {
+     "type": "station",
+     "place": "Central city",
+     "why": "a city with a railway"
+    },
+    {
+     "type": "stadium",
+     "place": "Central city",
+     "why": "cities of this size have one"
+    },
+    {
+     "type": "farm",
+     "why": "your notes: Farm belt is farmland",
+     "area": "north-farm-city"
+    }
+   ],
+   "wave": 4,
+   "layout": [
+    "One city to a district, so the four styles never mix in one street"
+   ]
+  },
+  {
+   "id": "07-basin-port-shore",
+   "number": 7,
+   "title": "Basin town, North-east port and Upstate east shore",
+   "places": {
+    "Basin town": {
+     "resembles": "Rose City and its countryside",
+     "why": "owner",
+     "styles": {
+      "rose-city": 4,
+      "cheyenne-frostwater": 1
+     },
+     "prefer": {
+      "homes": [
+       "rose-city/RCSH //Sunny Hill",
+       "rose-city/RCBTH //Buckthorn"
+      ],
+      "shops": [
+       "rose-city/RCDTN //Downtown",
+       "rose-city/RCWFT //South Rose"
+      ],
+      "any": [
+       "rose-city/ROSE01"
+      ]
+     }
+    },
+    "North-east port": {
+     "resembles": "the San Fierro port: Easter Basin docks and Doherty, with the ships' basin copied as one piece",
+     "why": "owner",
+     "styles": {
+      "san-fierro": 4,
+      "unzoned": 1
+     },
+     "prefer": {
+      "any": [
+       "san-fierro/EASB",
+       "san-fierro/DOH"
+      ],
+      "downtown": [
+       "unzoned/DBZC1",
+       "san-fierro/THEA"
+      ]
+     }
+    },
+    "Upstate east shore": {
+     "resembles": "the built Upstate Liberty towns beside it",
+     "why": "half",
+     "styles": {
+      "upstate-liberty": 1
+     }
+    }
+   },
+   "route_areas": [
+    "north-east",
+    "east-shore"
+   ],
+   "sites": [
+    {
+     "type": "harbour",
+     "place": "North-east port",
+     "why": "the place is a port"
+    }
+   ],
+   "wave": 3,
+   "layout": [
+    "The 421 wide star at Basin town becomes a crossing with four close ramps",
+    "The port basin of San Fierro is copied as one piece"
+   ]
+  },
+  {
+   "id": "08a-left-city",
+   "number": 8,
+   "title": "Left city and Lake town",
+   "places": {
+    "Left city (south)": {
+     "resembles": "San Fierro first, with Los Santos blocks towards the beach and the port",
+     "why": "owner",
+     "styles": {
+      "san-fierro": 2,
+      "los-santos": 1
+     },
+     "prefer": {
+      "downtown": [
+       "san-fierro/SFDWT",
+       "san-fierro/FINA"
+      ],
+      "shops": [
+       "san-fierro/CALT",
+       "san-fierro/GARC",
+       "san-fierro/WESTP",
+       "los-santos/Market"
+      ],
+      "homes": [
+       "san-fierro/OCEAF",
+       "san-fierro/DOH",
+       "los-santos/Las Colinas"
+      ],
+      "apartments": [
+       "san-fierro/HASH",
+       "los-santos/East Beach"
+      ],
+      "industrial": [
+       "los-santos/Ocean Docks"
+      ]
+     }
+    },
+    "Lake town": {
+     "resembles": "a Red County town: Blueberry, Montgomery, Dillimore, Palomino Creek",
+     "why": "owner",
+     "styles": {
+      "sa-countryside": 1
+     },
+     "prefer": {
+      "any": [
+       "sa-countryside/BLUEB",
+       "sa-countryside/MONT",
+       "sa-countryside/DILLI",
+       "sa-countryside/PALO"
+      ]
+     }
+    }
+   },
+   "route_areas": [
+    "south-west-city",
+    "south-north-west"
+   ],
+   "sites": [
+    {
+     "type": "beach",
+     "place": "Left city (south)",
+     "why": "your notes: coastal, the land comes down to the beach"
+    },
+    {
+     "type": "station",
+     "place": "Left city (south)",
+     "why": "a city with a railway"
+    },
+    {
+     "type": "stadium",
+     "place": "Left city (south)",
+     "why": "cities of this size have one"
+    }
+   ],
+   "wave": 3,
+   "layout": [
+    "The 687 wide star in the middle of the city goes; the highway ends in the main street and the freed ground becomes city blocks and a park"
+   ]
+  },
+  {
+   "id": "08b-right-city",
+   "number": 8,
+   "title": "Right city, its suburb and the airport",
+   "places": {
+    "Right city and suburb (south)": {
+     "resembles": "northern Los Santos (Vinewood, Mulholland, Richman, Temple) and its edge towards Red County, with some San Fierro",
+     "why": "owner",
+     "styles": {
+      "los-santos": 2,
+      "san-fierro": 1
+     },
+     "prefer": {
+      "downtown": [
+       "los-santos/Commerce",
+       "san-fierro/FINA"
+      ],
+      "shops": [
+       "los-santos/Rodeo",
+       "los-santos/Market",
+       "los-santos/Mulholland",
+       "san-fierro/PARA"
+      ],
+      "homes": [
+       "los-santos/Richman",
+       "los-santos/Las Colinas",
+       "los-santos/Glen Park",
+       "los-santos/Los Flores",
+       "san-fierro/OCEAF"
+      ],
+      "apartments": [
+       "los-santos/Temple",
+       "san-fierro/HASH"
+      ],
+      "industrial": [
+       "los-santos/Vinewood"
+      ]
+     }
+    }
+   },
+   "route_areas": [
+    "south-east-city"
+   ],
+   "sites": [
+    {
+     "type": "station",
+     "place": "Right city and suburb (south)",
+     "why": "a city with a railway"
+    },
+    {
+     "type": "stadium",
+     "place": "Right city and suburb (south)",
+     "why": "cities of this size have one"
+    },
+    {
+     "type": "farm",
+     "why": "your notes: the city sits among farmland",
+     "area": "south-east-city"
+    }
+   ],
+   "wave": 3,
+   "layout": [
+    "The two stars (493 and 387 wide) become crossings with four close ramps; the freed ground becomes farmland and city edge"
+   ]
+  },
+  {
+   "id": "08c-southern-towns",
+   "number": 8,
+   "title": "South-west town, Tip town, East island towns and the southern hills",
+   "places": {
+    "South-west town": {
+     "resembles": "a Red County town: Montgomery and Dillimore",
+     "why": "owner",
+     "styles": {
+      "sa-countryside": 1
+     },
+     "prefer": {
+      "any": [
+       "sa-countryside/BLUEB",
+       "sa-countryside/MONT",
+       "sa-countryside/DILLI",
+       "sa-countryside/PALO"
+      ]
+     }
+    },
+    "Tip town": {
+     "resembles": "a Red County town: Palomino Creek by the water",
+     "why": "owner",
+     "styles": {
+      "sa-countryside": 1
+     },
+     "prefer": {
+      "any": [
+       "sa-countryside/BLUEB",
+       "sa-countryside/MONT",
+       "sa-countryside/DILLI",
+       "sa-countryside/PALO"
+      ]
+     }
+    },
+    "East island towns": {
+     "resembles": "a Red County town: Blueberry and Palomino Creek, with palms",
+     "why": "owner",
+     "styles": {
+      "sa-countryside": 1
+     },
+     "prefer": {
+      "any": [
+       "sa-countryside/BLUEB",
+       "sa-countryside/MONT",
+       "sa-countryside/DILLI",
+       "sa-countryside/PALO"
+      ]
+     }
+    }
+   },
+   "route_areas": [
+    "south-hills",
+    "south-swamp",
+    "south-tip"
+   ],
+   "sites": [
+    {
+     "type": "beach",
+     "place": "East island towns",
+     "why": "longest water front of an island town"
+    }
+   ],
+   "wave": 2,
+   "layout": []
+  },
+  {
+   "id": "09a-west-city",
+   "number": 9,
+   "title": "West city and Green hills",
+   "places": {
+    "West city": {
+     "resembles": "San Fierro on the hills, Liberty City's Portland along the flat harbour",
+     "why": "ours",
+     "styles": {
+      "san-fierro": 3,
+      "liberty-city": 1
+     },
+     "prefer": {
+      "downtown": [
+       "san-fierro/SFDWT",
+       "san-fierro/FINA"
+      ],
+      "shops": [
+       "san-fierro/GARC",
+       "san-fierro/CALT"
+      ],
+      "homes": [
+       "san-fierro/OCEAF"
+      ],
+      "apartments": [
+       "san-fierro/HASH",
+       "liberty-city/LITTLEI"
+      ],
+      "industrial": [
+       "liberty-city/PORT_I"
+      ]
+     }
+    }
+   },
+   "route_areas": [
+    "north-west-coast",
+    "north-green"
+   ],
+   "sites": [
+    {
+     "type": "harbour",
+     "place": "West city",
+     "why": "industrial water front"
+    },
+    {
+     "type": "station",
+     "place": "West city",
+     "why": "a city with a railway"
+    },
+    {
+     "type": "farm",
+     "why": "your notes: Green hills are farmland",
+     "area": "north-green"
+    }
+   ],
+   "wave": 4,
+   "layout": []
+  },
+  {
+   "id": "09b-northern-towns",
+   "number": 9,
+   "title": "Cape town, the two snow towns and Runway mountain",
+   "places": {
+    "Cape town": {
+     "resembles": "a San Andreas seaside town: Palomino Creek, Blueberry and Angel Pine",
+     "why": "owner",
+     "styles": {
+      "sa-countryside": 1
+     },
+     "prefer": {
+      "any": [
+       "sa-countryside/PALO",
+       "sa-countryside/BLUEB",
+       "sa-countryside/ANGPI"
+      ]
+     }
+    },
+    "Highway town": {
+     "resembles": "the desert towns around Las Venturas (Fort Carson, El Quebrados, Las Barrancas, Las Payasadas) set in snow",
+     "why": "owner",
+     "styles": {
+      "sa-countryside": 2,
+      "sa-desert": 1
+     },
+     "prefer": {
+      "any": [
+       "sa-countryside/CARSO",
+       "sa-countryside/ELQUE",
+       "sa-desert/PAYAS",
+       "sa-desert/BARRA"
+      ]
+     },
+     "setting": "cheyenne-frostwater"
+    },
+    "High town": {
+     "resembles": "the desert towns around Las Venturas (Fort Carson, El Quebrados, Las Barrancas, Las Payasadas) set in snow",
+     "why": "owner",
+     "styles": {
+      "sa-countryside": 2,
+      "sa-desert": 1
+     },
+     "prefer": {
+      "any": [
+       "sa-countryside/CARSO",
+       "sa-countryside/ELQUE",
+       "sa-desert/PAYAS",
+       "sa-desert/BARRA"
+      ]
+     },
+     "setting": "cheyenne-frostwater"
+    }
+   },
+   "route_areas": [
+    "north-cape",
+    "north-snow",
+    "north-runway"
+   ],
+   "wave": 4,
+   "layout": [
+    "Desert town buildings on snow: ground, plants and yards from Frostwater"
+   ]
+  },
+  {
+   "id": "11-anywhere-city",
+   "number": 11,
+   "title": "Anywhere City",
+   "places": {
+    "Anywhere City": {
+     "resembles": "the unmarked half-built riverside city with its own airfield: its built half goes on, with Independence shops",
+     "why": "half",
+     "styles": {
+      "redland-05": 3,
+      "independence": 1
+     },
+     "prefer": {
+      "any": [
+       "redland-05/ACBZ"
+      ],
+      "shops": [
+       "independence/IC11",
+       "independence/IC08"
+      ]
+     }
+    }
+   },
+   "route_areas": [],
+   "sites": [],
+   "wave": 1,
+   "layout": [
+    "Named from the game's own text; stays a small riverside city with its airfield"
+   ]
+  },
+  {
+   "id": "10-redland-and-leftovers",
+   "number": 10,
+   "title": "Redland, countryside and small leftovers",
+   "places": {
+    "Redland 02": {
+     "resembles": "the nearest finished town",
+     "why": "ours",
+     "styles": {
+      "rose-city": 3,
+      "redland-07": 1
+     }
+    },
+    "Redland 03": {
+     "resembles": "small Red County hamlets",
+     "why": "ours",
+     "styles": {
+      "sa-countryside": 3,
+      "redland-04": 1
+     },
+     "prefer": {
+      "any": [
+       "sa-countryside/BLUEB",
+       "sa-countryside/MONT",
+       "sa-countryside/DILLI",
+       "sa-countryside/PALO"
+      ]
+     }
+    },
+    "Redland 04": {
+     "resembles": "its own built part",
+     "why": "half",
+     "styles": {
+      "redland-04": 3
+     }
+    },
+    "Redland 05": {
+     "resembles": "its own built part",
+     "why": "half",
+     "styles": {
+      "redland-05": 3,
+      "carcer-city": 1
+     }
+    },
+    "Redland 06": {
+     "resembles": "its own built part",
+     "why": "half",
+     "styles": {
+      "redland-06": 3,
+      "cottonmouth": 1
+     }
+    },
+    "Redland 07": {
+     "resembles": "its own built part",
+     "why": "half",
+     "styles": {
+      "redland-07": 3,
+      "independence": 1
+     }
+    },
+    "Cheyenne/Frostwater": {
+     "resembles": "its own built part",
+     "why": "half",
+     "styles": {
+      "cheyenne-frostwater": 3,
+      "rose-city": 1
+     }
+    },
+    "Carcer City": {
+     "resembles": "its own built part",
+     "why": "half",
+     "styles": {
+      "carcer-city": 3
+     }
+    },
+    "Rose City": {
+     "resembles": "its own built part",
+     "why": "half",
+     "styles": {
+      "rose-city": 3
+     }
+    },
+    "Rose City countryside": {
+     "resembles": "its own built part",
+     "why": "half",
+     "styles": {
+      "rose-city": 3
+     }
+    },
+    "Upstate Liberty": {
+     "resembles": "its own built part",
+     "why": "half",
+     "styles": {
+      "upstate-liberty": 3
+     }
+    },
+    "Liberty City": {
+     "resembles": "its own built part",
+     "why": "half",
+     "styles": {
+      "liberty-city": 3
+     }
+    },
+    "Independence": {
+     "resembles": "its own built part",
+     "why": "half",
+     "styles": {
+      "independence": 3
+     }
+    },
+    "Cottonmouth": {
+     "resembles": "Carcer City and Liberty City beside what stands",
+     "why": "owner",
+     "styles": {
+      "cottonmouth": 1,
+      "carcer-city": 2,
+      "liberty-city": 2
+     },
+     "prefer": {
+      "any": [
+       "carcer-city/DNT",
+       "carcer-city/CNT",
+       "liberty-city/COM_EAS",
+       "liberty-city/SUB_IND"
+      ]
+     }
+    },
+    "SA countryside": {
+     "resembles": "its own built part",
+     "why": "half",
+     "styles": {
+      "sa-countryside": 3
+     }
+    },
+    "Las Venturas": {
+     "resembles": "its own built part",
+     "why": "half",
+     "styles": {
+      "las-venturas": 3
+     }
+    },
+    "San Fierro": {
+     "resembles": "its own built part",
+     "why": "half",
+     "styles": {
+      "san-fierro": 3
+     }
+    },
+    "Los Santos": {
+     "resembles": "its own built part",
+     "why": "half",
+     "styles": {
+      "los-santos": 3
+     }
+    },
+    "Other land": {
+     "resembles": "the nearest finished town",
+     "why": "ours",
+     "styles": {
+      "sa-countryside": 3
+     }
+    }
+   },
+   "route_areas": [
+    ""
+   ],
+   "wave": 5,
+   "layout": [
+    "Five groups of blocks in open country become named hamlets in Red County style"
+   ]
+  }
+ ],
+ "built_regions": ["08c-southern-towns", "08b-right-city"], "built_already": [
+  "Los Santos extension",
+  "Vice City north-west gap",
+  "Vice City",
+  "Bullworth"
+ ],
+ "built_route_areas": [
+  "los-santos-east",
+  "vice-gaps"
+ ],
+ "no_road_link": [
+  [
+   13380,
+   11350,
+   14450,
+   12950
+  ]
+ ],
+ "roads": {
+  "about": "Owner, 2026-12-28: all highways, 70 to 80% of the other missing roads. keep: wanted share by type. always, never: lines that overrule tools/city-rules/plan_choice.py.",
+  "keep": {
+   "road": 0.77,
+   "street": 0.88,
+   "track": 0.64
+  },
+  "always": [],
+  "never": [
+   "CR-2TW81",
+   "CR-4FAXP",
+   "CR-6Q9FQ",
+   "CR-GMZQ3",
+   "TR-82994",
+   "TR-A7N9M",
+   "TR-B1JCY",
+   "TR-B3SMM",
+   "TR-H51BC",
+   "TR-RB1RA",
+   "TR-T7KS8",
+   "CR-NSXM8",
+   "TR-MCKRF",
+   "CR-Z012Z",
+   "OR-WZ4FF",
+   "TR-2VWKB",
+   "CR-A29EP"
+  ],
+  "never_why": "Drawn twice: each runs within 14 of a longer line of the same kind for most of its length. The last six lie on another road where they meet, seen when the roads were cut in memory"
+ },
+ "waves": {
+  "0": "Repairs in finished areas: the Vice City crossing, objects on roads",
+  "1": "First region with the new tools, and the smallest one",
+  "2": "",
+  "3": "",
+  "4": "",
+  "5": "Everything small that is left, then the railways of the whole map"
+ }
+}

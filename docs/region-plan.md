@@ -1,6 +1,6 @@
 # Region plan: build the world one complete region at a time
 
-**Approved by the owner on 2026-12-27.** Region 1 may start; each later region waits for the owner's yes to the one before. The state of the work and the in-game lessons are in [SESSION_HANDOVER.md](SESSION_HANDOVER.md).
+**First approved by the owner on 2026-12-27.** The goal, order and styles were changed on 2026-12-28; [direction.md](direction.md) comes first where they differ. The state of the work and the in-game lessons are in [SESSION_HANDOVER.md](SESSION_HANDOVER.md).
 
 ## Ground plan: reuse first
 
@@ -61,9 +61,8 @@ Until now the work went in layers: all terrain, then all roads, then all buildin
 | Priority | Roads first, then the city |
 | Railways | Laid as the map shows, with no working trains. Trains are later scope |
 | Traffic and pedestrians | Added in every region |
-| Testing | Build the whole region, then the owner checks it once in game |
+| Testing | Build the whole region, then one check in game at the end |
 
-Approving this plan also accepts the road pilot as the base of region 1. Each later region starts after the owner's yes to the one before.
 
 ## What "complete" means for a region
 
@@ -78,22 +77,34 @@ Not included: trains, new interiors, working shops, missions and GPS changes.
 
 ## Order of regions
 
-Road figures are km from the map viewer, with a 300-unit margin round each place. Buildings are from the city survey.
+Changed on 2026-12-28 with the owner's new goal ([direction.md](direction.md)); **approved by the owner the same day**. What each region resembles, copies, keeps and leaves out is on its page in [region-plans/](region-plans/README.md). The same plan is in the map viewer under "New map".
 
-| # | Region | Buildings to place | Roads missing or partial | Why here |
-|---:|---|---:|---:|---|
-| 1 | Los Santos extension | 101 | 9 | Pilot roads stand; proves the whole method while small |
-| 2 | Half-built city (south-east) | 733 | 24 | 100 km of roads exist; mostly buildings |
-| 3 | Vice City north-west gap, then the rest of Vice City | 145 | 23 in the gap | Closes a finished city |
-| 4 | Argal town | 73 | 53 | Partly built; many bridges |
-| 5 | Jackalope city | 51, and 63 blocks with nothing drawn | 82 | Partly built; first large railway |
-| 6 | Central city | 656 | 156 | Half finished; the largest |
-| 7 | Basin town, North-east port, Upstate east shore | 32, and 26 blocks with nothing drawn | 110 | Partly built, smaller |
-| 8 | Left city, Right city, Lake town and the other southern towns | about 425 | about 250 | New cities, reached from regions 1 and 5 |
-| 9 | West city, Cape town, Highway town, High town | about 180 | about 117 | New places, reached from region 6 |
-| 10 | Redland, countryside and small leftovers | the rest | the rest | Fills between finished regions |
+| Round | Regions | Effort | Why now |
+|---:|---|---|---|
+| done | Los Santos extension, Vice City | | |
+| 0 | Repairs: the Vice City crossing, objects touching roads | small | Tries the compact interchange and the no-object zones on a finished place |
+| 1 | Argal town; Anywhere City | small | First regions with the new tools, and the smallest |
+| 2 | Jackalope city; Half-built city; the southern towns | large, medium, medium | Much of their roads stands |
+| 3 | Left city with Lake town; Right city; Basin town with the North-east port | large, medium, large | Need the southern towns' and Jackalope's ends |
+| 4 | Central city; West city; the northern towns | large, medium, large | The largest city, with what was learned |
+| 5 | Redland and small leftovers, then the railways of the whole map | large | Fills between finished regions |
 
-The roads between two regions are built with the later one. Before each region I fix the height and direction of every road and rail leaving it and save them in its settings, so the neighbour meets them. This replaces the height plan for the whole map.
+**Changed while building, 2026-12-28:** round 0 comes last, as the owner asked. The regions whose blocks lie on our own ground come first and together: Argal town, Southern towns, Right city, Left city, West city, Northern towns. Then Jackalope city, Central city and Basin town, also on our own ground. Half-built city, Redland and Anywhere City come last, because they need a tool for blocks between original streets.
+
+**One city at a time (owner, 2026-12-29):** a city is built, installed, checked in game and corrected before the next one starts. Regions are no longer prepared side by side. Each has its own settings file, model numbers and fixed heights at its borders; every release builds on the one before.
+
+## Last pass: activity areas in the finished regions
+
+Asked for by the owner on 2026-12-29. These regions were built and approved before the rule of complete cities and lively roads ([direction.md](direction.md)). They are filled up after the last new region, with the tools made for Argal town and after it. Nothing that stands is taken away: only open blocks and roadsides are used.
+
+| Region | What is missing |
+|---|---|
+| Right city | 30 essential buildings of its plan (2 fuel stations, police, fire station, clinic, school, 4 places to eat, shops and others); on open blocks 4 car parks, 3 parks, 2 squares, 2 green areas; stadium, station and a farm; the airport; stops and roadside objects along 6.7 km of highway and 13.5 km of country road |
+| Southern towns | 12 essential buildings (3 each of church, fuel station, grocery shop, place to eat); beach at 8760, -6723; stops, small farms and roadside objects along 9.5 km of highway and 30.3 km of country road |
+| Vice City | To be counted first: activity places of the island town, harbour island and southern village against the measured shares; stops along the highways. Vice City parts only |
+| Los Santos extension | To be counted first, the same way |
+
+Measured on 2026-12-29: our city streets carry about 45 street objects per km, but both newest regions together have 3 along 16 km of highway and 38 along 44 km of country road.
 
 ## Tools
 

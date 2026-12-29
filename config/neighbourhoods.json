@@ -217,6 +217,36 @@
     1,
     0.4
    ]
+  },
+  "vice hedge": {
+   "texture": "hedge2_128",
+   "height": 1.4,
+   "repeat": 1.7,
+   "shape": "hedge",
+   "v": [
+    1,
+    0
+   ]
+  },
+  "white wall": {
+   "texture": "whitewall256",
+   "height": 2.0,
+   "repeat": 6.6,
+   "shape": "wall",
+   "v": [
+    1,
+    0.6
+   ]
+  },
+  "haiti wall": {
+   "texture": "wall256hi",
+   "height": 1.8,
+   "repeat": 10.0,
+   "shape": "wall",
+   "v": [
+    1,
+    0.25
+   ]
   }
  },
  "plots": {
@@ -387,6 +417,106 @@
    "path": "bow_abattoir_conc2",
    "drive": "bow_abattoir_conc2",
    "apron": "greyground256"
+  },
+  "ocean front": {
+   "paved": true,
+   "lawn": [
+    "concretebigb256128"
+   ],
+   "path": "concretebigb256128",
+   "drive": "concretebigb256128",
+   "apron": "concretebigb256128"
+  },
+  "beach homes": {
+   "lawn": [
+    "grass_128hv"
+   ],
+   "path": "brickred",
+   "drive": "ws_alley_conc1",
+   "apron": "ws_alley_conc1",
+   "front": 0.71,
+   "side": 0.71,
+   "back": 0.43,
+   "fences": {
+    "front": [
+     "vice hedge"
+    ],
+    "back": [
+     "white wall",
+     "vice hedge"
+    ]
+   },
+   "drive_share": 0.14
+  },
+  "havana": {
+   "lawn": [
+    "grass_128hv"
+   ],
+   "path": "concretedust2_256128",
+   "drive": "concretedust2_256128",
+   "apron": "concretedust2_256128",
+   "front": 0,
+   "side": 0,
+   "back": 0,
+   "fences": {
+    "front": [
+     "white wall"
+    ],
+    "back": [
+     "white wall"
+    ]
+   },
+   "drive_share": 0
+  },
+  "haiti": {
+   "lawn": [
+    "arufpatha2256hi"
+   ],
+   "no_path": true,
+   "path": "paveb256",
+   "drive": "paveb256",
+   "apron": "arufpatha256hi",
+   "front": 0,
+   "side": 0.07,
+   "back": 0.03,
+   "fences": {
+    "front": [
+     "haiti wall"
+    ],
+    "back": [
+     "haiti wall"
+    ]
+   },
+   "drive_share": 0.03
+  },
+  "villas": {
+   "lawn": [
+    "grass_128hv"
+   ],
+   "path": "concretebigb256128",
+   "drive": "concretebigb256128",
+   "apron": "concretebigb256128",
+   "front": 0.6,
+   "side": 1.0,
+   "back": 1.0,
+   "fences": {
+    "front": [
+     "white wall"
+    ],
+    "back": [
+     "white wall"
+    ]
+   },
+   "drive_share": 0.4
+  },
+  "docks": {
+   "paved": true,
+   "lawn": [
+    "concretemanky"
+   ],
+   "path": "concretemanky",
+   "drive": "concretemanky",
+   "apron": "concretemanky"
   }
  }
 }

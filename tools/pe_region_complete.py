@@ -5,7 +5,9 @@ replace the ground tiles' own triangles there, so nothing lies on top of anythin
 with its original far version. check tests the plan; stage tests it and packages the release for pe_region_install.py.
 map saves what is built for the Real-map; run pe_real_map.py afterwards.
 """
+from bisect import bisect_right
 from collections import Counter, defaultdict
+from functools import lru_cache
 from math import atan2, cos, floor, hypot, sin
 from pathlib import Path
 import json
@@ -19,15 +21,24 @@ import pe_tile_release as release  # noqa: E402
 from pe_prototype_formats import img  # noqa: E402
 from pe_plots import apart, samples  # noqa: E402
 from pe_region_surfaces import index  # noqa: E402
+from pe_settings import settings as saved  # noqa: E402
 
 
 def load(root, region):
     city = json.loads((root/"analysis/regions"/region/"city.json").read_text("utf-8"))
-    settings = json.loads((root/"config/region_builds.json").read_text("utf-8"))[region]
+    settings = saved(root, "region_builds")[region]
     folder = root/"analysis/regions"/settings["area"]
     roads = pickle.loads((folder/"roads.pickle").read_bytes())
-    plan = pickle.loads((root/"analysis/regions"/roads["area"]["plan"]/"plan.pickle").read_bytes())
+    plan = cut.joined(cut.ground_parts(root, roads["area"]))
     return settings, city, roads, plan
+
+
+FLOATS = .6  # a building's foot may stay this far above the lowest ground under it
+
+
+@lru_cache(None)
+def survey():
+    return json.loads((ROOT/"data/city-survey/models.json").read_text("utf-8"))
 
 
 # ---- ground ----
@@ -40,14 +51,37 @@ def pieces(roads, plan):
             yield n, p, [points[i] for i in corners]
 
 
+SPARSE = .12  # a block whose plots cover less than this keeps the terrain between them
+
+
+def terrain_looks(root, area):
+    """(triangle number) -> (texture, dictionary, units for one repeat, day, night), as the terrain itself draws it."""
+    from pe_region_release import DAY, NIGHT
+    parts = cut.ground_parts(root, area)
+    starts, rows = [part["start"] for part in parts], [(part["plan"]["cover"], cut.recipe_of(root, part)) for part in parts]
+    def look(number):
+        k = bisect_right(starts, number)-1
+        covers, recipe = rows[k]
+        cover = covers[number-starts[k]]
+        m = recipe["materials"][cover]
+        tone = lambda key, usual: (*(m["tint"][key == "night"] if "tint" in m else [m.get(key, usual)]*3), 255)
+        return m["texture"].lower(), recipe["dictionary"], m["uv"], tone("day", DAY.get(cover, 112)), tone("night", NIGHT.get(cover, 10))
+    look.textures = {m["texture"].lower() for _, recipe in rows for m in recipe["materials"].values()}
+    return look
+
+
 def yards(root, settings, city, roads, plan):
     """(ground pieces to take out of the tiles, yard faces, land by plot): the original ground of every copied lot."""
-    from pe_neighbourhood_plan import cities
+    from pe_neighbourhood_plan import cities, sources as source_cities, towns_of
     from pe_yard_ground import surfaces
-    sources = {name: (lots, ground) for name, (lots, _, ground) in cities({a["city"] for a in settings["areas"]}).items()}
+    towns = list(towns_of(settings))
+    towns += sorted({a["plot_style"].split("/")[0] for a in settings["areas"] if "/" in a.get("plot_style", "")}-{*towns})  # whose paths and lawns are copied
+    whole = source_cities(settings)
+    whole |= cities(set(towns)-set(whole))
+    sources = {name: (lots, ground) for name, (lots, _, ground) in whole.items()}
     from pe_neighbourhoods import settings as rule_book
     book = rule_book()
-    return surfaces(city, {a["name"]: a for a in settings["areas"]}, sources, list(pieces(roads, plan)), book["plots"], book["fences"])
+    return surfaces(city, {a["name"]: a for a in settings["areas"]}, sources, list(pieces(roads, plan)), book["plots"], book["fences"], settings.get("water"), terrain_looks(root, roads["area"]), settings.get("sparse", SPARSE))
 
 
 def yard_models(root, faces, stem, free, size=120.):
@@ -138,7 +172,7 @@ def tiles(root, roads, plan, parent, without=frozenset()):
         if n not in changed:
             changed[n] = []
     new = {k: (list(v) if isinstance(v, list) else v) for k, v in roads["new"].items()}
-    return cut.rebuilt(root, roads["area"], dict(plan=plan, new=new, changed=changed), parent)
+    return cut.rebuilt(root, roads["area"], dict(plan=plan, new=new, changed=changed, parts=cut.ground_parts(root, roads["area"])), parent)
 
 
 # ---- placements ----
@@ -202,13 +236,14 @@ def placements(root, city):
 # ---- checks ----
 def belongs(root, settings, city, roads, street, ready):
     """Whether everything stands where it makes sense: one neighbourhood for each area, fronts on streets, groups whole, own ground."""
-    from pe_neighbourhood_plan import cities
+    from pe_neighbourhood_plan import asked, sources
     from pe_yard_ground import flat
     rules, rows = {a["name"]: a for a in settings["areas"]}, []
-    source = cities({a["city"] for a in settings["areas"]})
+    source = sources(settings)
     known = lambda r: source[r["city"]][0][r["source"]]
     strange = [(r["area"], known(r)["main"]["name"], known(r)["main"]["district"]) for r in city["lots"]
-               if known(r)["main"]["district"] not in rules[r["area"]]["districts"] and known(r)["main"]["model"] not in rules[r["area"]].get("must", ())]
+               if not any(r["city"] == c["city"] and known(r)["main"]["district"] in c["districts"] for c in (rules[r["area"]], *rules[r["area"]].get("second", ()))) and known(r)["main"]["model"] not in asked(rules[r["area"]])
+               and [r["city"], r["source"], r["plot"]] not in [list(s["lot"]) for s in city.get("services", ())]]
     rows.append(("every area copies one neighbourhood", not strange, f"{len(city['lots'])} lots in {len(rules)} areas {strange[:4]}"))
     lots = {(r["plot"], r["source"]) for r in city["lots"]}
     alone = [r["name"] for r in city["objects"] if r["source"] is not None and (r["plot"], r["block"]) not in lots]
@@ -219,7 +254,7 @@ def belongs(root, settings, city, roads, street, ready):
     for r in city["lots"]:
         x, y, c, s = *r["front"], cos(r["out"]), sin(r["out"])
         meets = any(street(x+c*d, y+s*d) for d in (1, 2, 3, 4))
-        house = next((o["quad"] for o in quads if o["source"] == r["source"] and o["plot"] == r["plot"] and hypot(sum(p[0] for p in o["quad"])/4-x, sum(p[1] for p in o["quad"])/4-y) < 80), None)
+        house = min((hypot(sum(p[0] for p in o["quad"])/4-x, sum(p[1] for p in o["quad"])/4-y), o["quad"]) for o in quads if o["source"] == r["source"] and o["plot"] == r["plot"])[1]  # a copy of it may stand nearby
         if not meets or house and max((p[0]-x)*c+(p[1]-y)*s for p in house) > 1.5:
             back.append((known(r)["main"]["name"], [round(x), round(y)]))
     rows.append(("every front faces its street at the original distance", not back, f"{len(back)} {back[:5]}"))
@@ -243,27 +278,36 @@ def belongs(root, settings, city, roads, street, ready):
         size[f["plot"]] += 0 if f["upright"] else flat([p[:2] for p in f["p"]])
     off = {k: (round(size[k], 1), round(v, 1)) for k, v in land.items() if abs(size[k]-v) > .002*v+1}
     rows.append(("yards fill their land exactly once", not off, f"{len(out)} ground pieces, {len(faces)} faces {off}"))
-    rows += plots(root, settings, city, street, faces)
-    need = {m for a in settings["areas"] for m in a.get("must", ())}
-    rows.append(("the place has the buildings it needs", need <= {o["model"] for o in quads}, f"{len(need)} wanted"))
+    rows += plots(root, settings, city, street, faces, roads["area"])
+    need = [set(m if isinstance(m, list) else [m]) for a in settings["areas"] if not a.get("roadside") for m in a.get("must", ())]
+    rows.append(("the place has the buildings it needs", all(any(o["model"] in m for o in quads) for m in need), f"{len(need)} wanted"))
     return rows
 
 
-def plots(root, settings, city, street, faces):
+def plots(root, settings, city, street, faces, area):
     """Whether every house has ground, bounds and fence of its own, planned for this place."""
     from pe_house_plots import Plot
     from pe_neighbourhoods import settings as rule_book
     from pe_yard_ground import OPEN, WALL
     book, mine = rule_book(), [Plot(r) for r in city["lots"]]
     small = [r["source"] for r in city["lots"] if r["rect"][0] > r["house"][0]+.05 or r["rect"][1] < r["house"][1]-.05 or r["rect"][2] > r["house"][2]+.05 or r["rect"][3] < r["house"][3]-.05]
-    crossing = [(a.lot["source"], b.lot["source"]) for i, a in enumerate(mine) for b in mine[:i] if a.lot["plot"] == b.lot["plot"] and not apart(a.corners(), b.corners())]
+    slim = lambda p: p.corners([p.rect[0]+.02, p.rect[1]-.02, p.rect[2]+.02, p.rect[3]-.02])  # plots grow until they touch, and are rounded then
+    crossing = [(a.lot["source"], b.lot["source"]) for i, a in enumerate(mine) for b in mine[:i] if a.lot["plot"] == b.lot["plot"] and not apart(slim(a), slim(b))]
     rows = [("every house has a plot of its own", not small and not crossing, f"{len(mine)} plots {small[:4]} {crossing[:4]}")]
-    allowed = {OPEN, WALL, *(f["texture"] for f in book["fences"].values()), *(a["yard"] for a in settings["areas"] if "yard" in a)}
+    allowed = {OPEN, WALL, *(f["texture"] for f in book["fences"].values()), *(a["yard"] for a in settings["areas"] if "yard" in a), *(a["wall"] for a in settings["areas"] if "wall" in a), *(a["own"]["texture"] for a in settings["areas"] if "own" in a), *terrain_looks(root, area).textures}
     for style in book["plots"].values():
         allowed |= {*style["lawn"], style["path"], style["drive"], style["apron"]}
+    from pe_yard_mix import misplaced, sameness, surfaces as mixed
+    for r in settings["areas"]:
+        allowed |= {t for group in (mixed(r) or {}).values() for t in group}
+    bare = misplaced(city["lots"], city["plots"], city.get("between", {}), city["objects"], street)
+    rows.append(("house, yard and plants belong together: nothing grows out of concrete or a path", not bare, f"{[[round(v) for v in city['objects'][n]['at'][:2]] for n in bare[:5]]}"))
+    alike = sameness(city["lots"])
+    rows.append(("houses change their ground: no single layer round all of them", not alike, f"{sum(bool(r.get('ground')) for r in city['lots'])} with a mix {alike[:4]}"))
     roads = {t for c in book["cities"].values() for t in c["road"]}
-    strange = {f["texture"] for f in faces}-allowed | allowed & roads
-    rows.append(("the ground uses only surfaces chosen for plots, never road", not strange, f"{len({f['texture'] for f in faces})} surfaces {sorted(strange)[:5]}"))
+    used = {f["texture"] for f in faces}
+    strange = used-allowed | used & roads
+    rows.append(("the ground uses only surfaces chosen for plots, never road", not strange, f"{len(used)} surfaces {sorted(strange)[:5]}"))
     wrong, pieces_, cut_off = [], 0, []
     for p in mine:
         for f in p.lot["fence"]:
@@ -287,30 +331,39 @@ def plots(root, settings, city, street, faces):
 def terraced(city, land):
     """The finished ground: our terrain with the shaped plots of the houses."""
     from pe_house_plots import Plot
-    plots = []
+    plots = defaultdict(list)  # by square of 20, in the order of the lots
     for r in city["lots"]:
         p = Plot(r)
         ring = p.corners()
-        plots.append((min(q[0] for q in ring), min(q[1] for q in ring), max(q[0] for q in ring), max(q[1] for q in ring), p))
+        x0, y0, x1, y1 = min(q[0] for q in ring), min(q[1] for q in ring), max(q[0] for q in ring), max(q[1] for q in ring)
+        for i in range(floor(x0/20), floor(x1/20)+1):
+            for j in range(floor(y0/20), floor(y1/20)+1):
+                plots[i, j].append((x0, y0, x1, y1, p))
     def ground(x, y):
         hit = land(x, y)
         if hit:
-            for x0, y0, x1, y1, p in plots:
+            for x0, y0, x1, y1, p in plots.get((floor(x/20), floor(y/20)), ()):
                 if x0 <= x <= x1 and y0 <= y <= y1 and p.holds(x, y):
                     return p.height(x, y, hit[0]), "plot"
         return hit
     return ground
 
 
+def gap(row, ground, models):
+    """How far the lowest ground under a building lies below its foot."""
+    under = [h[0] for h in (ground(*p) for p in samples(row["quad"], 3.)) if h]
+    return row["at"][2]+models[str(row["model"])]["low"][2]-min(under or [0])
+
+
 def sound_buildings(city, ground, street):
-    """Buildings one can look through, or with walls that end above the ground."""
+    """Buildings one can look through, with walls that end above the ground, or that float."""
     import pe_building_sound as sound
     from pe_neighbourhood_plan import SOLID, HANGING, OPEN
-    height, bad = lambda x, y: (ground(x, y) or street(x, y) or (None,))[0], []
+    height, bad, models = lambda x, y: (ground(x, y) or street(x, y) or (None,))[0], [], survey()
     for r in (o for o in city["objects"] if o["quad"]):
         parts = [o for o in city["objects"] if o["part_of"] == r["source"] and o["plot"] == r["plot"] and o["type"] in SOLID and hypot(o["at"][0]-r["at"][0], o["at"][1]-r["at"][1]) < 80]
         through, hang = sound.looks([t for o in (r, *parts) for t in sound.moved(o["model"], o["at"], o["quat"])], r["quad"], height)
-        if through > OPEN+.05 or hang > .5:
+        if through > OPEN+.05 or hang > .5 or gap(r, ground, models) > FLOATS:
             bad.append((r["name"], [round(v) for v in r["at"][:2]], round(through, 2), round(hang, 2)))
     return bad
 
@@ -327,8 +380,8 @@ def check(root, region, data=None, keep=None):
     rows.append(("no building stands on a street", not on, f"{len(houses)} buildings {on[:5]}"))
     hit = [(a["name"], b["name"]) for i, a in enumerate(houses) for b in houses[:i] if hypot(a["quad"][0][0]-b["quad"][0][0], a["quad"][0][1]-b["quad"][0][1]) < 160 and (a["block"] is None or a["block"] != b["block"]) and not apart(a["quad"], b["quad"])]
     rows.append(("no two buildings overlap", not hit, f"{hit[:5]}"))
-    from pe_neighbourhood_plan import cities
-    towns = cities({a["city"] for a in settings["areas"]})
+    from pe_neighbourhood_plan import sources
+    towns = sources(settings)
     def cellar(r):
         home = next((p for _, p, _ in towns.values() if r["source"] in p), None)
         return home[r["source"]]["level"]-home[r["source"]]["pos"][2]-models[str(r["model"])]["low"][2] if home else 0
@@ -336,26 +389,55 @@ def check(root, region, data=None, keep=None):
     for r in houses:
         under = [h[0] for h in (ground(*p) for p in samples(r["quad"], 3.)) if h]
         base = r["at"][2]+models[str(r["model"])]["low"][2]
-        if not under or base-min(under) > .6:
+        if not under or base-min(under) > FLOATS:
             air.append((r["name"], round(base-min(under or [0]), 2), r["at"][:2]))
         if under and max(under)-base > 6 and max(under)-base > cellar(r)+1.5:  # some have deep foundations in the original too
             deep.append((r["name"], round(max(under)-base, 2)))
         if under and min(under) < 1:
             wet.append(r["name"])
     rows.append(("no building floats", not air, f"{air[:6]}"))
+    from pe_house_plots import Plot
+    from pe_neighbourhood_plan import buried
+    plots_, hidden = [Plot(r) for r in city["lots"] if r.get("rect")], []
+    for r in houses:
+        x, y = (sum(p[c] for p in r["quad"])/len(r["quad"]) for c in (0, 1))
+        size, home = models[str(r["model"])], next((p for p in plots_ if p.holds(x, y)), None)
+        if home and r["source"] == home.lot["source"] and buried(r["at"][2]+size["high"][2]-(home.top[0]*x+home.top[1]*y+home.top[2]), size["high"][2]-size["low"][2]):
+            hidden.append((r["name"], [round(x), round(y)]))
+    from pe_street_things import into
+    walls = [(r["name"], hit, [round(v) for v in r["at"][:2]]) for r in city["objects"] if r["type"] == "street object" and r["part_of"] is None and (hit := into(r, houses, models))]
+    asked = [e["service"] for e in settings.get("essential") or ()]
+    if "services" in city:  # cities planned before 2026-12-29 were approved without them
+        have = {s["service"] for s in city["services"]}
+        never = sorted(set(asked)-have)
+        rows.append(("the plan's essential buildings stand", not never and len(city["missing"]) <= len(asked)*.15, f"{len(city['services'])} of {len(asked)}, missing {city['missing']}"))
+    if "services" in city:  # cities built before 2026-12-29 have no communities along their roads
+        from pe_roadside import empty_roads, poor
+        rows.append(("every roadside community has its buildings", *poor(settings, city["lots"])))
+        rows.append(("no long country road stays empty", *empty_roads(settings, roads["edges"])))
+    rows.append(("no street object goes into a building", not walls, f"{len(walls)} {walls[:5]}"))
+    rows.append(("every building shows above its ground", not hidden, f"{len(hidden)} {hidden[:5]}"))
     rows.append(("no building sinks or stands in water", not deep and not wet, f"{deep[:4]} {wet[:4]}"))
-    loose = [(r["name"], r["at"]) for r in city["objects"] if not r["quad"] and not r["part_of"] and not (ground(*r["at"][:2]) or street(*r["at"][:2]))]
+    from pe_layers import clashes, foot
+    loose = [(r["name"], r["at"]) for r in city["objects"] if not r["quad"] and not r["part_of"] and not (ground(*foot(r)) or street(*foot(r)))]
     rows.append(("every object stands on built ground", not loose, f"{loose[:4]}"))
-    blocked = [(r["name"], [round(v) for v in r["at"]]) for r in city["objects"] if not r["quad"] and not r["part_of"] and (s := street(*r["at"][:2])) and s[1] != "pave"]
+    blocked = [(r["name"], [round(v) for v in r["at"]]) for r in city["objects"] if not r["quad"] and not r["part_of"] and (s := street(*foot(r))) and s[1] != "pave"]
     rows.append(("no object stands on a roadway", not blocked, f"{blocked[:4]}"))
-    hang = [(r["name"], [round(v) for v in r["at"][:2]]) for r in city["objects"] if not r["quad"] and not r["part_of"] and (h := ground(*r["at"][:2]) or street(*r["at"][:2]))
+    hang = [(r["name"], [round(v) for v in r["at"][:2]]) for r in city["objects"] if not r["quad"] and not r["part_of"] and (h := ground(*foot(r)) or street(*foot(r)))
             and (r["at"][2]+(m := models[str(r["model"])])["low"][2]-h[0] > 1.5 or max(m["high"][0]-m["low"][0], m["high"][1]-m["low"][1]) > 45)]
     rows.append(("no object hangs in the air or spans a whole street", not hang, f"{hang[:5]}"))
     from pe_house_plots import Plot, steep
     level = lambda x, y: (land(x, y) or street(x, y) or (None,))[0]
     cliff = [([round(v) for v in r["front"]], s) for r in city["lots"] if (s := steep(Plot(r), level))]
     rows.append(("plots run gently into the ground around them", not cliff, f"{cliff[:5]}"))
-    from pe_layers import clashes
+    if settings.get("clear"):
+        from pe_neighbourhood_plan import too_close, zones
+        zone = zones(settings["clear"])
+        close = [(r["name"], [round(v) for v in r["at"][:2]], why) for r in city["objects"] if r["type"] == "plant" and not r["part_of"] and (why := too_close(r, models, zone))]
+        rows.append(("plants keep their distance from roads and bridges", not close, f"{len(close)} {close[:4]}"))
+        from pe_object_clear import reaches
+        into = [(r["name"], [round(v) for v in r["at"][:2]], hit[0]) for r in city["objects"] if (hit := reaches(r, zone))]
+        rows.append(("nothing reaches into the space over a road", not into, f"{len(into)} {into[:5]}"))
     count, some = clashes(city["lots"], city["objects"], street)
     rows.append(("no later layer stands in an earlier one", not count, f"{dict(count)} {some[:4]}"))
     bad = sound_buildings(city, ground, street)
@@ -401,21 +483,121 @@ def stage(root, region):
     kinds = Counter(r["type"] for r in city["objects"])
     record = dict(title=settings["title"], model_ids=[built[0]["id"], built[-1]["lod_id"]], yards=len(built), objects=dict(kinds), far_versions=len(distant))
     package = release.stage(root, region, models, extra, record, loaded)
+    cut.wear(root, settings["area"], region, roads["area"], *worn_state(roads, plan), out)
     print("tiles replaced", len(models), "yard models", len(built), "placed", len(near), "with far version", len(distant), "without", dict(lone), package.name[:12])
+
+
+def worn_state(roads, plan):
+    """What cut.wear needs: the plan, the new points and the changed triangles as the city's tiles were written."""
+    now, dressed = clear_tracks(roads, plan)
+    return dressed, now["new"], now["changed"]
+
+
+def save_ground(root, region):
+    """Save the finished ground of a region installed before this was done at staging. It has to equal the installed tiles."""
+    data = settings, city, roads, plan = load(root, region)
+    out, _, _ = yards(root, settings, city, roads, plan)
+    parent = release.parent_of(root)[1]
+    installed = {n: raw for p, raw in parent.payloads.items() if p.endswith(".img") and p in parent.manifest["coverage"]["regions"]["files"] for n, raw in release.members(raw).items()}
+    ours = tiles(root, *clear_tracks(roads, plan), parent, out)
+    different = [n for n, m in ours.items() if installed[n+".dff"].rstrip(b"\0") != m["dff"].rstrip(b"\0")]
+    print(len(ours), "tiles made again,", len(different), "differ from the installed ones", different[:8])
+    if different:
+        raise SystemExit("Not saved")
+    cut.wear(root, settings["area"], region, roads["area"], *worn_state(roads, plan), out)
+    print("saved the finished ground of", settings["area"])
+
+
+def cleared(settings, roads, plan, step=2.):
+    """Our land and water in the boxes of "redraw", as strips, over what the pause map showed there. Original land stays."""
+    from pe_paths import Surface
+    if "redraw" not in settings:
+        return []
+    sandy = settings.get("sandy", ())  # covers of the ground plan that are bare sand
+    land, out = Surface([dict(p=[q[:3] for q in tri], lift=(0, 0, 0), look="sand" if plan["cover"][n] in sandy else "dark green") for n, _, tri in pieces(roads, plan)]), []
+    for x0, y0, x1, y1 in settings["redraw"]:
+        y = y0
+        while y < y1:
+            start, kind, x = x0, None, x0
+            while x <= x1:
+                hit = land(x, y+step/2) if x < x1 else None
+                now = None if hit is None else "water" if hit[0] < 0 else "sand" if hit[0] < 1.2 else hit[1]
+                if now != kind:
+                    if kind:
+                        out.append(dict(kind=kind, area=[[start, y], [x, y], [x, y+step], [start, y+step]]))
+                    start, kind = x, now
+                x += step
+            y += step
+    return out
+
+
+def unmapped(root, area, raised, ours, keep=(), reach=130.):
+    """Road lines of the pause map beside our highways where no road exists: neither ours nor an original one. As small squares
+    of the colour next to them. keep: boxes that stay as drawn, such as runways."""
+    sys.path.insert(0, str(root/"tools/road-survey"))
+    import mapcrop
+    import pe_highway_paths as highway
+    import pe_paths as paths
+    from pe_real_map import COLOURS, PX, paint
+    rules = next(r for r in saved(root, "paths")["areas"] if r["area"] == area)
+    data = (root/"game"/paths.ARCHIVE).read_bytes()
+    xs, ys = zip(*(p[:2] for v in raised.values() for p in v["points"]))
+    real = defaultdict(list)
+    for t, (_, start, size) in paths.places(data).items():
+        tile = paths.decode(data[start:start+size])
+        old = {n: (*paths.place(raw), True) for n, raw in enumerate(tile.nodes[:tile.vehicles])}
+        for n in old.keys()-highway.unbuilt(old, rules["unbuilt"]):
+            x, y = old[n][:2]
+            real[floor(x/20), floor(y/20)].append((x, y))
+    drawn = {((t % 96)*256+u, (t//96)*256+v) for t, row in paint(ours).items() for u, v in row}
+    dark = lambda c: max(c) < 70 and max(c)-min(c) < 12
+    pixel = lru_cache(None)(mapcrop.pixel)
+    where = lambda u, v: ((u+.5)/PX-24000, 24000-(v+.5)/PX)
+    near = set()
+    for v in raised.values():
+        for x, y, *_ in v["points"][::4]:
+            a, b, r = int((x+24000)*PX), int((24000-y)*PX), int(reach*PX)
+            near |= {(a+i, b+j) for i in range(-r, r+1, 2) for j in range(-r, r+1, 2)}
+    near = {(a+i, b+j) for a, b in near for i in (0, 1) for j in (0, 1)}
+    def built(u, v):
+        x, y = where(u, v)
+        if any(a <= x <= c and b <= y <= d for a, b, c, d in keep):
+            return True
+        i, j = floor(x/20), floor(y/20)
+        return any(hypot(x-p, y-q) < 22 for a in (-1, 0, 1) for b in (-1, 0, 1) for p, q in real.get((i+a, j+b), ()))
+    lines = {k for k in near if dark(pixel(*k))}
+    lines |= {(u, v) for u, v in near-lines if any({(u-i, v), (u+k, v)} <= lines or {(u, v-i), (u, v+k)} <= lines for i in range(1, 5) for k in range(1, 5))}  # the pale middle line
+    soft = {(u+i, v+j) for u, v in lines for i in range(-2, 3) for j in range(-2, 3)}  # lines have soft edges
+    gone = {k for k in lines if not built(*k)}
+    away = {(u+i, v+j) for u, v in gone for i in range(-2, 3) for j in range(-2, 3)}-drawn
+    away = {k for k in away if k in gone or k not in lines}
+    out = []
+    for u, v in sorted(away):
+        beside = next((c for r in range(1, 40) for i, j in ((r, 0), (-r, 0), (0, r), (0, -r), (r, r), (-r, -r), (r, -r), (-r, r)) if (u+i, v+j) not in soft and not dark(c := pixel(u+i, v+j))), None)
+        if beside:
+            kind = min((k for k in COLOURS if k not in ("road", "rail", "under", "building", "paving")), key=lambda k: sum((a-b)**2 for a, b in zip(COLOURS[k], beside)))
+            x, y = where(u, v)
+            out.append(dict(kind=kind, area=[[round(x+a, 1), round(y+b, 1)] for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]))
+    return out
 
 
 def real_map(root, region):
     """Shapes of the built city for pe_real_map.py: pavements, plots, buildings, then the roads and their bridges."""
     from pe_paths import bridge_ends
-    settings, city, roads, _ = load(root, region)
+    settings, city, roads, plan = load(root, region)
     flat = lambda pts: [[round(float(p[0]), 1), round(float(p[1]), 1)] for p in pts]
     look = {a["name"]: a.get("map", "dark green") for a in settings["areas"]}
     lines = [(flat(e["points"]), e["type"]) for e in roads["edges"].values()]
     lines += [(flat([roads["nodes"][a], roads["nodes"][b]]), "bridge") for a, b in bridge_ends(roads)]
-    shapes = [dict(kind="paving", line=p, width=20) for p, kind in lines if kind in ("street", "link", "highway")]
+    shapes = cleared(settings, roads, plan)+[dict(kind="paving", line=p, width=20) for p, kind in lines if kind in ("street", "link", "highway")]
     shapes += [dict(kind=look.get(k, "dark green"), area=flat(r)) for r, k in zip(city["plots"], city["kinds"])]
+    if "network" in roads["area"]:
+        raised = pickle.loads((root/"analysis/regions"/roads["area"]["network"]/"highway.pickle").read_bytes())["lines"]
+        extra = [(flat(v["points"]), 2*v["half"]) for v in raised.values()]
+        shapes = unmapped(root, settings["area"], raised, shapes+[dict(kind="road", line=p, width=w) for p, w in extra]+[dict(kind="road", line=p, width=10) for p, _ in lines], settings.get("keep_lines", ()))+shapes
+        lines += extra
     shapes += [dict(kind="building", area=r["quad"]) for r in city["objects"] if r["quad"]]
-    shapes += [dict(kind="brown" if kind == "track" else "road", line=p, width=8 if kind == "track" else 10) for p, kind in lines]
+    shapes += [dict(kind="brown" if kind == "track" else "road", line=p, width=8 if kind == "track" else kind if isinstance(kind, (int, float)) else 10) for p, kind in lines]
     file = root/"analysis/real_map/shapes"/settings["map_file"]
     file.parent.mkdir(parents=True, exist_ok=True)
     file.write_text(json.dumps(shapes), "utf-8")
@@ -426,6 +608,8 @@ if __name__ == "__main__":
     name, act = sys.argv[1], (sys.argv[2:] or ["check"])[0]
     if act == "stage":
         stage(ROOT, name)
+    elif act == "ground":
+        save_ground(ROOT, name)
     elif act == "map":
         real_map(ROOT, name)
     else:

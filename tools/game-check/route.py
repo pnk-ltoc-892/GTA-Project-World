@@ -10,6 +10,7 @@ import pickle
 import sys
 
 from common import DATA, ROOT
+from pe_settings import settings  # noqa: E402
 
 
 def network(area):
@@ -21,7 +22,7 @@ def network(area):
         links[e["a"]].append((e["b"], e["length"], p))
         links[e["b"]].append((e["a"], e["length"], p[::-1]))
     loose = [n for n in links if len(links[n]) == 1]
-    for bridge in json.loads((ROOT/"config/road_areas.json").read_text(encoding="utf-8"))[area].get("bridges", ()):
+    for bridge in settings(ROOT, "road_areas")[area].get("bridges", ()):
         x, y = bridge["at"]
         pairs = [(hypot((nodes[a][0]+nodes[b][0])/2-x, (nodes[a][1]+nodes[b][1])/2-y), a, b) for a in loose for b in loose
                  if a < b and 60 < hypot(nodes[a][0]-nodes[b][0], nodes[a][1]-nodes[b][1]) < 95]
