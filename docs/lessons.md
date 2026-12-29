@@ -219,6 +219,9 @@ Not proven yet: more than one lane each way, and signals. In tiles that already 
 | Works | Doesn't work | Proof |
 |---|---|---|
 | Refusing to work with roads that were cut from an older ground | Reading them anyway: after Right city was installed, Left city's saved roads no longer matched the ground they share, and the land seemed 10 to 50 units above the road. A finished neighbour means `roads` again | Left city, 2026-12-29 |
+| Taking the front of two faces that lie back to back when judging walls | Taking whichever came first: the small countryside fuel station, planks with a face on both sides, was refused as 86% open | Argal town, 2026-12-29 |
+| Asking for the level ground that the main building itself needs when choosing a spot | Only looking at how uneven the whole site is: the fuel stop got its café but no station | Argal town, 2026-12-29 |
+| Keeping planned railway lines free while houses are placed | Planning houses without the rails of the last round: four buildings in Right city stand on one | Right city, seen in the viewer 2026-12-29 |
 | Joining road pieces into whole roads before looking for places beside them | Looking at each piece between two junctions: most are too short, and 27 km of road seemed to have room for few places | West city, 2026-12-29 |
 | Loading only the few buildings needed from another city | Loading whole cities for a fire station: 8.7 GB of memory | Argal town, 2026-12-29 |
 | Independent checks side by side in one command | Long single commands | Whole project |

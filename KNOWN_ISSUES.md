@@ -245,6 +245,7 @@ Found on 2026-12-28 by `tools/pe_object_clear.py` in both finished regions, by t
 | NR14 | 8818, -3837 (highway at the border of Right city and the Southern towns) | The light city surface changes to the dark country tar in one straight line | Each region has its own highway surface | final: a joint strip or 60 of fading between the two surfaces | Open |
 | NR15 | 13326, -6832; 13324, -6840; 13350, -6488; 12514, -7329 (Vice City highways) | Original traffic lines cross below our decks with 1 to 2 free. Not seen in game: a road may no longer run there | Built before the clearance rule | final: look in game, then lift the deck or take the traffic line out | Open |
 | NR16 | Los Santos extension, Vice City, Southern towns, Right city | Activity areas, essential buildings, roadside stops and roadside objects are missing | Built before the owner's rule of 2026-12-29 | Last pass, as the owner asked: list in `docs/region-plan.md`, "Last pass" | Open |
+| NR17 | 8271, -3484; 8296, -3514; 8317, -3550; 8354, -3656 (Right city) | Four buildings stand on the line of the planned railway RL-NMD88 | The planner did not know railways that are not laid yet. It does since 2026-12-29 (`planned_rails`) | Rail round: lead the railway round them, or move the four | Open |
 
 ## Whole map
 
