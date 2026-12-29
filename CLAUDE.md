@@ -1,10 +1,14 @@
 # Project Eagle
 
-Building the game's world to match its pause-menu map, connected end to end.
+Building the game's world with its pause-menu map as the reference, connected end to end.
 
 Read these first:
 - [docs/SESSION_HANDOVER.md](docs/SESSION_HANDOVER.md): where the work stands, how to build a region, and lessons learned. Update it when a region is finished.
-- [docs/region-plan.md](docs/region-plan.md): the approved plan: which region is built next, what complete means, and the tools
+- [docs/region-plan.md](docs/region-plan.md): which regions are built in which round, what complete means, and the tools
+- [docs/region-plans/README.md](docs/region-plans/README.md): the plan of every remaining region; the viewer shows it as "New map"
+- [docs/build-procedure.md](docs/build-procedure.md): the commands and steps that build a region. The skill `build-region` is the short form
+- [docs/whole-map-state.md](docs/whole-map-state.md): what is done, partial and missing everywhere (`tools/city-rules/state.py`)
+- [docs/lessons.md](docs/lessons.md): what works and what doesn't, from every region so far
 - [docs/direction.md](docs/direction.md): the owner's rules for this work. They override the other documents where they conflict.
 - [docs/terrain_toolkit.md](docs/terrain_toolkit.md): how to survey, fix or update terrain, and what each tool is for
 - [docs/terrain_for_routes.md](docs/terrain_for_routes.md): how roads, rails, bridges and tunnels must fit the finished terrain. Read it before planning any route
@@ -19,6 +23,13 @@ Current rules:
 - Each roadmap objective needs the owner's go-ahead. Until the owner says otherwise, this overrides the standing authorization in `AGENTS.MD`.
 - Don't spend effort on small issues where new work meets existing development: record them in `KNOWN_ISSUES.md` and move on. Terrain we build ourselves must be essentially complete. Details are in `docs/direction.md`.
 - Never change `game/`. Construction goes only into `analysis/phase6_working_game`, through the installer.
+- The goal is the whole map, built quickly, resembling the finished cities. The pause map is a guide: change routes, layouts and city sizes when that makes a place easier to build well.
+- One city at a time: build, install, check in game and correct it before starting the next.
+- Reuse first: fit existing blocks, buildings, bridges, tunnels and junctions.
+- Keep objects away from highways, bridges and intersections (`config/object_rules.json`), place them only after the roads are final, and check with `tools/pe_object_clear.py`.
+- What is planned stays apart from what is built: "New map" in the viewer is the plan, "Real-map" is what stands.
+- Keep the Real-map (`tools/pe_real_map.py`) equal to what is really built, in every region.
+- Keep `docs/lessons.md` up to date: read it before a region or new tool, add what worked or failed as soon as it is known, and fill in the region's row at the end.
 - Never work on `main` directly. Use the branch of the current task, such as `region/1-los-santos-extension`.
 - Never commit game files or anything from `game/` or `analysis/`.
 

@@ -1,6 +1,53 @@
 # Region plan: build the world one complete region at a time
 
-**Approved by the owner on 2026-12-27.** Region 1 may start; each later region waits for the owner's yes to the one before. The state of the work and the in-game lessons are in [SESSION_HANDOVER.md](SESSION_HANDOVER.md).
+**First approved by the owner on 2026-12-27.** The goal, order and styles were changed on 2026-12-28; [direction.md](direction.md) comes first where they differ. The state of the work and the in-game lessons are in [SESSION_HANDOVER.md](SESSION_HANDOVER.md).
+
+## Ground plan: reuse first
+
+Set by the owner on 2026-12-27, after the plan below was approved. **Where the two differ, this section counts.**
+
+1. **Use what the game already has, in new combinations.** Building something ourselves is the last choice.
+2. **The pause map is a reference, not an order.** If a place would take too long to build as drawn, change the layout so that something existing fits with a small change.
+3. **What we really build is kept in the Real-map,** beside the pause map, and shown in the map viewer.
+
+### What to reuse, largest first
+
+| Level | Reuse | When |
+|---|---|---|
+| 1 | Whole finished city blocks: buildings, yards, fences, lamps and trees together, turned to fit | The main way to fill cities |
+| 2 | Single buildings with their own signs, roof parts and lights (`sets.json`) | Where no block fits, and for large or special shapes such as stadiums |
+| 3 | Bridges, tunnels, interchanges and junctions as complete original parts | Always first. Move the route, or shape our own ground, until the part fits |
+| 4 | Road strips made by script (`pe_road_cut.py`), continuing the surface they grow from | Only to connect the parts |
+| 5 | Spacing of lamps, trees and signals, and traffic and walking patterns | From similar finished streets |
+
+- **Blocks:** a finished block's buildings fit in 779 of the 937 blocks to fill (83%), measured on 2026-12-27. The source is known to be flat for 324 of them; check the height of the others. Its paving may be part of the streets around it.
+- **Parts:** in an early trial none of three original road models fitted the slopes. Then the ground and the map were fixed; now both may give way to the part.
+- **Variety:** neighbouring blocks never use the same source, a source is used only a few times in a city, some buildings and objects are swapped for others of the same size, and famous landmarks are never copied.
+
+**Since 2026-12-27 buildings are placed by neighbourhood** ([direction.md](direction.md)): each area copies the rows of one real neighbourhood. That overrides the table and the points above where they differ.
+
+### When the layout may change
+
+- **May change:** the course of a road between its ends, the form of a junction or interchange, the place of a bridge, block sizes, and which buildings stand where.
+- **Must stay:** links between regions, finished cities and original roads, approved coasts and water, and Bullworth without a road link.
+- **How to decide:** try the drawn layout with existing parts once. If it needs new models or long work by hand, take the nearest layout that existing parts can make, and note the change in the region's row in [lessons.md](lessons.md).
+
+### The Real-map
+
+- It starts as a copy of the corrected pause map. Each region saves the shapes it built differently in `analysis/real_map/shapes/<number>-<region>.json`; `tools/pe_real_map.py` draws them. The pause map picture stays unchanged beside it, in `analysis/map_correction`, and routes are still read from it.
+- Drawing it is part of building a region: a region isn't finished until its Real-map is right.
+- The viewer shows it under Background as "Real-map" ([map-viewer.md](map-viewer.md)).
+- **The game's own pause menu shows the Real-map** (owner, 2026-12-27), so the player's marker sits on the road. After building a region, run `tools/pe_real_map.py`, then `tools/pe_map_install.py install` with the game closed.
+
+### Tools this adds
+
+| Tool | What it does | First needed |
+|---|---|---|
+| `pe_real_map.py` | Draws the Real-map | Made on 2026-12-27 |
+| `pe_neighbourhoods.py`, `pe_neighbourhood_plan.py`, `pe_yard_ground.py`, `pe_plan_page.py` | Read real neighbourhoods lot by lot, choose houses that fit our streets and terrain, draw their ground, and show the plan beside the real places. Since 2026-12-28 with `pe_house_study.py`, `pe_house_plots.py` and `pe_layers.py`: house, plot and fence are made separately, in layers. They replaced block copying after the owner's look on 2026-12-27 | Region 1 |
+| Parts list | Every original bridge, tunnel, interchange and junction with its size, ends, heights and slopes, so scripts can pick one that fits | Region 1 for junctions, then the first region with each kind |
+
+`pe_city_layout.py`, `pe_city_ground.py` and `pe_city_objects.py` below then only fill what block copying leaves.
 
 ## Context
 
@@ -14,13 +61,12 @@ Until now the work went in layers: all terrain, then all roads, then all buildin
 | Priority | Roads first, then the city |
 | Railways | Laid as the map shows, with no working trains. Trains are later scope |
 | Traffic and pedestrians | Added in every region |
-| Testing | Build the whole region, then the owner checks it once in game |
+| Testing | Build the whole region, then one check in game at the end |
 
-Approving this plan also accepts the road pilot as the base of region 1. Each later region starts after the owner's yes to the one before.
 
 ## What "complete" means for a region
 
-1. **Roads:** every mapped highway, street, road and track, with its bridges, tunnels and interchanges, joined to existing roads. Unfinished existing roads inside the region are finished too.
+1. **Roads:** a road for every mapped highway, street, road and track, with its bridges, tunnels and interchanges, joined to existing roads. Unfinished existing roads inside the region are finished too.
 2. **Rails:** track, banks, bridges and crossings in place. No train paths.
 3. **City plan:** each block has a district type, buildings facing the street, and the essential buildings the survey asks for.
 4. **Objects:** lamps, signals, signs, fences, bins, trees and plants, in the amounts finished cities use.
@@ -31,22 +77,34 @@ Not included: trains, new interiors, working shops, missions and GPS changes.
 
 ## Order of regions
 
-Road figures are km from the map viewer, with a 300-unit margin round each place. Buildings are from the city survey.
+Changed on 2026-12-28 with the owner's new goal ([direction.md](direction.md)); **approved by the owner the same day**. What each region resembles, copies, keeps and leaves out is on its page in [region-plans/](region-plans/README.md). The same plan is in the map viewer under "New map".
 
-| # | Region | Buildings to place | Roads missing or partial | Why here |
-|---:|---|---:|---:|---|
-| 1 | Los Santos extension | 101 | 9 | Pilot roads stand; proves the whole method while small |
-| 2 | Half-built city (south-east) | 733 | 24 | 100 km of roads exist; mostly buildings |
-| 3 | Vice City north-west gap, then the rest of Vice City | 145 | 23 in the gap | Closes a finished city |
-| 4 | Argal town | 73 | 53 | Partly built; many bridges |
-| 5 | Jackalope city | 51, and 63 blocks with nothing drawn | 82 | Partly built; first large railway |
-| 6 | Central city | 656 | 156 | Half finished; the largest |
-| 7 | Basin town, North-east port, Upstate east shore | 32, and 26 blocks with nothing drawn | 110 | Partly built, smaller |
-| 8 | Left city, Right city, Lake town and the other southern towns | about 425 | about 250 | New cities, reached from regions 1 and 5 |
-| 9 | West city, Cape town, Highway town, High town | about 180 | about 117 | New places, reached from region 6 |
-| 10 | Redland, countryside and small leftovers | the rest | the rest | Fills between finished regions |
+| Round | Regions | Effort | Why now |
+|---:|---|---|---|
+| done | Los Santos extension, Vice City | | |
+| 0 | Repairs: the Vice City crossing, objects touching roads | small | Tries the compact interchange and the no-object zones on a finished place |
+| 1 | Argal town; Anywhere City | small | First regions with the new tools, and the smallest |
+| 2 | Jackalope city; Half-built city; the southern towns | large, medium, medium | Much of their roads stands |
+| 3 | Left city with Lake town; Right city; Basin town with the North-east port | large, medium, large | Need the southern towns' and Jackalope's ends |
+| 4 | Central city; West city; the northern towns | large, medium, large | The largest city, with what was learned |
+| 5 | Redland and small leftovers, then the railways of the whole map | large | Fills between finished regions |
 
-The roads between two regions are built with the later one. Before each region I fix the height and direction of every road and rail leaving it and save them in its settings, so the neighbour meets them. This replaces the height plan for the whole map.
+**Changed while building, 2026-12-28:** round 0 comes last, as the owner asked. The regions whose blocks lie on our own ground come first and together: Argal town, Southern towns, Right city, Left city, West city, Northern towns. Then Jackalope city, Central city and Basin town, also on our own ground. Half-built city, Redland and Anywhere City come last, because they need a tool for blocks between original streets.
+
+**One city at a time (owner, 2026-12-29):** a city is built, installed, checked in game and corrected before the next one starts. Regions are no longer prepared side by side. Each has its own settings file, model numbers and fixed heights at its borders; every release builds on the one before.
+
+## Last pass: activity areas in the finished regions
+
+Asked for by the owner on 2026-12-29. These regions were built and approved before the rule of complete cities and lively roads ([direction.md](direction.md)). They are filled up after the last new region, with the tools made for Argal town and after it. Nothing that stands is taken away: only open blocks and roadsides are used.
+
+| Region | What is missing |
+|---|---|
+| Right city | 30 essential buildings of its plan (2 fuel stations, police, fire station, clinic, school, 4 places to eat, shops and others); on open blocks 4 car parks, 3 parks, 2 squares, 2 green areas; stadium, station and a farm; the airport; stops and roadside objects along 6.7 km of highway and 13.5 km of country road |
+| Southern towns | 12 essential buildings (3 each of church, fuel station, grocery shop, place to eat); beach at 8760, -6723; stops, small farms and roadside objects along 9.5 km of highway and 30.3 km of country road |
+| Vice City | To be counted first: activity places of the island town, harbour island and southern village against the measured shares; stops along the highways. Vice City parts only |
+| Los Santos extension | To be counted first, the same way |
+
+Measured on 2026-12-29: our city streets carry about 45 street objects per km, but both newest regions together have 3 along 16 km of highway and 38 along 44 km of country road.
 
 ## Tools
 
@@ -76,14 +134,14 @@ Settings go in `config/region_builds.json`; hand corrections to buildings go the
 
 ## How each region is built
 
-1. **Plan.** Rerun the survey from `blocks.py`, because roads have changed. Make the layout and look at a picture of every suggested building; replace wrong ones. About 1 in 8 were wrong in a sample outside Los Santos.
-2. **Show.** Roads, rails, blocks and buildings appear in the map viewer as a layer. The owner may comment, but I don't wait.
+1. **Plan.** Read [lessons.md](lessons.md). Rerun the survey from `blocks.py`, because roads have changed. Make the layout and look at a picture of every suggested building; replace wrong ones. About 1 in 8 were wrong in a sample outside Los Santos.
+2. **Show.** The Real-map, roads, rails, blocks and buildings appear in the map viewer as a layer. The owner may comment, but I don't wait.
 3. **Build** in order: roads, rails, block ground, buildings, objects, paths.
 4. **Check** by script (below), then preview pictures.
 5. **Install** in the working copy as releases that can be undone.
 6. **Quick look by me** in game: one start, a few set places, one drive and the frame rate. Then I close the game.
 7. **Owner checks** with a short list of places to visit. Fixes go in together, once.
-8. **Record** in `docs/regions.md`, `docs/SESSION_HANDOVER.md` and `KNOWN_ISSUES.md`.
+8. **Record** what worked and what didn't in `docs/lessons.md` (also during every step above), and the state in `docs/regions.md`, `docs/SESSION_HANDOVER.md` and `KNOWN_ISSUES.md`.
 
 ## Region 1: Los Santos extension
 

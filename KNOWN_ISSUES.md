@@ -122,6 +122,8 @@ Built from the `south-*` regions in `config/regions.json`.
 | LE6 | 3558, -1567; 3642, -1661 and 8 other places | Ground beside a bend is up to 0.14 off the road edge, in slivers about 0.02 wide | - | final | Open |
 | LE7 | 3000 to 3800, -1900 to -850 | The north road over original land and nine short trails are not built yet | North-west hills and Los Santos | with region 1 | Open |
 | LE8 | 2931, -1432 | One drive up the northern highway ramp lost 40 of 1,000 car health at the top. Cause not recorded, probably a walker crossing; no original object stands on the new roads | Los Santos promenade | with region 1's traffic | Open |
+| LE9 | Swamp along the new Vice City roads; town shore 11480 to 11590, -7580 to -7610 | The far-away versions of 38 original swamp models still show the plants and the mound that the near copies no longer have | Vice City roads | final | Open |
+| LE10 | 13279, -7780 | Leaf tips of an original airport shrub reach over the road's edge, 4.8 up | Airport link | final | Open |
 | VG1 | 13249, -9031 to -8291; 13427, -9022; 13823, -8861 | New ground meets the foot of the airport's retaining wall, up to 7 below its top | Airport edge | objects | Open |
 | VG2 | 11409 to 12500, -9000 to -6448 | About 90 short open edges on swamp banks at heights 0 to 1.5, and 7 pinpoint holes | Swamp islets | final | Open |
 | VG3 | 13188, -9038 | Steep spot on a mapped route beside the airport | Future road | roads | Open |
@@ -160,6 +162,53 @@ Open edges are short cracks where new ground stops just short of finished ground
 
 Gaps 3, 11, 14, 21 and 29 have no open issues.
 
+## Vice City
+
+| ID | Place (x, y) | Issue | Touches | Best fixed | Status |
+|---|---|---|---|---|---|
+| VC1 | 12673, -6112; 12988, -6212 | Two original roads stop short of the canal road; dead ends for traffic | Original north shore | final | Open |
+| VC2 | 13661 to 13696, -6560 to -6597 | The small club loop on the pause map is not built | Golf blocks | final | Open |
+| VC3 | West shore, y -6480 to -7410 | No opening for cars in the original walls. The downtown link goes round the south instead, to 14399, -6835 | Downtown | - | Changed on purpose |
+| VC4 | Swamp | The brown off-road tracks of the pause map are not checked or built | Swamp | after the owner's test | Open |
+| VC5 | 11595, -7564 | One original swamp bush stands about 0.6 above the lowered mound beside the street | Town shore | final | Open |
+| VC6 | All Vice City highways | The middle strip lies sideways: its white lines show as short dashes across it. Set `"turned": true` for `median` in `config/highways.json` and rebuild the highways | West highway, swamp, main link | next release of Vice City | Open |
+
+## Los Santos extension city
+
+| ID | Place (x, y) | Issue | Touches | Best fixed | Status |
+|---|---|---|---|---|---|
+| LC1 | 2918 to 2945, -1302 to -1160 | Four buildings the pause map draws on Los Santos' own promenade are not built | Original promenade | final | Open |
+| LC2 | 3639, -1296 to 3733, -1313 | The country road over the river has no traffic: it ends behind the bridge | Region 2's road | objects | Open |
+| LC3 | All crossings | No traffic signals; cars give way by themselves | - | final | Open |
+| LC4 | 3589, -1256 | Ground too uneven for the single house on the map; left green | River bank | final | Open |
+| LC5 | 3172 to 3452, -1538 to -1652 | The map's large round seaside building is replaced by two beach houses from Santa Maria Beach and a green shore | - | - | Changed on purpose |
+| LC6 | Whole city | Seen once, 2026-12-27, with the second city: after a teleport the world and minimap stopped drawing. Not seen again in two later starts, also not in the same order. Cause unknown. `tools/game-check/loader.py <pid>` shows whether loading hangs | - | final | Watch |
+| LC7 | Plot 44, about 1,500 square units in the east homes | No house suits its ground; garden and trees only | - | final | Open |
+
+## Objects at roads and bridges
+
+Found on 2026-12-28 by `tools/pe_object_clear.py` in both finished regions, by the owner's rule in [direction.md](docs/direction.md). The orange diamonds in the viewer's New map show them. They are round 0 of the plan.
+
+| ID | Place (x, y) | Issue | Touches | Best fixed | Status |
+|---|---|---|---|---|---|
+| OR1 | 3113, -1368 | `crgostntrmp` reaches into HW-WPVA1, 2.5 above its surface | Placed by us | repairs | Open |
+| OR2 | 3394, -1552 | `new_bushtest` reaches into HW-NSSHE, 2.2 above its surface | Placed by us | repairs | Open |
+| OR3 | 3500, -1272 | `new_bushtest` reaches into CR-57NDD, 1.5 above its surface | Placed by us | repairs | Open |
+| OR4 | 3504, -1122 | `new_bushtest` reaches into TR-3CHJG, 0.6 above its surface | Placed by us | repairs | Open |
+| OR5 | 3536, -1226 | `sm_veg_tree4` reaches into TR-KA0GK, 4.6 above its surface | Placed by us | repairs | Open |
+| OR6 | 3420, -1135 | `sm_veg_tree4` reaches into TR-3CHJG, 4.6 above its surface | Placed by us | repairs | Open |
+| OR7 | 3526, -1104 | `sm_veg_tree4` reaches into TR-3CHJG, 4.6 above its surface | Placed by us | repairs | Open |
+| OR8 | 3562, -1094 | `sm_veg_tree4` reaches into TR-KA0GK, 5.0 above its surface | Placed by us | repairs | Open |
+| OR9 | 11282, -8416 | `new_bushtest` reaches into harbour-1, 4.6 above its surface | Placed by us | repairs | Open |
+| OR10 | 13392, -6913 | `swamptrees29` reaches into loop-se, -0.1 above its surface | Placed by us | repairs | Open |
+| OR11 | 11540, -9290 | `veg_palmkb1` reaches into village-4, 3.1 above its surface | Placed by us | repairs | Open |
+| OR12 | 11624, -8982 | `veg_palwee01` reaches into village-ne, 3.1 above its surface | Placed by us | repairs | Open |
+| OR13 | 11622, -8956 | `veg_palwee01` reaches into village-ne, 4.4 above its surface | Placed by us | repairs | Open |
+| OR14 | 11556, -9238 | `veg_palwee01` reaches into village-4, 3.0 above its surface | Placed by us | repairs | Open |
+| OR15 | 14266, -6948; 13362, -7796; 11777, -8602; 11996, -8600; 11774, -8394; 13079, -8394; 11799, -8181; 13078, -8187; 13058, -7976; 12429, -7765; 12648, -7766; 12868, -7768; 12207, -7546; 12435, -7552; 12656, -7555; 13079, -7558; 11995, -7334; 12432, -7335; 12644, -7347; 13103, -7446; 12434, -6917; 12864, -6914; 13071, -6915; 12438, -6713; 11992, -8821; 12439, -6511; 12501, -5938; 12517, -6070 | 28 original objects reach into our roads or decks, mostly wide swamp grass whose blades pass through the slab | Original objects | repairs | Open |
+| OR16 | Los Santos extension and Vice City | 102 objects of ours stand closer to a road than `config/object_rules.json` allows, without touching it; most are trees beside highways | Placed by us | repairs | Open |
+| OR17 | 13326, -6840 | The star-shaped crossing takes 359 by 359 and doesn't fit the land and objects around it. A crossing with four close ramps, 46 by 278, was tried on the real ground and fits | Swamp | repairs | Open |
+
 ## Bay peninsula
 
 | ID | Place (x, y) | Issue | Touches | Best fixed | Status |
@@ -175,6 +224,27 @@ Gaps 3, 11, 14, 21 and 29 have no open issues.
 |---|---|---|---|---|---|
 | AR1 | Region-wide | 241 of 5,203 points on the reserved routes are steeper than 20% | Future roads and rail | roads | Open |
 | AR2 | 12470, 2745 | Hole in the finished ground, there before our work | Original ground | final | Open |
+
+## New regions, built 2026-12-28 and 29
+
+| ID | Place (x, y) | Issue | Best fixed | Status |
+|---|---|---|---|---|
+| NR1 | Argal town: CR-GMS2N, TR-6BR3C, TR-SEZ9Z, OR-XSARR, TR-W9FTM | Short gaps or dead ends of streets and tracks; TR-W9FTM ends at a viewpoint | final | Open |
+| NR2 | Argal town: old-j9fk6 | The join to an original road climbs 17.6% | final | Open |
+| NR3 | -1013, 8888 (West city) | An unfinished stub of an original highway stays as it is | final | Open |
+| NR4 | Northern towns: `lacE_cliff11` | An original cliff piece reaches onto a road; trim it | final | Open |
+| NR5 | Jackalope city: 7815, 442 (TR-BZE99); or-t8rns-b1 | A track ends at a viewpoint; a bridge begins 23 from its junction; one `lamppost2` stands on a road | final | Open |
+| NR6 | Central city: CR-XK7HZ, CR-RP24S | Street mouths up to 0.6 above original roads that slope sideways | final | Open |
+| NR7 | Central city: OR-24990, OR-7DZ9H, OR-C5XF6 | Mountain roads on the original's own hills are left out | final | Open |
+| NR8 | All new cities | **Owner's finding, 2026-12-29:** road joints, intersections and roundabouts don't come out right and look imperfect | Every region still to come | corrected in the tools (`pe_highway.py`), seen in game in Southern towns 2026-12-29: right | Open |
+| NR9 | All new cities | **Owner's finding, 2026-12-29:** some roads show stripes across them instead of one long strip along them | Every region still to come | surfaces of raised roads and middle strips corrected in the tools, seen in game in Southern towns 2026-12-29: right | Open |
+| NR10 | 9010, -5190 and along the southern swamp | Our own merged wetland plants stood on and beside the highways; the object check saw each patch as one object | Roads over planted wetland | `pe_wetland_clear.py` removes them with the roads and checks after installing | Corrected, seen in game in Southern towns 2026-12-29 |
+| NR11 | 5503, -6558 (Southern towns, south-west town) | A small zigzag in one town street, corners of radius about 15, as tight as original street corners | - | final: move the street by hand | Open |
+| NR12 | 6803, -5979 (Southern towns, OR-WFZ5H below hw1) | The country road passes under the highway with 1.9 free instead of 4.6: cars get stuck | Roads that cross below a highway | final: run `roads` for the region again, `pe_passes.py` lifts the highway there. New regions have it from the start | Open |
+| NR13 | 5564, -6561 and 8973, -7036 (Southern towns) | Two trailers (`trailer_large3_01`) lie below their ground, so their plots look empty | Lots whose original stands below its street | final: run `city` for the region again; the planner no longer takes such houses | Open |
+| NR14 | 8818, -3837 (highway at the border of Right city and the Southern towns) | The light city surface changes to the dark country tar in one straight line | Each region has its own highway surface | final: a joint strip or 60 of fading between the two surfaces | Open |
+| NR15 | 13326, -6832; 13324, -6840; 13350, -6488; 12514, -7329 (Vice City highways) | Original traffic lines cross below our decks with 1 to 2 free. Not seen in game: a road may no longer run there | Built before the clearance rule | final: look in game, then lift the deck or take the traffic line out | Open |
+| NR16 | Los Santos extension, Vice City, Southern towns, Right city | Activity areas, essential buildings, roadside stops and roadside objects are missing | Built before the owner's rule of 2026-12-29 | Last pass, as the owner asked: list in `docs/region-plan.md`, "Last pass" | Open |
 
 ## Whole map
 

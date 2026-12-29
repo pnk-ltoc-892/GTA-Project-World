@@ -1,5 +1,9 @@
 """The page of the map viewer. Kept in a Python file so that the project's Git rules include it."""
 
+from pathlib import Path
+import json
+
+NAMES = json.loads((Path(__file__).resolve().parents[1]/"config/map_names.json").read_text("utf-8"))["names"]
 PAGE = r"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Project Eagle road and rail map</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
@@ -41,8 +45,9 @@ dl{display:grid;grid-template-columns:92px 1fr;gap:4px 8px;margin:0}dt{color:var
 #tip{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#5a2430;padding:5px 12px;border-radius:5px}
 </style></head><body>
 <aside id="left"><h1>Road and rail map</h1>
-<input type="search" id="find" placeholder="Segment ID or region" aria-label="Search by segment ID or region"><div id="hits"></div>
+<input type="search" id="find" placeholder="City, region or segment ID" aria-label="Search by segment ID or region"><div id="hits"></div>
 <h2>View</h2><div class="row" id="views"></div>
+<div id="planbox" hidden><h2>New map: what the plan shows</h2><div id="plansw"></div><p class="note" id="planst"></p></div>
 <h2>Background</h2><div class="row" id="backs"></div>
 <label>Opacity <output id="opv">70%</output><input type="range" id="op" min="0" max="100" value="70"></label>
 <h2>Region</h2><select id="region" aria-label="Region"></select>
@@ -50,6 +55,7 @@ dl{display:grid;grid-template-columns:92px 1fr;gap:4px 8px;margin:0}dt{color:var
 <label class="sw"><input type="checkbox" id="ars" checked><canvas id="arsw" width="104" height="36" style="width:52px;height:18px;background:#8fa3a8;border-radius:3px"></canvas><span>Off-road area</span><small id="arsn"></small></label>
 <h2>Status</h2><div id="stats"></div>
 <h2>Icons <small>(filled = built, hollow = missing)</small></h2><div id="marks"></div>
+<h2>Names</h2><label class="sw"><input type="checkbox" id="nam" checked><span>Cities: <b>white</b> finished, <b style="color:#ffd34d">yellow</b> still to build</span></label>
 <h2>Check</h2><label class="sw"><input type="checkbox" id="unf" checked><span>Unfinished edges and ends of built roads</span><small id="unfn"></small></label><label class="sw"><input type="checkbox" id="unc"><span>Map lines no segment covers</span></label>
 <h2>Data</h2><div class="row"><button id="refresh">Refresh</button><button id="sum" aria-pressed="true">Summary</button></div><p class="note" id="state" role="status"></p>
 </aside>
@@ -61,7 +67,7 @@ dl{display:grid;grid-template-columns:92px 1fr;gap:4px 8px;margin:0}dt{color:var
 const $=id=>document.getElementById(id),cv=$("map"),cx=cv.getContext("2d");
 const COL=["#e5262b","#ff7a1a","#b36bff","#2f7bff","#ffd21f","#a5672e","#111111"],PINK="#ff5fc8",WIDE=[4.2,4.2,4.6,2.6,2.8,2.4,2.6],RAIL=6;
 const KNOWN=["highway","highway interchange","airport runway","city road","outer road","off-road track","rail"]; // colours go by this order
-const VIEWS=["Intended","Built","Both","Swipe","Side by side"],BACKS={map:"Pause map",old:"Old map",game:"In-game now",plain:"Plain"};
+const VIEWS=["Intended","Built","Both","Swipe","Side by side","New map"],BACKS={map:"Pause map",real:"Real-map",plan:"New map",old:"Old map",game:"In-game now",plain:"Plain"};
 const ICONS=["intersection","bridge","tunnel","ramp","station","rail crossing","dead end","interchange"],IW=[.16,.05,.045,.13,.03,.09,.13,.018];
 const WORLD=24000;
 let meta,segs,icons,faults=[],areas=[],works=[],showAreas=true,pickedArea=null,showUnf=true,pickedFault=null,uncovered=null,ids=new Map,view="Both",back="map",opacity=.7,region="",split=.5,picked=null,pickedIcon=null,showUnc=false;
@@ -247,6 +253,20 @@ function drawFaults(g,v,w,h){
     g.beginPath();p.forEach((c,i)=>g[i?"lineTo":"moveTo"](X(c[0]),Y(c[1])));g.strokeStyle="#fff";g.lineWidth=r+2.6;g.stroke();g.strokeStyle="#ff8a00";g.lineWidth=r;g.stroke();
   }
 }
+// city names stay the same size; where two would touch, the place still to build keeps its name
+const names=/*NAMES*/[];let showNames=true;
+function drawNames(g,w,h){
+  if(!showNames)return;const s=cam.s,size=Math.max(13,Math.min(24,11+s*60)),taken=[];
+  g.save();g.font=`700 ${size}px system-ui,sans-serif`;g.textAlign="center";g.textBaseline="middle";g.lineJoin="round";
+  for(const n of[...names].sort((a,b)=>a.built-b.built)){
+    const x=w/2+(n.at[0]-cam.x)*s,y=h/2-(n.at[1]-cam.y)*s,r=g.measureText(n.name).width/2+4,t=size/2+3;
+    if(x<-r||x>w+r||y<-t||y>h+t)continue;
+    const spot=[0,1,-1,2,-2].map(k=>y+k*t*2).find(v=>!taken.some(q=>Math.abs(q[0]-x)<q[2]+r&&Math.abs(q[1]-v)<t*2));if(spot===undefined)continue;
+    taken.push([x,spot,r]);g.strokeStyle="#081520";g.lineWidth=5;g.strokeText(n.name,x,spot);g.fillStyle=n.built?"#ffffff":"#ffd34d";g.fillText(n.name,x,spot);
+  }
+  g.restore();
+}
+function goName(n){const b=n.box||[n.at[0]-1200,n.at[1]-1200,n.at[0]+1200,n.at[1]+1200];fit([b[0]-150,b[1]-150,b[2]+150,b[3]+150])}
 // line work is drawn once per position and moved as a picture while the map is in motion
 const sheets={};let moving=0;
 function sheet(v,w,h){
@@ -261,10 +281,11 @@ function sheet(v,w,h){
 function pane(v,x,w,clip){
   cx.save();cx.setTransform(D,0,0,D,D*x,0);cx.beginPath();cx.rect(clip[0]-x,0,clip[1]-clip[0],H);cx.clip();
   backdrop(cx,w,H);
+  if(v==="New map"){drawPlan(cx,w,H);cx.restore();return}
   const o=sheet(v,w,H),f=cam.s/o.cam.s;
   cx.globalAlpha=1;cx.imageSmoothingEnabled=true;
   cx.drawImage(o.c,w/2-w/2*f+(o.cam.x-cam.x)*cam.s,H/2-H/2*f-(o.cam.y-cam.y)*cam.s,w*f,H*f);
-  leftover(cx,w,H);selection(cx,w,H);cx.restore();
+  leftover(cx,w,H);selection(cx,w,H);drawNames(cx,w,H);cx.restore();
 }
 let queued=false,settle=0;
 function kick(){if(!queued){queued=true;requestAnimationFrame(frame)}}
@@ -301,6 +322,7 @@ sp.onpointermove=e=>{if(sp.hasPointerCapture(e.pointerId)){split=Math.max(.02,Ma
 function viewAt(px){return view==="Swipe"?px<W*split?"Intended":"Built":view==="Side by side"?px<W/2?"Intended":"Built":view}
 function click(px,py){
   const[x,y]=at(px,py),v=viewAt(px),r=9/cam.s;let best=null,d0=r;
+  if(v==="New map"){planClick(x,y,r);return}
   for(const q of icons)if(iconShown(q,v)){const d=Math.hypot(q[1]-x,q[2]-y);if(d<d0){d0=d;best=q}}
   if(best){pickedIcon=best;picked=pickedFault=pickedArea=null;iconInfo(best);return}
   let near=null,d2=r;
@@ -353,6 +375,7 @@ function go(n){const p=segs[n][11],xs=p.map(q=>q[0]),ys=p.map(q=>q[1]),m=Math.ma
 $("find").oninput=e=>{
   const q=e.target.value.trim().toLowerCase(),h=$("hits");h.textContent="";if(!q)return;
   const add=(t,f)=>{const b=document.createElement("button");b.textContent=t;b.onclick=f;h.append(b)};
+  for(const n of names)if(n.name.toLowerCase().includes(q))add(n.name+(n.built?"":", still to build"),()=>goName(n));
   const reg=[...$("region").options].filter(o=>o.value&&o.textContent.toLowerCase().includes(q)).slice(0,6);
   for(const o of reg)add(o.textContent,()=>setRegion(o.value));
   let c=0;for(const[id,n]of ids)if(id.toLowerCase().includes(q)&&c++<8)add(`${id}  ${meta.types[segs[n][1]]}, ${meta.statuses[segs[n][2]]}`,()=>go(n));
@@ -364,7 +387,11 @@ $("find").onkeydown=e=>{if(e.key==="Enter")$("hits").querySelector("button")?.cl
 
 // ---- switches
 function choice(el,items,get,set){el.textContent="";for(const[k,t]of items){const b=document.createElement("button");b.textContent=t;b.dataset.k=k;b.onclick=()=>{set(k);for(const c of el.children)c.setAttribute("aria-pressed",c.dataset.k===get());kick()};b.setAttribute("aria-pressed",k===get());el.append(b)}}
-function setView(v){view=v;sp.hidden=v!=="Swipe";sp.style.left=split*100+"%";$("capL").hidden=$("capR").hidden=v!=="Swipe"&&v!=="Side by side";$("capR").style.right="12px"}
+function setView(v){
+  if(v==="New map"&&view!==v){backWas=back;back="plan";loadPlan()}else if(v!=="New map"&&back==="plan")back=backWas;
+  for(const c of $("backs").children)c.setAttribute("aria-pressed",c.dataset.k===back);
+  const plan=v==="New map";$("planbox").hidden=!plan;for(const i of ["types","stats","marks"])$(i).hidden=$(i).previousElementSibling.hidden=plan;$("ars").parentElement.hidden=plan;
+  view=v;$("info").hidden=true;if(meta)table();sp.hidden=v!=="Swipe";sp.style.left=split*100+"%";$("capL").hidden=$("capR").hidden=v!=="Swipe"&&v!=="Side by side";$("capR").style.right="12px"}
 function sample(kind,i){
   const c=document.createElement("canvas");c.width=52*2;c.height=18*2;c.style.cssText="width:52px;height:18px;background:#8fa3a8;border-radius:3px";const g=c.getContext("2d");g.scale(2,2);
   if(kind==="icon"){mark(g,i,15,9,6.5,1);mark(g,i,37,9,6.5,0)}
@@ -377,13 +404,75 @@ function switches(el,kind,names,count){
 function setRegion(v){region=v;$("region").value=v;picked=pickedIcon=pickedArea=null;$("info").hidden=true;if(v)fit(meta.boxes[v.slice(2)]);else whole();table();kick()}
 $("region").onchange=e=>setRegion(e.target.value);
 $("op").oninput=e=>{opacity=e.target.value/100;$("opv").textContent=e.target.value+"%";kick()};
+$("nam").onchange=e=>{showNames=e.target.checked;kick()};
 $("ars").onchange=e=>{showAreas=e.target.checked;kick()};
 $("unf").onchange=e=>{showUnf=e.target.checked;kick()};
 $("unc").onchange=async e=>{showUnc=e.target.checked;if(showUnc&&!uncovered)uncovered=await get("/uncovered.json");kick()};
 $("sum").onclick=()=>{const v=$("sum").getAttribute("aria-pressed")!=="true";$("sum").setAttribute("aria-pressed",v);$("table").hidden=!v;$("side").hidden=!v&&$("info").hidden};
 
+// ---- the new map: the plan, kept apart from the pause map and from what is built
+let prop=null,backWas="map",planPick=null,planPaths={};
+const PS=["What stands","Highways to build","Roads, tracks and rails to build","Roads left out","Links between highways","Interchanges","Objects on finished roads","Places and their style"],pon=[1,1,1,1,1,1,1,1];
+const PCOL=["#dfe8ee","#e5262b","","#ff5fc8","#ff9d3c","#ffffff","#ff8a00","#ffd34d"];
+async function loadPlan(){
+  try{prop=await get("/proposal.json");planPaths={}}catch{$("planst").textContent="No plan data yet. Run tools/city-rules/plan_proposal.py.";return}
+  const el=$("plansw");el.textContent="";PS.forEach((t,i)=>{const l=document.createElement("label"),b=document.createElement("input"),d=document.createElement("canvas"),s=document.createElement("span"),n=document.createElement("small");
+    l.className="sw";b.type="checkbox";b.checked=!!pon[i];b.onchange=()=>{pon[i]=b.checked?1:0;kick()};d.width=68;d.height=24;d.style.cssText="width:34px;height:12px;background:#8fa3a8;border-radius:3px";const g=d.getContext("2d");
+    g.lineWidth=i===0?4:7;g.strokeStyle=i===2?COL[4]:PCOL[i];g.setLineDash(i===3?[10,6]:[]);if(i<5){g.beginPath();g.moveTo(4,12);g.lineTo(64,12);g.stroke()}else if(i===7){g.strokeRect(12,4,44,16)}else{g.fillStyle=PCOL[i];g.strokeStyle="#081520";g.lineWidth=3;g.beginPath();g.arc(34,12,8,0,7);g.fill();g.stroke()}
+    s.textContent=t;n.textContent=[prop.lines.filter(q=>q[1]===0).length,prop.lines.filter(q=>q[0]<2&&q[1]===1).length,prop.lines.filter(q=>q[0]>1&&q[1]===1).length,prop.lines.filter(q=>q[1]===2).length,prop.lines.filter(q=>q[1]===3).length,prop.crossings.length,prop.hits.length,prop.regions.length][i];l.append(b,d,s,n);el.append(l)});
+  $("planst").textContent=(prop.approved?"Approved plan. ":"Proposal, not approved yet. ")+"Written "+new Date(prop.version*1000).toLocaleString()+". Nothing of it is in the game.";table();kick();
+}
+const planShown=q=>q[1]===0?pon[0]:q[1]===2?pon[3]:q[1]===3?pon[4]:q[0]<2?pon[1]:pon[2];
+function drawPlan(g,w,h){
+  if(!prop)return;const s=cam.s,X=x=>w/2+(x-cam.x)*s,Y=y=>h/2-(y-cam.y)*s,far=s<.035;
+  if(!planPaths.done){planPaths={done:1};for(const q of prop.lines){const p=planPaths[q[1]+"_"+q[0]]||=new Path2D,c=q[4];p.moveTo(c[0],c[1]);for(let i=2;i<c.length;i+=2)p.lineTo(c[i],c[i+1])}}
+  g.save();g.translate(w/2-cam.x*s,h/2+cam.y*s);g.scale(s,-s);g.lineJoin="round";const k=thick();
+  const TYPE=[0,1,2,3,4,5,6];
+  for(const st of[0,2,1,3])for(const t of[5,4,3,6,2,1,0]){
+    const p=planPaths[st+"_"+t];if(!p||!planShown([t,st]))continue;
+    const col=st===0?PCOL[0]:st===2?PCOL[3]:st===3?PCOL[4]:COL[TYPE[t]],wide=(st===0?1.1:st===2?1.7:t<2?4.6:st===3?3.4:2.4)*k;
+    g.setLineDash([]);if(st!==2&&!(st===0&&far)){g.strokeStyle="#081520a0";g.lineWidth=(wide+1.6)/s;g.stroke(p)}
+    g.setLineDash(st===2?[6/s,4/s]:[]);g.strokeStyle=col;g.lineWidth=wide/s;g.stroke(p);
+  }
+  g.restore();g.setLineDash([]);
+  if(planPick){g.strokeStyle="#59dcc2";g.lineWidth=9;g.globalAlpha=.6;g.beginPath();for(let i=0;i<planPick.length;i+=2)g[i?"lineTo":"moveTo"](X(planPick[i]),Y(planPick[i+1]));g.stroke();g.globalAlpha=1}
+  if(pon[5])for(const q of prop.crossings){const x=X(q[2]),y=Y(q[3]),r=Math.max(5,60*s);g.beginPath();g.arc(x,y,r,0,7);g.fillStyle="#ffffff40";g.fill();g.lineWidth=3.4;g.strokeStyle="#081520";g.stroke();g.lineWidth=1.8;g.strokeStyle="#fff";g.stroke();if(s>.05){g.beginPath();g.arc(x,y,q[4]/2*s,0,7);g.setLineDash([5,5]);g.strokeStyle=PCOL[3];g.lineWidth=1.6;g.stroke();g.setLineDash([])}}
+  if(pon[5])for(const q of prop.repairs){g.beginPath();g.arc(X(q[1]),Y(q[2]),Math.max(7,80*s),0,7);g.strokeStyle="#59dcc2";g.lineWidth=3;g.stroke()}
+  if(pon[6])for(const q of prop.hits){const x=X(q[0]),y=Y(q[1]),r=Math.max(3,Math.min(7,3+s*6));g.beginPath();g.moveTo(x,y-r);g.lineTo(x+r,y);g.lineTo(x,y+r);g.lineTo(x-r,y);g.closePath();g.fillStyle=PCOL[6];g.fill();g.strokeStyle="#081520";g.lineWidth=1.4;g.stroke()}
+  if(pon[7]){
+    const size=Math.max(12,Math.min(22,10+s*60)),taken=[];g.textAlign="center";g.textBaseline="middle";
+    for(const r of prop.regions)for(const p of r.places)if(p.box){
+      const[a,b,c,d]=p.box,x=X((a+c)/2),y=Y((b+d)/2);if(s>.02){g.setLineDash([8,6]);g.strokeStyle="#081520";g.lineWidth=3.4;g.strokeRect(X(a),Y(d),(c-a)*s,(d-b)*s);g.strokeStyle=PCOL[7];g.lineWidth=1.6;g.strokeRect(X(a),Y(d),(c-a)*s,(d-b)*s);g.setLineDash([])}
+      const label=p.name.replace(/ \(south.*\)/,""),t=size*1.9;g.font=`700 ${size}px system-ui,sans-serif`;const wide=g.measureText(label).width/2+30;
+      const spot=[0,1,-1,2,-2,3].map(k=>y+k*t).find(v=>!taken.some(q=>Math.abs(q[0]-x)<q[2]+wide&&Math.abs(q[1]-v)<t));if(spot===undefined)continue;taken.push([x,spot,wide]);
+      for(const[text,dy,f,col]of[[label,-size*.42,`700 ${size}px system-ui,sans-serif`,PCOL[7]],[p.like,size*.6,`600 ${Math.max(10,size*.66)}px system-ui,sans-serif`,"#ffffff"]]){g.font=f;g.strokeStyle="#081520";g.lineWidth=4.5;g.lineJoin="round";g.strokeText(text,x,spot+dy);g.fillStyle=col;g.fillText(text,x,spot+dy)}
+    }
+  }
+}
+function planInfo(r){
+  const f=v=>v.toFixed(1),row=(a,b)=>`<dt>${a}</dt><dd>${b}</dd>`,own=r.others_kept;
+  openInfo(`<p class="id" style="font-family:inherit">${esc(r.title)}</p><dl>${r.places.map(p=>row(esc(p.name.replace(/ \(south.*\)/,"")),"like "+esc(p.resembles))).join("")}${row("Copies",r.sources.map(q=>`${esc(q[0])} ${q[1]}%`).join(", "))}${row("Effort",r.effort)}${row("Round",r.wave+(prop.waves[r.wave]?": "+esc(prop.waves[r.wave]):""))}${row("Highways",r.km.highway?f(r.km.highway[0])+" km, all kept":"none")}${row("Other roads",`${f(own[0])} of ${f(own[1])} km kept (${Math.round(100*own[0]/Math.max(.1,own[1]))}%)`)}${row("Rails",r.km.rail?f(r.km.rail[0])+" km":"none")}${row("Blocks",`${r.blocks}, with ${r.buildings} buildings and ${r.objects} street objects and plants`)}${row("Changes",r.layout.map(esc).join("<br>")||"none")}</dl>`,r.title);
+}
+function planClick(x,y,r){
+  planPick=null;if(!prop)return;const near=(l,i)=>l.map(q=>[Math.hypot(q[i]-x,q[i+1]-y),q]).sort((a,b)=>a[0]-b[0])[0];
+  if(pon[6]){const h=near(prop.hits,0);if(h&&h[0]<r){openInfo(`<p class="id">${esc(h[1][2])}</p><dl><dt>Finding</dt><dd>${esc(h[1][3])}</dd><dt>Placed by</dt><dd>${h[1][4]?"us":"the original game"}</dd><dt>Position</dt><dd>${h[1][0]}, ${h[1][1]}</dd></dl>`,h[1].join(" "));return}}
+  if(pon[5]){const c=near(prop.crossings,2);if(c&&c[0]<Math.max(r*1.4,70)){const q=c[1];openInfo(`<p class="id">${q[0]}</p><dl><dt>Was drawn</dt><dd>a star about ${q[4]} across (pink ring)</dd><dt>Becomes</dt><dd>${esc(q[5])}</dd><dt>Position</dt><dd>${q[2]}, ${q[3]}</dd></dl>`,q.join(" "));return}
+    const e=near(prop.repairs,1);if(e&&e[0]<Math.max(r*1.4,90)){openInfo(`<p class="id" style="font-family:inherit">${esc(e[1][0])}</p><dl><dt>Repair</dt><dd>${esc(e[1][3])}</dd></dl>`,e[1].join(" "));return}}
+  let hit=null,d1=r;for(const q of prop.lines)if(planShown(q)){const p=q[4];for(let i=2;i<p.length;i+=2){const ax=p[i-2],ay=p[i-1],bx=p[i],by=p[i+1],l=(bx-ax)**2+(by-ay)**2,t=l?Math.max(0,Math.min(1,((x-ax)*(bx-ax)+(y-ay)*(by-ay))/l)):0,d=Math.hypot(ax+t*(bx-ax)-x,ay+t*(by-ay)-y);if(d<d1){d1=d;hit=q}}}
+  if(hit){planPick=hit[4];openInfo(`<p class="id">${esc(hit[2])}</p><dl><dt>Type</dt><dd>${meta.types[hit[0]]}</dd><dt>Decision</dt><dd>${["stands already","build","leave out","build as a highway link"][hit[1]]}</dd>${hit[3]?`<dt>Why</dt><dd>${esc(hit[3])}</dd>`:""}</dl>`,hit[2]);return}
+  for(const q of prop.regions)for(const p of q.places)if(p.box&&x>p.box[0]&&x<p.box[2]&&y>p.box[1]&&y<p.box[3]){planInfo(q);return}
+  $("info").hidden=true;kick();
+}
+function planTable(){
+  const f=v=>v.toFixed(0),names=["Highways","Ramps","Runways","City roads","Outer roads","Tracks","Rails"];
+  let h=`<h2>New map, km to build</h2><table><tr><th></th><th>Build</th><th>Left out</th><th>Kept</th></tr>${prop.kinds.map((k,i)=>[names[i],...prop.total[k]]).filter(r=>r[2]).map(r=>`<tr><td>${r[0]}</td><td>${f(r[1])}</td><td>${f(r[2]-r[1])}</td><td>${Math.round(100*r[1]/r[2])}%</td></tr>`).join("")}</table><p class="note">${Math.round(100*prop.others)}% of the missing roads that are not highways are kept. A highway with two lanes each way counts once.</p>`;
+  h+=`<h2>Regions, in building order</h2><table><tr><th>Round and region</th><th>Effort</th><th>Blocks</th></tr>${[...prop.regions].sort((a,b)=>a.wave-b.wave||b.work-a.work).map(r=>`<tr class="go" data-p="${r.id}" tabindex="0"><td>${r.wave}. ${esc(r.title)}</td><td>${r.effort}</td><td>${r.blocks}</td></tr>`).join("")}</table><p class="note">Regions of one round can be planned and built side by side. Installing is done one at a time.</p>`;
+  $("table").innerHTML=h;for(const e of $("table").querySelectorAll("tr.go")){e.onclick=()=>{const r=prop.regions.find(q=>q.id===e.dataset.p),b=r.places.filter(p=>p.box).map(p=>p.box);fit(b.length?[Math.min(...b.map(q=>q[0]))-200,Math.min(...b.map(q=>q[1]))-200,Math.max(...b.map(q=>q[2]))+200,Math.max(...b.map(q=>q[3]))+200]:r.box);planInfo(r)};e.onkeydown=k=>{if(k.key==="Enter")e.click()}}
+}
+
 // ---- summary
 function table(){
+  if(view==="New map"&&prop){planTable();return}
   const f=v=>(v/1000).toFixed(1),pc=r=>r[2]+r[3]?Math.round(100*r[2]/(r[2]+r[3]))+"%":"-";
   let rows=meta.summary,name="Whole map";
   if(region){name=$("region").selectedOptions[0].textContent;if(region[0]==="r")rows=rows.filter(r=>r[1]===region.slice(2));else rows=null}else rows=rows.filter(r=>!r[1]);
@@ -433,6 +522,8 @@ $("refresh").onclick=async()=>{
   b.disabled=false;
 };
 choice($("views"),VIEWS.map(v=>[v,v]),()=>view,setView);choice($("backs"),Object.entries(BACKS),()=>back,k=>back=k);
-load().then(()=>{size();whole()}).catch(e=>fail("Could not load the map data: "+e.message));
+load().then(()=>{size();whole();const h=location.hash.slice(1).split("/"); // #new-map opens the plan; #new-map/x/y/scale goes to a place
+  if(h[0]==="new-map"){$("views").querySelector('[data-k="New map"]').click();if(h.length>3){cam={x:+h[1],y:+h[2],s:+h[3]};kick()}}}).catch(e=>fail("Could not load the map data: "+e.message));
 </script></body></html>
 """
+PAGE = PAGE.replace("/*NAMES*/[]", json.dumps(NAMES))

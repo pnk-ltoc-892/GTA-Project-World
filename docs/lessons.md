@@ -1,0 +1,227 @@
+# Lessons: what works and what doesn't
+
+The owner asked on 2026-12-27 to keep this while building region by region, so each region profits from the ones before.
+
+## How to use it
+
+- **Before a region or a new tool:** read the topics it touches. Don't try again what is listed as not working, unless the reason no longer holds.
+- **While building:** add an entry as soon as something is proven or fails. Don't wait for the end; a session can stop at any time.
+- **After a region:** fill in its row under "Region by region", merge entries that say the same, and correct entries that proved wrong.
+- **An entry** says what was done, what happened and why, and where it was seen. Mark it "seen in game", "measured" or "guess". Failures count as much as successes.
+- **If a lesson is a fixed rule,** also put it where it is applied: the tool's check, its settings, or the `world-connectivity` skill.
+- **Not here:** faults at one place go to [KNOWN_ISSUES.md](../KNOWN_ISSUES.md), the state of the work to [SESSION_HANDOVER.md](SESSION_HANDOVER.md), and the owner's rules to [direction.md](direction.md).
+
+Terrain and water lessons from before this file are in [SESSION_HANDOVER.md](SESSION_HANDOVER.md) and [terrain_toolkit.md](terrain_toolkit.md).
+
+## Region by region
+
+| Region | Worked well | Didn't work | Do differently next time |
+|---|---|---|---|
+| Road pilot beside Los Santos, 2026-12-27 | Cutting roads into the installed ground; checking by script before the game | Driving late: only then did walkers on the ramps show up | Plan crossings with the old promenade and its walkers from the start |
+| 1. Los Santos extension, 2026-12-27 | The traffic test first; the second city, copied as rows of real neighbours with their ground; checks that find floating, sunk or overlapping buildings before the game | Single buildings picked by size looked random and the owner refused them; one yard surface for a plot; land outside the street-ringed plots was missed at first | Compare the Real-map with the pause map before the first install, and look at every surface texture before using it |
+| 3. Vice City, 2026-12-28 | Planning and building together with one test at the end; raised highways that cut no ground; only Vice City buildings, by neighbourhood; a drive of my own before the owner's test | Trimming against an even street width; grass through low roads was found only by driving | Run the grass and trim steps straight after the city, and drive every new highway before handing over |
+| Southern towns (2026-12-29) | Real bends from the original's roads, one smooth curve at every joint, plants cleared with the roads; each fault corrected in the tools, not by hand | Installed twice before the joints were right; a curve tool that quietly lost junctions; merged plants no check could see | Draw every joint from above before installing; count junctions before and after; ask the game's own lists what stands in a picture |
+| Right city (2026-12-29) | The look step: faults measured or seen in drawings and put right in the tools before the first install; installed once with the new tools, and nothing had to be corrected after the look in game (29 pictures) | The houses were planned three times, because each look at the pictures showed one more kind of fault (buried houses, boards in walls); both are checks now | Two neighbouring regions should share one highway surface, or change it at a joint |
+
+## Roads
+
+| Works | Doesn't work | Proof |
+|---|---|---|
+| Test the whole space above a road against every original face, upright ones and small plants included (`intruders` in `pe_highway_check.py`) | Looking only at surfaces from above, or at objects' centre points: it missed 38 plant models, a swamp mound over a town street, a crash barrier and four palm trunks | Vice City, 2026-12-28 |
+| When original swamp plants or mounds are in the way, load our own copy of their text placement list with trimmed copies (`pe_original_trim.py`). Works only for lists that `gta.dat` names, not for the ones inside archives | Leaving them, or removing a whole plant model that covers 200 units | Vice City, seen in game 2026-12-28 |
+| Before drawing a link into an existing city, map its walls at the edge. Where every gap is closed, pass above on pillars | Following the map line: Vice City's west shore has no opening for a car between y -6480 and -7410 | Vice City downtown link |
+| Try a big cut in separate clusters at the same time; the failing one shows itself in seconds | One run of the whole network, 100 seconds for one error | `vice-island` |
+| After building a road close above grassy ground, give the covered ground a plain surface type (`pe_road_grass.py`) | Only checking models: the game sprouts its own grass on solid ground, and it grew through the cloverleaf's lanes | Seen while driving, Vice City 2026-12-28 |
+| Trim originals against the true outline of the pavement and against the plots, once the city is planned (`pe_original_trim.py <network> after <city>`) | An even width from the middle of the street: at a wide corner mud stood 1.4 above the pavement, and swamp plants stood in a hotel | Vice City 2026-12-28 |
+| Over original swamp and water, carry the original highway's shape along the route on pillars or low banks (`pe_highway.py`): no ground is cut and long, curved bridges and ramps come with it | Cutting original ground, or repeating straight original deck pieces along a curved route | Vice City, 14 km, driven in part 2026-12-28 |
+| Let the tool snap joining roads onto the edge, and check that every end meets something (`pe_highway_check.py`) | Ends typed by hand: 3 to 7 units short, and three ramps missed a highway that bent too early. Only a picture showed it | Vice City cloverleaf |
+| Name every ground plan a road network lies on (`"plan": [..]` in `config/road_areas.json`); gap fills count, as `inner-gaps/gap03` | Cutting only one plan: past its edge the road lay on uncut ground with jagged side strips | Vice City island, measured 2026-12-28 |
+| Lay out a town's twin lines 12 apart as single streets with `add` | Using the traced lines: dozens of pieces under 20 long | Vice City island, trial cut without overlaps |
+| Give a region its own surfaces with `looks` and `light` | The Los Santos surfaces as a fixed list | Vice City island |
+| Cut the road into the ground plan and replace only the touched tiles | Laying road pieces on top of the ground: they flicker, and ground pokes through | Pilot, measured and seen in game |
+| Join mapped points closer than 7 units into one junction | Keeping them apart: surfaces overlap and the cut fails | Pilot, measured |
+| Banks that widen with their height | A fixed bank 3 wide: up to 4.4 high on steep ground | Dry run, measured |
+| Trace from the corrected map picture | The old picture: 20 to 130 units off in some areas | Seen in game |
+| Keep the map lines an area was built from (`lines.json`) | Reading them again from the viewer: names change once a road is built | Pilot |
+| The original bridge `cs_roadbridge04` for spans of about 80 | | Two of three driven in game |
+
+Not proven yet: steep hills, cuts into original ground, long or curved bridges, tunnels, interchanges, rails.
+
+## City, buildings and objects
+
+**The first city of region 1 was refused by the owner on 2026-12-27:** 133 of 182 buildings were picked one by one from a shuffled list. Buildings are now copied as rows of real neighbours. Rows below that mention whole blocks, approved lists or single buildings describe the old method.
+
+| Works | Doesn't work | Proof |
+|---|---|---|
+| Read Vice City's models through their draw list (`true_materials` in `pe_wetland.py`), and count road pieces the survey files as "detail layer" or "interior" (`also` in `config/neighbourhoods.json`) | Reading the triangle list: it names one material for the whole model, so streets looked like pavement and only 121 lots were found instead of 346. Check a new city's street textures first | Measured 2026-12-28; Los Santos reads the same as before |
+| Copying **lots in their original order** along one street: house, garage, fences, plants and ground together (`pe_neighbourhoods.py`, `pe_neighbourhood_plan.py`) | Choosing buildings by size and type: a mansion's garage stood alone seven times, and one plot mixed 11 districts | Owner's look, then measured |
+| One real neighbourhood for each area, set in `config/region_builds.json` | One list of "homes" for the whole city | Owner's look, 2026-12-27 |
+| Finding the front of **each placed copy** by its way to the original roadway | One front side for each model: for 89 of 182 buildings, copies disagreed | Measured |
+| Cutting the original ground out with its light and laying it on our terrain (`pe_yard_ground.py`) | One surface for a whole plot | Seen from above beside the original |
+| Checks that ask whether something belongs there | Checks for floating and overlapping only: all passed on the refused city | Region 1 |
+| A plan page beside the real places (`pe_plan_page.py`) before building | Judging by numbers | Region 1 |
+| Letting hand-drawn plot outlines overlap the pavement | Outlines that stop short of it: no lot fits | Seaside, region 1 |
+| Look at a picture of each suggested building before using it | Trusting the type alone: about 15 of 120 were bridges, signs or tanks | Survey sample |
+| Whole finished blocks fit most empty ones: 779 of 937 by size | Choosing 2,630 buildings one by one from 950 models takes far longer | Measured, not built yet |
+| Looking once at every possible building of a city on picture sheets (347 for Los Santos) and keeping an approved list in `config/region_builds.json` | Leaving out bad ones as they turn up: hillside houses on stilts, trailers and story houses kept coming | Region 1, 2026-12-27 |
+| Taking plots from the edges of the built streets, plus outlines by hand for land that streets don't close in | Only the closed plots: the seaside and the south-west block were missed until the Real-map was compared with the pause map | Region 1, 2026-12-27 |
+| Copying houses only from places where their floor is near their street's height | Copies from hillsides: buried 8 to 10 deep or floating | Found by the check, 2026-12-27 |
+| Yard surfaces on exactly the ground triangles inside a plot, taken out of the ground tile | | Measured: area matches, tiles otherwise byte for byte |
+| Single buildings along the street after block copying | Relying on whole blocks: our plots are irregular, so usually only 1 to 5 buildings of a block fit | Region 1, measured |
+| Looking at a texture before using it for a yard | Trusting its name: `sjmhoodlawn41` is cracked concrete | Seen in game 2026-12-27 |
+| Grass beside a dirt track | Bare dirt beside it: the track can't be seen | Seen in game 2026-12-27 |
+| Run the survey steps one at a time | Overlapping runs: they overwrite `blocks.json` | Happened 2026-12-27 |
+
+## Traffic and pedestrians
+
+Tool: `tools/pe_paths.py`; streets are listed in `config/paths.json`. `tools/game-check/traffic.py` counts who moves.
+
+| Works | Doesn't work | Proof |
+|---|---|---|
+| Writing new points into `paths.img`, rebuilt from the original each time; undo is byte for byte | | 95 points on one street, seen in game 2026-12-27: 17 people on foot and about 9 cars, both ways, keeping right |
+| Starting in tile 1956 (x 3000 to 3750, y -1500 to -750), which was empty | | Measured; no original point was touched |
+| Points every 16 for cars and 12 for walkers, on the built surface; walks 7.5 from the middle | | Seen in game |
+| Leaving out people who sit in cars when counting walkers | Counting every person: drivers looked like walkers | First count, 2026-12-27 |
+
+| Joining our points to the old network at the four road joins | | Seen at one join (2890, -1137): a car drove from our street into Los Santos. The other three are checked by script only |
+| One-way highway sides set in `config/paths.json` | | Both directions measured in game, 2026-12-27 |
+
+Not proven yet: more than one lane each way, and signals. In tiles that already have points, new vehicle points move the numbers of the old walking points; the tool renumbers their links, tested by script only.
+
+## Placing buildings
+
+| Works | Doesn't work | Proof |
+|---|---|---|
+| Give every house a ground of its own from a table of combinations, unlike its close neighbours (`pe_yard_mix.py`), and draw "terrain" with the look and direction of the land around it | One yard surface for a whole neighbourhood: brown squares round every house. A measured style that says "no path" left all 90 houses of the Southern towns without one | Owner, 2026-12-29; tried on three planned regions |
+| Choose surfaces by their picture, and only seamless ones: many ground textures of the original have a kerb, a red line or a grass edge painted in | Choosing by name or by how often a texture is used | Samples of 15 cities, 2026-12-29 |
+| Pave between plots only where plots cover over 35% of the block, and take away plants that would grow out of concrete | Paving every block of a city: West city would have lost 3,258 plants and its green hills | Trial, 2026-12-29 |
+| Choosing each lot by comparing the shape of its original ground with ours, then fitting the rest with a terrace that has the original slope | Choosing by width and order, and looking at the ground afterwards: 25 of 183 buildings had walls ending in the air | Region 1, 2026-12-27 |
+| A terrace level with the street in front, cut into the hill behind | A flat terrace raised to the highest point: steps too high, most houses refused | Region 1, 2026-12-27 |
+| Looking level at each building from four sides (`pe_building_sound.py`). Walls are not drawn from behind, so buildings that leaned on a neighbour are open there | Trusting the outline: 12 of 183 had an open side | Region 1, 2026-12-27 |
+| Planning each plot's ground for the place, from a short list of solid textures | Cutting it from around the original house: 73 textures in one city, with pieces of road and hedge among them | Region 1, 2026-12-28 |
+| Drawing fences along the plot's own edges, as the original game does in its ground models | Copying fence objects with the house: they stand at odd places | Region 1, 2026-12-28 |
+| Measuring heights on the finished ground, after the roads are cut in | The terrain before the roads: up to 0.35 off beside pavements | Region 1, 2026-12-28 |
+| One decision for each border: the whole fence line, or none | Leaving out single pieces beside a neighbour's fence: 17 loose stubs | Region 1, 2026-12-28 |
+| Building in layers and testing each pair (`pe_layers.py`) | Placing trees and lamps without looking at fences and drives: 16 clashes | Region 1, 2026-12-28 |
+| Refusing places on a bend | One straight house across a bend: it stands askew | Region 1, 2026-12-27 |
+| Testing every building again when all neighbours stand, and replacing the ones that fail | Testing only at the moment of placing: a later terrace changed the ground beside 4 buildings | Region 1, 2026-12-27 |
+| Leaving out overhead wires, traffic lights and anything that hung on something not copied | Copying every object of a lot: wires and a bridge barrier floated | Region 1, 2026-12-27 |
+
+## Planning and building whole regions
+
+| Works | Doesn't work | Proof |
+|---|---|---|
+| Running the real builder on a plan, in memory, before anybody approves it | Trusting the plan's own checks: they passed while the builder failed in 9 of 12 regions | All regions, 2026-12-28 |
+| Asking the game's water file whether ground lies under water | Taking every original surface as land: 20 km of planned road lay on sea and river beds | All regions, 2026-12-28 |
+| Making streets drawn twice into one before building (`Net.unzip`) | Merging only their junctions: the two then leave in the same direction, and their corners meet trillions of units away | Argal town, 2026-12-28 |
+| A junction where two lines cross or come too close (`cross`, `meet`, `branch`) | Expecting the map's lines to share a junction where they touch | Left city: 77 changes made by itself in 705 lines, 2026-12-28 |
+| Looking for a road's edge inside another road (`buried`) | Comparing edges only: roads that overlap without a common edge aren't found | Argal town, 2026-12-28 |
+| Comparing the result with the plan's heights | Reading only "no overlap, not steep": once every road came out at height 0, and those checks still passed | Argal town, 2026-12-28 |
+| Rebuilding the finished areas in memory after a change to a shared tool, and comparing face by face | Assuming a new option leaves old areas alone | Los Santos extension and Vice City came out identical, 2026-12-28 |
+| Timing where a slow tool spends its time first. Two lookups took nearly all of it: a region's roads went from over 8 minutes to about 1 | Waiting, or running it less often | Argal town, 2026-12-28 |
+| One settings file and one range of model numbers for each region | One shared file: regions built side by side would overwrite each other | 2026-12-28 |
+| Two twin lines of a highway as one road with a middle strip | Building each drawn line: joins between them zigzag | All highways, 2026-12-28 |
+| Trees at least 20 from a highway, none on the ground of an interchange | Filling the ground between ramps with plants: they came through the decks | Vice City, seen by the owner 2026-12-28 |
+| Looking for a standing road up to 34 beside every missing line, with all lane textures of the original roads (`standing_roads.py`) | Trusting the survey's "missing" and "partly built": 116 such roads already stand, some with a rare texture | All regions, 2026-12-28 |
+| Putting a highway's end on the original end it continues, found from the road's cut edge (`pe_original_ends.py`) | The pause map's end point: it lay 20 to 285 off, once in the middle of a standing bridge | Argal town, Southern towns, 2026-12-28 |
+| A raised road for every join between a street, a highway and a standing road (`pe_raised_links.py`); it never cuts the ground | Letting streets end at the planned crossing point: heights and edges don't meet | Argal town, 2026-12-28 |
+| Two road ends facing each other below a highway as one road that passes under it | Linking each of them up to the highway: no room to climb | Southern towns, 2026-12-28 |
+| One street where the map draws two less than 26 apart (`single_streets.py`) | Building both | 48 in the whole plan, 2026-12-28 |
+| Leaving out off-road tracks that would need a bridge | Short track bridges over ravines: slopes over 100% | Southern towns, 2026-12-28 |
+| `"grade": 0.075` and a pinned border height for a highway over mountains | The usual 5%: a viaduct 30 above the ground | Southern towns, 2026-12-28 |
+| Filling open blocks between built ones until about 30% stay open, and more districts of the same city where houses run out | Building only the blocks the paper plan chose: 155 lots and an empty centre, then 298 and a real town | Argal town, 2026-12-28 |
+| Street furniture as a last layer, by the rates of the copied neighbourhood (`pe_street_things.py`) | Lamps alone | Argal town: 60 of 72 rules kept instead of 43 of 60, 2026-12-28 |
+| Measuring a signal or lamp from the foot of its pole (`data/city-rules/feet.json`) | From the model's origin, which hangs over the lane | Argal town, 2026-12-28 |
+| First the regions whose blocks lie on our own ground: Argal, Southern towns, Left, Right, West, Northern, then Jackalope, Central and Basin | Anywhere City and Half-built city early: their blocks lie on original ground between original streets, which needs one more tool | Counted for all regions, 2026-12-28 |
+| Sampling where a slow tool spends its time, then remembering what never changes and checking only changed blocks: 226 to 105 s with the same houses | Cutting checks | House planner, 2026-12-28 |
+| `build_region.py install` starts only when `roads`, `city` and `stage` have all passed since the last change, and a step that is repeated loses its old "passed" first | Commands chained in a script: the ground check of the Southern towns failed, and the next command installed the roads all the same. They were rolled back within the hour | Seen 2026-12-28, 2 cracks and 658 moved places in the working copy |
+| Join small blocks before cutting (`merge_blocks.py`): original shop blocks are about 107 by 70, downtown blocks 139 by 86 | Building every street the map draws: Left city's middle block had 3,456 square units, too small for shops with a yard | Measured, Left city |
+| Ask a second and third similar city where a block stays empty (`second` in the area, set by `build_region.py`) | San Fierro alone for Left city's flat downtown: its lots were built for slopes, and only 13 of 71 are flat and narrow | Measured, Left city |
+| Leave out planned lines that the original already has. Look at the original from above first | Trusting the survey's "missing": 11 highways and floating bridges of the Northern towns existed or led nowhere | Northern towns |
+| Measure the ground along a line before changing its kind (`under` heights) | Turning a bridge into a cutting because its ends were low: a valley with a cliff lay between, and the ground moved 34 | Southern towns, found by the guard |
+| Lift the ends of low bridges to the ground on both sides (`abutments` in `pe_raised_links.py`) and let them keep a flat deck (`gentle="bridge"`) | Planned deck heights: humps of 50% and more, or ends buried in the bank | Southern towns, West city |
+| Close blocks between streets and a highway as blocks of their own (`highway_blocks.py`), but only where the streets alone don't close them | Tracing them all: West city had two outlines over each other and ten pairs of overlapping houses | West city |
+| Keep buildings from under every raised road, in all blocks (`viaducts` in `pe_neighbourhood_plan.py`) | Checking only blocks beside the highway: 12 shops reached into the space over it | West city |
+| Give a loose road end the nearest bend ahead, or the straight itself (`open_ends.py`), and keep a road once another ends on it | Bends only: an end 40 from a long straight stayed open | Test, 2026-12-28 |
+| Keep decisions made by hand in `tools/city-rules/by_hand/<region>.py`; `build_region.py <region> fresh` applies them to new settings | Typing them into the settings: lost at the next draft, as the traffic setting `ends` was in four regions | 2026-12-28 |
+| Bring every road to within 3 of the ground on both sides before cutting (`near_ground.py`), junctions together, bridge ends first | Planned heights as they are: hundreds of places where the ground moved over 6 | Right city: 0 left; Left city: 10, then 0 |
+| Check the moved ground on the cut in memory (`ground_moved.py`, 6 s, a step of `roads`): it names the road beside each place | Waiting for the guard at staging, many minutes later | Same findings as the guard, 2026-12-28 |
+| Hilly regions set their own `slopes`, and a mountain road its own `"grade"`; both reach the planner and the road builder | A steeper limit in the planner alone: the builder flattened the road to 13% again and stood 7 off the ground | Northern towns |
+| Turn hair-thin ground pieces beside a road (`turned` in `pe_road_cut.py`), again and again until none is left, also across two ground triangles of one kind | One pass: it left steps of 0.2 where thin pieces lay side by side | West city 12 steps to 0, Left city 3 to 0 |
+| A track along a cliff is left out; a road 1 to 3 from a shore is moved a little | Looking for heights that suit both sides | Left city |
+| Join the traffic of two regions where their highways meet (`meet` in `pe_highway_paths.py`); an end that waits for the next region gets a way to turn round | Asking every highway end for an original road nearby: the traffic step stopped at the border of the Southern towns | Southern towns |
+| Check every end of every raised road on the built surfaces (`loose_ends.py`, a step of `roads`), against streets, original roads and the neighbouring regions | "Meets a street" in the plan: 10 bridges of the Southern towns and 8 of Argal stood 0.4 to 2.3 above or below their street, and 14 ends of three other regions lay 10 to 40 from it | Six regions, 0 left; Argal and the Southern towns taken out and built again |
+| At least 26 of street between a bridge and the next junction (`bridge_ends.py`), its end held to the bridge's height (`"meets"` in the area) | Short stubs: the network merges anything under 22 into the junction, and a gap opens behind the bridge | West city, Right city |
+| Leave the last junction before a bridge where there is room | A side road beginning right beside the bridge: both lie on each other | Northern towns |
+| Write a region's new settings over the old file, and let readers wait a moment | Moving the old file away first: another region's city step reads all settings files, and West city's stopped on Left city's missing file | 2026-12-28 |
+| Ask `pe_ground_scan.py at x,y` what stands somewhere before calling it empty; roads of an earlier phase (models `pe...`) are known to `earlier_roads.py` only | The original game files alone: 2 km of good roads beside Jackalope looked like holes in the ground | Jackalope, found before anything was built |
+| End a new highway where the original one begins (`shortened` in `pe_original_ends.py`), and leave out a bridge that already stands | The pause map's end: two highways ran 127 and 266 along the original road | Jackalope |
+| Compare planned streets with the roads that stand (`standing_streets.py`, part of `fresh`) | Building every street of the plan: 14 of Jackalope's lay on original roads | Jackalope; the other six regions were clean |
+| Treat -20 in a ground plan as a gap, not as a height | Junctions beside an earlier road were pulled down by 13 | Jackalope |
+| Count road faces wound either way when joining an original road | Only upward ones: the joining piece passed the road beside it and folded | Jackalope |
+| Join street traffic across region borders (`border` in `pe_paths.py`), and use one point where two regions, or a street and the original game, put a point on the same place (`one_point`) | Joining highways only: 103 driving points of Right city were cut off; West city's traffic stopped on a link 0.15 long | Right city, West city, 2026-12-29 |
+| Let the ground of two regions share its border points (`stitched` in `pe_road_cut.py`), but leave slivers along the edge alone | Each region cutting its own side: cracks where two ground plans meet; and slivers cut by their own corner stopped the city check | Argal, West city, 2026-12-29 |
+| Measure clearance at an original road's end only up to 1.5 above it (`leads`) | Counting bridges and roofs above it: street ends were lifted to them | Central city, 2026-12-29 |
+| Lead a street to the original road there is, and drop its old fixed end | Pinning an outdated end: a crack at the shore that the guard refused | Argal, 2026-12-29 |
+| Look first at what the old city has already: its bridges, quays and elevated highways. Go on from the end of an old elevated highway, measured from its cut edge | Following the plan: Central city's `hw3` ran 450 beside the old viaduct, and streets crossed the old city's ground or its skyscrapers | Central city, 2026-12-29 |
+| One through highway, with every other as a fork on it, named in one direction | Highways that end on each other: they refer to each other in a circle | Central city, Basin town, 2026-12-29 |
+| On a climbing road, a joining road beside it is not a crossing (`joints` in `pe_highway_check.py`) | Comparing heights of points 20 apart: false alarms at every fork on a slope | Basin town, 2026-12-29 |
+| Give a hilly region its `slopes` from the start, and each steep connecting road the grade its plan needs, counting the level part at both junctions (`needs` in `by_hand/07-basin-port-shore.py`) | One limit for all: a short steep road pulls its junctions up to 8 off the ground | Basin town, 2026-12-29 |
+| Two short bridges over one shallow bay become one, and a stretch under a new highway that leads nowhere is left out | Building every short bridge of the plan: corners in the air and turned faces | Basin town, 2026-12-29 |
+| Start the game after every city, and count all placed objects against the engine's limit (`pe_engine_limits.py`, a step of `install`) | Verified files alone: four cities went in unseen, 139,069 objects for a list of 100,000, and the game stopped while loading at `0x005381A5` in `LoadObjectInstance`. The limit is 300,000 now | 2026-12-29 |
+| Lay every highway surface as its settings say (`turned`, `period`, and `flip` where the texture's line belongs in the middle), from the direction measured in the original | One fixed way for all: stripes across the lanes of Southern towns, and narrow bridges that looked like planks | Southern towns, Right city, seen in game 2026-12-29 |
+| Open land, and all land between the plots of a country town, keeps the terrain's own ground (`keeps` in `pe_yard_ground.py`) | The yard surface of the copied city on every block: dark car park ground in the middle of meadows | Southern towns, Right city, seen in game 2026-12-29 |
+| A road that lies in a cutting comes up to the ground before a raised link takes over, and the highway check fails on any slope above 20% (`jumps`) | Trusting the average slope: one link in most regions dropped 2 to 3 within six units | Southern towns, 2026-12-29 |
+| A city block whose plots cover less than an eighth of it keeps the terrain between them (`sparse`) | Paving a whole hill for three buildings | West city, seen in game 2026-12-29 |
+| Joints of raised roads: rounded corners up to 12, banks and side walls that follow the curve, a middle strip that runs to a point, slip lanes that grow out of the highway's edge from no width, pavements that run out over 16 before a link (`Build.corners`, `Line.leave` in `pe_highway.py`) | Laying straight strips against each other: star shapes with square corners, holes in the banks and ramps with blunt ends. The owner saw it in every new city | All new cities, 2026-12-29 |
+| Draw the joints from above before installing, and test that every spot of a joint has exactly one surface (`tests/test_interchange.py`) | Checks that only measure slopes and clearances | 2026-12-29 |
+| Releases are staged against the original engine settings: `build_region.py` puts the original limit back for `stage` and `install` and raises it again as the last step. After a stop in between run `pe_engine_limits.py install` before starting the game | Leaving the raised limit in place: staging refuses it | 2026-12-29 |
+| A link that meets a street's end at more than 35 degrees bends into it over the street's last 24 (`swing` in `pe_raised_links.py`) | Ending it square across the street's end | Southern towns at 6886, -7108, seen in game 2026-12-29 |
+| Plain concrete for the middle strip of a highway | `crossing_law`: its dark patch repeats every 5 units and shows as bands across | Southern towns, seen in game 2026-12-29 |
+| Bends copied from the original's roads (`pe_curves.py`, first step of "roads"; 5,600 real bends in `data/city-rules/curves.json`). Usual radius now 150 to 190 on roads, as in the original (194) | Lines drawn from the map and only rounded at their corners: usual radius 110, tightest 13 | All new cities, owner's finding 2026-12-29 |
+| Count the junctions as the road builder finds them before and after any tool that moves roads, and leave a road alone where one would be lost | Trusting the ends' distances: 7 of 68 junctions fell apart, 5 blocks and 23 houses were gone | `junctions` in `pe_curves.py`, found by the city check |
+| The planner makes every test of the final check itself and replaces the house (`on_road` in `pe_neighbourhood_plan.py`) | Testing only plants and house parts against the roads: beside a bend a house leaned over the street, found minutes later by the check | Southern towns, 7961, -8410 |
+| Pieces that go on as each other (street, link, bridge) get their bends as one road | Each piece by itself: a kink at every seam | `chains` in `pe_curves.py` |
+| A road swings into a highway in one curve and may keep 30 degrees of slant (`swung` in `pe_highway.py`) | A straight last piece of 14 set square to the highway: a kink of radius 8 to 17 | Southern towns' links |
+| A fork's slip lanes get a real highway bend and the size that makes them round; one that would be sharper than 20 is left out | One size for all: radius 11 at a slanted fork | `pe_interchange.py` |
+| When a road moves sideways, its height follows the ground and the ground 8 beside it is looked at too | Old heights on new ground: banks of more than 6 | `ground_moved.py`, OR-JXGEY |
+| Look inside merged models: `pe_wetland_clear.py` takes our wetland plants off roads, in the same release as the roads, and checks after every install | An object check that sees a merged patch of hundreds of plants as one object: 63 plants stood on or beside the highways unnoticed | Southern towns, owner's finding 2026-12-29 |
+| Find what a thing in a picture is by listing everything the game loads there, then measure it | Guessing from its look: "the game's own undergrowth" was wrong, our ground has no such surface | The same trees |
+| Look for two test classes with one name: Python runs only the last | Trusting the number of passed tests: eight tests in `test_neighbourhoods.py` never ran | 2026-12-29 |
+| Look before installing: `pe_look.py`, last step of `roads` (8 s) and of `city`. It measures bends, double surfaces, slopes and the room under every raised road, and draws every joint with its real textures and the busiest streets | Finding looks in game after a full install: every city was built two or three times | Right city, 2026-12-29: six faults found and put right before anything was installed |
+| Checks that report everything in one run (`LOOKS` in `build_region.py`); a failed one still blocks the next stage | Stopping at the first fault: the next one showed up a run later | Right city, 2026-12-29 |
+| Highways climb over every street that goes on below them (`pe_passes.py`, a step of `roads`) | Checking raised roads only against each other: three streets of Right city and one of the Southern towns ran into the side of a highway with 0 to 2 free | 2026-12-29 |
+| Where a street goes on as a link, both take the ground's height at the new place (`lift` in `pe_curves.py`) | Keeping the old height at the seam: a jump of 2.6 at the end of `link-gm6dg` | Right city, 2026-12-29 |
+| Take jogs of one or two points out of a highway's line first (`unjogged`) | Rounding them: a bend of radius 41 on a highway | Right city, `hw5` |
+| Start `roads` from a copy of the settings taken before the first run, when a tool has changed | Running it on its own result: roads marked `"curved"` are skipped | `old-settings/before-curves.json` in the region's folder |
+| Copy only buildings that show at least 2.8 above their ground (`buried` in `pe_neighbourhood_plan.py`; the city check "every building shows above its ground") | Taking every level lot: houses that stand below their street in Los Santos, bridge legs and distant models came along and left empty plots. The check for sinking allowed them as "deep foundations" | Right city, 2026-12-29: 13 of 402, seen in the look pictures as thin outlines |
+| Test the whole shape of a street object against the buildings (`into` in `pe_street_things.py`; city check "no street object goes into a building") | Testing only its foot: a billboard went 13 deep into a taller building and the arms of wire poles into walls. A board that hangs over a lower roof is right, as in Los Santos | Right city, 2026-12-29: 14 objects |
+| Compare what stands with what the plan asked for: the city check "the plan's essential buildings stand" | Trusting the plan: its essential buildings (30 in Right city, among them fuel stations, police and a hospital) got as far as the settings and were never handed to the builder. No check noticed, two cities were built without them | Owner's question, 2026-12-29 |
+| 5.5 free below raised roads, 6 as built, measured over existing roads too | 4.6: the tallest vehicle is 4.8 high, and only one original crossing in twenty is that low. Roads that stood there before were not measured at all | Owner, 2026-12-29 |
+| Furnish every kind of road, not only streets | `pe_street_things.py` skips everything that is not a street: 3 objects along 16 km of highway, 38 along 44 km of country road, against 45 per km of street | Owner's note, counted 2026-12-29 |
+| At most three heavy steps side by side: memory is the limit, not the processor. Never `fresh` a region while its `city` runs | One job for each processor thread | 2026-12-28 |
+
+## Checking in game
+
+| Works | Doesn't work | Proof |
+|---|---|---|
+| Driving the new highways once before the owner's test | Relying on views from the air: they did not show the grass in the lanes | Vice City 2026-12-28 |
+| Checking what a script reads before believing it: the survey's `World` shows the original models, not our installed copies | Reporting its hits as faults: a swamp mound "on the street" had long been trimmed | Vice City 2026-12-28 |
+| Planning a turn with points round the corner | Straight lines between two roads: the car cut the corner and stuck on the end of a wall | Vice City 2026-12-28 |
+| `begin <pid>` when the intro or menu is showing | Sending keys at once after "still loading" | 2026-12-27 |
+| Calling up a car with a phrase without a B | Old cheat codes; phrases with a B freeze the player | 2026-12-27 |
+| Restarting the game when teleports land in the wrong place | Trying again and again in the same game | 2026-12-27 |
+| Ending the automatic drive before a road's end | Turning round at the end: it drove into the river | 2026-12-27 |
+| Logging position and car health all the way | Pausing the log for a picture: the cause of a knock was lost | 2026-12-27 |
+
+## Working method
+
+| Works | Doesn't work | Proof |
+|---|---|---|
+| Refusing to work with roads that were cut from an older ground | Reading them anyway: after Right city was installed, Left city's saved roads no longer matched the ground they share, and the land seemed 10 to 50 units above the road. A finished neighbour means `roads` again | Left city, 2026-12-29 |
+| Joining road pieces into whole roads before looking for places beside them | Looking at each piece between two junctions: most are too short, and 27 km of road seemed to have room for few places | West city, 2026-12-29 |
+| Loading only the few buildings needed from another city | Loading whole cities for a fire station: 8.7 GB of memory | Argal town, 2026-12-29 |
+| Independent checks side by side in one command | Long single commands | Whole project |
+| Looking in game | Drawing textured city views with `pe_preview.py` in several processes: no picture after five minutes, and it slowed everything else | Region 1, 2026-12-27 |
+| Waiting for an install to end before the next step | Watching for text in its log | North, 2026-12-26 |
+| Undoing a release, comparing every file, then installing again | Assuming that undo works | Map picture and pilot |

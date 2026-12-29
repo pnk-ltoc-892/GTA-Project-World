@@ -36,6 +36,20 @@ def belongs(rule, color, x, y):
             or in_boxes(rule.get("greens", ()), x, y) and r < 85 and g > r+25 and b < 70)
 
 
+def true_materials(g, triangles):
+    """Triangles and texture names from the draw list, for models whose triangle list names one material although several are drawn.
+
+    Vice City's converted models are like that: read plainly, a street is pavement all over."""
+    from pe_terrain_material_contacts import draw_faces, draw_mesh, material_textures
+    if len({m for _, _, m, _ in triangles}) != 1 or draw_mesh(g) is None or unpack_from("<3I", draw_mesh(g))[1] < 2:
+        return None
+    try:
+        names = [(t or "").lower() for t in material_textures(g)]
+        return list(draw_faces(g, triangles, names)), names
+    except ValueError:
+        return None
+
+
 def raw_faces(data):
     """Triangles as three (x, y, z, u, v, day, night) corners with their texture name."""
     for frames, geos, atoms, _ in fmt.dff_clumps(data):
@@ -51,7 +65,11 @@ def raw_faces(data):
                 day = tuple(body[at+4*i:at+4*i+4]) if flags & 8 else (110, 110, 110, 255)
                 night = tuple(dark[4*i:4*i+4]) if dark else tuple(v//3 for v in day[:3])+(255,)
                 return (*points[i], *unpack_from("<2f", body, uv+8*i), day, night)
-            for b, a, m, c in iter_unpack("<4H", body[start:start+8*count]):
+            triangles = list(iter_unpack("<4H", body[start:start+8*count]))
+            better = true_materials(g, triangles)
+            if better:
+                triangles, names = better
+            for b, a, m, c in triangles:
                 yield (corner(a), corner(b), corner(c)), names[m]
 
 

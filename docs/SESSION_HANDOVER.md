@@ -1,36 +1,81 @@
 # Session handover
 
-Written 2026-12-27 for a new session with no memory of the earlier ones. Read [direction.md](direction.md) (the owner's rules) first, then this. Details per region are in [context.md](context.md); open small issues are in [KNOWN_ISSUES.md](../KNOWN_ISSUES.md).
+Written 2026-12-27 for a new session with no memory of the earlier ones. Read [direction.md](direction.md) (the owner's rules) first, then this, then [lessons.md](lessons.md) (what works and what doesn't; add to it while building). Details per region are in [context.md](context.md); open small issues are in [KNOWN_ISSUES.md](../KNOWN_ISSUES.md).
+
+
+## Now: building the new regions
+
+On 2026-12-28 the owner gave a new goal: the whole map, built quickly, resembling the finished cities, with the pause map as a guide. [direction.md](direction.md) holds the rules. **The owner approved the whole plan the same day.** Small details are decided without asking.
+
+- **Round 0, the repairs, comes last.** The owner parked it on 2026-12-28 to start on new places. Its finished plans are in `analysis/regions/round-0-ready/`; the state before it is in `analysis/regions/before-round-0/`. Nothing of it is installed.
+- **Being built:** Argal town, Southern towns, Right city, Left city, West city and Northern towns: the six regions whose blocks lie on our own ground. How far each is: `tools/build_region.py list`. Next are Jackalope city, Central city and Basin town, also on our own ground. Last come Half-built city, Redland and Anywhere City, whose blocks lie between original streets: they need one more tool.
+- **Where the building stands (2026-12-29).** The owner's rule since then: **one city at a time**, each installed, checked in game and corrected before the next starts. Round 0 (repairs of old regions) comes at the very end.
+  1. **Now (2026-12-29, 17:30): Right city is installed (17:12) and looked at in game, and approved by the owner the same day.** Branch `region/8b-right-city`; the work since the push of the Southern towns is not committed. 29 pictures in `analysis/regions/tour/08b-right-city/`: joints, passages below the highways (cars drive through), streets and towns are right; nothing had to be corrected after the install. The airport, rails and tunnels of the region are not built.
+     **Southern towns** was approved the same day. Two faults found there afterwards are in [KNOWN_ISSUES.md](../KNOWN_ISSUES.md) as NR12 (a country road blocked below the highway at 6803, -5979) and NR13 (two buried trailers).
+     **Owner's new rules for every city from now on** ([direction.md](direction.md)): trucks fit below every bridge; complete cities with shops, food, fuel, parks, car parks, malls; small stops and farms along highways and country roads. Done in the tools: the clearance and the essential buildings. Also done: **communities beside the country roads** (`tools/pe_roadside.py`, part of `city`; kinds and distances in `config/roadside_communities.json`) and poles, lamps, signs and billboards along country roads and highways (`beside_roads` in `pe_street_things.py`). **Still to make, before Argal town is built:** parks, squares and car parks on open blocks (their kinds are in the plan's `open_blocks`, nothing builds them yet), and the copier for whole places (`data/city-rules/special.json`: farms, stadium, station, mall). Argal town and Left city need `roads --again` first: Argal for the new clearance below highways, Left city because Right city's install changed the ground they share. The finished regions get theirs in the last pass: [region-plan.md](region-plan.md).
+     **New tools:** `pe_look.py` (measures and draws before installing, last step of `roads` and `city`), `pe_passes.py` (highways climb over streets), `unjogged` in `pe_curves.py`, `buried` in `pe_neighbourhood_plan.py`, `into` in `pe_street_things.py`, views below highways in `tools/game-check/places.py`. The saved city plans of all later regions were made before `buried` and `into`: run `city` again for each.
+     **Next, one at a time: Argal town, then West city.** They were installed once, then taken out to get the same corrections. For each: `roads` (its first step now is `pe_curves.py`), `city`, `stage`, `install`, look in game (`tools/game-check/places.py`), correct, then the next. About 15 to 25 minutes each if nothing fails. In a trial run Argal town keeps its 121 junctions; West city has not been tried with the junction count. Copy the region's settings file aside before the first `roads`: roads marked `"curved"` are not fitted again, so a changed `pe_curves.py` needs the old file.
+     **New owner rule for all further cities:** a changing ground round the houses (`pe_yard_mix.py`, `config/yard_mixes.json`, [direction.md](direction.md)); `city` applies it on its own. The Real-map shapes of Argal town and West city wait in `analysis/real_map/waiting/`; their install writes new ones. The ground rule was tried on the saved plans of Southern towns, West city and Argal town (every check passes, nothing saved or installed); it has not been seen in game yet, so look at it closely in Right city. The pause map inside the game still draws Argal town and West city until the next install.
+     New tools of that day: `pe_curves.py` (real bends; `"own_bends"` in a road area keeps a steep road as it is), `pe_wetland_clear.py` (our wetland plants off the roads), `swung` in `pe_highway.py` and `turn` in `pe_interchange.py` (round joints and slip lanes), `on_road` in `pe_neighbourhood_plan.py`.
+     The game stopped while loading from 2026-12-29 00:26 until the limit of placed objects was raised (`tools/pe_engine_limits.py install`; `restore` undoes it). It loads again. Reading a crash: `analysis/phase6_working_game/ProjectEagle_crashes/`, the older of two logs a minute apart; the second is the usual one at closing.
+  2. **Then Left city:** roads, plots and houses pass; `city` goes on with its check, then `stage`, `install`.
+  3. **Parked until their turn:** Northern towns (roads pass); Jackalope city (`roads` again after Left city, about 14 shared border ends); Central city (OR-7C4YK now leads to the Northern towns, so `fresh`, `roads`, `city` again after them); Basin town (decisions in `by_hand/07-basin-port-shore.py`; `ground moved` still names OR-RFEM5+, TR-GCNNB+, CR-PJ5JQ, OR-K36NM and TR-WZ9ZB).
+  4. `fresh` must not be run on `08b-right-city` or `04-argal-town`: their last corrections are only in the settings files.
+  5. **Last:** Half-built city, Redland and Anywhere City. They need a tool for blocks between original streets, in three parts: trace each planned block up to the original streets (`plots` and `streets` in `data/region-plans/<region>.json.gz`; hand them over as `"open"` rings, like `highway_blocks.py`); give the planner the original streets' surfaces and middle lines (`Planner.street` and `.lines`); and lay yards on original ground. Measured 2026-12-29: of the Half-built city's 96 blocks only 2 lie wholly on our ground, 84 are mixed and 10 have none; Anywhere City has 6 without and 2 mixed. `Under` in `pe_highway.py` also counts original ground, so measure with `Ground` alone.
+- **Order of a region:** `fresh`, `roads`, `city` (these three beside other regions), then `stage` and `install`, one region at a time. `install` refuses to start until everything before it has passed.
+- **Hand decisions** are in `tools/city-rules/by_hand/<region>.py`; `fresh` applies them. Right city is the exception: some of its corrections are only in `config/region_settings/08b-right-city.json`, so don't run `fresh` on it. Argal's settings are final as well.
+- **The plan:** 12 regions in 5 rounds, [region-plan.md](region-plan.md); one page each in [region-plans/](region-plans/README.md); in the viewer under "New map".
+- **How to build:** skill `build-region`, or [build-procedure.md](build-procedure.md). One command per stage: `tools/build_region.py`.
+- **Not made yet:** rail layer, tunnels, zones and people, whole sites, traffic stops.
+- **Uncommitted:** everything since region 1 was merged, Vice City included. Commit only when the owner asks.
+
+## Vice City
+
+**Current region: Vice City** (branch `region/3-vice-city`). Built and installed 2026-12-28; waiting for the owner's one test in game. Not committed. What comes next is above.
+
+- **Built:** streets of the island town, harbour island, southern village and golf blocks (`vice-island`, 10 km); highways, cloverleaf, long bridges and links (`config/highways.json`, 14 km, on pillars or banks, nothing cut); 238 Vice City buildings with plots, plants and lamps (`vice-island-city` in `config/region_builds.json`); traffic and walkers; Real-map in the pause menu.
+- **Installed in this order:** `vice-island`, `vice-island-city`, traffic, map, `vice-island-city-trim`, `vice-highways-grass`. Undo in reverse order.
+- **To rebuild from the start:**
+  1. `pe_highway.py vice-highways`, `pe_highway_check.py vice-highways`, `pe_road_cut.py vice-island`, `pe_original_trim.py vice-highways`, `pe_road_cut.py vice-island --stage`, then `pe_region_install.py install vice-island`.
+  2. `pe_neighbourhood_plan.py vice-island-city`, `pe_region_complete.py vice-island-city check` and `stage`, install.
+  3. `pe_original_trim.py vice-highways after vice-island-city`, install `vice-island-city-trim`.
+  4. `pe_road_grass.py vice-highways --stage`, install `vice-highways-grass`.
+  5. `pe_paths.py install`; `pe_region_complete.py vice-island-city map`, `pe_real_map.py`, `pe_map_install.py install`.
+- **Different from the pause map on purpose:** the downtown link goes round the south, over a walled yard, to 14399, -6835, because a tower stands on the drawn line; the airport link curves to 13302, -7792. The Real-map shows both.
+- **Seen in game:** views of every part; east highway through the cloverleaf, the main link and the turn over the town bridge driven; the west highway, swamp, canal, airport and downtown links not driven; cars keep to their lanes.
+- **Not built:** off-road tracks in the swamp, the small club loop. Open points are VC1 to VC5 in [KNOWN_ISSUES.md](../KNOWN_ISSUES.md).
 
 ## Where things stand
 
-- **Goal:** build the playable world to match the pause-menu map, connected end to end, by reusing what the game already has.
+- **Goal:** the whole map, connected end to end and resembling the finished cities, by reusing what the game already has. The pause map is a guide.
 - **Step 1 of 3 (terrain and water) is finished for the whole map and approved by the owner.** Since 2026-12-27 everything else is built region by region: roads, rails, buildings, objects and traffic together.
 - **Map:** 302.0 km² of mapped land, 299.3 finished (99%). A fine scan finds 0.39 km² with no surface at all, in 1,150 slivers; the largest is about 0.006 km².
-- **Approved by the owner:** tracker numbers 1 to 29, terrain and water, and number 30, the road pilot. The tracker is `config/region_status.json`.
-- **Left to build:** no terrain. Ten regions of roads and city, in the order of [region-plan.md](region-plan.md).
-- **Installed in the working copy, oldest first:** Argal terrain, Argal water, bay terrain, bay water, inner-gaps terrain, inner-gaps water, north-east terrain, north-east water, Los Santos extension terrain, Vice City gaps terrain, south pilot terrain, south pilot water, then terrain and water for south stages 1, 2, 3, 4, 5a, 5b and 6, then the south borders terrain and water, then Central city and Farm belt terrain and water, then `north-cape`, `north-snow`, `north-runway`, `north-green`, `north-west-coast` and `east-shore`, `missing-textures`, `inner-gaps-2`, `inner-gaps-3`, `inner-gaps-4`, `sea-floor`, `water-tidy` and the road pilot `los-santos-coast`. Only the newest can be undone, so undo in reverse order. The baseline has 20,318 files, with the corrected map picture; all were verified on 2026-12-27 after the last drive.
-- **Branch:** `region/1-los-santos-extension`, started from `main`. Rules: [git-workflow.md](git-workflow.md).
+- **Approved by the owner:** tracker numbers 1 to 29, terrain and water, number 30, the road pilot, and number 31, region 1's city. The tracker is `config/region_status.json`.
+- **Left to build:** no terrain. Twelve regions of roads and city, in the rounds of [region-plan.md](region-plan.md).
+- **Installed in the working copy, oldest first:** Argal terrain, Argal water, bay terrain, bay water, inner-gaps terrain, inner-gaps water, north-east terrain, north-east water, Los Santos extension terrain, Vice City gaps terrain, south pilot terrain, south pilot water, then terrain and water for south stages 1, 2, 3, 4, 5a, 5b and 6, then the south borders terrain and water, then Central city and Farm belt terrain and water, then `north-cape`, `north-snow`, `north-runway`, `north-green`, `north-west-coast` and `east-shore`, `missing-textures`, `inner-gaps-2`, `inner-gaps-3`, `inner-gaps-4`, `sea-floor`, `water-tidy`, the road pilot `los-santos-coast`, the city `los-santos-city`, then the Vice City releases listed above. Only the newest can be undone, so undo in reverse order. The baseline has 20,536 files, with the Real-map and the traffic points; all were verified on 2026-12-27.
+- **Branch:** `region/3-vice-city`, started from `main` once region 1 was merged and tagged `region-1`. Rules: [git-workflow.md](git-workflow.md).
 
-## Current task: region 1, the Los Santos extension
+## Finished: region 1, the Los Santos extension
 
-**The owner approved [region-plan.md](region-plan.md) on 2026-12-27.** Regions are now built complete, one at a time. Region 1 stands on the road pilot `los-santos-coast`, which the owner approved with the plan. Nothing of the city is placed yet.
+**The owner approved [region-plan.md](region-plan.md) on 2026-12-27.** Regions are now built complete, one at a time. Region 1 stands on the road pilot `los-santos-coast`, which the owner approved with the plan. The city, traffic and Real-map are installed (tracker number 31); **the owner approved them on 2026-12-28.** **Read its first section, "Ground plan: reuse first": existing parts come before our own work, the pause map is only a reference, and the Real-map records what is really built.**
 
-The owner starts the new session with this message:
+**The owner refused the first city on 2026-12-27** because buildings looked randomly placed; roads, traffic and the rest were fine. The owner agreed to place by neighbourhood ([direction.md](direction.md)) and to redo region 1's buildings before region 2. The owner then found floating objects, unfinished-looking and askew buildings in the second city, and asked to match the terrain of both places and to place each building on its own. They liked most of the third city but saw misplaced fences and mixed or broken ground, so since 2026-12-28 houses, ground and fences are made separately and in layers ([direction.md](direction.md), "House, ground, fence"). The fourth city is installed: 160 houses, each on a plot planned for its place. Shopping streets take shops from four similar districts. Its plan page is `analysis/regions/los-santos-city/plan/index.html`. Traffic is unchanged. What is left out is in [KNOWN_ISSUES.md](../KNOWN_ISSUES.md) under LC1 to LC5.
 
-```text
-Read docs/SESSION_HANDOVER.md, then docs/region-plan.md.
-I have approved that plan, and the road pilot as the base of region 1.
-Start region 1, the Los Santos extension, and build it complete.
-Begin with the traffic test on one street.
-```
+To build a city on finished roads, in this order, with the game closed for installs:
+
+1. Read the source city: `tools/pe_neighbourhoods.py <city>`. A new city needs its roadway and pavement textures in `config/neighbourhoods.json`. Then add the region's `areas` to `config/region_builds.json`: which real neighbourhood each plot copies, and the buildings it must have.
+2. Once for each source city: `tools/pe_house_study.py <city>` measures its paths, drives and fences; put the results as `plots` and `fences` in `config/neighbourhoods.json`, only with solid textures. `tools/pe_neighbourhood_plan.py <region>` then plans in layers: houses, plots (`pe_house_plots.py`), fences, plants, lamps (`pe_layers.py` checks each pair). It plans the city and `tools/pe_plan_page.py <region>` shows it beside the real places. The owner no longer has to approve that page first. Then `tools/pe_region_complete.py <region> check` and `stage`.
+3. `tools/pe_region_install.py install <region>`.
+4. `tools/pe_region_complete.py <region> map`, `tools/pe_real_map.py`, then `tools/pe_map_install.py install`.
+5. Add the area to `config/paths.json`, then `tools/pe_paths.py dry-run` and `install`. `restore` puts the original traffic back.
+6. In game: `tools/game-check/visit.py`, `traffic.py` and `drive.py`.
+
+To change an installed city, roll it back first: a release can't be staged twice.
 
 Next steps:
 
-1. **Traffic test:** write a few traffic and pedestrian points for one pilot street into `paths.img`, start the game, and see a car and a walker use them. `fla4` and `fla4_node_heights` in `tools/pe_world_formats.py` read the format; adding points is new. Undo must restore the archive exactly.
-2. Rerun the city survey from `blocks.py`, because the pilot's streets are new. Run its steps one at a time.
-3. Make the layout, ground and object tools, then build the region. Also drive the pilot's second highway bridge and make the dirt track clearer.
-4. One quick look in game, then give the owner pictures and a short list of places to visit. Region 2 waits for their yes.
+1. The owner looks at region 1. Fix what they find.
+2. Region 2 only after their yes.
 
 The plan allows starting the game for the traffic test and the quick look in each region. For anything else, ask first.
 
@@ -44,7 +89,7 @@ About the roads:
 The roads, the city survey and this plan were committed on 2026-12-27 as three commits. Leave `public/` and the owner's screenshots alone.
 
 The pause map was corrected on 2026-12-27, and the new picture is installed in the working copy:
-- 327 of 9,216 images in `radar.img` changed. `tools/pe_map_install.py restore` puts the original back. It is separate from the releases, so it can be undone at any time.
+- 333 of 9,216 images in `radar.img` changed, 6 of them for region 1's Real-map. `tools/pe_map_install.py restore` puts the original back. It is separate from the releases, so it can be undone at any time.
 - The viewer and `tools/road-survey` read the corrected picture while it is installed.
 - **The terrain tools (`pe_region_terrain.py`, `pe_world_survey.py`, `pe_pause_map_image.py`) still read the old picture,** because finished regions were built from it. New terrain in the corrected areas needs the new one.
 - Seen in game on 2026-12-27: the blip is on the road at one place in each of the six corrected areas. Pictures are in `analysis/regions/tour/mapcheck`, `pilot` and `drive`.
@@ -126,6 +171,7 @@ Settings in `config/regions.json` for a hill region:
 
 - `tools/pe_game_tour.py launch --wait 45` prints the process id. Usually it goes straight into the world after 40 to 70 seconds; close the notice with `keys <pid> space`. If it says "still loading", the intro is playing: run `begin <pid>` to start a new game.
 - `tools/pe_region_views.py <pid> <region> places.json` takes aimed screenshots and makes one sheet in `analysis/regions/tour/<region>/_sheet.png`. It sends real key presses, so the game must stay in front.
+- `tools/game-check/places.py <region> [districts]` chooses the viewpoints of a built region (largest groups of houses from the street and from above, highways, narrow bridges) and writes `analysis/regions/tour/<region>/places.json` for `pe_region_views.py`.
 - `tools/pe_game_tour.py close <pid>`. Close only a game you started. Then check that `CLEO/MapTeleporter.ini` in the working copy equals the one in `game/`.
 - Driving a road (`tools/game-check/`, routes and logs in `analysis/game-check`):
   1. `route.py <area> <name> x,y x,y` plans the drive. Highway, streets, south and north of the pilot are saved.

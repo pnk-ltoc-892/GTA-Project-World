@@ -10,13 +10,15 @@ import json
 import pickle
 
 import pe_map_game as game
+import pe_plan_map as plan
+import pe_real_map as real
 from mapcrop import corrected
 from pe_region_surfaces import index
 from pe_world_radar import palette
 
 FOLDER, N = game.STORE/"tiles", 256
 VERSION = 1
-EMPTY = {"map": b"\x5a\x6e\x82", "old": b"\x5a\x6e\x82", "game": b"\x34\x5c\x86"}  # open sea
+EMPTY = {"map": b"\x5a\x6e\x82", "old": b"\x5a\x6e\x82", "real": b"\x5a\x6e\x82", "plan": b"\x5a\x6e\x82", "game": b"\x34\x5c\x86"}  # open sea
 
 
 def png(rgb, n=N):
@@ -74,14 +76,18 @@ def part(job):
     """Draw the tiles of one 4000-unit part. Returns it at 128 pixels."""
     layer, px, py, wanted = job
     empty, base = EMPTY[layer], {}
-    if layer in ("map", "old"):
-        new = corrected() if layer == "map" else {}
+    if layer != "game":
+        new = {} if layer == "old" else corrected()
+        if layer == "real":
+            new = {**new, **real.tiles()}
+        if layer == "plan":  # what stands and what is planned
+            new = {**new, **real.tiles(), **plan.tiles()}
         for t, data in index(game.ROOT).execute("select t.tile,r.payload from radar_tile t join radar_raster r on r.digest=t.digest where t.tile/96 between ? and ? and t.tile%96 between ? and ?", (py*8, py*8+7, px*8, px*8+7)):
             base[t % 96, t//96] = new.get(t, data)
 
     def make(z, x, y):
         if z == 0:
-            if layer in ("map", "old"):
+            if layer != "game":
                 rgb = unpacked(base[x, y])
                 write(layer, 0, x, y, rgb)
                 return half(rgb, 256)
@@ -102,6 +108,10 @@ def build(report=print, workers=12):
     keys = {"map": sha1(repr((VERSION, db.execute("select tile,digest from radar_tile order by tile").fetchall())).encode()).hexdigest()}
     if new := corrected():
         keys = {"map": sha1(keys["map"].encode()+pickle.dumps(sorted(new.items()))).hexdigest(), "old": keys["map"]}
+    if not (real.FOLDER/"tiles.pickle").exists() or pickle.loads((real.FOLDER/"tiles.pickle").read_bytes())["key"] != real.key():
+        real.build()
+    keys["real"] = sha1(keys["map"].encode()+pickle.dumps(sorted(real.tiles().items()))).hexdigest()
+    keys["plan"] = sha1(keys["real"].encode()+pickle.dumps(sorted(plan.tiles().items()))).hexdigest()
     tiles = json.loads((game.STORE/"game.json").read_text())
     state = game.STORE/"tiles.json"
     old = json.loads(state.read_text()) if state.exists() else {}

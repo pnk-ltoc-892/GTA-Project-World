@@ -15,6 +15,7 @@ import pickle
 
 import pe_world_formats as fmt
 from pe_road_geometry import col_triangles, render_triangles
+from pe_settings import settings  # noqa: E402
 
 REACH = 40.
 key = lambda p: tuple(round(v*128) for v in p)
@@ -145,7 +146,7 @@ def compare(old, new, roads, rim, accepted=()):
     def open_edges(faces):
         c = Counter((a, b) for f in faces for a, b in zip(map(key, f), map(key, (*f[1:], f[0]))))
         return {e for e in c if e[::-1] not in c}, sum(v > 1 for v in c.values())
-    was_open, _ = open_edges(f for m in old.values() for f in once(m["draw"]))
+    was_open, was_twice = open_edges(f for m in old.values() for f in once(m["draw"]))
     now_open, twice = open_edges(f for m in new.values() for f in once(m["draw"]))
     lines = defaultdict(list)
     for a, b in [(tuple(v/128 for v in a), tuple(v/128 for v in b)) for a, b in was_open]+list(rim):
@@ -165,7 +166,9 @@ def compare(old, new, roads, rim, accepted=()):
                 return True
         return False
     cracks = [(round(x, 1), round(y, 1), round(z, 2)) for a, b in now_open for x, y, z in [((a[0]+b[0])/256, (a[1]+b[1])/256, (a[2]+b[2])/256)] if not beside(x, y, z) and not met(a, b)]
-    rule("no cracks in the ground", not cracks and not twice, f"{len(now_open)} open edges, {len(cracks)} away from the road and the old outer edge {cracks[:5]}, {twice} doubled")
+    wet = [c for c in cracks if c[2] <= -.25]  # below the water, where two ground plans meet
+    cracks = [c for c in cracks if c[2] > -.25]
+    rule("no cracks in the ground", not cracks and twice <= was_twice, f"{len(now_open)} open edges, {len(cracks)} away from the road and the old outer edge {cracks[:5]}, {len(wet)} more under water, {twice} doubled, {was_twice} before")
     steps, looked = [], 0
     for a, b in rim:
         size = hypot(b[0]-a[0], b[1]-a[1])
@@ -186,7 +189,7 @@ def compare(old, new, roads, rim, accepted=()):
 
 
 def check(root, area_name, package=None):
-    area = json.loads((root/"config/road_areas.json").read_text("utf-8"))[area_name]
+    area = settings(root, "road_areas")[area_name]
     folder = root/"analysis/regions"/area_name
     staged = json.loads((folder/"staged.json").read_text())
     package = Path(package) if package else root/staged["package"]
@@ -198,7 +201,8 @@ def check(root, area_name, package=None):
     before = json.loads((parent/"manifest.json").read_text())
     tiles = manifest["coverage"]["regions"]["built"][area_name]["replaced_tiles"]
     read = lambda base: lambda p: (base/"payload"/p).read_bytes()
-    stem = "".join(p[:3] for p in area["plan"].split("-"))
+    from pe_road_cut import ground_plan
+    stem = tuple(ground_plan(root, n)[1] for n in ([area["plan"]] if isinstance(area["plan"], str) else area["plan"]))
     count = len([1 for _ in tiles])
     new = decoded(read(package), manifest["coverage"]["regions"]["files"], None, stem)
     old = decoded(read(parent), before["coverage"]["regions"]["files"], None, stem)

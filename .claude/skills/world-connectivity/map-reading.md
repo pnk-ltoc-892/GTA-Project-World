@@ -1,5 +1,7 @@
 # Reading the pause map
 
+**The pause map is a guide, not a requirement** (owner, 2026-12-28). It says what a line is and which places it connects. Its course, its shape and, for about a quarter of the smaller roads, whether it is built at all are decided by the plan: `config/region_plans.json` and "New map" in the viewer.
+
 Rules from the owner (2026-12-27) unless marked [M] measured or [I] inferred. They decide what a line **is** before anything is built. The scripts that apply them are `trace_map.py`, `missing.py`, `patches.py` and `trails.py` in `tools/road-survey/`, and `tools/pe_map_classify.py`.
 
 ## What each mark means
@@ -14,7 +16,7 @@ Rules from the owner (2026-12-27) unless marked [M] measured or [I] inferred. Th
 | Dark brown, black or pale strip between two banks | Bridge |
 | Grey line that carries on a road or railway | Tunnel |
 | Straight black band with a pure white centre line | Airport runway [M]. A pale sandy gap between two black lines is a divided highway |
-| Star or clover of curved lines where highways meet | Highway interchange |
+| Star or clover of curved lines where highways meet | Highway interchange; the drawn shape is not copied, see [transitions.md](transitions.md) |
 
 ## Rules
 1. **Railways are dark red.** They run in long stretches with few turns and often lie beside a road. A line that bends sharply or keeps meeting junctions is a road. Where two railway ends face each other, a tunnel joins them, even if the map draws none.

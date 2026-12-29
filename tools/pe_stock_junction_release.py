@@ -157,9 +157,10 @@ def stage(path,texture=None,curbs=None,crossing=None,additional=()):
                    stock_junctions=junctions)
 
 
-def publish(root,parent,pointer,directory,revision,reports,resources,removed,kind,water=None,swapped=None,regional=None,built=None,**updates):
+def publish(root,parent,pointer,directory,revision,reports,resources,removed,kind,water=None,swapped=None,regional=None,built=None,unlisted=(),**updates):
     """Carry the verified parent and independent local resources into a single rollback unit.
 
+    unlisted: original placement lists to load no longer, because regional holds a copy of them.
     swapped: new bytes for region files the parent already has. regional: new region files, recorded under built.
     """
     swapped=swapped or {}
@@ -179,6 +180,12 @@ def publish(root,parent,pointer,directory,revision,reports,resources,removed,kin
     paths=append_resources(files,{p:parent.payloads[p] for p in layer['files']},revision)
     before=parent.payloads['data/gta.dat']
     files['data/gta.dat']=supersede(before,assets,files)
+    for path in unlisted:  # original placement lists that a copy in regional takes the place of
+        line=b'IPL '+path.replace('/','\\').encode()
+        lines=files['data/gta.dat'].splitlines(keepends=True)
+        left=[v for v in lines if v.strip().upper()!=line.upper()]
+        if len(left)!=len(lines)-1: raise ValueError(f'Original list is not registered once: {path}')
+        files['data/gta.dat']=b''.join(left)
     if water:  # (installed bytes, new bytes)
         files['data/water.dat']=water[1]
     baseline=json.loads(parent.baseline)
