@@ -38,8 +38,8 @@ def steps(region):
     return dict(
         start=[["plan", rules+"plan_region.py", region], ["faults", rules+"check_plan.py", region], ["ground", rules+"ground_plans.py"], ["draft", rules+"plan_to_build.py", region], ["settings", adopt, region]],
         fresh=[["draft", rules+"plan_to_build.py", region], ["new settings", fresh, region]],
-        roads=[["curves", tool+"pe_curves.py", region, "--write"], ["border", rules+"border_ends.py", region, "--write"], ["original ends", tool+"pe_original_ends.py", n["high"], "--write"], ["links", tool+"pe_raised_links.py", region, "--write"], ["interchanges", tool+"pe_interchange.py", n["high"], "--write"], ["highways", tool+"pe_highway.py", n["high"]], ["highway check", tool+"pe_highway_check.py", n["high"]], ["cut", tool+"pe_road_cut.py", n["roads"]], ["ground moved", rules+"ground_moved.py", n["roads"]], ["loose ends", rules+"loose_ends.py", n["roads"]]],
-        city=[["plots", plots, region], ["houses", tool+"pe_neighbourhood_plan.py", n["city"]], ["city check", tool+"pe_region_complete.py", n["city"], "check"], ["like the originals", rules+"check_region.py", n["city"], n["roads"]]],
+        roads=[["curves", tool+"pe_curves.py", region, "--write"], ["border", rules+"border_ends.py", region, "--write"], ["original ends", tool+"pe_original_ends.py", n["high"], "--write"], ["links", tool+"pe_raised_links.py", region, "--write"], ["interchanges", tool+"pe_interchange.py", n["high"], "--write"], ["passes", tool+"pe_passes.py", region, "--write"], ["highways", tool+"pe_highway.py", n["high"]], ["highway check", tool+"pe_highway_check.py", n["high"]], ["cut", tool+"pe_road_cut.py", n["roads"]], ["ground moved", rules+"ground_moved.py", n["roads"]], ["loose ends", rules+"loose_ends.py", n["roads"]], ["road look", tool+"pe_look.py", region, "roads"]],
+        city=[["plots", plots, region], ["houses", tool+"pe_neighbourhood_plan.py", n["city"]], ["city check", tool+"pe_region_complete.py", n["city"], "check"], ["like the originals", rules+"check_region.py", n["city"], n["roads"]], ["town look", tool+"pe_look.py", region]],
         stage=[["original limits", tool+"pe_engine_limits.py", "restore"], ["trim", tool+"pe_original_trim.py", n["high"]], ["stage roads", tool+"pe_road_cut.py", n["roads"], "--stage"], ["guard", tool+"pe_terrain_guard.py", n["roads"]]],
         check=[["objects", tool+"pe_object_clear.py", n["high"], n["roads"]]],
         install=[["original limits", tool+"pe_engine_limits.py", "restore"], ["install roads", tool+"pe_region_install.py", "install", n["roads"]], ["stage city", tool+"pe_region_complete.py", n["city"], "stage"],  # a release builds on what is installed, so the city waits for its roads
@@ -130,6 +130,8 @@ def plots(region):
     n = names(region)
     build, folder = settings(ROOT, "region_builds")[n["city"]], ROOT/"analysis/regions"
     beside = blocks(pickle.loads((folder/n["roads"]/"roads.pickle").read_bytes()), pickle.loads((folder/n["high"]/"highway.pickle").read_bytes())["lines"]) if (folder/n["high"]/"highway.pickle").exists() else []
+    from pe_roadside import add, strip
+    strip(build)  # the places beside country roads are found anew below
     build["open"] = [r for r in build.get("open", ()) if r.get("by") != "highway"]+[dict(ring=r, by="highway") for r in beside]  # land that streets and a highway close together
     save(ROOT, "region_builds", n["city"], build)
     print(len(beside), "blocks between streets and a highway")
@@ -148,6 +150,8 @@ def plots(region):
     widen(build, n["roads"])
     save(ROOT, "region_builds", n["city"], build)
     print(sum(map(len, found["built"].values())), "plots given to", len(found["built"]), "areas,", sum(map(len, found["open"].values())), "stay open land")
+    add(region)
+    build = settings(ROOT, "region_builds")[n["city"]]
     lacking = sorted(c for c in {a["city"] for a in build["areas"]} if not (ROOT/f"analysis/neighbourhoods/{c}.pickle").exists())
     if lacking:
         print("first survey the neighbourhoods of:", *lacking, " (pe_neighbourhoods.py <city>)")
@@ -172,6 +176,8 @@ def fresh(region):
     return True
 
 
+# Steps that only look: a failed one still blocks the next stage, but the steps after it run too, so that everything wrong is known at once.
+LOOKS = {"highway check", "ground moved", "loose ends", "road look", "town look", "city check", "like the originals", "guard", "objects", "wetland plants"}
 MAKES = dict(start=(), fresh=("roads", "city", "stage", "check", "install"), roads=("city", "stage", "check", "install"), city=("check", "install"), stage=("check", "install"), check=(), install=())
 
 
@@ -197,6 +203,7 @@ def run(region, stage, again):
     if missing:
         print(f"{stage} not started: these steps have not passed since the last change:", ", ".join(missing))
         return 1
+    failed = []
     for title, what, *args in steps(region)[stage]:
         key = f"{stage}: {title}"
         if key in done and not again:
@@ -214,12 +221,17 @@ def run(region, stage, again):
                 good = subprocess.run([sys.executable, "-B", what, *args], cwd=ROOT, stdout=f, stderr=subprocess.STDOUT, env={**__import__("os").environ, "PYTHONIOENCODING": "utf-8"}).returncode == 0
             print("   ", "\n    ".join(v[:200] for v in log.read_text("utf-8", "replace").strip().splitlines()[-(3 if good else 14):]))
         print(f"{title}: {'ok' if good else 'FAILED'}, {time.time()-start:.0f} s", flush=True)
+        if not good and title in LOOKS:
+            failed.append(title)
+            continue
         if not good:
             print("Stopped. Put it right and run the same command again.")
             return 1
         done[key] = round(time.time())
         book.write_text(json.dumps(done, indent=1), "utf-8")
-    return 0
+    if failed:
+        print("Not passed:", ", ".join(failed), "- put all of it right, then run the same command again.")
+    return int(bool(failed))
 
 
 def main():

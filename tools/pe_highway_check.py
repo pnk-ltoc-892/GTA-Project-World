@@ -15,7 +15,8 @@ from pe_region_surfaces import index  # noqa: E402
 from pe_road_net import at  # noqa: E402
 
 SLIVER = .4  # a turned face smaller than this can't be seen
-ROOM, SLAB = 4.6, 1.5
+BELOW = json.loads((Path(__file__).resolve().parents[1]/"config/object_rules.json").read_text("utf-8"))["below_bridges"]
+ROOM, SLAB = BELOW["least"], BELOW["deck"]  # the owner's rule: trucks fit below every bridge
 SOFT = ("shad", "light", "water")
 
 

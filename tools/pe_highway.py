@@ -163,7 +163,7 @@ class Line:
         n, g = len(self.s), self.row.get("grade", self.shape["grade"])
         sea = -99 if self.row.get("dry") else WATER  # low ground is taken for a river or sea bed, unless the settings say "dry"
         low = [max(z+CLEAR, sea if z < 1 else -99) for z in self.ground]
-        for k, z in self.row.get("over", ()):  # at least this high near a place
+        for k, z in (*self.row.get("over", ()), *self.row.get("passes", ())):  # at least this high near a place
             i, _ = self.nearest(*k)
             for j in range(n):
                 if abs(self.s[j]-self.s[i]) <= 24:

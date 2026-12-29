@@ -44,6 +44,19 @@ def joints(raised, rows, most=6):
     return out
 
 
+def passages(roads, passes, most=4):
+    """From the street, 40 before a highway, towards the opening below it: every street that pe_passes.py gave room."""
+    street, out = Surface(roads["faces"]), []
+    lines = [[tuple(map(float, p[:2])) for p in e["points"]] for e in roads["edges"].values() if len(e["points"]) > 2]
+    for n, (x, y) in enumerate(passes[:most]):
+        q, i = min(((q, i) for q in lines for i in range(len(q))), key=lambda t: hypot(t[0][t[1]][0]-x, t[0][t[1]][1]-y))
+        spots = [p for p in (q[k] for k in range(len(q))) if 28 < hypot(p[0]-x, p[1]-y) < 60 and street(*p)]
+        if spots:
+            p = min(spots, key=lambda p: abs(hypot(p[0]-x, p[1]-y)-40))
+            out.append([f"under{n+1}", round(p[0], 1), round(p[1], 1), yaw(p, (x, y)), -2, .1, round(street(*p)[0], 1)])
+    return out
+
+
 def choose(roads, raised, houses, districts=5):
     street, rows = Surface(roads["faces"]), []
     lines = [[tuple(map(float, p[:2])) for p in e["points"]] for e in roads["edges"].values() if len(e["points"]) > 2]
@@ -77,7 +90,8 @@ if __name__ == "__main__":
     high = pickle.loads((folder/f"{region}-highways/highway.pickle").read_bytes())
     raised = high["lines"]
     houses = [tuple(sum(p[c] for p in o["quad"])/len(o["quad"]) for c in (0, 1)) for o in json.loads((folder/f"{region}-city/city.json").read_text("utf-8"))["objects"] if o.get("quad")]
-    rows = joints(raised, high["area"]["lines"])+choose(roads, raised, houses, int(sys.argv[2]) if len(sys.argv) > 2 else 5)
+    below = [at for r in high["area"]["lines"].values() for at, _ in r.get("passes", ())]
+    rows = joints(raised, high["area"]["lines"])+passages(roads, below)+choose(roads, raised, houses, int(sys.argv[2]) if len(sys.argv) > 2 else 5)
     (folder/"tour"/region).mkdir(parents=True, exist_ok=True)
     (folder/"tour"/region/"places.json").write_text(json.dumps(rows), "utf-8")
     print(region, len(rows), "places:", ", ".join(r[0] for r in rows))

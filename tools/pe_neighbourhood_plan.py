@@ -12,6 +12,7 @@ from pathlib import Path
 from random import Random
 import json
 import pickle
+import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,6 +29,7 @@ from pe_neighbourhoods import Ground, middle, settings as rule_book  # noqa: E40
 from pe_paths import Surface  # noqa: E402
 from pe_settings import settings as saved  # noqa: E402
 
+SHOWS = 2.8  # a building stands at least this high above its ground
 STEEP, UNLIKE, LIKE = 6., 1.6, .4  # height range of a lot that may be copied; most its ground may differ in shape from ours; a good match
 SOLID = {"building", "building with ground", "structure", "small structure", "roof part"}
 WIDEST = 40.  # anything wider belongs to a whole street, such as overhead wires
@@ -40,14 +42,46 @@ OPEN, HANGING = .2, .15  # shares of a side one may see through, or that end abo
 BEND, STEP = .6, 2.  # a corner of a plot is a turn above BEND (radians) within a few units
 
 
-def cities(names):
-    """{city: (lots by id, places by id, original ground)}"""
+def cities(names, only=None):
+    """{city: (lots by id, places by id, original ground)}. only: {city: models} for cities that give nothing but a few buildings;
+    their other lots and the ground away from these are not kept in memory."""
     out = {}
     for name in names:
         data = pickle.loads((ROOT/f"analysis/neighbourhoods/{name}.pickle").read_bytes())
         places = json.loads((ROOT/f"data/city-survey/{name}/places.json").read_text("utf-8"))
+        if only and name in only:
+            lots = [r for r in data["lots"] if r["main"]["model"] in only[name]]
+            spots = [r["main"]["at"] for r in lots]
+            data = dict(lots=lots, ground=[f for f in data["ground"] if any(abs(f[0][0][0]-x) < 110 and abs(f[0][0][1]-y) < 110 for x, y, *_ in spots)])
         out[name] = {r["id"]: r for r in data["lots"]}, {p["id"]: p for p in places}, Ground(data["ground"])
     return out
+
+
+@lru_cache(maxsize=1)
+def sizes():
+    return json.loads((ROOT/"data/city-survey/models.json").read_text("utf-8"))
+
+
+def buried(over, tall):
+    """Whether a building hardly shows above its ground: over is how far its top stands above it, tall its whole height.
+    Such ones stand below their street in the original, or are no houses at all (legs of bridges, distant models)."""
+    return over < min(SHOWS, .8*tall)
+
+
+DOORS, LOOSE = re.compile("door", re.I), re.compile("pump|candy|sweetie|_till|ashtry|wine|vend|phone|bench|table|skip|dumpster|box|barrel|drum|pallet|hay|bale|trough", re.I)
+AROUND = 24.  # how far from its building a loose piece still belongs to it
+
+
+def asked(rule):
+    """All models an area names in "must": each entry is one model, or a list of which one is enough."""
+    return {m for row in rule.get("must", ()) for m in (row if isinstance(row, (list, tuple)) else [row])}
+
+
+def belongings(lot, places, whole=False):
+    """Loose pieces a building is not complete without: its doors, and for a service or a roadside stop its pumps, benches and boxes."""
+    x, y = lot["main"]["at"][:2]
+    near = lambda p: hypot(p["pos"][0]-x, p["pos"][1]-y) < AROUND
+    return [i for i in lot["with"] if i in places and places[i]["type"] == "street object" and near(places[i]) and (DOORS.search(places[i]["name"]) or whole and LOOSE.search(places[i]["name"]))]
 
 
 def usable(lot, rule, places, road):
@@ -56,11 +90,15 @@ def usable(lot, rule, places, road):
         return False
     if lot["main"]["district"] not in rule["districts"] or lot["main"]["model"] in rule.get("never", ()):
         return False
-    if "uses" in rule and lot["main"]["use"] not in rule["uses"] and lot["main"]["model"] not in rule.get("must", ()):
+    if "uses" in rule and lot["main"]["use"] not in rule["uses"] and lot["main"]["model"] not in asked(rule):
         return False
     a, b = lot["main"]["ring"][:2]
     if sound.askew(atan2(b[1]-a[1], b[0]-a[0]), lot["out"]) > .1:
         return False  # stands at an angle to its own street
+    main = places[lot["id"]]
+    size = sizes().get(str(lot["main"]["model"]))
+    if size and buried(main["pos"][2]+size["high"][2]-lot["base"], size["high"][2]-size["low"][2]):
+        return False
     base = [abs(places[i]["quat"][0])+abs(places[i]["quat"][1]) for i in (lot["id"], *lot["small"])]
     if abs(lot["base"]-lot["main"]["level"]) > 1.5:
         return False  # its ground was read from a bridge or bank beside it
@@ -140,6 +178,33 @@ def towns_of(settings):
     return {c["city"] for a in settings["areas"] for c in (a, *a.get("second", ()))}
 
 
+def services_of(settings, table=None):
+    """[(service, place wanted, [(city, model)])] of a region's plan. Lots of the cities the region copies anyway go first, the
+    model of the plan before others; another city is only asked where those have none."""
+    wanted = settings.get("essential") or ()
+    if not wanted:
+        return []
+    table = table or json.loads((ROOT/"data/city-rules/service_lots.json").read_text("utf-8"))
+    own, more, out = towns_of(settings), set(), []
+    for e in wanted:
+        rows = [(c, m) for c, m, _ in table.get(e["service"], ())]
+        choice = [r for r in rows if r[0] in own]
+        if not choice:
+            choice = [r for r in rows if r[0] in more] or [r for r in rows if r[1] == e["model"]][:1] or rows[:1]
+            more |= {c for c, _ in choice}
+        out.append((e["service"], tuple(e["at"]), sorted(choice, key=lambda r: r[1] != e["model"])))
+    return out
+
+
+def sources(settings, wanted=None):
+    """The cities a region copies whole, and of the others only the lots that its services need."""
+    extra, own = defaultdict(set), towns_of(settings)
+    for _, _, rows in services_of(settings) if wanted is None else wanted:
+        for c, m in rows:
+            extra[c].add(m)
+    return cities(own) | cities(set(extra)-own, extra)
+
+
 class Planner:
     def __init__(self, region, settings, roads, plan):
         from pe_region_complete import pieces
@@ -173,7 +238,8 @@ class Planner:
         if above := viaducts(settings.get("clear", ())):  # a block may reach below a highway bridge: no building there
             for mask in self.masks:
                 mask.close(above)
-        self.cities = cities(towns_of(settings))
+        self.wanted, self.services = services_of(settings), {}
+        self.cities = sources(settings, self.wanted)
         self.road = {t for c in rule_book()["cities"].values() for t in c["road"]}
         self.known, self.lacking, self.pads, self.shapes, self.banned, self.doors = {}, [], [], {}, set(), {}
         self.styles, self.rules = rule_book()["plots"], {a["name"]: a for a in settings["areas"]}
@@ -206,7 +272,10 @@ class Planner:
         for keep in ([whole, whole[:1]] if len(whole) > 1 else [whole]):  # with its garage, or alone where that doesn't fit
             spots = [p for h, _ in keep for p in placed(h)]
             house = [min(p[0] for p in spots), max(p[0] for p in spots), min(p[1] for p in spots), max(p[1] for p in spots)]
+            loose = belongings(lot, places, rule.get("whole"))
             pad = [house[0]-APRON, house[1]+APRON, max(house[2]-APRON, min(house[2], 0.)), house[3]+APRON]
+            for u, v in (local(lot, places[i]["pos"]) for i in loose):  # pumps stand on the same level ground as their building
+                pad = [min(pad[0], u-shift-1), max(pad[1], u-shift+1), min(pad[2], max(v-1, .3)), max(pad[3], v+1)]
             base = Plot(dict(front=front, out=out, pad=pad, top=None))
             if not all(apart(base.corners(house), Plot(r).corners(r["house"])) for r in self.lots if r["plot"] == number):
                 continue
@@ -217,7 +286,7 @@ class Planner:
             return False
         for h, q in keep:
             parts = [places[i] for i in lot["parts"] if self.top(places, i) == h["id"] and places[i]["type"] not in ("interior", "water", "railway") and span(places[i], self.models) < max(WIDEST, 1.3*span(h, self.models))]
-            self.builder.house(dict(brief(h, self.models), ring=h["ring"], level=lot["base"], parts=[brief(p, self.models) for p in parts]), turn, go, number, source, seat[0])
+            self.builder.house(dict(brief(h, self.models), ring=h["ring"], level=lot["base"], parts=[brief(p, self.models) for p in (*parts, *((places[i] for i in loose) if h is own[0] else ()))]), turn, go, number, source, seat[0])
             mask.take(q, .4)
         self.used[source].append(go(lot["main"]["at"]))
         rows = [placed(h) for h, _ in keep]
@@ -396,13 +465,35 @@ class Planner:
         """Buildings an area cannot do without get the first choice of frontage."""
         lots = self.cities[rule["city"]][0]
         for model in rule.get("must", ()):
-            choice = [k for k, v in lots.items() if v["main"]["model"] == model and v["slope"] < 4]
-            choice.sort(key=lambda k: lots[k]["slope"])
+            order = {m: n for n, m in enumerate(model if isinstance(model, (list, tuple)) else [model])}
+            choice = [k for k, v in lots.items() if v["main"]["model"] in order and v["slope"] < 4]
+            choice.sort(key=lambda k: (order[lots[k]["main"]["model"]], lots[k]["slope"]))
             for number, run in sorted(((n, r) for n in rule["plots"] for r in chains(self.plots[n], self.street)), key=lambda t: -len(t[1])):
                 if any((place := spot(run, s, lots[k]["span"][1]-lots[k]["span"][0])) and self.stand(rule, number, k, *place) for k in choice for s in range(0, len(run)*2, 3)):
                     break
             else:
                 self.lacking.append((model, rule["name"], [self.known.get(k) for k in choice]))
+
+    def serve(self, only=None):
+        """Every service of the plan that does not stand yet, such as a fuel station: on the frontage nearest to where the plan wants
+        it. Runs before the houses, and again for blocks whose houses are replaced."""
+        built = [a for a in self.settings["areas"] if a.get("build", True) and not a.get("roadside")]
+        middle = {n: (sum(p[0] for p in self.plots[n])/len(self.plots[n]), sum(p[1] for p in self.plots[n])/len(self.plots[n])) for a in built for n in a["plots"]}
+        rule_of = {n: a for a in built for n in a["plots"]}
+        for k, (service, at, choice) in enumerate(self.wanted):
+            stands = self.services.get(k)
+            if stands and any((r["city"], r["source"], r["plot"]) == stands["lot"] for r in self.lots):
+                continue
+            self.services.pop(k, None)
+            near = sorted(middle, key=lambda n: hypot(middle[n][0]-at[0], middle[n][1]-at[1]))[:30]
+            for number in near if only is None else [n for n in near if n in only]:
+                runs = sorted(chains(self.plots[number], self.street), key=len, reverse=True)
+                hit = next(((city, i) for city, model in choice for i, v in self.cities[city][0].items()
+                            if v["main"]["model"] == model and v["slope"] < 4 and usable(v, dict(districts=[v["main"]["district"]]), self.cities[city][1], self.road)
+                            and any((place := spot(run, s, v["span"][1]-v["span"][0])) and self.stand(dict(rule_of[number], city=city, repeat=3, whole=True), number, i, *place) for run in runs for s in range(0, len(run)*2, 4))), None)
+                if hit:
+                    self.services[k] = dict(service=service, lot=(*hit, number), at=[round(v) for v in self.lots[-1]["front"][:2]], name=self.cities[hit[0]][1][hit[1]]["name"])
+                    break
 
     def bound(self, numbers):
         """Bounds, path, drive and fence of every plot in some blocks. Needs all their houses in place."""
@@ -456,6 +547,8 @@ class Planner:
                 for o in self.builder.rows:
                     if o["quad"] and o["plot"] == number:
                         self.masks[number].take(o["quad"], .4)
+                if turn < self.settings.get("rounds", 4) and self.wanted:
+                    self.serve({number})
                 if turn < self.settings.get("rounds", 4):  # later rounds only take away, so that nothing unfit is left at the end
                     self.fill(next(a for a in self.settings["areas"] if number in a["plots"]), number)
             self.bound(numbers)
@@ -552,6 +645,7 @@ class Planner:
     def run(self):
         self.models = json.loads((ROOT/"data/city-survey/models.json").read_text("utf-8"))
         kinds, notes = {}, []
+        self.serve()
         for rule in self.settings["areas"]:
             self.must(rule)
             for number in sorted(rule["plots"], key=lambda n: area(self.plots[n])):
@@ -562,6 +656,8 @@ class Planner:
                         if self.share(number) < FULL:
                             self.fill(dict(rule, **more), number)
         self.settle()
+        self.services = {k: v for k, v in self.services.items() if any((r["city"], r["source"], r["plot"]) == v["lot"] for r in self.lots)}
+        print(f"{len(self.services)} of {len(self.wanted)} essential buildings stand; missing:", sorted(w[0] for k, w in enumerate(self.wanted) if k not in self.services))
         self.taken = Taken(self.lots, self.street).by  # roads, houses, plots and fences stand; what follows gives way
         self.tidy()
         self.furnish()
@@ -587,7 +683,8 @@ class Planner:
         keep = ("unlike", "source", "city", "area", "plot", "turn", "front", "out", "house", "boxes", "pad", "top", "rect", "lawn", "ground", "path", "drive", "fence", "door")
         return dict(region=None, closed=self.closed, plots=[[[round(v, 2) for v in p] for p in r] for r in self.plots], kinds=[kinds[n] for n in range(len(self.plots))], notes=notes,
                     between=concrete,
-                    lots=[{k: r[k] for k in keep} for r in self.lots], lacking=self.lacking, objects=self.builder.rows)
+                    lots=[{k: r[k] for k in keep} for r in self.lots], lacking=self.lacking, objects=self.builder.rows,
+                    services=list(self.services.values()), missing=[w[0] for k, w in enumerate(self.wanted) if k not in self.services])
 
     def pairs(self, mine, rule):
         """How many lots stand beside a lot that is their neighbour in the original too."""

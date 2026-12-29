@@ -4,10 +4,11 @@ Amounts, places and models are those measured around the neighbourhood that each
 objects, junctions, district_things). The same rules make the paper plans; here they run along the streets as they were really cut,
 after houses, plots, fences and garden plants stand. pe_neighbourhood_plan.py calls furnish() for a region with "street_things": true.
 """
-from collections import defaultdict
+from collections import Counter, defaultdict
 from math import atan2, cos, hypot, pi, sin
 from pathlib import Path
 import json
+import pickle
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -46,6 +47,74 @@ def junction_rows(edges, kinds=("street",)):
     return [dict(s, arms=len(s["ways"])) for s in spots if len(s["ways"]) >= 3]
 
 
+def inside(x, y, quad):
+    side = [(b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]) for a, b in zip(quad, quad[1:]+quad[:1])]
+    return all(v >= 0 for v in side) or all(v <= 0 for v in side)
+
+
+def into(row, houses, models, shape=None):
+    """The building that any part of a street object goes into, or None. A board that hangs over a lower roof is no fault."""
+    from pe_object_clear import faces, fmt, shape_of
+    size = models[str(row["model"])]
+    reach = max(abs(size[e][k]) for e in ("low", "high") for k in (0, 1))*1.5
+    x, y = row["at"][:2]
+    near = [h for h in houses if min(p[0] for p in h["quad"])-reach < x < max(p[0] for p in h["quad"])+reach and min(p[1] for p in h["quad"])-reach < y < max(p[1] for p in h["quad"])+reach]
+    shape = shape or near and (dff := shape_of(row["name"])) and faces(dff)
+    if not near or not shape:
+        return None
+    pts = []
+    for f in shape:
+        a, b, c = (fmt.transform(p, tuple(row["at"]), tuple(row["quat"])) for p in f[:3])
+        pts += [a, b, c, *(tuple((p[k]+q[k])/2 for k in range(3)) for p, q in ((a, b), (b, c), (c, a))), tuple((a[k]+b[k]+c[k])/3 for k in range(3))]
+    for h in near:
+        top = h["at"][2]+models[str(h["model"])]["high"][2]
+        if any(p[2] < top-.3 and inside(p[0], p[1], h["quad"]) for p in pts):
+            return h["name"]
+    return None
+
+
+def beside_roads(things, lines, rules, places=(), level=None):
+    """Objects along country roads and highways: [(kind of road, half width, [(x, y, z)])]. A road bare over kilometres looks unfinished.
+    rules: "beside" of config/roadside_communities.json; places: the communities; level(x, y): the ground, to leave raised roads alone."""
+    from plan_things import along
+    put, short = Counter(), defaultdict(float)
+    for road, half, line in lines:
+        flat, total = [p[:2] for p in line], sum(hypot(b[0]-a[0], b[1]-a[1]) for a, b in zip(line, line[1:]))
+        if total < 40:
+            continue
+        heights, run = [], 0.
+        for a, b in zip([line[0], *line], line):
+            run += hypot(b[0]-a[0], b[1]-a[1])
+            heights.append((run, b[2]))
+
+        def stands(s, side, kind, r):
+            x, y, *_ = along(flat, s)
+            if level:
+                z, ground = min(heights, key=lambda h: abs(h[0]-s))[1], level(x+.1, y+.1)
+                if ground is not None and abs(z-ground) > 4:
+                    return False
+            if "near" in r and not any(hypot(x-u, y-v) < r["near"] for u, v in places):
+                return False
+            if not things.beside(flat, s, side, half, r["off"], kind, r["names"], 12):
+                return False
+            things.rows[-1]["fixed"] = r["turn"]
+            put[kind] += 1
+            return True
+        for kind, r in rules[road].items():
+            if "gap" in r:  # one row on one side
+                side, s = things.dice.choice((1, -1)), 14.
+                while s < total-12:
+                    stands(s, side, kind, r)
+                    s += r["gap"]
+                continue
+            short[road, kind] += r["per_km"]*total/1000
+            for _ in range(4*int(short[road, kind])):
+                if short[road, kind] < 1:
+                    break
+                short[road, kind] -= stands(12+things.dice.random()*(total-24), things.dice.choice((1, -1)), kind, r)
+    return dict(put)
+
+
 RING = (0, 0), (.1, 0), (-.1, 0), (0, .1), (0, -.1)  # saving rounds places: right beside a fence is too close
 
 
@@ -54,6 +123,7 @@ def furnish(planner):
     from plan_things import Things, table
     from base import load
     from pe_object_clear import reaches
+    from pe_roadside import risen
     feet, models = load("feet.json"), planner.models
     number = {}
     for k, v in models.items():
@@ -64,6 +134,7 @@ def furnish(planner):
     for r in planner.builder.rows:
         if r["type"] == "plant" or r["type"] == "street object":
             things.at.add(*r["at"][:2], r["type"])
+    homes = [r for r in planner.builder.rows if r["quad"]]
     middle = lambda r: (sum(p[0] for p in r)/len(r), sum(p[1] for p in r)/len(r))
     lots, spots = [], []
     for r in planner.lots:
@@ -92,6 +163,12 @@ def furnish(planner):
         if own:
             total += run
         things.street(line, HALF, *(own or (main, "open", None)))
+    rules = json.loads((ROOT/"config/roadside_communities.json").read_text("utf-8"))["beside"]
+    bare = [("road", HALF, risen(e["points"], e["heights"])) for _, e in sorted(planner.roads["edges"].items()) if e["type"] == "road" and len(e["points"]) > 1]
+    high = ROOT/"analysis/regions"/f"{planner.settings['area']}-highways/highway.pickle"
+    if high.exists():
+        bare += [("highway", line.get("half") or 10., [tuple(map(float, p[:3])) for p in line["points"]]) for _, line in sorted(pickle.loads(high.read_bytes())["lines"].items())]
+    beside_roads(things, bare, rules, [r["at"] for r in planner.settings["open"] if r.get("by") == "roadside"], planner.height)
     things.behind(lots, None, total/1000, None)
     count = defaultdict(int)
     for r in things.rows:
@@ -103,7 +180,9 @@ def furnish(planner):
             continue
         foot = feet.get(name, (0, 0, models[str(number[name])]["low"][2], 0, 0, 0))
         to_road = r["turn"]-pi/2 if r["kind"] == "signal" else r["turn"]
-        if hypot(foot[3], foot[4]) > ARM and r["kind"] in ("signal", "lamp"):
+        if "fixed" in r and r["kind"] != "lamp":
+            turn = to_road+r["fixed"]*pi/180
+        elif hypot(foot[3], foot[4]) > ARM and r["kind"] in ("signal", "lamp"):
             turn = to_road-atan2(foot[4], foot[3])  # the arm over the road
         elif r["from_kerb"] < 0:
             turn = r["turn"]
@@ -126,6 +205,9 @@ def furnish(planner):
         if plant and planner.taken_back():
             continue
         if not plant and planner.zones and reaches(planner.builder.rows[-1], planner.zones):  # a wide board over the lane
+            planner.builder.rows.pop()
+            continue
+        if not plant and into(planner.builder.rows[-1], homes, models):
             planner.builder.rows.pop()
             continue
         count[r["kind"]] += 1

@@ -272,12 +272,37 @@ class Land:
         return test
 
 
+def unjogged(row, most=25., turn=40.):
+    """Take a jog out of a highway's line: one or two points beside an otherwise even line, a slip of the drawing. Returns how many went."""
+    def bends(pts):
+        return sum(abs(wrap(atan2(c[1]-b[1], c[0]-b[0])-atan2(b[1]-a[1], b[0]-a[0]))) for a, b, c in zip(pts, pts[1:], pts[2:]))
+    gone, k = 0, 2
+    while k < len(row["points"])-2:
+        for span in (1, 2):
+            pts = [tuple(p[:2]) for p in row["points"]]
+            if k+span > len(pts)-2:
+                break
+            part, off = pts[k-2:k+span+2], max(along([pts[k-1], pts[k+span]], p)[0] for p in pts[k:k+span])
+            if off <= most and bends(part)-bends(part[:2]+part[2+span:]) > turn*pi/180:
+                for key in ("points", "heights"):
+                    if key in row:
+                        del row[key][k:k+span]
+                gone += span
+                k = max(1, k-2)
+                break
+        k += 1
+    return gone
+
+
 def fit(streets, raised, ground, leave=()):
     """Change the settings' lines in place. leave: roads that stay as they are. Returns what was done."""
     pool = {n: dict(r, kind=KINDS[r["type"]]) for n, r in streets.items() if r["type"] in KINDS and not r.get("done")}
     pool |= {n: dict(r, kind="road") for n, r in raised.items() if r["profile"] in ("road", "lane") and not r.get("exact")}
     both = {n for n in streets if n in raised}
     pool = {n: r for n, r in pool.items() if n not in both}
+    for n, r in raised.items():
+        if r["profile"] in ("twin", "single") and (gone := unjogged(r)):
+            print(f"{n}: {gone} points of a jog taken out")
     land, done = Land(ground, {**streets, **raised}), []
     rank = {"highway": 0, "road": 1, "street": 2, "track": 3}
     groups = sorted(chains(pool), key=lambda c: (min(rank[pool[n]["kind"]] for n, _ in c), -sum(length(pool[n]["points"]) for n, _ in c)))
@@ -333,6 +358,12 @@ def fit(streets, raised, ground, leave=()):
                 if n in raised and isinstance(row.get(key), str):
                     tip = part[e]
                     part = [p for p in part if p is tip or hypot(p[0]-tip[0], p[1]-tip[1]) > min(CLEAR-2, length(part)*.4)]
+            tips_ = [tuple(p[:2]) for p in (row["points"][0], row["points"][-1])]
+            free = (k == len(chain)-1, k == 0) if back else (k == 0, k == len(chain)-1)  # ends of the whole road; the others are seams, which both pieces move alike
+            lift = [0. if free[e] else ground(*part[-e])-ground(*tips_[e]) for e in (0, 1)]
+            for key, e in (("from", 0), ("to", 1)):
+                if n in raised and isinstance(row.get(key), (int, float)):
+                    row[key] = round(row[key]+lift[e], 2)
             if "heights" in row:
                 old = dict(points=[tuple(p[:2]) for p in row["points"]], heights=row["heights"])
                 size, own, run = length(old["points"]), length(part), [0.]
@@ -341,9 +372,12 @@ def fit(streets, raised, ground, leave=()):
                 row["heights"] = [high(old, size*s/own) for s in run]
                 if n in streets:  # up or down with the ground it has moved to, evenly, and not at its ends
                     rise = [(ground(*p)-ground(*at(old["points"], along(old["points"], p)[1])[0]))*min(1., s/40, (own-s)/40) for p, s in zip(part, run)]
+                    rise = [r+lift[0]*max(0., 1-s/40)+lift[1]*max(0., 1-(own-s)/40) for r, s in zip(rise, run)]
                     for _ in range(4):
                         rise = [rise[0], *((a+2*b+c)/4 for a, b, c in zip(rise, rise[1:], rise[2:])), rise[-1]]
                     row["heights"] = [h+r for h, r in zip(row["heights"], rise)]
+                else:  # a raised road goes along with its ends
+                    row["heights"] = [h+lift[0]+(lift[1]-lift[0])*s/own for h, s in zip(row["heights"], run)]
                 row["heights"] = [round(h, 2) for h in row["heights"]]
             row["points"] = [[round(v, 2) for v in p] for p in part]
             for key, a, b in (("head", 0, 1), ("tail", -2, -1)):
@@ -368,6 +402,12 @@ def fit(streets, raised, ground, leave=()):
                         run += hypot(v[0]-row[i-1][0], v[1]-row[i-1][1]) if i else 0
                         w = max(0., 1-run/fade)
                         moved.append([round(v[0]+dx*w, 2), round(v[1]+dy*w, 2)])
+                    if "heights" in r:  # its end comes up or down with the ground at the new place
+                        up, rows, run = ground(*q)-ground(*p[:2]), r["heights"] if e == 0 else r["heights"][::-1], 0.
+                        for i, v in enumerate(row):
+                            run += hypot(v[0]-row[i-1][0], v[1]-row[i-1][1]) if i else 0
+                            rows = [*rows[:i], round(rows[i]+up*max(0., 1-run/fade), 2), *rows[i+1:]]
+                        r["heights"] = rows if e == 0 else rows[::-1]
                     r["points"] = moved if e == 0 else moved[::-1]
                     pool[m]["points"] = r["points"]
         done.append((chain[0][0], len(chain), kind, round(before), round(after), round(max(along(whole, p)[0] for p in line), 1)))

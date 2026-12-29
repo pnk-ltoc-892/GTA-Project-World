@@ -1,6 +1,7 @@
 {
  "about": "Where objects may not stand beside, above or below roads (owner, 2026-12-28). Distances in game units (about metres) from the edge of the road, or of the bridge deck, to the foot of the object; a crown wider than that is moved out further. Read by tools/pe_clear_zones.py, which the planners and the check tools/pe_object_clear.py share. 'original' is what tools/city-rules/roadside.py measured: 5%, 25% and middle distance.",
  "order": "Objects are placed only after the roads of that place are final.",
+ "below_bridges": {"about": "Free height below every raised road, over new, existing and original roads (owner, 2026-12-29: trucks must fit). The tallest vehicle is 4.8 high, trucks 4.2 to 4.5. Nine in ten original crossings leave 5.2 or more. 'wanted' is what a highway is built with, 'least' is what the checks demand; 'deck' is its thickness.", "least": 5.5, "wanted": 6.0, "deck": 1.5},
  "keep_off": {
   "highway": {"tree": 20, "bush": 12, "pole": 8, "billboard": 12, "rubbish": 15, "furniture": 15, "building": 8, "other": 8, "lamp": 0.3, "sign": 0.3, "barrier": 0.2},
   "ramp": {"tree": 20, "bush": 12, "pole": 8, "billboard": 12, "rubbish": 15, "furniture": 15, "building": 8, "other": 8, "lamp": 0.3, "sign": 0.3, "barrier": 0.2},
