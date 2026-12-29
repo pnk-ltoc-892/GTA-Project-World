@@ -3,9 +3,10 @@
 A face is dict(p=three points, uv, look). Each road face lies on the road's own height; `lift` raises kerb corners
 afterwards, so the outline used to cut the ground has no walls in it. All points sit on the 1/128 collision grid.
 """
-from math import acos, cos, hypot, pi, sin, tan
+from collections import defaultdict
+from math import acos, cos, floor, hypot, pi, sin, tan
 
-from pe_road_net import CORNER, SIDE, at, corners, heights
+from pe_road_net import CORNER, SIDE, at, corners, give_way, heights
 from pe_terrain_engine import triangulate_polygon
 
 KERB = .15
@@ -18,13 +19,21 @@ FULL = {"track"}  # textures that show the whole width instead of one half
 q = lambda v: round(v*128)/128
 
 
+def use(rows):
+    """Take an area's own surfaces: {look: dict(texture, book, surface, period, turned, full)}. Without rows nothing changes."""
+    for look, r in (rows or {}).items():
+        LOOKS[look] = r["texture"], r["book"], r["surface"], r["period"]
+        for group, key in ((TURNED, "turned"), (FULL, "full")):
+            (group.add if r.get(key) else group.discard)(look)
+
+
 def turn(a, b, c):
     return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
 
 
 class Mesh:
-    def __init__(self, net, types, joints, flare=None):
-        self.net, self.types, self.joints, self.flare = net, types, joints, flare or {}
+    def __init__(self, net, types, joints, flare=None, taper=None):
+        self.net, self.types, self.joints, self.flare, self.taper = net, types, joints, flare or {}, taper or {}
         self.faces, self.kerbs, self.rows, self.failed = [], [], {}, []
         for name in net.edges:
             self.untangle(name)
@@ -73,12 +82,20 @@ class Mesh:
         for end, node in ((0, e["a"]), (1, e["b"])):
             d = (s if end == 0 else total-s)
             near = d-e["trim"][end]
+            if (name, end) in self.taper:  # the road goes on as one of another width
+                wide, reach = self.taper[name, end]
+                half = wide+(half-wide)*max(0., min(1., near/reach))
             if len(self.joints[node]["arms"]) > 1 and self.joints[node]["paved"]:
                 t = max(0., min(1., near/12))
                 left, right = max(left, SIDE*(1-t)), max(right, SIDE*(1-t))
             elif end == 1 and "deck" in e:
                 t = max(0., min(1., d/16))
                 half = max(half, e["deck"][0]*(1-t)+half*t)
+                left, right = left*t, right*t
+            elif (name, end) in self.flare and len(self.flare[name, end]) > 2:  # a raised road goes on: its width, and the pavements run out
+                wide, reach, _ = self.flare[name, end]
+                t = max(0., min(1., d/reach))
+                half = wide*(1-t)+half*t
                 left, right = left*t, right*t
             elif (name, end) in self.flare:
                 wide, reach = self.flare[name, end]
@@ -150,6 +167,8 @@ class Mesh:
     def curve(a, u, b, v, radius, z):
         """Seven points from a to b round a corner; u and v point away from the junction along each edge."""
         det = u[0]*v[1]-u[1]*v[0]
+        if abs(det) < .02:  # the edges run on as one another: a gentle line from one to the other
+            return [a, *((q(a[0]+(b[0]-a[0])*w), q(a[1]+(b[1]-a[1])*w), z) for w in (.2, .35, .5, .65, .8)), b]
         t = ((b[0]-a[0])*v[1]-(b[1]-a[1])*v[0])/det
         x = a[0]+t*u[0], a[1]+t*u[1]
         la, lb = (a[0]-x[0])*u[0]+(a[1]-x[1])*u[1], (b[0]-x[0])*v[0]+(b[1]-x[1])*v[1]
@@ -308,26 +327,63 @@ def outline(faces):
     return [e for e in seen if e[::-1] not in seen], twice
 
 
-def meshed(net, types, ground, fixed=(), least=(), flare=None, rounds=6):
-    """Heights and mesh. A junction whose corners overlap gets a little more room, and everything is built again."""
-    extra, known = {}, {}
+def buried(faces, rim, size=16):
+    """Places on the road's edge that lie on another part of the road: two roads that cross or touch without a junction."""
+    cells = defaultdict(list)
+    for f in faces:
+        xs, ys = [p[0] for p in f["p"]], [p[1] for p in f["p"]]
+        for i in range(floor(min(xs)/size), floor(max(xs)/size)+1):
+            for j in range(floor(min(ys)/size), floor(max(ys)/size)+1):
+                cells[i, j].append(f["p"])
+    out = []
+    for a, b in rim:
+        d = hypot(b[0]-a[0], b[1]-a[1])
+        if d < .05:
+            continue
+        n = max(2, round(d/2))
+        for t in ((k+.5)/n for k in range(n)):  # just outside the edge
+            x, y = a[0]+(b[0]-a[0])*t+(b[1]-a[1])/d*.06, a[1]+(b[1]-a[1])*t-(b[0]-a[0])/d*.06
+            if any(all((r[0]-p[0])*(y-p[1])-(r[1]-p[1])*(x-p[0]) > 0 for p, r in zip(f, (*f[1:], f[0]))) for f in cells.get((floor(x/size), floor(y/size)), ())):
+                out.append((x, y))
+                break
+    return out
+
+
+def meshed(net, types, ground, fixed=(), least=(), flare=None, rounds=6, change=False):
+    """Heights and mesh. change: proper transitions between kinds of road (pe_road_transitions.py). A junction whose corners overlap gets a little more room, and everything is built again."""
+    import pe_road_transitions as T
+    extra, known, taper, landing = {}, {}, T.taper(net, types) if change else {}, T.landing(net, types) if change else {}
     def look(x, y):  # the same places are asked for again in every round
         if (x, y) not in known:
             known[x, y] = ground(x, y)
         return known[x, y]
-    for turn in range(rounds):
+    left_out, tries = [], [rounds, *([3]*14 if change else [])]
+    last = [sum(tries[:k+1])-1 for k in range(len(tries))]
+    for turn in range(sum(tries)):
         joints = corners(net, types, extra)
-        steep = heights(net, types, look, fixed, least, 30)
-        mesh = Mesh(net, types, joints, flare)
+        steep = heights(net, types, look, fixed, least, 30, landing, only_outline=change)
+        mesh = Mesh(net, types, joints, flare, taper)
         rim, twice = outline(mesh.faces)
         spots = [e[0] for e in twice]+[ring[0] for _, _, ring in mesh.failed]
+        if change and not spots:
+            spots = buried(mesh.faces, rim)
         if not spots:
             break
+        if change and turn in last:  # more room didn't help
+            gone = give_way(net, types, [s[:2] for s in spots])
+            if not gone:
+                break
+            left_out += gone
+            extra, taper, landing = {}, T.taper(net, types), T.landing(net, types)
+            continue
         for x, y, *_ in spots:
             n = min(joints, key=lambda n: hypot(net.nodes[n][0]-x, net.nodes[n][1]-y))
             extra[n] = extra.get(n, 0)+1
-    steep = heights(net, types, look, fixed, least)
-    mesh = Mesh(net, types, joints, flare)
+    steep = heights(net, types, look, fixed, least, landing=landing)
+    mesh = Mesh(net, types, joints, flare, taper)
     rim, twice = outline(mesh.faces)
-    mesh.steep, mesh.rim, mesh.twice, mesh.extra = steep, rim, twice, extra
+    mesh.unsettled = {}  # {place: lines there} where roads still lie on each other
+    for x, y in [s[:2] for s in ([e[0] for e in twice]+[ring[0] for _, _, ring in mesh.failed]+buried(mesh.faces, rim))] if change else ():
+        mesh.unsettled.setdefault((round(x, -2), round(y, -2)), sorted(n for n, e in net.edges.items() if min(hypot(p[0]-x, p[1]-y) for p in e["points"]) < 24))
+    mesh.steep, mesh.rim, mesh.twice, mesh.extra, mesh.left_out = steep, rim, twice, extra, left_out
     return mesh

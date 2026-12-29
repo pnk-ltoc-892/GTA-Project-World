@@ -26,25 +26,29 @@ def records(raw):
 
 
 def swap(data, models):
-    """The archive with new models: {tile name: dict(dff, lod_dff, col)}. Everything else keeps its bytes and order."""
-    entries, left = [], {(n, k) for n in models for k in ("dff", "lod_dff", "col")}
+    """The archive with new models: {tile name: dict(dff, lod_dff, col)}. Everything else keeps its bytes and order.
+
+    A model may bring only what changes: a trimmed copy has no lod_dff, new surface types only a col.
+    """
+    entries, left = [], {(n, k) for n in models for k in ("dff", "lod_dff", "col") if k in models[n]}
     for name, raw in members(data).items():
         stem = name[:-4]
         if name.endswith(".dff"):
             near, key = (stem, "dff") if stem in models else (stem[3:], "lod_dff")
-            if near in models and (key == "dff" or stem.startswith("lod")):
+            if near in models and key in models[near] and (key == "dff" or stem.startswith("lod")):
                 raw = models[near][key]
                 left.discard((near, key))
         elif name.endswith(".col"):
             rows = records(raw)
-            if any(n in models for n, _ in rows):
+            fresh = {n for n, _ in rows if "col" in models.get(n, ())}
+            if fresh:
                 for n, old in rows:
-                    if n in models:
+                    if n in fresh:
                         new = models[n]["col"]
                         if records(new)[0][0] != n or old[30:32] != new[30:32]:
                             raise ValueError(f"Collision of {n} has another name or model number")
                         left.discard((n, "col"))
-                raw = b"".join(models[n]["col"] if n in models else old for n, old in rows)
+                raw = b"".join(models[n]["col"] if n in fresh else old for n, old in rows)
         entries.append((name, raw))
     if left:
         raise ValueError(f"Tiles are not complete in this archive: {sorted(left)[:4]}")
@@ -77,8 +81,8 @@ def installed_tiles(parent, box=None):
     return tiles
 
 
-def stage(root, name, models, extra=None, record=None, loaded=None):
-    """models: tiles to replace. extra: new files {"r.img", "r.ide", "r.ipl"}. record: notes kept in the release."""
+def stage(root, name, models, extra=None, record=None, loaded=None, unlisted=(), lists=None):
+    """models: tiles to replace. lists: new bytes for placement lists of earlier releases. extra: new files {"r.img", "r.ide", "r.ipl"}. record: notes kept in the release."""
     pointer, parent = loaded or parent_of(root)
     if name in parent.manifest["coverage"]["regions"]["built"]:
         raise ValueError("Already installed; roll it back before staging it again")
@@ -86,11 +90,11 @@ def stage(root, name, models, extra=None, record=None, loaded=None):
     groups = {}
     for n, m in models.items():
         groups.setdefault(where[n]["archive"], {})[n] = m
-    swapped = {path: swap(parent.payloads[path], group) for path, group in groups.items()}
+    swapped = {path: swap(parent.payloads[path], group) for path, group in groups.items()} | (lists or {})
     extra = extra or {}
-    revision = digest(encoded([parent.checksum, name, {p: digest(v) for p, v in swapped.items()}, {p: digest(v) for p, v in extra.items()}]))
+    revision = digest(encoded([parent.checksum, name, {p: digest(v) for p, v in swapped.items()}, {p: digest(v) for p, v in extra.items()}, *([sorted(unlisted)] if unlisted else [])]))
     folder = root/"analysis/regions"/name
     record = dict(record or {}, replaced_tiles=sorted(models))
-    package = publish(root, parent, pointer, folder/"release"/revision[:12], revision, [], {}, set(), "tiles", swapped=swapped, regional=extra, built={name: record})
+    package = publish(root, parent, pointer, folder/"release"/revision[:12], revision, [], {}, set(), "tiles", swapped=swapped, regional=extra, unlisted=unlisted, built={name: record})
     write(folder/"staged.json", encoded(dict(package=package.relative_to(root).as_posix(), manifest=package.name, parent=parent.checksum, **record)))
     return package

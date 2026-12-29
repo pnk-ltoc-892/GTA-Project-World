@@ -27,7 +27,13 @@ CELL = 10
 
 
 def settings():
-    return json.loads((ROOT/"config/neighbourhoods.json").read_text("utf-8"))
+    """The settings made by hand, and behind them those measured for every finished city (tools/city-rules/yards.py)."""
+    made, more = json.loads((ROOT/"config/neighbourhoods.json").read_text("utf-8")), ROOT/"config/neighbourhood_styles.json"
+    if more.exists():
+        measured = json.loads(more.read_text("utf-8"))
+        for part in ("cities", "fences", "plots"):
+            made[part] = {**measured[part], **made[part]}
+    return made
 
 
 class Ground:

@@ -6,6 +6,9 @@ from math import atan2, hypot
 from pe_terrain_engine import cross, triangulate_polygon
 from pe_world_build_geometry import Spatial
 
+SCALE = 128  # the collision grid: this many steps to a unit
+SAME_HEIGHT = .06  # a difference of rounding, not of height
+
 
 def edges(points):
     return zip(points,(*points[1:],points[0]))
@@ -76,6 +79,51 @@ def triangulate_loops(segments):
     return faces
 
 
+def mended(segments, near=1.5):
+    """The same boundary with every corner that lies on another piece made a corner of that piece too (near: in 1/128 units)."""
+    corners = {p for s in segments for p in s}
+    out = set()
+    for a, b in segments:
+        dx, dy = b[0]-a[0], b[1]-a[1]
+        size = hypot(dx, dy)
+        on = []
+        for p in corners:
+            if p[:2] in (a[:2], b[:2]) or not size:
+                continue
+            t = ((p[0]-a[0])*dx+(p[1]-a[1])*dy)/size
+            if 0 < t < size and abs((p[0]-a[0])*dy-(p[1]-a[1])*dx)/size <= near:
+                on.append((t, p))
+        row = [a, *(p for _, p in sorted(on)), b]
+        out.update(zip(row, row[1:]))
+    return out
+
+
+def loops(segments):
+    """triangulate_loops, and once more with mended pieces where rounding made the boundary touch itself."""
+    try:
+        return triangulate_loops(segments)
+    except ValueError:
+        return triangulate_loops(mended(segments))
+
+
+def refine(face, loop):
+    """A road face with the points its neighbours have on its edges."""
+    try:
+        return [tuple(loop[k] for k in tri) for tri in triangulate_polygon(loop)]
+    except ValueError:  # a sliver, where a rounded point falls outside: leave out the points it can't take (less than 1/64 unit off)
+        kept = [p for p in loop if p in face]
+        for p in loop:
+            more = [v for v in loop if v in kept or v==p]
+            if p in kept:
+                continue
+            try:
+                triangulate_polygon(more)
+                kept = more
+            except ValueError:
+                pass
+        return [tuple(kept[k] for k in tri) for tri in triangulate_polygon(kept)] if len(kept)>3 else [face]
+
+
 def filled(loop):
     area = sum(cross(loop[0],a,b) for a,b in edges(loop)) if len(loop)>2 else 0
     if area==0 and len(loop)<5:
@@ -88,7 +136,7 @@ def filled(loop):
 def fit_terrain(parent,extension):
     """Return retained-face and overlay-face replacements in original input order."""
     def integers(faces):
-        raw = [tuple(tuple(round(v*128) for v in p) for p in f) for f in faces]
+        raw = [tuple(tuple(round(v*SCALE) for v in p) for p in f) for f in faces]
         if any(cross(*f)<=0 for f in raw):
             raise ValueError("Cumulative surface must use upward, nondegenerate triangles")
         return raw
@@ -123,8 +171,11 @@ def fit_terrain(parent,extension):
             for c,d in candidates:
                 for t,u in intersections(a,b,c,d):
                     point = tuple(round(x+u*(y-x)) for x,y in zip(c,d))
-                    if elevations.setdefault(point[:2],point[2])!=point[2]:
-                        raise ValueError("Conflicting replacement heights at a snapped vertex")
+                    height = elevations.setdefault(point[:2],point[2])
+                    if height!=point[2]:
+                        if abs(height-point[2])>SAME_HEIGHT*SCALE:
+                            raise ValueError(f"Conflicting replacement heights at a snapped vertex: {point[0]/SCALE:.1f}, {point[1]/SCALE:.1f}, heights {height/SCALE:.2f} and {point[2]/SCALE:.2f}")
+                        point = (*point[:2],height)  # rounding on two edges that meet here
                     old_cuts[a,b][t] = new_cuts[c,d][u] = local[c,d][u] = point
         segments = set()
         for a,b in edges(f):
@@ -138,7 +189,7 @@ def fit_terrain(parent,extension):
         def adjusted(p):
             return (*p[:2],elevations.get(p[:2],p[2]))
         segments = {(adjusted(a),adjusted(b)) for a,b in segments}
-        retained.append([f] if segments==set(edges(f)) else triangulate_loops(segments))
+        retained.append([f] if segments==set(edges(f)) else loops(segments))
     refined = []
     for f in new:
         loop = []
@@ -148,8 +199,7 @@ def fit_terrain(parent,extension):
                     loop.append(p)
         if loop[0]==loop[-1]:
             loop.pop()
-        refined.append([f] if len(loop)==3 else
-                       [tuple(loop[k] for k in tri) for tri in triangulate_polygon(loop)])
+        refined.append([f] if len(loop)==3 else refine(f,loop))
     def decoded(groups):
         return [[tuple(tuple(v/128 for v in p) for p in f) for f in group] for group in groups]
     return decoded(retained),decoded(refined)

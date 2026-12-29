@@ -5,6 +5,10 @@
    "leave": ["OR-WB11Ta", "OR-WB11Tb"], "leave_why": "Country road that ends behind its bridge until region 2; cars would turn round on the bridge.",
    "one_way": {"HW-JXE5H": "east", "HW-E3RGE": "east", "HW-NSSHE": "east", "HW-NQRQ6": "east", "HW-TVZ5Ga": "east", "HW-TVZ5Gb": "east",
                "HW-FPSKX": "west", "HW-JHYK8": "west", "HW-3RREN": "west", "HW-Y61NR": "west", "HW-MBD9Aa": "west", "HW-MBD9Ab": "west"},
-   "joins": {"HW-NQ4JR": [2888, -1137], "CR-2TX3E": [2919, -1353], "HW-JXE5H": [2919, -1513], "HW-FPSKX": [2926, -1421]}}
+   "joins": {"HW-NQ4JR": [2888, -1137], "CR-2TX3E": [2919, -1353], "HW-JXE5H": [2919, -1513], "HW-FPSKX": [2926, -1421]}},
+  {"area": "vice-island", "leave": [], "one_way": {}, "joins": {}, "raised": "vice-highways",
+   "unbuilt_why": "The original has traffic points for a highway, cloverleaf and swamp road that were never built. Our roads have points of their own.",
+   "unbuilt": [
+    {"why": "swamp road, western highway and cloverleaf", "ring": [[12340, -6130], [12480, -6130], [12480, -6050], [12530, -6050], [12530, -6145], [12640, -6145], [12640, -6120], [12690, -6120], [12690, -6150], [12960, -6226], [13340, -6380], [13418, -6380], [13418, -6485], [13600, -6485], [13900, -6500], [13980, -6640], [13980, -6800], [14408, -6800], [14408, -6835], [13900, -6900], [13540, -6950], [13400, -7120], [13242, -7600], [13242, -9080], [13190, -9080], [13000, -7850], [12600, -7850], [12340, -7000]]}]}
  ]
 }

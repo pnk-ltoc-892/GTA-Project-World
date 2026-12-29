@@ -100,7 +100,30 @@ class Yards(unittest.TestCase):
         self.assertEqual(yard.carve(land, [(50, 50), (60, 50), (60, 60)]), ([], land))
 
 
-class Plots(unittest.TestCase):
+class OpenLand(unittest.TestCase):
+    def test_open_land_and_country_towns_keep_the_terrain(self):
+        self.assertTrue(yard.keeps(dict(city="los-santos", build=False)))
+        self.assertTrue(yard.keeps(dict(city="sa-countryside")))
+        self.assertFalse(yard.keeps(dict(city="los-santos")))
+
+    def test_a_city_block_with_few_houses_keeps_the_terrain(self):
+        self.assertTrue(yard.keeps(dict(city="los-santos"), .05, .12))
+        self.assertFalse(yard.keeps(dict(city="los-santos"), .3, .12))
+
+    def test_ground_chosen_by_hand_stays(self):
+        self.assertFalse(yard.keeps(dict(city="los-santos", build=False, yard="grass_128hv")))
+        self.assertFalse(yard.keeps(dict(city="sa-countryside", between="yard")))
+
+    def test_an_open_block_loses_no_ground(self):
+        block = [(0., 0.), (0., 40.), (60., 40.), (60., 0.)]
+        city = dict(plots=[block], closed=1, kinds=["wood"], lots=[])
+        tri = ((1., 1., 5.), (59., 1., 5.), (30., 39., 5.))
+        areas = {"wood": dict(name="wood", city="los-santos", districts=[], build=False, plot_style="shops")}
+        look = lambda n: ("grass", "land", 10., (99,)*4, (9,)*4)
+        self.assertEqual((set(), []), yard.surfaces(city, areas, {}, [(7, 7, tri)], {}, {}, terrain_look=look)[:2])
+
+
+class HousePlots(unittest.TestCase):
     """Two houses side by side on a flat block of 60 by 40 with the street along y = 0; plots look out to -y."""
     def setUp(self):
         import pe_house_plots as hp

@@ -116,7 +116,7 @@ def arrange(p, style, door, small, dice, meets=lambda x, y: True):
             mid = (room[1]+room[2])/2
             lot["drive"] = [mid-1.5, mid+1.5, r2, min(d, c+7)]
     u = min(max(door, a+.9), b-.9)
-    if not lot["drive"] or not lot["drive"][0]-.9 < u < lot["drive"][1]+.9:
+    if not style.get("no_path") and (not lot["drive"] or not lot["drive"][0]-.9 < u < lot["drive"][1]+.9):
         lot["path"] = [u-.8, u+.8, r2, c+.1]
     for name in ("path", "drive"):
         r = lot[name]

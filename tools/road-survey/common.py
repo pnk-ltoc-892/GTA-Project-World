@@ -152,7 +152,7 @@ def model_faces(data):
 
 class World:
     """Original exterior geometry near a box, as world triangles in bins."""
-    def __init__(self, box, size=12.5, small=6, uv=False, collision=False):
+    def __init__(self, box, size=12.5, small=6, uv=False, collision=False, plants=30):
         from pe_road_geometry import col_triangles
         self.size, self.cells, self.failed = size, defaultdict(list), []
         self.names = {}
@@ -166,7 +166,7 @@ class World:
             s.maxx-s.minx,s.maxy-s.miny,b.col_id from placement p join model_binding b on b.id=p.binding_id join ide i on i.id=b.ide_id
             join asset a on a.id=b.dff_id join placement_spatial s on s.id=p.id where p.interior in (0,13) and p.is_lod=0
             and s.maxx>=? and s.minx<=? and s.maxy>=? and s.miny<=? and p.category='vegetation'
-            and s.maxx-s.minx>30 and s.maxy-s.miny>30 order by p.id""", (x, u, y, v)).fetchall()
+            and s.maxx-s.minx>? and s.maxy-s.miny>? order by p.id""", (x, u, y, v, plants, plants)).fetchall()
         files, models = {}, {}
         for pid, kind, name, px, py, pz, a, b, c, d, flags, path, off, size_, aid, w, hgt, col in rows:
             low = (name or "").lower()

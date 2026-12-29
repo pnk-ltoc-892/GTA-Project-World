@@ -17,7 +17,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from hashlib import sha256
 from io import BytesIO
-from math import atan2, floor, hypot
+from math import atan2, cos, floor, hypot, pi
 from pathlib import Path
 from struct import pack, pack_into, unpack_from
 import json
@@ -26,8 +26,10 @@ import pickle
 import re
 import subprocess
 
+import pe_highway_paths as highway
 from pe_road_net import SIDE, at, length
 from pe_world_formats import SECTOR, fla4, img_directory
+from pe_settings import settings, traffic_areas  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = "S&S/Cdimages/default/paths.img"
@@ -106,6 +108,37 @@ def node(tile, number, xyz, vehicle, width, flags=FLAGS):
     return pack("<2I4H3H2BI4i", 0, 0, x & 65535, y & 65535, z & 65535, 0x7FFE, 0, tile, number, width, int(vehicle), flags, x, y, z, width)
 
 
+def stuck(points, links, waiting):
+    """The islands of driving points no original road leads to. Allowed only while an end of theirs waits for a region that
+    isn't built, and if cars can go from every place of the island to every other. Anything else is an error."""
+    lost = set(trapped(points, links))
+    ahead, back, both = defaultdict(set), defaultdict(set), defaultdict(set)
+    for a, b, there, home in links:
+        for x, y, way in ((a, b, there), (b, a, home)):
+            both[x].add(y)
+            if way:
+                ahead[x].add(y)
+                back[y].add(x)
+    def reach(start, ways):
+        seen, todo = {start}, [start]
+        while todo:
+            for k in ways[todo.pop()]:
+                if k not in seen:
+                    seen.add(k)
+                    todo.append(k)
+        return seen
+    islands, left = [], set(lost)
+    while left:
+        start = min(left, key=str)
+        island = reach(start, both)
+        left -= island
+        if any(k not in points for k in island) or not island & waiting or reach(start, ahead) != island or reach(start, back) != island:
+            bad = sorted(map(str, lost & island))
+            raise ValueError(f"Cars can't come from or get back to the old roads at {len(bad)} points: {bad[:4]}")
+        islands.append(sorted(island, key=str))
+    return islands
+
+
 def add(tiles, points, links):
     """Add points {key: (x, y, z, vehicle, width)} and links (a, b, lanes from a to b, lanes from b to a) to {tile number: Tile}.
 
@@ -166,6 +199,10 @@ def add(tiles, points, links):
 
 
 # ---- streets ----
+ENDS = 45.  # an original driving point this close to a road's end takes its traffic on
+SQUARE = 5.  # squares in which a surface looks for its faces
+
+
 class Surface:
     """Height of the built streets, pavement kerbs included."""
     def __init__(self, faces):
@@ -173,20 +210,25 @@ class Surface:
         for f in faces:
             tri = [(*p[:2], p[2]+up) for p, up in zip(f["p"], f["lift"])]
             xs, ys = zip(*(p[:2] for p in tri))
-            for i in range(floor(min(xs)/20), floor(max(xs)/20)+1):
-                for j in range(floor(min(ys)/20), floor(max(ys)/20)+1):
+            for i in range(floor((min(xs)-.02)/SQUARE), floor((max(xs)+.02)/SQUARE)+1):
+                for j in range(floor((min(ys)-.02)/SQUARE), floor((max(ys)+.02)/SQUARE)+1):
                     self.cells[i, j].append((tri, f["look"]))
 
     def __call__(self, x, y):
         """(height, look) of the highest street face at a place, or None beside the streets."""
+        found = self.found(x, y)
+        return max(found) if found else None
+
+    def found(self, x, y):
+        """(height, look) of every street face at a place."""
         found = []
-        for ((ax, ay, az), (bx, by, bz), (cx, cy, cz)), look in self.cells.get((floor(x/20), floor(y/20)), ()):
+        for ((ax, ay, az), (bx, by, bz), (cx, cy, cz)), look in self.cells.get((floor(x/SQUARE), floor(y/SQUARE)), ()):
             d = (by-cy)*(ax-cx)+(cx-bx)*(ay-cy)
             if d:
                 u, v = ((by-cy)*(x-cx)+(cx-bx)*(y-cy))/d, ((cy-ay)*(x-cx)+(ax-cx)*(y-cy))/d
                 if min(u, v, 1-u-v) > -.001:
                     found.append((u*az+v*bz+(1-u-v)*cz, look))
-        return max(found) if found else None
+        return found
 
 
 def bridge_ends(roads):
@@ -201,7 +243,18 @@ def bridge_ends(roads):
     return pairs
 
 
-def network(roads, rules, old):
+def on_road(points, faces, most=.6):
+    """Every point of a raised road must lie on its surface."""
+    surface, off = Surface(faces), []
+    for key, (x, y, z, *_) in points.items():
+        heights = [round(h-z, 2) for h, _ in surface.found(x, y)]
+        if not any(abs(h) < most for h in heights):
+            off.append((key[2:], round(x, 1), round(y, 1), round(z, 1), heights))
+    if off:
+        raise ValueError(f"{len(off)} path points are not on the road: {off[:8]}")
+
+
+def network(roads, rules, old, more=({}, []), whole=True):
     """(points, links, open places) for all roads of an area: traffic along the middle, walks on every pavement, corners and crossings.
 
     old: {address: (x, y, z, vehicle)} of the original points near the area. Lanes: one each way, or two on a one-way carriageway.
@@ -292,11 +345,90 @@ def network(roads, rules, old):
             far, address = min((hypot(x-points[first[0]][0], y-points[first[0]][1]), t) for t, (x, y, z, car) in old.items() if not car and abs(z-points[first[0]][2]) < 2)
             if far < 30:
                 link(first[0], address)
+    if rules.get("ends"):  # a road of a planned region that ends on an original road: traffic goes on there
+        for n, rows in arms.items():
+            if len(rows) != 1 or ("car", n) not in points:
+                continue
+            x, y, z = points["car", n][:3]
+            ahead = rows[0][0]+pi
+            near = [(d, t) for t, (a, b, c, car) in old.items() if car and abs(c-z) < 4 and (d := hypot(a-x, b-y)) < ENDS and (d < 8 or cos(atan2(b-y, a-x)-ahead) > .3)]
+            if near:
+                link(("car", n), min(near)[1])
+    points.update(more[0])
+    links += more[1]
     small = {k for g in groups(points, links) if len(g) < SMALL for k in g}  # stubs between two carriageways
     points, links = {k: v for k, v in points.items() if k not in small}, [k for k in links if k[0] not in small and k[1] not in small]
-    if lost := trapped(points, links):
+    if whole and (lost := trapped(points, links)):  # several regions are checked together, once they are joined
         raise ValueError(f"Cars can't come from or get back to the old roads at {len(lost)} points: {sorted(map(str, lost))[:4]}")
     return points, links
+
+
+def border(points, links, planned, reach=8., level=1.5):
+    """Where a street of one region ends at a road of another: (links between the two, ends that wait for a planned region).
+
+    points: with keys (region, "car", ...). planned: [(x, y)], the ends of the roads of regions that aren't installed yet.
+    """
+    joined, more, waiting = defaultdict(int), {}, set()
+    for a, b, *_ in links:
+        joined[a] += 1
+        joined[b] += 1
+    ends = [k for k, v in points.items() if v[3] and joined[k] == 1 and len(k) == 3 and k[1] == "car"]
+    near = defaultdict(list)
+    for k, v in points.items():
+        if v[3]:
+            near[int(v[0]//reach), int(v[1]//reach)].append(k)
+    for k in ends:
+        x, y, z = points[k][:3]
+        cell_ = int(x//reach), int(y//reach)
+        others = [(hypot(points[q][0]-x, points[q][1]-y), str(q), q) for i in (-1, 0, 1) for j in (-1, 0, 1) for q in near[cell_[0]+i, cell_[1]+j]
+                  if q[0] != k[0] and abs(points[q][2]-z) < level]
+        if others and min(others)[0] < reach:
+            q = min(others)[2]
+            more.setdefault(frozenset((k, q)), (k, q, 1, 1))
+        elif any(hypot(px-x, py-y) < reach for px, py in planned):
+            waiting.add(k)
+    return list(more.values()), waiting
+
+
+def one_point(points, links, least=1., place_of=lambda k: None):
+    """Two regions put a point each on the place where their streets meet, or a street begins on a point the game already has.
+    A link needs some length: keep one of the two, and always the game's own. place_of(key) gives the place of a point of the game."""
+    same = {}
+    for a, b, *_ in links:
+        if (a in points) != (b in points):
+            mine, its = (a, b) if a in points else (b, a)
+            spot = place_of(its)
+            if spot and mine not in same and hypot(points[mine][0]-spot[0], points[mine][1]-spot[1]) < least:
+                same[mine] = its
+    for a, b, *_ in links:
+        if a in points and b in points and a[0] != b[0] and a not in same and hypot(points[a][0]-points[b][0], points[a][1]-points[b][1]) < least:
+            same[a] = b
+    def kept(k):
+        while k in same:
+            k = same[k]
+        return k
+    out = {}
+    for a, b, there, back in links:
+        a, b = kept(a), kept(b)
+        if a != b:
+            out.setdefault(frozenset((a, b)), (a, b, there, back))
+    return {k: v for k, v in points.items() if k not in same}, list(out.values())
+
+
+def off_road(name):
+    """Bridges and ramps of tracks. Tracks have no traffic, so these have none either."""
+    return any(name.lower().startswith(p+"tr-") for p in ("", "link-", "old-", "end-", "stub-"))
+
+
+def planned_ends(root, installed):
+    """The ends of all roads of the regions that have settings but no traffic yet."""
+    out = []
+    for f in sorted((root/"config/region_settings").glob("*.json")):
+        if f.stem not in installed:
+            whole = json.loads(f.read_text("utf-8"))
+            rows = [r for a in whole["road_areas"].values() for r in a["add"].values()]+[r for n in whole.get("highways", {}).values() for r in n["lines"].values()]
+            out += [tuple(r["points"][k][:2]) for r in rows if r.get("points") for k in (0, -1)]
+    return out
 
 
 def groups(points, links):
@@ -356,8 +488,10 @@ def patched(data, tiles):
     return bytes(out)
 
 
-def checked(before, after, fresh, where):
-    """Read a new archive back and compare it with the original. Returns counts; raises on any fault."""
+def checked(before, after, fresh, where, gone=frozenset(), cuts=frozenset()):
+    """Read a new archive back and compare it with the original. Returns counts; raises on any fault.
+
+    gone: original points put out of use; cuts: pairs of original points whose link was taken away. All else must be as it was."""
     old, new = places(before), places(after)
     if old.keys() != new.keys():
         raise ValueError("The archive lost or gained tiles")
@@ -379,9 +513,10 @@ def checked(before, after, fresh, where):
         for k, (a, b) in enumerate(zip((tile := decode(before[s:s+n])).nodes, tile.links)):
             at_ = where.get((t, k), (t, k))
             now = nodes[at_][0]
+            a = highway.sunk(a) if (t, k) in gone else a
             if now[:16]+now[22:24]+now[25:] != a[:16]+a[22:24]+a[25:] or (now[24] ^ a[24]) & 240:
                 raise ValueError(f"The original point {t}, {k} changed")
-            kept = {where.get(tuple(q[:2]), tuple(q[:2])): q[2:] for q in b}
+            kept = {where.get(tuple(q[:2]), tuple(q[:2])): q[2:] for q in b if ((t, k), tuple(q[:2])) not in cuts}
             if {d: v for d, v in links[at_].items() if d not in added} != kept:
                 raise ValueError(f"The links of the original point {t}, {k} changed")
     for a in added:
@@ -390,24 +525,57 @@ def checked(before, after, fresh, where):
         for b, (reference, _, _) in links[a].items():
             if b not in nodes or links[b].get(a, [None])[0] != reference or nodes[a][1] != nodes[b][1]:
                 raise ValueError(f"The new link {a} to {b} does not work both ways")
-    return dict(points=len(added), driving=sum(nodes[a][1] for a in added), links=sum(len(links[a]) for a in added), tiles_changed=len(old)-len(same))
+    sunk = {where.get(a, a) for a in gone}
+    if any(b not in sunk for a in sunk for b in links[a]):
+        raise ValueError("A point out of use is still joined to a road")
+    return dict(**(dict(out_of_use=len(gone)) if gone else {}), points=len(added), driving=sum(nodes[a][1] for a in added), links=sum(len(links[a]) for a in added), tiles_changed=len(old)-len(same))
 
 
 def built(original):
     """The archive with all streets of config/paths.json, and what was added."""
     tiles = {t: decode(original[s:s+n]) for t, (_, s, n) in places(original).items()}
-    points, links = {}, []
-    for rules in json.loads((ROOT/"config/paths.json").read_text("utf-8"))["areas"]:
+    points, links, gone, cuts, ends = {}, [], set(), set(), []
+    for rules in traffic_areas(ROOT):
         roads = pickle.loads((ROOT/"analysis/regions"/rules["area"]/"roads.pickle").read_bytes())
         x0, y0, x1, y1 = roads["area"]["box"]
-        around = {cell(x, y) for x in (x0-60, (x0+x1)/2, x1+60) for y in (y0-60, (y0+y1)/2, y1+60)}
+        if x1-x0 < 2:  # a region made from its plan: its roads say how large it is
+            raised = ROOT/"analysis/regions"/str(rules.get("raised"))/"highway.pickle"
+            rows = [*roads["edges"].values(), *(pickle.loads(raised.read_bytes())["lines"].values() if raised.exists() else ())]
+            places_ = [q for e in rows for q in e["points"]]
+            x0, y0, x1, y1 = (f(q[k] for q in places_) for f, k in ((min, 0), (min, 1), (max, 0), (max, 1)))
+        steps = lambda a, b: [a-60+k*300 for k in range(int((b-a+120)//300)+1)]+[b+60]
+        around = {cell(x, y) for x in steps(x0, x1) for y in steps(y0, y1)}
         old = {(t, n): (*place(raw), n < tiles[t].vehicles) for t in around for n, raw in enumerate(tiles[t].nodes)}
         old = {k: v for k, v in old.items() if x0-60 < v[0] < x1+60 and y0-60 < v[1] < y1+60}
-        p, k = network(roads, rules, old)
+        more, open_ = ({}, []), []
+        if "raised" in rules:
+            every = {(t, n): (*place(raw), n < tile.vehicles and not raw[24] & 128) for t, tile in tiles.items() for n, raw in enumerate(tile.nodes)}
+            away = highway.unbuilt(every, rules["unbuilt"])
+            gone |= away
+            cuts |= highway.cut(tiles, away)
+            old = {k: v for k, v in old.items() if k not in away}
+            raised = pickle.loads((ROOT/"analysis/regions"/rules["raised"]/"highway.pickle").read_bytes())
+            rows = {n: r for n, r in settings(ROOT, "highways")[rules["raised"]]["lines"].items() if not off_road(n)}
+            x0, y0, x1, y1 = (f(q[c] for v in raised["lines"].values() for q in v["points"]) for f, c in ((min, 0), (min, 1), (max, 0), (max, 1)))
+            near = {q: v for q, v in every.items() if q not in away and x0-60 < v[0] < x1+60 and y0-60 < v[1] < y1+60 and v[2] < 60}
+            more = highway.network({n: raised["lines"][n] for n in rows}, rows, dict(enumerate(roads["nodes"])), near, open_)
+            on_road(more[0], roads["faces"]+[dict(f, lift=(0, 0, 0)) for f in raised["faces"] if not f.get("wall") and not f.get("under") and f["look"] != "bank"])
+        p, k = network(roads, rules, old, more, whole=False)
         name = lambda q: (rules["area"], *q) if isinstance(q[0], str) else q
         points.update({name(q): v for q, v in p.items()})
         links += [(name(a), name(b), *lanes) for a, b, *lanes in k]
+        ends += [dict(e, area=rules["area"], out=list(map(name, e["out"])), into=list(map(name, e["into"]))) for e in open_]
         print(rules["area"], "groups of walking points", [len(g) for g in groups(p, k)])
+    more, alone = highway.meet(ends, points)
+    links += more
+    more, waiting = border(points, links, planned_ends(ROOT, {r["area"] for r in traffic_areas(ROOT)}))
+    links += more
+    print(len(more), "streets go on in the next region,", len(waiting), "wait for a region that isn't built")
+    for e in alone:
+        print(f"OPEN  {e['name']} of {e['area']} ends in the open until the next region is built; cars turn round there")
+    for island in stuck(points, links, waiting | {k for e in alone for k in (*e["out"], *e["into"])}):
+        print(f"ISLAND  {len(island)} driving points around {[round(v) for v in points[island[0]][:2]]} wait for a neighbouring region")
+    points, links = one_point(points, links, place_of=lambda k: place(tiles[k[0]].nodes[k[1]]))
     where = add(tiles, points, links)
     changed = {}
     for t, (_, s, n) in places(original).items():
@@ -415,7 +583,7 @@ def built(original):
         if raw+bytes(max(0, n-len(raw))) != original[s:s+n]:
             changed[t] = raw
     wanted = patched(original, changed)
-    return wanted, checked(original, wanted, points, where), {str(k): v[:3] for k, v in points.items()}
+    return wanted, checked(original, wanted, points, where, gone, cuts), {str(k): v[:3] for k, v in points.items()}
 
 
 def digest(data):

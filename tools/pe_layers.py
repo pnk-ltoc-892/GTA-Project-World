@@ -3,10 +3,27 @@
 roads > houses > plots (path, drive) > fences > plants > street objects. Traffic runs on the roads, which nothing may stand on.
 """
 from collections import Counter
-from math import hypot
+from functools import lru_cache
+from math import cos, hypot, sin, atan2
+from pathlib import Path
+import json
 
 LAYERS = ("roads", "houses", "plots", "fences", "plants", "street objects")
 ROOM = {"houses": .4, "plots": .3, "fences": .5}  # least distance of a trunk or pole from each earlier layer
+
+
+@lru_cache(None)
+def feet():
+    return json.loads((Path(__file__).resolve().parents[1]/"data/city-rules/feet.json").read_text("utf-8"))
+
+
+def foot(row):
+    """Where an object touches the ground. A signal's or lamp's origin lies beside its pole, often over the lane."""
+    x, y, *_ = feet().get(row.get("name", "").lower(), (0, 0))
+    if row["type"] not in ("street object", "sign") or hypot(x, y) < .3:
+        return row["at"][:2]
+    turn = 2*atan2(row["quat"][2], row["quat"][3])
+    return [row["at"][0]+x*cos(turn)-y*sin(turn), row["at"][1]+x*sin(turn)+y*cos(turn)]
 
 
 class Taken:
@@ -42,7 +59,7 @@ class Taken:
 def clashes(lots, objects, street):
     """(count by pair of layers, examples) for plants and street objects that stand in an earlier layer or in each other."""
     taken, count, some = Taken(lots, street), Counter(), []
-    loose = [(("street objects", "plants")[o["type"] == "plant"], o["at"][0], o["at"][1]) for o in objects if not o["quad"] and not o["part_of"] and o["type"] in ("plant", "street object", "sign")]
+    loose = [(("street objects", "plants")[o["type"] == "plant"], *foot(o)) for o in objects if not o["quad"] and not o["part_of"] and o["type"] in ("plant", "street object", "sign")]
     for layer, x, y in loose:
         hit = taken.by(x, y)
         if hit is None and layer == "street objects" and any(k == "plants" and hypot(a-x, b-y) < .6 for k, a, b in loose):
