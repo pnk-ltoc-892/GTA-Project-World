@@ -1,0 +1,22 @@
+{
+ "about": "How two kinds of road meet, from 1,800 places in the original game (tools/city-rules/transitions.py; ranges and real places in data/city-rules/transitions.json). Used by tools/pe_road_transitions.py for areas that set \"transitions\": true in config/road_areas.json. Lengths in game units.",
+ "landing": {"about": "The last stretch before a junction with three or more roads is nearly level: the middle original has 0 to 1%, three of four have less than 5%.", "length": 20, "grade": 0.045},
+ "goes_on": {
+  "about": "One road becomes another on the same line. taper: length over which the width changes, half on each side of the meeting point. At a junction where that is possible; the original changes the surface there or keeps it (67 to 91% keep it).",
+  "highway-road": {"taper": 45, "surface": "keep the highway's surface to the end of the taper, then change at the next junction", "edges": "the middle strip runs out in the taper; side walls end where the road is less than 2.6 above the ground", "height_step": 0},
+  "highway-street": {"taper": 20, "surface": "change at the first junction of the city", "edges": "pavement begins over 20", "height_step": 0},
+  "road-street": {"taper": 20, "surface": "change at the first junction of the town, never in the middle of a straight", "edges": "pavement and kerb grow out of the ground over 12 to 16", "height_step": 0},
+  "road-track": {"taper": 12, "surface": "hard change on the line of the road's edge; a track never shares the road's surface", "edges": "none", "height_step": 0},
+  "street-track": {"taper": 12, "surface": "hard change at the back of the pavement; the kerb is lowered", "edges": "pavement ends 6 before the track", "height_step": 0}
+ },
+ "joins": {
+  "about": "A side road meets a road that runs through. angle: 25%, middle and 75% of the originals, in degrees. wider: extra width at the mouth.",
+  "highway-highway": {"angle": [24, 48, 58], "wider": 15, "form": "on the level with slip lanes, or one passes over the other with four close ramps (tools/pe_interchange.py)"},
+  "road-highway": {"angle": [28, 34, 89], "wider": 30, "form": "square to the edge of the highway with a slip lane, or an underpass; no traffic light"},
+  "road-road": {"angle": [29, 83, 89], "wider": 20, "form": "square, or a fork that leaves gently; the through road keeps its surface"},
+  "street-road": {"angle": [89, 90, 90], "wider": 4, "form": "square; the through road keeps its surface, the street's own begins at its stop line"},
+  "street-street": {"angle": [84, 90, 90], "wider": 6, "form": "square with rounded corners and crossings"},
+  "track-road": {"angle": [81, 86, 90], "wider": 2, "form": "square, level for 20, dirt up to the road's edge"},
+  "track-track": {"angle": [47, 76, 88], "wider": 8, "form": "any angle"}
+ }
+}

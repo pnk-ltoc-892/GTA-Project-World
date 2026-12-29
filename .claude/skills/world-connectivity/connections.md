@@ -42,7 +42,7 @@ Use 7 to 10. Never go under 5.5.
 Real places: (4139, 212), (1728, 4708), (12524, -2377), (14284, 1899).
 
 ## Interchanges
-Star or clover junctions of highways. 62 are on the map: 36 built, 9 part-built, 17 missing. The viewer lists each with its pieces.
+Star or clover junctions of highways. 62 are on the map: 36 built, 9 part-built, 17 missing. The viewer lists each with its pieces. **New ones are built in the compact forms of [transitions.md](transitions.md)** (owner, 2026-12-28); the rest of this part describes the original ones.
 - They are 180 to 700 across [M]. Real, complete ones to learn from: (-1979, 6741), (9527, 9566), (13486, -3528), (1618, -1511).
 - Design one as a whole before building any highway that enters it [owner]. Order: levels first, then through roads, then ramps [I].
 - Use the ramp and clearance figures above.

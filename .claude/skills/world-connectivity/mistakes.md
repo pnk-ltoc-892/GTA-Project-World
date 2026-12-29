@@ -16,6 +16,11 @@ Limits are measured [M]; the reasons are ours [I].
 | One fixed width per road type | Take a width that surface already has, and widen at junctions |
 | Rough, noisy tracks | Make them exciting with climbs, curves and side tilt; the surface itself is fairly smooth |
 | A bridge deck ending above or below the land | Build the bank up to deck height first |
+| Building a large star because the map draws one | Take the compact form; it fits the land and the objects around it |
+| Planting the ground between ramps | Leave it free. Trees there come up through the decks |
+| Two roads meeting with an instant change of width, height or edge | Use the lengths in [transitions.md](transitions.md) |
+| Building a street twice because the map draws it twice | One street; `Net.unzip` does it when `"transitions": true` |
+| Reading the original ground under water as land | Ask `tools/city-rules/water.py` first; over water it is a bridge |
 | Drawing track or rail and forgetting its function | Add collision, traffic points, pedestrian points and train path as separate steps |
 | Treating missing traffic points as a missing road | Many tracks and most rail outside San Andreas are drawn without paths |
 

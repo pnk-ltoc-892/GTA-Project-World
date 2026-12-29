@@ -24,7 +24,8 @@ Read [map-reading.md](map-reading.md) before classifying or planning anything: i
 | Thick or double black line | Highway: 10, 12.5, 15, 25 or 35 wide; median slope under 1%, keep under 7% | patterns: Highways |
 | Thin black line in open country | Road, 10 or 20 wide, no kerb, ground flush with its edge | patterns: Country roads |
 | Thin black line between buildings | Street, 10 wide, 0.15 kerb, 5-wide pavement | patterns: City streets |
-| Star or clover where highways meet | Interchange: plan its ramps and levels as one piece | connections: Interchanges |
+| Star or clover where highways meet | Interchange, in a compact form (owner, 2026-12-28): `diamond` where two highways cross, `fork` where one ends on another. `tools/pe_interchange.py` | [transitions.md](transitions.md) |
+| Two types of road meet or go on as one another | A change of width, height and edge over 12 to 45 units, a level landing before the junction | [transitions.md](transitions.md) |
 | Black band with a white centre line | Airport runway, never part of a highway | map-reading |
 | Brown patch | Off-road area: open dirt ground joined to the tracks around it | map-reading |
 | Strip across water, brown strips included | Bridge that joins the roads on both banks | patterns: Bridges |
@@ -56,6 +57,7 @@ Aim for the middle to 90% range. Use the 99% value only where the map leaves no 
 - [terrain.md](terrain.md): how the ground meets each type. **Read this before building anything**
 - [surfaces.md](surfaces.md): surface catalogue, which surfaces meet, how to continue one
 - [variety.md](variety.md): how to avoid repetition
+- [transitions.md](transitions.md): how types of road meet, compact interchanges, and the zone without objects around roads
 - [mistakes.md](mistakes.md): traps, and how well the skill tested
 - `rules.json`: every range in machine-readable form, for scripts
 
