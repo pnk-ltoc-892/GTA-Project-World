@@ -1,15 +1,64 @@
 # Project direction: complete the world map by reusing what exists
 
-Set by the owner on 2026-12-25 and updated the same day with the owner's answers. These rules replace any earlier plan where they conflict.
+Set by the owner. First written on 2026-12-25, last changed on 2026-12-28 (new goal, styles, roads, junctions, no-object zones). These rules replace any earlier plan where they conflict.
 
 ## Goal
 
-Fill the incomplete parts of the game's world so they match the complete map shown in the pause menu, connected end to end.
+**Complete the whole map in the best way, with as little change to the feel of the game as possible, by making every new place resemble cities and land that are already finished** (owner, 2026-12-28). Connected end to end. Aim for quick building; avoid long, time-consuming sessions.
+
+## Freedom to change the plan
+
+Set by the owner on 2026-12-28.
+
+- The pause map is a **guide**, not something to follow point by point.
+- Alignment, direction, layout and plan of any city, terrain or road network may change if that makes it easier to build well. A city may shrink or grow to fit.
+- If a place has no good match, or finding one would take long, change the plan and build it our own way.
+- If something feels a little off, use best judgement. Fill other missing parts of the map as seems best, and look for anything else that is incomplete.
+- Once the owner has approved the overall plan, decide small details without asking.
+- **What stays:** finished cities and original roads, approved coasts and water, a way in and out of every city and town, and Bullworth without a road link.
+
+## What each place resembles
+
+Set by the owner on 2026-12-28. The names are the map viewer's; exact districts and shares are in `config/region_plans.json`.
+
+| Place | Resembles |
+|---|---|
+| Jackalope city ("the city near the desert"; confirmed 2026-12-28) | Las Venturas, in and around it |
+| Desert area | The land around Jackalope city |
+| Lake town, South-west town, Tip town, East island towns | San Andreas towns, mainly those in Red County |
+| Cottonmouth | Carcer City and Liberty City |
+| Left city | San Fierro and Los Santos mixed, more San Fierro |
+| Right city and suburb | The same two, mainly the upper part of Los Santos and its side towards the towns |
+| Basin town | Much like the Rose City area |
+| Central city | Los Santos, Las Venturas, San Fierro and Carcer City mixed |
+| North-east port | San Fierro's port |
+| Cape town | San Andreas towns |
+| Highway town, High town | Desert towns around Las Venturas, set in snow |
+| Half-built city, Argal town, West city, Anywhere City (the place that had no name) | Our own choice of the best match |
+| Vice City region | Vice City's own parts only (2026-12-28); built |
+
+Our way of mixing: by district, one source to each, never two in one street.
+
+## Roads
+
+Set by the owner on 2026-12-28.
+
+- **Highways:** all of them, complete and connected across the whole map.
+- **Other missing roads:** keep the best 70 to 80% and drop the rest, mainly outer roads that only form a mesh. Keep those that are easy to build and matter for connections. Never cut off a city or town. The space of a dropped road becomes the land around it. `tools/city-rules/plan_choice.py` decides; `config/region_plans.json` has the shares.
+- **Where road types meet,** width, surface, height and edges change gradually, as in the examples measured from the game (`config/road_transitions.json`).
+- **No large star-shaped interchanges.** They don't fit the objects around them. Use the compact forms of `tools/pe_interchange.py`, and rebuild the one in Vice City.
+
+## Objects stay away from roads
+
+Set by the owner on 2026-12-28, after objects came through the bridges at the Vice City interchange.
+
+- Every highway, ramp, bridge and intersection has a zone without objects, above and below bridges too. Trees, grass and other objects stand well away from highways. The distances are in `config/object_rules.json`.
+- Objects are placed only after the roads there are final.
+- `tools/pe_object_clear.py` must find nothing of ours touching a road or bridge before a region is done.
 
 ## Core rule: reuse, don't create
 
-- Use only existing terrain, roads, rail, buildings and objects.
-- Don't sculpt terrain from scratch or create new models.
+- Use existing terrain, roads, rail, buildings and objects. Building something ourselves is the last choice, for what nothing existing fits.
 - The work is finding good combinations and arrangements of what exists, and applying them to the missing areas in varied ways.
 
 ## Varying reused terrain
@@ -22,7 +71,7 @@ Fill the incomplete parts of the game's world so they match the complete map sho
 
 ## Reference and judgement
 
-- The pause menu map is the layout reference. Infer generously from it what each region's terrain and character should be.
+- The pause map says roughly what goes where. What a place looks like comes from the table above.
 - Where it's unclear or conflicts with the built world, choose a suitable combination based mainly on the neighbouring built regions. Don't default to all flat or all hilly, and avoid obvious copy-paste.
 
 ## Expansion method
@@ -42,12 +91,12 @@ Fill the incomplete parts of the game's world so they match the complete map sho
 - Scripts must be repeatable (fixed random seed), able to preview before writing, and easy to undo. Never overwrite hand-built areas.
 - Scripts should print short summaries, not large data dumps.
 
-## Reuse first, and the pause map as a reference
+## Reuse first, and the Real-map
 
-Set by the owner on 2026-12-27 as the ground plan for all further work. It overrides older rules here that ask to match the pause map exactly. Details are in [region-plan.md](region-plan.md).
+Set by the owner on 2026-12-27 as the ground plan for all further work. Details are in [region-plan.md](region-plan.md).
 
 - Rely heavily on the parts the game already uses: whole city blocks, buildings, bridges, tunnels, interchanges and junctions. Fit them in new combinations instead of building our own.
-- The pause map is a reference. If something would take too much time as drawn, change the layout so that something that exists in the game fits with a small change.
+- What is planned is kept apart from what is built: the viewer shows the plan as **New map**, and nothing of it counts as built.
 - Keep the map of what we really build as the **Real-map**, beside the pause map, with the same copy in the map viewer under "Real-map". The game's own pause menu shows it too.
 
 ## Place by neighbourhood
@@ -61,8 +110,6 @@ Set by the owner on 2026-12-27 after looking at region 1. It holds for every reg
 - **Place every building on its own merits.** Bring its original neighbours along only where the ground allows it. Its own garage, yard and fences still come with it.
 - **Fill gaps from the same neighbourhood,** or with its gardens, parking and trees.
 - The layout may change freely. The goal is an extended world that feels like the same one.
-- **Show the owner a plan page before building:** each area beside the real place it copies.
-- Region 1's buildings are redone this way first, then region 2 starts.
 
 ## House, ground, fence: separately, and in layers
 
@@ -74,30 +121,33 @@ Set by the owner on 2026-12-28 after walking through region 1. Where it conflict
 - **Study the original game first** for how houses, yards and fences are laid out. Correct placement comes before following the map; change our map where needed and keep the Real-map equal.
 - **Build a region in layers, each finished and checked before the next:** roads, houses, plots, fences, plants, street objects, traffic. The region is still delivered whole. A later layer always gives way to an earlier one, never the other way round.
 
+**The ground round the houses** (owner, 2026-12-29). It applies to every city built from then on; everything built until then is approved and stays as it is.
+
+- **Never one brown layer round every house.** In towns and farmland it changes from house to house: sometimes concrete, sometimes a pathway, sometimes the terrain itself, and combinations of them (concrete in front and terrain behind, gravel, a lawn with a path).
+- **Cities are mostly concrete, in different textures,** also between the plots of a built-up block. Thinly built blocks and parks stay green.
+- **A house and everything round it reads as one finished piece,** though each part is placed on its own: ground, path, drive, low wall, fence, plants and objects match each other and lie properly on the ground. Paths lead from the pavement to the house, the wall is made of the yard's concrete, and nothing grows out of concrete or a path.
+
+The table is `config/yard_mixes.json`, the tool `tools/pe_yard_mix.py`. An area can choose with `"ground": "country"`, `"city"` or `"style"` (one surface as before). Vice City keeps its own yards.
+
 ## Whole regions, end to end
 
 Set by the owner on 2026-12-27. It replaces the order below for everything after terrain. The plan is [region-plan.md](region-plan.md).
 
-- Choose one region and build it complete: roads, rails, city plan, buildings, objects, traffic and pedestrians. Then go on to the next.
-- Start with regions that are already complete or partly complete, and expand from there.
-- Roads come first. Railways are laid as the map shows, but no trains run yet; that is later scope.
+- Build each region complete: roads, city plan, buildings, objects, traffic and pedestrians.
+- **One city at a time** (owner, 2026-12-29), so that a mistake is found and corrected before it reaches the next city. A city is built, installed, looked at in game by the agent and corrected before any work on the next one starts, its roads included. What was learned goes into the tools and `docs/lessons.md` first. This replaces preparing the regions of a round side by side.
+- **Bends and curves come from finished original roads** (owner, 2026-12-29); the layout may change so that they fit. `tools/pe_curves.py` does this at the start of every region's roads.
+- **Highways stay clear of trees and plants, with some distance** (owner, 2026-12-29), above all at intersections. This includes plants we set earlier: `tools/pe_wetland_clear.py`.
+- Roads come first. Railways are laid as the map shows, but no trains run yet; that is later scope. They are laid in one last round for the whole map (owner, 2026-12-28).
 - Traffic and pedestrians are added in every region, not at the end.
 - The owner checks each finished region once in game, quickly. Don't ask for in-game checks of parts.
 - Note down what works and what doesn't while building, in [lessons.md](lessons.md), and use it for the next region.
 
-## Order
-
-1. All terrain, together with water boundaries
-2. Rail, road and other connectivity
-3. Buildings, trees, traffic lights and other objects
-
-Reserve road and rail routes during the terrain stage so later placement doesn't block them.
-
 ## Testing
+
+**Plan and build together, test once** (owner, 2026-12-28): a region is planned and built in one go and tested in game once, at the end. No waiting for a yes to the plan page and no early game tests; every layer is checked by script instead. This overrides older text that asks for them. Since 2026-12-29 the test comes at the end of each city, not of a round.
 
 - The agent can check in game itself: launch the game, teleport to a location and inspect. Codex did this here, so look for its scripts or notes first, including `AGENTS.MD`.
 - Don't spend time or tokens verifying every small change. Build a major region, then test it in one pass and fix the issues together.
-- The first major region is the pilot. Show the owner the result before repeating the method elsewhere.
 
 ## Small issues and finishing regions
 
@@ -114,10 +164,9 @@ Set by the owner on 2026-12-26.
 Set by the owner on 2026-12-26, with the terrain concept in `analysis/proposals/south` (built by `concept.py`; open `review.html`).
 
 - **Connectivity comes first.** The road and rail network on the pause map must stay easy to build. Terrain is shaped around it: gentle grades along highways, roads and rail, level ground at junctions, and room for bridges.
-- Order: the smaller gaps first (Los Santos extension, then Vice City and the south-east), then a pilot section, then inward stage by stage.
 - Light green with brown tracks is off-road hill country: very hilly and sloping. Every brown track climbs, crests and cuts through hills, so it is fun to drive.
 - Brown is desert, sloping rather than flat. Small dark green patches are lush grass.
-- The left city is on the coast in the style of Los Santos and the right city sits among farmland. Both stand on fairly flat land.
+- The left city is on the coast and the right city sits among farmland. Both stand on fairly flat land.
 - The patch beside Los Santos (x 2940 to 3750, y -1800 to -950) is read as the extension of that city.
 - Beaches: the land comes down to them in slopes.
 - **Water is real water** (owner, 2026-12-26): something to swim in, with a solid bottom that limits the depth. Take depths from how San Andreas' own cities are built and from the land around. Built by `tools/pe_sea_floor.py`.
@@ -150,11 +199,11 @@ The owner's rules from 2026-12-27. The full list is in `.claude/skills/world-con
 
 - Railways are only the dark red lines. Where two railway ends face each other, a tunnel joins them.
 - Roads and highways carry on. If the network continues across water and something is drawn between, it is a bridge.
-- Brown lines are off-road tracks and brown patches are off-road areas. Both are to be built.
-- Star-shaped junctions are a special case of highway. Runways are their own type. Bridges and tunnels are built with their road.
+- Brown lines are off-road tracks and brown patches are off-road areas.
+- Star-shaped junctions are interchanges; they are built in a compact form. Runways are their own type. Bridges and tunnels are built with their road.
 - San Andreas (the whole state, bottom left) is complete, off-road network and Mount Chiliad included.
 - The unreadable places north of San Andreas and in the snowy mountains are finished off-road land.
 
 ## Approval
 
-Wait for the owner's approval of the first region and the tool plan before writing tools or changing the map.
+The owner approved the plan for the whole remaining map (`docs/region-plans/`, and "New map" in the viewer) on 2026-12-28, beginning with the round 0 repairs. `config/region_plans.json` says `"approved": true`. Regions are built in its rounds without a separate yes for each; small details are decided without asking. Basin town and Anywhere City keep these names.
