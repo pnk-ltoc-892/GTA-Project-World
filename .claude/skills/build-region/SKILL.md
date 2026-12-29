@@ -21,19 +21,19 @@ The plan for every remaining region exists. Building is running commands, settli
 |---|---|---|
 | start | plans again, checks, writes `config/region_settings/<region>.json` | yes |
 | fresh | new settings from the draft, with `tools/city-rules/by_hand/<region>.py`, small blocks joined, room made before junctions at bridges, roads brought near the ground, loose ends led on. Before the first `roads` | yes, but not while the same region runs `city` |
-| roads | real bends from the original's roads (`pe_curves.py`, may move a line to fit), joins to original road ends, links, interchanges, highways, bridges, cuts all roads in memory | yes |
-| city | plots, houses, everything along the streets, checks against the copied cities | yes |
+| roads | real bends from the original's roads (`pe_curves.py`, may move a line to fit), joins to original road ends, links, interchanges, highways, bridges, height over every street below a highway, cuts all roads in memory, measures and draws every joint | yes |
+| city | plots, communities beside the country roads (`pe_roadside.py`: fuel, food, grocery, farms, hamlets, beach stops; first at the borders with developed regions), houses, everything along streets, country roads and highways, checks against the copied cities | yes |
 | stage | writes the releases | no |
 | check | objects against roads and bridges | no |
 | install | only when roads, city and stage have passed since the last change: installs roads, writes and installs the city, then traffic, maps, state | no, game closed |
 
-A stage stops at the first failure and says what to do. Logs: `analysis/regions/<region>/build-*.log`.
+A step that makes something stops the stage when it fails. Checks all run and report together; put everything they name right, then run the stage once more. **Look at the pictures in `analysis/regions/<region>/look/` after `roads` and after `city`, before staging.** Before the first `roads`, copy the settings file to `analysis/regions/<region>/old-settings/before-curves.json` and start from it when a tool has changed. Logs: `analysis/regions/<region>/build-*.log`.
 
 ## When it stops
 | Message | Do |
 |---|---|
 | Roads still lie on each other near x, y | Put the least needed line of those named under `"leave"` in the region's `road_areas` entry, or move its points. Never the only way into a town |
-| FAIL a over b: under 4.6 free | Raise the upper line with `"over": [[[x, y], height]]`, or join them with `"from"`/`"to": "<line>"` if they meet |
+| FAIL a over b: under 5.5 free | Raise the upper line with `"over": [[[x, y], height]]`, or join them with `"from"`/`"to": "<line>"` if they meet |
 | LEFT an end that meets nothing | Look at it from above. Join it by hand with a `link-` line in the highway settings, drop the road, or accept it as a viewpoint |
 | "not started: these steps have not passed" | Run the stages it names again. Never go around it |
 | Few buildings in a block | Uneven ground, a small block, or too few lots to copy. See "second" and "merge_blocks" in `docs/lessons.md` |

@@ -13,7 +13,7 @@ Written on 2026-12-28 from the survey of the original cities ([city-rules.md](ci
 
 ## The commands for one region
 
-`tools/build_region.py` runs the steps below in order, stops at the first one that fails, and goes on from there when it is run again.
+`tools/build_region.py` runs the steps below in order. A step that makes something stops the stage when it fails; steps that only look all run and list everything wrong at once, and the next stage waits until they pass.
 
 ```powershell
 & $python -B tools/build_region.py list                   # rounds, and how far each region is
@@ -28,6 +28,9 @@ Written on 2026-12-28 from the survey of the original cities ([city-rules.md](ci
 
 - **One city at a time** (owner, 2026-12-29): no stage of the next region runs before this one is installed, checked in game and corrected.
 - **Settings** of a region are in `config/region_settings/<region>.json`, read through `tools/pe_settings.py`. `start` never overwrites them. `fresh` writes them anew and keeps the old ones in `analysis/regions/<region>/old-settings`.
+- **Look before installing** (owner, 2026-12-29: accurate the first time): `pe_look.py` is the last step of `roads` and of `city`. It measures bends, double surfaces, sudden slopes, the room under every raised road and whether houses change their ground, and draws every joint and the busiest streets with their real textures into `analysis/regions/<region>/look/`. Look at every picture before `stage`.
+- **Highways over streets:** `pe_passes.py`, a step of `roads`, lifts a highway over every street that goes on below it.
+- **After changing a road tool,** start `roads` from `analysis/regions/<region>/old-settings/before-curves.json`, a copy of the settings made before the first run: roads that were already curved are not curved again.
 - **Last steps of `roads`:** `ground_moved.py` lists places where the ground would move over 6 or a step stays beside a road; `loose_ends.py` lists raised roads that end in nothing or above their street. Both take seconds and name the road.
 - **Memory** allows about two regions filling their city at once, and nothing heavy beside them, so put lasting changes into `tools/city-rules/by_hand/<region>.py`. The two finished regions stay in `config/*.json`.
 - **Model numbers:** 121400 to 150199 are kept for the regions, 2,400 each, given by `plan_to_build.py`. The original uses numbers up to 180577, so these work the same way, but ours above 65535 haven't been seen in game yet: look at the first region early.
@@ -68,6 +71,7 @@ Written on 2026-12-28 from the survey of the original cities ([city-rules.md](ci
 | 6 | Trim what is in the way, plain surface under low roads | `pe_original_trim.py`, `pe_road_grass.py` | nothing stands in a lane |
 | 6b | **No objects before this point.** The roads are final now; everything placed later keeps the distances of `config/object_rules.json` | `pe_clear_zones.py` | |
 | 7 | Number the plots and give each to its area. Open blocks between built ones are filled until about 30% stay open, as in the finished cities; an area with too few buildings to copy takes the most similar districts of the same city as well | `plan_to_build.py plots <region> <roads>` | no outline without an area, except parks |
+| 7b | Communities beside the country roads (`pe_roadside.py`, part of the step "plots", nothing to do by hand): fuel stops, food and grocery, hamlets, farms, beach stops, first at the borders with developed land. Look at the list it prints: a region with long roads and few places has steep land or roads that must run again. Poles, lamps, signs and billboards along country roads and highways come with the step "houses" |
 | 8 | Special places first, each copied as a whole. Then houses, plots, fences, plants, objects, in that order. Each area has its yard style (`plot_style`) and wall in the draft. Within it every house gets a ground of its own (`pe_yard_mix.py`, `config/yard_mixes.json`): mixed in towns and farmland, mostly concrete in cities. Open blocks become what the plan says | site copier (to make), `pe_neighbourhood_plan.py`, `pe_region_complete.py check` | its own checks pass, and `check_region.py <city> <roads>` keeps about as many rules as the plan |
 | 9 | Lamps, signals, wire poles, hydrants and the rest along the streets, by the rates of the copied neighbourhood | `pe_street_things.py`, part of `city` where the settings say `"street_things": true` | the "streets" rows of `check_region.py` pass |
 | 10 | Traffic, walkers, stop flags, parked cars | `pe_paths.py` | every link works in the direction meant |

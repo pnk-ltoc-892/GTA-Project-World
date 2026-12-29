@@ -93,6 +93,19 @@ Changed on 2026-12-28 with the owner's new goal ([direction.md](direction.md)); 
 
 **One city at a time (owner, 2026-12-29):** a city is built, installed, checked in game and corrected before the next one starts. Regions are no longer prepared side by side. Each has its own settings file, model numbers and fixed heights at its borders; every release builds on the one before.
 
+## Last pass: activity areas in the finished regions
+
+Asked for by the owner on 2026-12-29. These regions were built and approved before the rule of complete cities and lively roads ([direction.md](direction.md)). They are filled up after the last new region, with the tools made for Argal town and after it. Nothing that stands is taken away: only open blocks and roadsides are used.
+
+| Region | What is missing |
+|---|---|
+| Right city | 30 essential buildings of its plan (2 fuel stations, police, fire station, clinic, school, 4 places to eat, shops and others); on open blocks 4 car parks, 3 parks, 2 squares, 2 green areas; stadium, station and a farm; the airport; stops and roadside objects along 6.7 km of highway and 13.5 km of country road |
+| Southern towns | 12 essential buildings (3 each of church, fuel station, grocery shop, place to eat); beach at 8760, -6723; stops, small farms and roadside objects along 9.5 km of highway and 30.3 km of country road |
+| Vice City | To be counted first: activity places of the island town, harbour island and southern village against the measured shares; stops along the highways. Vice City parts only |
+| Los Santos extension | To be counted first, the same way |
+
+Measured on 2026-12-29: our city streets carry about 45 street objects per km, but both newest regions together have 3 along 16 km of highway and 38 along 44 km of country road.
+
 ## Tools
 
 **Reuse:**
