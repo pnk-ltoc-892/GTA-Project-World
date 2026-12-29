@@ -9,10 +9,11 @@ from math import cos, floor, hypot, sin
 
 SOFT = ("grass", "dirt", "sand", "gard", "forest", "mud", "lawn")
 PAVED = ("conc", "carpark", "pave", "tarmac")
-HARD = {"grass": 9, "lawn": 9, "gard": 9, "forest": 9, "dirt": 6, "mud": 6, "sand": 33}  # collision surface by a word in the texture's name; else concrete
+HARD = {"grass": 9, "lawn": 9, "gard": 9, "forest": 9, "dirt": 6, "mud": 6, "stones": 6, "gravel": 6, "pavebsand": 4, "sand": 33}  # collision surface by a word in the texture's name; else concrete
 SMALLEST = 5e-4
 WALL = "concretenewb256"  # sides of terraces
 OPEN = "desgreengrass"  # what our own open land looks like
+COUNTRY = {"sa-countryside", "sa-desert", "upstate-liberty", "cheyenne-frostwater"}  # towns in open country
 
 
 def flat(poly):
@@ -104,6 +105,13 @@ def filler(rule, lots, ground, done={}):
     return done[key]
 
 
+def used_in(ground, done={}):
+    """The textures of a city's ground."""
+    if id(ground) not in done:
+        done[id(ground)] = ground, {f[2] for f in ground.faces}
+    return done[id(ground)][1]
+
+
 def pieces_of(poly, plot, lines):
     """A part of the terrain cut along the lines of a plot."""
     done = [poly]
@@ -115,18 +123,47 @@ def pieces_of(poly, plot, lines):
     return done
 
 
-def surfaces(city, areas, sources, pieces, styles, fences):
-    """(ground pieces taken out, faces, land by block). Pieces: (number, piece, three points) of the terrain outside the roads."""
+def keeps(area, built=1., sparse=0.):
+    """Whether the land between the plots of an area stays as the terrain draws it: open land, and country towns, whose blocks are
+    meadow and wood. Blocks of a real city are paved or mown between the plots,
+    unless their plots cover less than the share "sparse" of them. "between": "terrain" or "yard" decides otherwise."""
+    if "between" in area:
+        return area["between"] == "terrain"
+    if "yard" in area:
+        return False  # its ground was chosen by hand
+    return not area.get("build", True) or area["city"] in COUNTRY or built < sparse
+
+
+def surfaces(city, areas, sources, pieces, styles, fences, water=None, terrain_look=None, sparse=0.):
+    """(ground pieces taken out, faces, land by block). Pieces: (number, piece, three points) of the terrain outside the roads.
+    terrain_look(number): (texture, dictionary, units for one repeat, day, night) of a terrain triangle, for what is left of it beside a plot."""
     from city import inside
     import pe_house_plots as hp
+    from pe_yard_mix import TERRAIN, at as ground_at
+    between = {int(k): t for k, t in city.get("between", {}).items()}
     rows = [[p[:2] for p in r] for r in city["plots"]]
     boxes = [(min(p[0] for p in r), min(p[1] for p in r), max(p[0] for p in r), max(p[1] for p in r)) for r in rows]
-    known = lambda area, texture: filler(dict(areas[area], yard=texture), *sources[areas[area]["city"]])
+    def known(area, texture):
+        """The texture as its own city uses it; a house from a second city may stand on ground only that city has."""
+        first = areas[area]["city"]
+        for name in (first, *(n for n in sources if n != first)):
+            if texture in used_in(sources[name][1]):
+                return filler(dict(areas[area], yard=texture), *sources[name])
+        raise ValueError(f"No copied city has the ground texture {texture} of {area}")
+    def open_land(area):
+        own = areas[area].get("own")  # our own ground of this place, exactly as the terrain draws it
+        if not own:
+            return known(area, OPEN)
+        return own["texture"], own["book"], own["repeat"], (*own["day"], 255), (*own["night"], 255)
+    def land_here(number, area):
+        """Our own ground at a triangle of the terrain."""
+        return terrain_look(number) if terrain_look is not None and "own" not in areas[area] else open_land(area)
     by, lines = {}, {}
     for lot in city["lots"]:
         plot = hp.Plot(lot)
         by.setdefault(lot["plot"], []).append(plot)
         lines[id(plot)] = hp.cuts(plot)
+    built = {k: sum(flat(p.corners()) for p in plots)/max(1., flat(rows[k])) for k, plots in by.items()}
     out, faces, land, ground = set(), [], Counter(), {}
     def add(k, points, uv, name, stem, day, night, upright=False):
         for i in range(1, len(points)-1):
@@ -153,8 +190,13 @@ def surfaces(city, areas, sources, pieces, styles, fences):
                 if r:
                     got, rest = carve(rest, plot.corners([r[0], r[1], r[2]-3, r[2]]))
                     ways += [(plot, name, p) for p in got]
+        natural = terrain_look is not None and "own" not in areas[area] and keeps(areas[area], built.get(k, 0.), sparse)
+        if natural and not used and not ways:
+            continue  # nothing of ours on it: the terrain itself stays
         if k >= city["closed"] and rest and sum(flat(p) for _, p in used)+sum(flat(p) for *_, p in ways) < .02*flat([c[:2] for c in corners]):
             continue  # open land keeps its own ground
+        if water is not None and min(q[2] for q in tri) < water and not used and not ways:
+            continue  # a canal and its banks
         out.add((number, piece))
         land[k] += flat([c[:2] for c in corners])
         for i in range(floor(min(q[0] for q in tri)/10), floor(max(q[0] for q in tri)/10)+1):
@@ -165,12 +207,14 @@ def surfaces(city, areas, sources, pieces, styles, fences):
             for part in pieces_of(poly, plot, lines[id(plot)]):
                 at = [plot.local(*p) for p in part]
                 kind = hp.cover(plot, sum(p[0] for p in at)/len(at), sum(p[1] for p in at)/len(at))
-                name, stem, repeat, day, night = known(plot.lot["area"], plot.lot["lawn"] if kind == "lawn" else style[kind])
-                add(k, [(*p, plot.height(*p, height(p))) for p in part], [(u/repeat, v/repeat) for u, v in at], name, stem, day, night)
+                texture = ground_at(plot, style, kind, sum(p[1] for p in at)/len(at))
+                own = texture == TERRAIN  # drawn as the land around it, so that no edge shows
+                name, stem, repeat, day, night = land_here(number, plot.lot["area"]) if own else known(plot.lot["area"], texture)
+                add(k, [(*p, plot.height(*p, height(p))) for p in part], [(u/repeat, v/repeat) for u, v in (part if own else at)], name, stem, day, night)
         for plot, kind, poly in ways:
-            name, stem, repeat, day, night = known(plot.lot["area"], styles[areas[plot.lot["area"]]["plot_style"]][kind])
+            name, stem, repeat, day, night = known(plot.lot["area"], ground_at(plot, styles[areas[plot.lot["area"]]["plot_style"]], kind, 0.))
             add(k, [(*p, height(p)) for p in poly], [(u/repeat, v/repeat) for u, v in (plot.local(*p) for p in poly)], name, stem, day, night)
-        name, stem, repeat, day, night = known(area, OPEN if k >= city["closed"] else areas[area].get("yard", styles[areas[area]["plot_style"]]["lawn"][0]))
+        name, stem, repeat, day, night = terrain_look(number) if natural else open_land(area) if k >= city["closed"] else known(area, areas[area].get("yard") or between.get(k) or styles[areas[area]["plot_style"]]["lawn"][0])
         for poly in rest:
             add(k, [(*p, height(p)) for p in poly], [(p[0]/repeat, p[1]/repeat) for p in poly], name, stem, day, night)
     def terrain(x, y):
@@ -187,7 +231,8 @@ def surfaces(city, areas, sources, pieces, styles, fences):
             for points, uv, look in hp.fence_faces(plot, fences, finished):
                 name, stem, _, day, night = known(plot.lot["area"], look["texture"])
                 add(k, points, uv, name, stem, day, night, True)
-            name, stem, _, day, night = known(plot.lot["area"], WALL)
+            ground = plot.lot.get("ground")  # the low wall is made of the yard's own concrete
+            name, stem, _, day, night = known(plot.lot["area"], ground["apron"] if ground else areas[plot.lot["area"]].get("wall") or WALL)
             faces += [dict(f, upright=True) for f in walls(plot.corners(), finished, terrain, dict(texture=name, book=stem, hard=4, plot=k), day, night)]
     return out, faces, land
 

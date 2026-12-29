@@ -6,6 +6,7 @@ and its own ground. Nothing is picked from anywhere else: what stays free gets t
 Needs analysis/neighbourhoods/<city>.pickle from pe_neighbourhoods.py. Writes analysis/regions/<region>/city.json.
 """
 from collections import Counter, defaultdict
+from functools import lru_cache
 from math import atan2, cos, floor, hypot, pi, sin
 from pathlib import Path
 from random import Random
@@ -17,16 +18,22 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT/"tools"), str(ROOT/"tools/city-survey")]
 from pe_plots import Builder, Mask, apart, area, edge, lamps, move, rings, samples, size  # noqa: E402
 import pe_building_sound as sound  # noqa: E402
+from pe_clear_zones import Zones, built, kind_of  # noqa: E402
 from pe_layers import Taken  # noqa: E402
+from pe_object_clear import reaches  # noqa: E402
 from pe_house_plots import Plot, arrange, cover, fence, grow, steep  # noqa: E402
 from city import inside  # noqa: E402
+from pe_yard_mix import at as ground_at, choose, misplaced, paving, soft, ways  # noqa: E402
 from pe_neighbourhoods import Ground, middle, settings as rule_book  # noqa: E402
 from pe_paths import Surface  # noqa: E402
+from pe_settings import settings as saved  # noqa: E402
 
 STEEP, UNLIKE, LIKE = 6., 1.6, .4  # height range of a lot that may be copied; most its ground may differ in shape from ours; a good match
 SOLID = {"building", "building with ground", "structure", "small structure", "roof part"}
 WIDEST = 40.  # anything wider belongs to a whole street, such as overhead wires
 ROOM = 2.4  # least distance between two homes
+FULL = .3  # a block with a smaller share under buildings looks to other cities for more
+CROWN = 45.  # a crown this wide spans a whole street
 APRON = .7  # paved edge around every house
 ROUGH, UNEVEN, DOORSTEP = .35, 1.6, .4  # heights: original ground off a plane, ground moved for a house, step at the front
 OPEN, HANGING = .2, .15  # shares of a side one may see through, or that end above the ground
@@ -91,8 +98,10 @@ def chains(ring, street):
     return sorted((r for r in out if len(r)*STEP > 10), key=len, reverse=True)
 
 
-def spot(run, s, wide):
-    """(middle of the lot's front, way out) for a lot of some width at a distance along a frontage, or None past its end."""
+def spot(run, s, wide, bend=1.):
+    """(middle of the lot's front, way out) for a lot of some width at a distance along a frontage, or None past its end.
+
+    bend: how far the street may curve away from a straight front; more suits large houses that stand far back."""
     i, j = s/STEP, (s+wide)/STEP
     if j > len(run)-1:
         return None
@@ -100,19 +109,51 @@ def spot(run, s, wide):
     a, b = at(i), at(j)
     m, w = at((i+j)/2), atan2(b[1]-a[1], b[0]-a[0])
     inner = [run[k] for k in range(int(i), min(len(run), int(j)+2))]
-    if any(abs((atan2(q[1]-p[1], q[0]-p[0])-w+pi) % (2*pi)-pi) > .2 for p, q in zip(inner, inner[1:]) if p != q) or any(abs((p[0]-m[0])*-sin(w)+(p[1]-m[1])*cos(w)) > 1. for p in inner):
+    if any(abs((atan2(q[1]-p[1], q[0]-p[0])-w+pi) % (2*pi)-pi) > .2*bend for p, q in zip(inner, inner[1:]) if p != q) or any(abs((p[0]-m[0])*-sin(w)+(p[1]-m[1])*cos(w)) > bend for p in inner):
         return None  # a bend: a house here would stand across it
     # On the inside of a bend the straight front would cross the pavement: step back to the deepest place.
     back = max(0., *((p[0]-m[0])*-sin(w)+(p[1]-m[1])*cos(w) for p in (a, b)))
     return (m[0]-sin(w)*back, m[1]+cos(w)*back), w-pi/2
+
+def viaducts(areas):
+    """Whether a place lies below or right beside a raised road of some networks, as a function of x and y, or None."""
+    squares, room = defaultdict(list), 3.
+    for a in areas:
+        path = ROOT/f"analysis/regions/{a}/highway.pickle"
+        for l in pickle.loads(path.read_bytes())["lines"].values() if path.exists() else ():
+            for p, q in zip(l["points"], l["points"][1:]):
+                far = l["half"]+room
+                for i in range(floor((min(p[0], q[0])-far)/25), floor((max(p[0], q[0])+far)/25)+1):
+                    for j in range(floor((min(p[1], q[1])-far)/25), floor((max(p[1], q[1])+far)/25)+1):
+                        squares[i, j].append((p[0], p[1], q[0]-p[0], q[1]-p[1], far))
+    def near(x, y):
+        for ax, ay, u, v, far in squares.get((floor(x/25), floor(y/25)), ()):
+            t = max(0., min(1., ((x-ax)*u+(y-ay)*v)/(u*u+v*v or 1)))
+            if hypot(ax+t*u-x, ay+t*v-y) < far:
+                return True
+        return False
+    return near if squares else None
+
+
+def towns_of(settings):
+    """All cities the areas of a region copy from."""
+    return {c["city"] for a in settings["areas"] for c in (a, *a.get("second", ()))}
 
 
 class Planner:
     def __init__(self, region, settings, roads, plan):
         from pe_region_complete import pieces
         self.settings, self.roads = settings, roads
-        self.street, land = Surface(roads["faces"]), Surface([dict(p=[q[:3] for q in tri], lift=(0, 0, 0), look="ground") for _, _, tri in pieces(roads, plan)])
+        self.lines = defaultdict(list)  # street middle lines by square of 30, each also in the squares around it
+        for e in roads["edges"].values():
+            for a, b in zip(e["points"], e["points"][1:]):
+                (ax, ay), (bx, by) = map(float, a[:2]), map(float, b[:2])
+                for i in range(floor(min(ax, bx)/30)-1, floor(max(ax, bx)/30)+2):
+                    for j in range(floor(min(ay, by)/30)-1, floor(max(ay, by)/30)+2):
+                        self.lines[i, j].append(((ax, ay), (bx, by)))
+        self.street, land = lru_cache(None)(Surface(roads["faces"])), Surface([dict(p=[q[:3] for q in tri], lift=(0, 0, 0), look="ground") for _, _, tri in pieces(roads, plan)])
 
+        @lru_cache(None)
         def height(x, y):
             return (land(x, y) or self.street(x, y) or (None,))[0]  # the finished ground, as it is around the built roads
         self.height, self.builder = height, Builder(height)
@@ -125,12 +166,20 @@ class Planner:
         self.plots, self.masks = plots, [Mask(r) for r in plots]
         for mask in self.masks[self.closed:]:
             mask.close(lambda x, y: any(self.street(x+a, y+b) for a in (-1, 0, 1) for b in (-1, 0, 1)) or (height(x, y) or 0) < settings["lowest"])
-        self.cities = cities({a["city"] for a in settings["areas"]})
+        self.water = settings.get("water")  # ground below this height in any block, such as a canal, stays as it is
+        if self.water is not None:
+            for mask in self.masks:
+                mask.close(lambda x, y: (height(x, y) or 0) < self.water)
+        if above := viaducts(settings.get("clear", ())):  # a block may reach below a highway bridge: no building there
+            for mask in self.masks:
+                mask.close(above)
+        self.cities = cities(towns_of(settings))
         self.road = {t for c in rule_book()["cities"].values() for t in c["road"]}
         self.known, self.lacking, self.pads, self.shapes, self.banned, self.doors = {}, [], [], {}, set(), {}
         self.styles, self.rules = rule_book()["plots"], {a["name"]: a for a in settings["areas"]}
         self.empty = [[list(row) for row in m.rows] for m in self.masks]
         self.used, self.lots, self.random = defaultdict(list), [], Random(settings["seed"])
+        self.zones = zones(settings.get("clear", ()))
 
     def stand(self, rule, number, source, front, out):
         """Place one lot if its buildings fit the plot. Returns whether it did."""
@@ -140,9 +189,9 @@ class Planner:
             step = lambda d: (front[0]+cos(out)*d/2, front[1]+sin(out)*d/2)
             front = next((step(d) for d in range(-16, 20) if self.street(*step(d+3))), front)
         off = self.unlike(rule, source, front, out)
-        if (source, number) in self.banned or off is None or off > UNLIKE:
+        if self.barred(source, number, front) in self.banned or off is None or off > UNLIKE or not self.fronts(front, out):
             return False
-        turn = out-lot["out"]
+        asked, turn = front, out-lot["out"]
         shift = (lot["span"][0]+lot["span"][1])/2
         c, s = cos(lot["out"]), sin(lot["out"])
         go = move(turn, (lot["line"][0]-s*shift, lot["line"][1]+c*shift), front)
@@ -174,8 +223,27 @@ class Planner:
         rows = [placed(h) for h, _ in keep]
         boxes = [[min(p[0] for p in r), max(p[0] for p in r), min(p[1] for p in r), max(p[1] for p in r)] for r in rows]
         self.lots.append(dict(unlike=off, source=source, city=rule["city"], area=rule["name"], plot=number, turn=turn, front=front, out=out, go=go, house=house, pad=pad, top=seat[1],
-                              boxes=boxes, door=self.door(lot, shift)))
+                              boxes=boxes, door=self.door(lot, shift), asked=asked))
         return True
+
+    def fronts(self, front, out):
+        """Whether a front has a street right before it and runs along that street."""
+        (x, y), c, s = front, cos(out), sin(out)
+        if not any(self.street(x+c*d, y+s*d) for d in (1, 2, 3, 4)):
+            return False
+        def far(line):
+            (ax, ay), (bx, by) = line
+            t = max(0, min(1, ((x-ax)*(bx-ax)+(y-ay)*(by-ay))/((bx-ax)**2+(by-ay)**2 or 1)))
+            return hypot(ax+t*(bx-ax)-x, ay+t*(by-ay)-y)
+        near = self.lines.get((floor(x/30), floor(y/30)))
+        if not near:
+            return False
+        a, b = min(near, key=far)
+        return sound.askew(out, atan2(b[1]-a[1], b[0]-a[0])) <= .2
+
+    def barred(self, source, number, front):
+        """What is not tried again after a house looked wrong: the house in this whole block, or ("by_spot") only at this place."""
+        return (source, number, round(front[0]/6), round(front[1]/6)) if self.settings.get("by_spot") else (source, number)
 
     def door(self, lot, shift):
         """Where the front door is along the street, or the middle of the house."""
@@ -312,7 +380,7 @@ class Planner:
                 for k, lot in good.items():
                     if len(self.used[k]) >= rule.get("repeat", 2):
                         continue
-                    place = spot(run, s, lot["span"][1]-lot["span"][0])
+                    place = spot(run, s, lot["span"][1]-lot["span"][0], rule.get("bend", 1.))
                     off = place and self.unlike(rule, k, *place)
                     if off is not None and off < UNLIKE:
                         beside = last is not None and good[last]["left"] == k and off < LIKE
@@ -348,7 +416,8 @@ class Planner:
                 dice = Random(f"{p.lot['source']} {p.lot['front']}")
                 style = self.styles[self.rules[p.lot["area"]]["plot_style"]]
                 p.lot["lawn"] = dice.choice(style["lawn"])
-                arrange(p, dict(style, drive=style.get("drive_share", 0)), p.lot["door"], p.lot["boxes"][1:], dice, self.street)
+                p.lot["ground"] = choose(self.rules[p.lot["area"]], style, p.lot, [r for r in self.lots if r is not p.lot])
+                arrange(p, ways(self.rules[p.lot["area"]], style, p.lot["ground"]), p.lot["door"], p.lot["boxes"][1:], dice, self.street)
                 fence(p, style, dice, houses, free, stand)
 
     def within(self, number):
@@ -356,7 +425,7 @@ class Planner:
         ring, old, m = [p[:2] for p in self.plots[number]], self.empty[number], self.masks[number]
         def free(x, y):
             if number < self.closed:
-                return inside(x, y, ring)
+                return inside(x, y, ring) and (self.water is None or (self.height(x, y) or 0) >= self.water)
             i, j = floor(x-m.x), floor(y-m.y)
             return 0 <= i < m.w and 0 <= j < m.h and old[j][i] == 1 and not self.street(x, y)
         return free
@@ -365,15 +434,17 @@ class Planner:
         """Bound all plots, look at every house again with its finished ground, and replace the ones that don't look right."""
         from pe_region_complete import sound_buildings, terraced
         land = lambda x, y: None if (z := self.height(x, y)) is None else (z, "ground")
-        self.bound(range(len(self.plots)))
+        numbers = set(range(len(self.plots)))  # blocks to look at: all of them first, then the ones that changed
+        self.bound(numbers)
         for turn in range(25):
-            city = dict(lots=self.lots, objects=self.builder.rows)
+            city = dict(lots=[r for r in self.lots if r["plot"] in numbers], objects=[o for o in self.builder.rows if o["plot"] in numbers])
             bad = {(r[1][0], r[1][1]) for r in sound_buildings(city, terraced(city, land), self.street)}
-            wrong = {(o["block"], o["plot"]) for o in self.builder.rows if o["quad"] and tuple(round(v) for v in o["at"][:2]) in bad}
-            wrong |= {(r["source"], r["plot"]) for r in self.lots if steep(Plot(r), self.height)}
+            wrong = {(o["block"], o["plot"]) for o in city["objects"] if o["quad"] and tuple(round(v) for v in o["at"][:2]) in bad}
+            wrong |= {(r["source"], r["plot"]) for r in city["lots"] if steep(Plot(r), self.height)}
+            wrong |= {(o["block"], o["plot"]) for o in city["objects"] if o["quad"] and self.on_road(o)}  # beside a bend a house can lean over the road
             if not wrong:
                 return
-            self.banned |= wrong
+            self.banned |= {self.barred(r["source"], r["plot"], r["asked"]) for r in self.lots if (r["source"], r["plot"]) in wrong}
             for lot in [r for r in self.lots if (r["source"], r["plot"]) in wrong]:
                 self.lots.remove(lot)
                 spot = lot["go"](self.cities[lot["city"]][0][lot["source"]]["main"]["at"])
@@ -385,9 +456,34 @@ class Planner:
                 for o in self.builder.rows:
                     if o["quad"] and o["plot"] == number:
                         self.masks[number].take(o["quad"], .4)
-                if turn < 4:  # later rounds only take away, so that nothing unfit is left at the end
+                if turn < self.settings.get("rounds", 4):  # later rounds only take away, so that nothing unfit is left at the end
                     self.fill(next(a for a in self.settings["areas"] if number in a["plots"]), number)
             self.bound(numbers)
+
+    def on_road(self, house):
+        """The two tests of pe_region_complete.py: its outline on a roadway, or any part of it in the space over one."""
+        return any((hit := self.street(*p)) and hit[1] != "pave" for p in samples(house["quad"], 2.)) or bool(self.zones and reaches(house, self.zones))
+
+    def allowed(self, model, x, y, z):
+        """Whether a plant may stand here by config/object_rules.json: far from highways, ramps, bridges and junctions."""
+        if self.zones is None:
+            return True
+        return too_close(dict(model=model, at=(x, y, z)), self.models, self.zones) is None
+
+    def taken_back(self):
+        """Take the plant placed last away again when, as it stands, it is too close to a road or reaches into the space over one."""
+        row = self.builder.rows[-1]
+        if self.zones is None or not (too_close(row, self.models, self.zones) or reaches(row, self.zones)):
+            return False
+        self.builder.rows.pop()
+        return True
+
+    def tidy(self):
+        """Loose pieces that came with a building, such as a container, go when they reach into a road."""
+        gone = [r for r in self.builder.rows if self.zones and r["part_of"] and r["type"] in ("structure", "small structure", "street object", "fence or wall", "sign") and reaches(r, self.zones)]
+        for r in gone:
+            print("left out, it reaches into a road:", r["name"], [round(v) for v in r["at"]])
+        self.builder.rows = [r for r in self.builder.rows if r not in gone]
 
     def furnish(self):
         """Garden plants of a house on its new lawn. Nothing else of the original surroundings comes along."""
@@ -397,20 +493,32 @@ class Planner:
             a, b, c, d = lot["rect"]
             for i in lots[lot["source"]]["with"]:
                 p = brief(places[i], self.models)
-                if p["type"] != "plant" or abs(p["quat"][0])+abs(p["quat"][1]) > .15:
+                if p["type"] != "plant" or abs(p["quat"][0])+abs(p["quat"][1]) > .15 or self.spread(p["model"]) >= CROWN:
                     continue
                 x, y = lot["go"](p["pos"])
                 u, v = plot.local(x, y)
-                if not (a+1 < u < b-1 and c+1 < v < d-1) or cover(plot, u, v) != "lawn" or any(r and plot.holds(x, y, r, .8) for r in (lot["path"], lot["drive"], *lot["boxes"])):
+                if not (a+1 < u < b-1 and c+1 < v < d-1) or cover(plot, u, v) != "lawn" or lot.get("ground") and not soft(ground_at(plot, None, "lawn", v)) or any(r and plot.holds(x, y, r, .8) for r in (lot["path"], lot["drive"], *lot["boxes"])):
                     continue
                 base = lots[lot["source"]]["base"]
                 hit = ground.at(p["pos"][0], p["pos"][1], base+3, base-3)
                 over = p["pos"][2]-(hit[0] if hit else base)
                 land = self.height(x, y)
-                if self.taken(x, y) or land is None or over+p["low"] > .3:
+                if self.taken(x, y) or land is None or over+p["low"] > .3 or not self.allowed(p["model"], x, y, land):
                     continue
                 self.builder.put(p, lot["turn"], lot["go"], plot.height(x, y, land)+over, lot["plot"], lot["source"])
+                if self.taken_back():
+                    continue
                 self.masks[lot["plot"]].take([(x-.6, y-.6), (x+.6, y-.6), (x+.6, y+.6), (x-.6, y+.6)], 0)
+
+    def spread(self, model):
+        """How wide a model is."""
+        m = self.models[str(model)]
+        return max(m["high"][k]-m["low"][k] for k in (0, 1))
+
+    def rooted(self, model):
+        """Whether a plant is a tree of its own whose trunk starts at the ground, not leaves for a planter or a whole copse."""
+        low, high = self.models[str(model)]["low"], self.models[str(model)]["high"]
+        return high[2] > 3 and low[2] < 1.4 and self.spread(model) < CROWN
 
     def owner(self, x, y):
         """The plot a place belongs to."""
@@ -419,7 +527,7 @@ class Planner:
     def green(self, rule, number):
         """Trees of the same neighbourhood on land no lot has taken."""
         lots, places, _ = self.cities[rule["city"]]
-        kinds = Counter(places[i]["model"] for v in lots.values() if v["main"]["district"] in rule["districts"] for i in v["with"] if places[i]["type"] == "plant" and self.models[str(places[i]["model"])]["high"][2] > 3)
+        kinds = Counter(places[i]["model"] for v in lots.values() if v["main"]["district"] in rule["districts"] for i in v["with"] if places[i]["type"] == "plant" and self.rooted(places[i]["model"]))
         kinds = [(m, n) for m, n in kinds.most_common(5)]
         mask, stood = self.masks[number], []
         free = [(mask.x+i+.5, mask.y+j+.5) for j, row in enumerate(mask.rows) for i, v in enumerate(row) if v]
@@ -430,9 +538,16 @@ class Planner:
                 break
             if all(mask.free(x+3*cos(k*pi/4), y+3*sin(k*pi/4)) for k in range(8)) and all(hypot(x-a, y-b) > 9 for a, b in stood) and self.owner(x, y) is None and not self.taken(x, y) and (z := self.height(x, y)) is not None:
                 model = self.random.choices([m for m, _ in kinds], [n for _, n in kinds])[0]
+                if not self.allowed(model, x, y, z):
+                    continue
                 turn, m = self.random.uniform(0, 2*pi), self.models[str(model)]
                 self.builder.put(dict(id=None, model=model, name=m["name"], type="plant", pos=(0, 0, 0), quat=(0, 0, 0, 1)), turn, move(turn, (0, 0), (x, y)), z-.05, number, None)
-                stood.append((x, y))
+                if not self.taken_back():
+                    stood.append((x, y))
+
+    def share(self, number):
+        """How much of a plot lies under buildings."""
+        return sum(size(r["quad"]) for r in self.builder.rows if r["plot"] == number and r["quad"])/-area(self.plots[number])
 
     def run(self):
         self.models = json.loads((ROOT/"data/city-survey/models.json").read_text("utf-8"))
@@ -443,8 +558,12 @@ class Planner:
                 kinds[number] = rule["name"]
                 if rule.get("build", True):
                     self.fill(rule, number)
+                    for more in rule.get("second", ()):  # nothing of its own neighbourhood fits, such as buildings from a steep street on flat ground
+                        if self.share(number) < FULL:
+                            self.fill(dict(rule, **more), number)
         self.settle()
         self.taken = Taken(self.lots, self.street).by  # roads, houses, plots and fences stand; what follows gives way
+        self.tidy()
         self.furnish()
         for rule in self.settings["areas"]:
             for number in rule["plots"]:
@@ -453,19 +572,48 @@ class Planner:
                 built = sum(size(r["quad"]) for r in self.builder.rows if r["plot"] == number and r["quad"])
                 notes.append(dict(plot=number, area=rule["name"], land=round(-area(self.plots[number])), lots=len(mine), cover=round(built/-area(self.plots[number]), 2), pairs=self.pairs(mine, rule)))
         plants = [r["at"] for r in self.builder.rows if r["type"] == "plant"]
-        lamps(self.roads, self.street, self.builder, lambda x, y: self.taken(x, y) or any(abs(q[0]-x) < .8 and abs(q[1]-y) < .8 for q in plants))
+        if self.settings.get("street_things"):  # new regions: everything along the streets, as in the copied neighbourhoods
+            from pe_street_things import furnish
+            print("along the streets:", furnish(self))
+        else:
+            lamps(self.roads, self.street, self.builder, lambda x, y: self.taken(x, y) or any(abs(q[0]-x) < .8 and abs(q[1]-y) < .8 for q in plants))
         left = [n for n in range(len(self.plots)) if n not in kinds]
         if left:
             raise SystemExit(f"Plots without an area: {left}")
-        keep = ("unlike", "source", "city", "area", "plot", "turn", "front", "out", "house", "boxes", "pad", "top", "rect", "lawn", "path", "drive", "fence", "door")
+        concrete = paving(self.settings, kinds, self.lots, self.plots, self.closed, self.styles)
+        bare = set(misplaced(self.lots, self.plots, concrete, self.builder.rows, self.street))
+        self.builder.rows = [r for n, r in enumerate(self.builder.rows) if n not in bare]
+        print(len(bare), "plants taken away that would grow out of concrete")
+        keep = ("unlike", "source", "city", "area", "plot", "turn", "front", "out", "house", "boxes", "pad", "top", "rect", "lawn", "ground", "path", "drive", "fence", "door")
         return dict(region=None, closed=self.closed, plots=[[[round(v, 2) for v in p] for p in r] for r in self.plots], kinds=[kinds[n] for n in range(len(self.plots))], notes=notes,
+                    between=concrete,
                     lots=[{k: r[k] for k in keep} for r in self.lots], lacking=self.lacking, objects=self.builder.rows)
 
     def pairs(self, mine, rule):
         """How many lots stand beside a lot that is their neighbour in the original too."""
-        lots = self.cities[rule["city"]][0]
-        near = lambda r: any(q["source"] in (lots[r["source"]]["left"], lots[r["source"]]["right"]) and hypot(q["front"][0]-r["front"][0], q["front"][1]-r["front"][1]) < 60 for q in mine)
+        known = lambda r: self.cities[r["city"]][0][r["source"]]
+        near = lambda r: any(q["source"] in (known(r)["left"], known(r)["right"]) and hypot(q["front"][0]-r["front"][0], q["front"][1]-r["front"][1]) < 60 for q in mine)
         return sum(map(near, mine))
+
+
+def zones(areas):
+    """The no-object zones of some road areas and highway networks, or None when the region names none."""
+    if not areas:
+        return None
+    rows, spots, stars = [], [], []
+    for a in areas:
+        for whole, part in zip((rows, spots, stars), built(a)):
+            whole += part
+    if not rows:
+        raise SystemExit(f"No finished roads for {', '.join(areas)}: build the roads before placing objects")
+    return Zones(rows, spots, stars)
+
+
+def too_close(row, models, zone):
+    """The rule of config/object_rules.json that a plant breaks where it stands, or None. The check of a finished plan asks the same."""
+    m = models[str(row["model"])]
+    crown = min(6, max(m["high"][0]-m["low"][0], m["high"][1]-m["low"][1])/2)
+    return zone.why(*row["at"][:3], kind_of(m["name"], "plant"), crown, m["high"][2]-m["low"][2])
 
 
 def local(lot, p):
@@ -503,11 +651,33 @@ def brief(p, models):
     return dict(id=p["id"], model=p["model"], name=p["name"], type=p["type"], pos=p["pos"], quat=p["quat"], low=m["low"][2], high=m["high"][2])
 
 
+def remembered(planner, save=False):
+    """What was found out about original buildings (doors, open sides) in earlier runs. It holds as long as the tools that measure it are the same."""
+    from hashlib import sha256
+    file = ROOT/"analysis/neighbourhoods/buildings_known.pickle"
+    tools = sha256(b"".join((ROOT/"tools"/n).read_bytes() for n in ("pe_building_sound.py", "pe_neighbourhoods.py", "pe_neighbourhood_plan.py"))).hexdigest()
+    old = pickle.loads(file.read_bytes()) if file.exists() else {}
+    if old.get("tools") != tools:
+        old = dict(tools=tools, known={}, doors={})
+    if save:
+        old["known"].update(planner.known)
+        old["doors"].update(planner.doors)
+        new = file.with_suffix(f".{planner.settings['seed']}")
+        new.write_bytes(pickle.dumps(old, 4))
+        new.replace(file)
+    else:
+        planner.known, planner.doors = dict(old["known"]), dict(old["doors"])
+
+
 def main(region):
-    settings = json.loads((ROOT/"config/region_builds.json").read_text("utf-8"))[region]
+    settings = saved(ROOT, "region_builds")[region]
     roads = pickle.loads((ROOT/"analysis/regions"/settings["area"]/"roads.pickle").read_bytes())
-    plan = pickle.loads((ROOT/"analysis/regions"/roads["area"]["plan"]/"plan.pickle").read_bytes())
-    result = dict(Planner(region, settings, roads, plan).run(), region=region)
+    from pe_road_cut import ground_parts, joined
+    plan = joined(ground_parts(ROOT, roads["area"]))
+    planner = Planner(region, settings, roads, plan)
+    remembered(planner)
+    result = dict(planner.run(), region=region)
+    remembered(planner, True)
     folder = ROOT/"analysis/regions"/region
     folder.mkdir(parents=True, exist_ok=True)
     (folder/"city.json").write_text(json.dumps(result), "utf-8")
