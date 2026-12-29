@@ -413,7 +413,8 @@ def check(root, region, data=None, keep=None):
         rows.append(("the plan's essential buildings stand", not never and len(city["missing"]) <= len(asked)*.15, f"{len(city['services'])} of {len(asked)}, missing {city['missing']}"))
     if "services" in city:  # cities built before 2026-12-29 have no communities along their roads
         from pe_roadside import empty_roads, poor
-        rows.append(("every roadside community has its buildings", *poor(settings, city["lots"])))
+        built = {(o["plot"], o["source"]): o["model"] for o in city["objects"] if o["quad"]}
+        rows.append(("every roadside community has its buildings", *poor(settings, [dict(r, model=built.get((r["plot"], r["source"]))) for r in city["lots"]])))
         rows.append(("no long country road stays empty", *empty_roads(settings, roads["edges"])))
     rows.append(("no street object goes into a building", not walls, f"{len(walls)} {walls[:5]}"))
     rows.append(("every building shows above its ground", not hidden, f"{len(hidden)} {hidden[:5]}"))

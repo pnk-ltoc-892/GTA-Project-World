@@ -147,7 +147,7 @@ class Crossed:
         return any(within(p, ring) for i in range(floor(min(xs)/q), floor(max(xs)/q)+1) for j in range(floor(min(ys)/q), floor(max(ys)/q)+1) for p in self.cells.get((i, j), ()))
 
 
-def outline(line, run, s, side, wide, deep, start=HALF-1):
+def outline(line, run, s, side, wide, deep, start=HALF-1, bent=BENT):
     """The land beside a road: its front follows the road, its back lies `deep` behind. None where the road bends too much for that."""
     ends = [at(line, run, s-wide/2), at(line, run, s+wide/2)]
     (ax, ay), (bx, by) = ends[0][:2], ends[1][:2]
@@ -159,7 +159,7 @@ def outline(line, run, s, side, wide, deep, start=HALF-1):
     front = []
     for k in range(9):
         x, y, *_ = at(line, run, s-wide/2+wide*k/8)
-        if abs((x-ax)*nx+(y-ay)*ny) > BENT:
+        if abs((x-ax)*nx+(y-ay)*ny) > bent:
             return None
         front.append((x+nx*start, y+ny*start))
     return front+[(bx+nx*(start+deep), by+ny*(start+deep)), (ax+nx*(start+deep), ay+ny*(start+deep))]
@@ -183,6 +183,21 @@ def level(ring, line_z, height, blocked, uneven, lowest):
     return worst
 
 
+def seated(ring, height, pad, front=.7, all_round=1.4):
+    """Whether the main building finds level ground somewhere along the front. pad: its width and depth. The limits are a little
+    tighter than those of pe_neighbourhood_plan.Planner.seat, which decides in the end."""
+    (ax, ay), (bx, by), (cx, cy) = ring[0], ring[8], ring[9]
+    wide, deep = hypot(bx-ax, by-ay), hypot(cx-bx, cy-by)
+    ux, uy, nx, ny = (bx-ax)/wide, (by-ay)/wide, (cx-bx)/deep, (cy-by)/deep
+    s = pad[0]/2+2
+    while s <= wide-pad[0]/2-2:
+        rows = [[height(ax+ux*(s+pad[0]*u)+nx*(4+pad[1]*v), ay+uy*(s+pad[0]*u)+ny*(4+pad[1]*v)) for u in (-.5, -.25, 0, .25, .5)] for v in (0, .33, .67, 1)]
+        if all(z is not None for r in rows for z in r) and max(rows[0])-min(rows[0]) <= front and max(abs(z-(max(rows[0])+min(rows[0]))/2) for r in rows for z in r) <= all_round:
+            return True
+        s += 4
+    return False
+
+
 def find(lines, height, blocked, rules, border=lambda x, y: FAR, sea=lambda x, y: FAR, fuel=(), crossed=None):
     """[dict(kind, ring, at, border)] beside some roads. lines: [[(x, y, z)]]; border and sea: distance to developed land and to the
     sea; fuel: where fuel stations stand already. Places at a border come first, then the evenest ones."""
@@ -197,9 +212,9 @@ def find(lines, height, blocked, rules, border=lambda x, y: FAR, sea=lambda x, y
                 for name, k in kinds.items():
                     if not rules["from_junction"]+k["wide"]/2 <= s <= run[-1]-rules["from_junction"]-k["wide"]/2 or "sea_within" in k and sea(x, y) > k["sea_within"]:
                         continue
-                    ring = outline(line, run, s, side, k["wide"], k["deep"])
+                    ring = outline(line, run, s, side, k["wide"], k["deep"], bent=k.get("bent", BENT))
                     rough = ring and not crossed(ring) and level(ring, z, height, blocked, k["uneven"], rules["lowest"])
-                    if rough is not None and rough is not False and ring:
+                    if rough is not None and rough is not False and ring and seated(ring, height, k["pad"]):
                         fits[name] = rough, ring
                 if fits:
                     spots.append((x, y, border(x, y), fits))
@@ -210,16 +225,17 @@ def find(lines, height, blocked, rules, border=lambda x, y: FAR, sea=lambda x, y
         if any(hypot(x-r["at"][0], y-r["at"][1]) < rules["apart"] for r in out):
             continue
         dry = all(hypot(x-p[0], y-p[1]) >= rules["fuel_apart"] for p in fuel)
-        if dry and "fuel stop" in fits:
-            name = "fuel stop"
+        station = next((k for k in kinds if kinds[k].get("fuel") and k in fits), None)  # the large one where it fits
+        if dry and station:
+            name = station
         else:  # the kind there is least of, so that a drive changes all the time
-            left = [k for k in fits if k != "fuel stop"]
+            left = [k for k in fits if not kinds[k].get("fuel")]
             if not left:
                 continue
             name = min(left, key=lambda k: ("sea_within" not in kinds[k], (count[k]+1)/kinds[k]["weight"], k))
             if "sea_within" in kinds[name] and count[name] > min((count[k] for k in left), default=0):
                 name = min(left, key=lambda k: ((count[k]+1)/kinds[k]["weight"], k))
-        if name == "fuel stop":
+        if kinds[name].get("fuel"):
             fuel.append((x, y))
         count[name] += 1
         out.append(dict(kind=name, ring=[[round(v, 2) for v in p] for p in fits[name][1]], at=[round(x), round(y)], border=None if d == FAR else round(d)))
@@ -258,7 +274,9 @@ def poor(settings, lots):
     rows = [(a["name"], count[a["name"]]) for a in settings["areas"] if a.get("roadside")]
     empty = [n for n, k in rows if not k]
     thin = [n for n, k in rows if k == 1]
-    return not empty and len(thin) <= len(rows)*.25, f"{len(rows)} communities, {sum(k for _, k in rows)} buildings; empty: {empty}; only one building: {thin}"
+    have = {(r["area"], r.get("model")) for r in lots}
+    dry = [a["name"] for a in settings["areas"] if "fuel" in a.get("roadside", "") and not any((a["name"], m) in have for m in a["must"][0])]
+    return not empty and not dry and len(thin) <= len(rows)*.25, f"{len(rows)} communities, {sum(k for _, k in rows)} buildings; empty: {empty}; no fuel: {dry}; only one building: {thin}"
 
 
 def empty_roads(settings, edges, reach=1100., share=.25):

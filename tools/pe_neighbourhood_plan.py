@@ -10,6 +10,7 @@ from functools import lru_cache
 from math import atan2, cos, floor, hypot, pi, sin
 from pathlib import Path
 from random import Random
+import gzip
 import json
 import pickle
 import re
@@ -72,6 +73,9 @@ DOORS, LOOSE = re.compile("door", re.I), re.compile("pump|candy|sweetie|_till|as
 AROUND = 24.  # how far from its building a loose piece still belongs to it
 
 
+NO_HOUSE = re.compile("^sm_fir|bboard", re.I)
+
+
 def asked(rule):
     """All models an area names in "must": each entry is one model, or a list of which one is enough."""
     return {m for row in rule.get("must", ()) for m in (row if isinstance(row, (list, tuple)) else [row])}
@@ -96,6 +100,8 @@ def usable(lot, rule, places, road):
     if sound.askew(atan2(b[1]-a[1], b[0]-a[0]), lot["out"]) > .1:
         return False  # stands at an angle to its own street
     main = places[lot["id"]]
+    if NO_HOUSE.search(main.get("name", "")):
+        return False  # the survey takes some trees and boards for buildings
     size = sizes().get(str(lot["main"]["model"]))
     if size and buried(main["pos"][2]+size["high"][2]-lot["base"], size["high"][2]-size["low"][2]):
         return False
@@ -152,6 +158,23 @@ def spot(run, s, wide, bend=1.):
     # On the inside of a bend the straight front would cross the pavement: step back to the deepest place.
     back = max(0., *((p[0]-m[0])*-sin(w)+(p[1]-m[1])*cos(w) for p in (a, b)))
     return (m[0]-sin(w)*back, m[1]+cos(w)*back), w-pi/2
+
+def planned_rails(region, room=8.):
+    """Whether a place lies on a railway that the region's plan still wants to lay, or None where it has none."""
+    path = ROOT/f"data/region-plans/{region}.json.gz"
+    routes = json.loads(gzip.open(path).read())["routes"] if path.exists() else ()
+    squares = defaultdict(list)
+    for r in routes:
+        if r["kind"] == "rail" and r["state"] != "built":
+            for a, b in zip(r["points"], r["points"][1:]):
+                n = int(hypot(b[0]-a[0], b[1]-a[1])//4)+1
+                for k in range(n+1):
+                    x, y = a[0]+(b[0]-a[0])*k/n, a[1]+(b[1]-a[1])*k/n
+                    squares[floor(x/room), floor(y/room)].append((x, y))
+    if not squares:
+        return None
+    return lambda x, y: any(hypot(u-x, v-y) < room for i in (-1, 0, 1) for j in (-1, 0, 1) for u, v in squares.get((floor(x/room)+i, floor(y/room)+j), ()))
+
 
 def viaducts(areas):
     """Whether a place lies below or right beside a raised road of some networks, as a function of x and y, or None."""
@@ -231,6 +254,10 @@ class Planner:
         self.plots, self.masks = plots, [Mask(r) for r in plots]
         for mask in self.masks[self.closed:]:
             mask.close(lambda x, y: any(self.street(x+a, y+b) for a in (-1, 0, 1) for b in (-1, 0, 1)) or (height(x, y) or 0) < settings["lowest"])
+        rail = planned_rails(settings.get("area", ""))  # laid in the last round: nothing may stand on their line by then
+        if rail:
+            for mask in self.masks:
+                mask.close(rail)
         self.water = settings.get("water")  # ground below this height in any block, such as a canal, stays as it is
         if self.water is not None:
             for mask in self.masks:

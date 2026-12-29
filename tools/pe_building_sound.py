@@ -21,6 +21,9 @@ def moved(model, at, quat):
     return [tuple(tuple(fmt.transform(p, at, quat)) for p in t) for t in shape(model)]
 
 
+TWIN = .002  # two faces closer than this lie at one place
+
+
 class Side:
     """A building seen level from one direction: triangles by their place across the view."""
     def __init__(self, faces, ring, way):
@@ -40,7 +43,7 @@ class Side:
         return self.start*self.c-u*self.s, self.start*self.s+u*self.c
 
     def hit(self, share, z):
-        """(distance, whether we see the face's front) of the first face in view, or None."""
+        """(distance, whether we see the face's front) of the first face in view, or None. Of two faces back to back, such as planks, the game shows the front."""
         u, best = self.low+self.wide*share, None
         for (ax, ay, az), (bx, by, bz), (cx, cy, cz) in self.bins.get(floor(u), ()):
             d = (bx-ax)*(cy-ay)-(by-ay)*(cx-ax)
@@ -50,7 +53,7 @@ class Side:
             if v < 0 or w < 0 or v+w > 1:
                 continue
             deep = az+v*(bz-az)+w*(cz-az)
-            if best is None or deep < best[0]:
+            if best is None or deep < best[0]-TWIN or d < 0 and deep < best[0]+TWIN:
                 best = deep, d < 0
         return best
 
