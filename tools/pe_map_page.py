@@ -54,6 +54,7 @@ dl{display:grid;grid-template-columns:92px 1fr;gap:4px 8px;margin:0}dt{color:var
 <h2>Type</h2><div id="types"></div>
 <label class="sw"><input type="checkbox" id="ars" checked><canvas id="arsw" width="104" height="36" style="width:52px;height:18px;background:#8fa3a8;border-radius:3px"></canvas><span>Off-road area</span><small id="arsn"></small></label>
 <h2>Status</h2><div id="stats"></div>
+<div id="thbox"><h2>Buildings and objects <button id="thall" style="padding:1px 8px;margin-left:6px" aria-pressed="true">Shown</button></h2><div id="thstate"></div><div id="thcat" style="margin-top:6px"></div><p class="note" id="thst"></p></div>
 <h2>Icons <small>(filled = built, hollow = missing)</small></h2><div id="marks"></div>
 <h2>Names</h2><label class="sw"><input type="checkbox" id="nam" checked><span>Cities: <b>white</b> finished, <b style="color:#ffd34d">yellow</b> still to build</span></label>
 <h2>Check</h2><label class="sw"><input type="checkbox" id="unf" checked><span>Unfinished edges and ends of built roads</span><small id="unfn"></small></label><label class="sw"><input type="checkbox" id="unc"><span>Map lines no segment covers</span></label>
@@ -210,6 +211,7 @@ function selection(g,w,h){
     g.restore();
   }
   if(pickedFault){const m=pickedFault[7][pickedFault[7].length>>1];g.strokeStyle="#59dcc2";g.lineWidth=3;g.beginPath();g.arc(X(m[0]),Y(m[1]),18,0,7);g.stroke()}
+  if(pickedThing){const q=pickedThing.row;g.strokeStyle="#ff3df2";g.lineWidth=3;g.beginPath();if(q&&q.length>6){for(let i=4;i<12;i+=2)g[i>4?"lineTo":"moveTo"](X(q[i]),Y(q[i+1]));g.closePath()}else{const p=q?pickedThing.at:[pickedThing.place[2],pickedThing.place[3]];g.arc(X(p[0]),Y(p[1]),13,0,7)}g.stroke()}
   if(pickedIcon){g.strokeStyle="#59dcc2";g.lineWidth=3;g.beginPath();g.arc(X(pickedIcon[1]),Y(pickedIcon[2]),16,0,7);g.stroke()}
 }
 function leftover(g,w,h){
@@ -270,10 +272,10 @@ function goName(n){const b=n.box||[n.at[0]-1200,n.at[1]-1200,n.at[0]+1200,n.at[1
 // line work is drawn once per position and moved as a picture while the map is in motion
 const sheets={};let moving=0;
 function sheet(v,w,h){
-  const o=sheets[v]||=({c:document.createElement("canvas")}),key=[current().key,view,cam.x,cam.y,cam.s,w,h,D,on.type,on.stat,on.icon,showUnf,showAreas,pickedArea&&pickedArea[0],region].join("|");
+  const o=sheets[v]||=({c:document.createElement("canvas")}),key=[current().key,view,cam.x,cam.y,cam.s,w,h,D,on.type,on.stat,on.icon,showUnf,showAreas,pickedArea&&pickedArea[0],region,thingKey()].join("|");
   if(o.key!==key&&(!o.cam||!moving||o.cost<9||o.size!==w+"_"+h)){
     const t=performance.now();o.c.width=w*D;o.c.height=h*D;const g=o.c.getContext("2d");
-    g.setTransform(D,0,0,D,0,0);drawAreas(g,v,w,h);lines(g,v,w,h);g.setTransform(D,0,0,D,0,0);drawWorks(g,v,w,h);drawFaults(g,v,w,h);drawIcons(g,v,w,h);
+    g.setTransform(D,0,0,D,0,0);drawAreas(g,v,w,h);drawThings(g,v,w,h);lines(g,v,w,h);g.setTransform(D,0,0,D,0,0);drawWorks(g,v,w,h);drawFaults(g,v,w,h);drawIcons(g,v,w,h);drawPlaces(g,v,w,h);
     o.key=key;o.cam={...cam};o.size=w+"_"+h;o.cost=performance.now()-t;stats.render=o.cost;
   }
   return o;
@@ -281,7 +283,7 @@ function sheet(v,w,h){
 function pane(v,x,w,clip){
   cx.save();cx.setTransform(D,0,0,D,D*x,0);cx.beginPath();cx.rect(clip[0]-x,0,clip[1]-clip[0],H);cx.clip();
   backdrop(cx,w,H);
-  if(v==="New map"){drawPlan(cx,w,H);cx.restore();return}
+  if(v==="New map"){drawThings(cx,v,w,H);drawPlan(cx,w,H);drawPlaces(cx,v,w,H);selection(cx,w,H);cx.restore();return}
   const o=sheet(v,w,H),f=cam.s/o.cam.s;
   cx.globalAlpha=1;cx.imageSmoothingEnabled=true;
   cx.drawImage(o.c,w/2-w/2*f+(o.cam.x-cam.x)*cam.s,H/2-H/2*f-(o.cam.y-cam.y)*cam.s,w*f,H*f);
@@ -322,12 +324,14 @@ sp.onpointermove=e=>{if(sp.hasPointerCapture(e.pointerId)){split=Math.max(.02,Ma
 function viewAt(px){return view==="Swipe"?px<W*split?"Intended":"Built":view==="Side by side"?px<W/2?"Intended":"Built":view}
 function click(px,py){
   const[x,y]=at(px,py),v=viewAt(px),r=9/cam.s;let best=null,d0=r;
-  if(v==="New map"){planClick(x,y,r);return}
+  pickedThing=null;const spot=placeAt(x,y,v,r);if(spot){thingInfo(spot);return}
+  if(v==="New map"){if(!planClick(x,y,r)){const t=thingAt(x,y,v,r);if(t)thingInfo(t);else planArea(x,y)}return}
   for(const q of icons)if(iconShown(q,v)){const d=Math.hypot(q[1]-x,q[2]-y);if(d<d0){d0=d;best=q}}
   if(best){pickedIcon=best;picked=pickedFault=pickedArea=null;iconInfo(best);return}
   let near=null,d2=r;
   for(const q of faults)if(faultShown(q,v))for(const p of q[7]){const d=Math.hypot(p[0]-x,p[1]-y);if(d<Math.max(d2,near?0:Math.min(14,r*2))){d2=d;near=q}}
   if(near){faultInfo(near);return}
+  const thing=thingAt(x,y,v,r);if(thing){thingInfo(thing);return}
   let hit=null,d1=r;
   for(const q of current().rows)if(shown(q,v)){const p=q[6];for(let i=2;i<p.length;i+=2){
     const ax=p[i-2],ay=p[i-1],bx=p[i],by=p[i+1],l=(bx-ax)**2+(by-ay)**2,t=l?Math.max(0,Math.min(1,((x-ax)*(bx-ax)+(y-ay)*(by-ay))/l)):0,d=Math.hypot(ax+t*(bx-ax)-x,ay+t*(by-ay)-y);if(d<d1){d1=d;hit=q}}}
@@ -341,7 +345,7 @@ function openInfo(html,copy){
   $("side").hidden=false;$("info").hidden=false;
   $("info").innerHTML=html+'<p class="row"><button id="copy">Copy coordinates</button><button id="close">Close</button></p>';$("side").scrollTop=0;
   $("copy").onclick=async()=>{let done=true;try{await navigator.clipboard.writeText(copy)}catch{const t=document.createElement("textarea");t.value=copy;document.body.append(t);t.select();done=document.execCommand("copy");t.remove()}$("copy").textContent=done?"Copied":"Copy failed";setTimeout(()=>{if($("copy"))$("copy").textContent="Copy coordinates"},1400)};
-  $("close").onclick=()=>{picked=pickedIcon=pickedFault=pickedArea=null;$("info").hidden=true;$("side").hidden=$("sum").getAttribute("aria-pressed")!=="true";kick()};
+  $("close").onclick=()=>{picked=pickedIcon=pickedFault=pickedArea=pickedThing=null;$("info").hidden=true;$("side").hidden=$("sum").getAttribute("aria-pressed")!=="true";kick()};
   for(const a of $("info").querySelectorAll("a.seg"))a.onclick=()=>goId(a.textContent);
   kick();
 }
@@ -381,6 +385,8 @@ $("find").oninput=e=>{
   let c=0;for(const[id,n]of ids)if(id.toLowerCase().includes(q)&&c++<8)add(`${id}  ${meta.types[segs[n][1]]}, ${meta.statuses[segs[n][2]]}`,()=>go(n));
   for(const w of works)if(w[0].toLowerCase().includes(q)&&c++<8)add(`${w[0]}  ${w[1]}, ${STATE(w)}`,()=>goWork(w));
   for(const a of areas)if(a[0].toLowerCase().includes(q)&&c++<8)add(`${a[0]}  ${a[2]}, ${meta.statuses[a[1]]}`,()=>goArea(a));
+  if(things){let k=0;for(const p of things.places)if(p[4].toLowerCase().includes(q)&&k++<8)add(`${p[4]}, ${things.areas[p[1]]}${p[0]===2?", missing":""}`,()=>{fit([p[2]-250,p[3]-250,p[2]+250,p[3]+250]);thingInfo({place:p})});
+    k=0;if(q.length>3)for(const p of things.rows)if(things.names[p[3]].includes(q)&&k++<8)add(`${things.names[p[3]]}, ${things.areas[p[2]]}${p[1]===2?", missing":""}`,()=>{fit([p[4]-150,p[5]-150,p[4]+150,p[5]+150]);thingInfo({row:p,at:[(p[4]+p[8])/2,(p[5]+p[9])/2]})})}
   if(!h.children.length)h.textContent="Nothing found";
 };
 $("find").onkeydown=e=>{if(e.key==="Enter")$("hits").querySelector("button")?.click()};
@@ -401,7 +407,7 @@ function sample(kind,i){
 function switches(el,kind,names,count){
   el.textContent="";names.forEach((t,i)=>{const l=document.createElement("label"),b=document.createElement("input"),s=document.createElement("span"),n=document.createElement("small");l.className="sw";b.type="checkbox";b.checked=!!on[kind][i];b.dataset.kind=kind;b.dataset.i=i;b.onchange=()=>{on[kind][i]=+b.checked;kick()};s.textContent=t[0].toUpperCase()+t.slice(1);n.textContent=count(i);l.append(b,sample(kind,i),s,n);el.append(l)});
 }
-function setRegion(v){region=v;$("region").value=v;picked=pickedIcon=pickedArea=null;$("info").hidden=true;if(v)fit(meta.boxes[v.slice(2)]);else whole();table();kick()}
+function setRegion(v){region=v;pickedThing=null;$("region").value=v;picked=pickedIcon=pickedArea=null;$("info").hidden=true;if(v)fit(meta.boxes[v.slice(2)]);else whole();table();kick()}
 $("region").onchange=e=>setRegion(e.target.value);
 $("op").oninput=e=>{opacity=e.target.value/100;$("opv").textContent=e.target.value+"%";kick()};
 $("nam").onchange=e=>{showNames=e.target.checked;kick()};
@@ -409,6 +415,99 @@ $("ars").onchange=e=>{showAreas=e.target.checked;kick()};
 $("unf").onchange=e=>{showUnf=e.target.checked;kick()};
 $("unc").onchange=async e=>{showUnc=e.target.checked;if(showUnc&&!uncovered)uncovered=await get("/uncovered.json");kick()};
 $("sum").onclick=()=>{const v=$("sum").getAttribute("aria-pressed")!=="true";$("sum").setAttribute("aria-pressed",v);$("table").hidden=!v;$("side").hidden=!v&&$("info").hidden};
+
+// ---- buildings, objects and special places: what stands (original or ours) and what the plans still lack
+let things=null,thingCells=new Map,thingPaths={},pickedThing=null;
+const HUE=["#ffe2a0","#b9f04a","#7cc8ff","#cfa8ff","#a9b4bd","#ffffff","#43b05c","#fff27a","#d9a878","#ffffff"],onT={cat:[1,1,1,1,1,1,1,1,1,1],state:[1,1,1]},SMALL=.16,OURS_EDGE="#00e5ff";
+const thingOn=(c,st,area,v)=>!!onT.cat[c]&&!!onT.state[st]&&(v!=="Built"||st<2)&&(!region||region[0]==="r"&&things.areas[area]===region.slice(2));
+async function loadThings(){
+  try{things=await get("/things.json")}catch{things=null;$("thst").textContent="No building data yet. Press Refresh.";return}
+  thingCells=new Map;thingPaths={};pickedThing=null;const sum=things.cats.map(()=>[0,0,0]);for(const r of things.count)for(let i=0;i<3;i++)sum[r[1]][i]+=r[2+i];
+  const line=(el,text,count,draw,get,set)=>{const l=document.createElement("label"),b=document.createElement("input"),c=document.createElement("canvas"),s=document.createElement("span"),n=document.createElement("small");l.className="sw";b.type="checkbox";b.checked=!!get();b.onchange=()=>{set(b.checked?1:0);kick()};
+    c.width=68;c.height=24;c.style.cssText="width:34px;height:12px;background:#5d7f78;border-radius:3px";draw(c.getContext("2d"));s.textContent=text;n.textContent=count.toLocaleString("en");l.append(b,c,s,n);el.append(l)};
+  const rect=(g,st,hue)=>{g.beginPath();g.rect(20,4,28,16);paint(g,st,hue,2)};
+  $("thcat").textContent=$("thstate").textContent="";
+  things.states.forEach((t,i)=>line($("thstate"),t,sum.reduce((a,r)=>a+r[i],0),g=>rect(g,i,HUE[0]),()=>onT.state[i],v=>onT.state[i]=v));
+  things.cats.forEach((t,i)=>line($("thcat"),t,sum[i][0]+sum[i][1]+sum[i][2],g=>{if(i<things.buildings)rect(g,0,HUE[i]);else{g.beginPath();g.arc(34,12,i===things.cats.length-1?9:6,0,7);paint(g,0,HUE[i],2)}},()=>onT.cat[i],v=>onT.cat[i]=v));
+  $("thst").textContent="Filled: stands in the game (bright edge: built by us). Pale, dashed: planned, still missing. Plants and small objects show when you zoom in.";
+}
+function paint(g,st,hue,u){ // one shape, already a path; u: one screen pixel
+  g.lineJoin="round";if(st===2){g.fillStyle=hue+"66";g.fill();g.setLineDash([]);g.strokeStyle="#081520c0";g.lineWidth=2.8*u;g.stroke();g.setLineDash([4*u,2.5*u]);g.strokeStyle=hue;g.lineWidth=1.5*u;g.stroke();g.setLineDash([]);return}
+  g.fillStyle=hue;g.fill();g.setLineDash([]);if(st===1){g.strokeStyle="#081520";g.lineWidth=2.6*u;g.stroke()}g.strokeStyle=st===1?OURS_EDGE:"#081520b0";g.lineWidth=(st===1?1.5:.9)*u;g.stroke();
+}
+function thingRows(){ // small objects in view
+  if(!things||cam.s<SMALL)return[];const S=things.cell,[a,b,c,d]=box(20/cam.s),out=[];
+  for(let i=Math.floor(a/S);i<=Math.floor(c/S);i++)for(let j=Math.floor(b/S);j<=Math.floor(d/S);j++){
+    const k=i+"_"+j;let e=thingCells.get(k);
+    if(!e){e={rows:null};thingCells.set(k,e);const mine=thingCells;get("/things/"+k+".json").then(r=>{e.rows=r;e.at=1;thingStamp++;if(mine===thingCells)kick()}).catch(()=>mine.delete(k))}
+    if(e.rows)out.push(e.rows);
+  }
+  if(thingCells.size>150)for(const k of[...thingCells.keys()].slice(0,50))thingCells.delete(k);
+  return out;
+}
+let thingStamp=0;
+const thingKey=()=>[things?1:0,onT.cat,onT.state,cam.s<SMALL?0:thingStamp].join("|");
+function drawThings(g,v,w,h){
+  if(!things)return;const s=cam.s,X=x=>w/2+(x-cam.x)*s,Y=y=>h/2-(y-cam.y)*s,key=[v==="Built",onT.cat,onT.state,region].join("|"),n=things.buildings;
+  if(!thingPaths[key]){
+    if(Object.keys(thingPaths).length>6)thingPaths={};const m=thingPaths[key]={};
+    for(const r of things.rows)if(thingOn(r[0],r[1],r[2],v)){const p=m[r[1]+"_"+r[0]]||=new Path2D;p.moveTo(r[4],r[5]);p.lineTo(r[6],r[7]);p.lineTo(r[8],r[9]);p.lineTo(r[10],r[11]);p.closePath()}
+  }
+  g.save();g.translate(w/2-cam.x*s,h/2+cam.y*s);g.scale(s,-s);g.lineJoin="round";const m=thingPaths[key],far=s<.07,u=1/s;
+  for(const st of[2,0,1])for(let c=0;c<n;c++){
+    const p=m[st+"_"+c];if(!p)continue;
+    if(far){g.fillStyle=g.strokeStyle=HUE[c];g.lineWidth=(st===1?1.4:.9)*u;if(st===2){g.globalAlpha=.75;g.stroke(p);g.globalAlpha=1}else{g.fill(p);g.stroke(p)}continue}
+    if(st===2){g.fillStyle=HUE[c]+"66";g.fill(p);g.strokeStyle="#081520c0";g.lineWidth=2.8*u;g.stroke(p);g.setLineDash([4*u,2.5*u]);g.strokeStyle=HUE[c];g.lineWidth=1.5*u;g.stroke(p);g.setLineDash([]);continue}
+    g.fillStyle=HUE[c];g.fill(p);if(st===1){g.strokeStyle="#081520";g.lineWidth=2.6*u;g.stroke(p)}g.strokeStyle=st===1?OURS_EDGE:"#081520b0";g.lineWidth=(st===1?1.5:.9)*u;g.stroke(p);
+  }
+  g.restore();
+  const R=Math.max(1.6,Math.min(5,1+s*4));
+  for(const rows of thingRows())for(const r of rows)if(thingOn(r[0],r[1],r[2],v)){
+    const x=X(r[4]),y=Y(r[5]);if(x<-9||y<-9||x>w+9||y>h+9)continue;
+    g.beginPath();if(r[0]===n)g.arc(x,y,R,0,7);else g.rect(x-R*.75,y-R*.75,R*1.5,R*1.5);
+    if(r[1]===2){g.strokeStyle="#081520";g.lineWidth=2.4;g.stroke();g.strokeStyle=HUE[r[0]];g.lineWidth=1.2;g.stroke()}else{g.fillStyle=HUE[r[0]];g.fill();g.strokeStyle=r[1]===1?OURS_EDGE:"#081520";g.lineWidth=r[1]===1?1.1:.7;g.stroke()}
+  }
+}
+function drawPlaces(g,v,w,h){ // special places and wishes, above the roads, with their names when near
+  if(!things)return;const s=cam.s,c=things.cats.length-1,r=Math.max(3.5,Math.min(8,3+s*28)),taken=[];
+  g.save();g.font="600 12px system-ui,sans-serif";g.textBaseline="middle";
+  for(const q of things.places)if(thingOn(c,q[0],q[1],v)){
+    const x=w/2+(q[2]-cam.x)*s,y=h/2-(q[3]-cam.y)*s;if(x<-150||y<-20||x>w+20||y>h+20)continue;
+    if(q[6].length&&s>.05){g.setLineDash(q[0]===2?[7,5]:[]);g.strokeStyle="#081520";g.lineWidth=3;g.strokeRect(x-q[6][0]*s,y-q[6][1]*s,2*q[6][0]*s,2*q[6][1]*s);g.strokeStyle="#fff";g.lineWidth=1.3;g.strokeRect(x-q[6][0]*s,y-q[6][1]*s,2*q[6][0]*s,2*q[6][1]*s);g.setLineDash([])}
+    g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=q[0]===2?"#081520b0":"#ffffff";g.fill();g.strokeStyle="#081520";g.lineWidth=3;g.stroke();g.strokeStyle=q[0]===2?"#ffffff":"#081520";g.lineWidth=1.5;g.stroke();
+    if(s>.06){const t=q[4]+(q[0]===2?" (missing)":""),wide=g.measureText(t).width;if(taken.some(a=>Math.abs(a[1]-y)<14&&x<a[0]+a[2]+16&&a[0]<x+wide+16))continue;taken.push([x,y,wide]);g.lineJoin="round";g.strokeStyle="#081520";g.lineWidth=4;g.strokeText(t,x+r+4,y);g.fillStyle=q[0]===2?"#ffd34d":"#fff";g.fillText(t,x+r+4,y)}
+  }
+  g.restore();
+}
+function placeAt(x,y,v,r){
+  if(!things)return null;const c=things.cats.length-1;let best=null,d=Math.max(r,9/cam.s);
+  for(const q of things.places)if(thingOn(c,q[0],q[1],v)){const e=Math.hypot(q[2]-x,q[3]-y);if(e<d){d=e;best=q}}
+  return best&&{place:best};
+}
+function thingAt(x,y,v,r){
+  if(!things)return null;let best=null,d=Math.min(r,7/cam.s);
+  for(const rows of thingRows())for(const q of rows)if(thingOn(q[0],q[1],q[2],v)){const e=Math.hypot(q[4]-x,q[5]-y);if(e<d){d=e;best=q}}
+  if(best)return{row:best,at:[best[4],best[5]]};
+  for(let i=things.rows.length-1;i>=0;i--){const q=things.rows[i];if(Math.abs(q[4]-x)>400||Math.abs(q[5]-y)>400||!thingOn(q[0],q[1],q[2],v))continue;
+    let c=false;for(let a=4,b=10;a<12;b=a,a+=2)if((q[a+1]>y)!==(q[b+1]>y)&&x<(q[b]-q[a])*(y-q[a+1])/(q[b+1]-q[a+1])+q[a])c=!c;
+    if(c)return{row:q,at:[(q[4]+q[8])/2,(q[5]+q[9])/2]}}
+  return null;
+}
+function thingInfo(t){
+  pickedThing=t;picked=pickedIcon=pickedFault=pickedArea=null;
+  if(t.place){const q=t.place;openInfo(`<p class="id" style="font-family:inherit">${esc(q[4])}</p><dl><dt>Status</dt><dd>${q[0]===2?"missing":"stands in the game"}</dd>${q[5]?`<dt>Details</dt><dd>${esc(q[5])}</dd>`:""}<dt>Region</dt><dd>${esc(things.areas[q[1]])}</dd><dt>Position</dt><dd>${q[2]}, ${q[3]}</dd></dl>`,`${q[4]} ${q[2]}, ${q[3]}`);return}
+  const q=t.row,name=things.names[q[3]],m=things.models[q[3]],p=t.at.map(v=>v.toFixed(0)).join(", ");
+  openInfo(`<p class="id">${esc(name)}</p>${m?`<img src="/models/${m}.png" alt="" width="168" height="126" style="border-radius:5px;background:#1a3144" onerror="this.remove()">`:""}<dl><dt>Kind</dt><dd>${esc(things.cats[q[0]])}</dd><dt>Status</dt><dd>${["stands, from the original game","stands, built by us","missing, planned"][q[1]]}</dd><dt>Region</dt><dd>${esc(things.areas[q[2]])}</dd><dt>Position</dt><dd>${p}</dd></dl>`,`${name} ${p}`);
+}
+function thingTable(){
+  if(!things)return"";const mine=region&&region[0]==="r"?things.areas.indexOf(region.slice(2)):-1;if(region&&region[0]!=="r")return"";
+  const n=things.buildings,by=things.cats.map(()=>[0,0,0]),area=new Map;
+  for(const r of things.count){if(!region||r[0]===mine)for(let i=0;i<3;i++)by[r[1]][i]+=r[2+i];if(r[1]<n){const a=area.get(r[0])||[0,0,0];for(let i=0;i<3;i++)a[i]+=r[2+i];area.set(r[0],a)}}
+  const num=v=>v.toLocaleString("en"),head="<tr><th></th><th>Original</th><th>By us</th><th>Missing</th></tr>",row=(t,r,k)=>`<tr${k?` class="go" data-r="${esc(k)}" tabindex="0"`:""}><td>${esc(t)}</td>${r.map(v=>`<td>${num(v)}</td>`).join("")}</tr>`;
+  let h=`<h2>Buildings and objects, ${esc(region?region.slice(2):"Whole map")}</h2><table>${head}${things.cats.map((t,i)=>row(t,by[i])).join("")}</table>`;
+  h+=`<h2>Buildings by region</h2><table>${head}${[...area].sort((a,b)=>b[1][2]-a[1][2]||b[1][0]-a[1][0]).map(([a,r])=>row(things.areas[a],r,meta.regions.includes(things.areas[a])?"r:"+things.areas[a]:"")).join("")}</table><p class="note">Missing is what the plans of the regions still to build hold, and what the finished Right city and Southern towns still lack.</p>`;
+  return h;
+}
 
 // ---- the new map: the plan, kept apart from the pause map and from what is built
 let prop=null,backWas="map",planPick=null,planPaths={};
@@ -454,20 +553,23 @@ function planInfo(r){
   openInfo(`<p class="id" style="font-family:inherit">${esc(r.title)}</p><dl>${r.places.map(p=>row(esc(p.name.replace(/ \(south.*\)/,"")),"like "+esc(p.resembles))).join("")}${row("Copies",r.sources.map(q=>`${esc(q[0])} ${q[1]}%`).join(", "))}${row("Effort",r.effort)}${row("Round",r.wave+(prop.waves[r.wave]?": "+esc(prop.waves[r.wave]):""))}${row("Highways",r.km.highway?f(r.km.highway[0])+" km, all kept":"none")}${row("Other roads",`${f(own[0])} of ${f(own[1])} km kept (${Math.round(100*own[0]/Math.max(.1,own[1]))}%)`)}${row("Rails",r.km.rail?f(r.km.rail[0])+" km":"none")}${row("Blocks",`${r.blocks}, with ${r.buildings} buildings and ${r.objects} street objects and plants`)}${row("Changes",r.layout.map(esc).join("<br>")||"none")}</dl>`,r.title);
 }
 function planClick(x,y,r){
-  planPick=null;if(!prop)return;const near=(l,i)=>l.map(q=>[Math.hypot(q[i]-x,q[i+1]-y),q]).sort((a,b)=>a[0]-b[0])[0];
-  if(pon[6]){const h=near(prop.hits,0);if(h&&h[0]<r){openInfo(`<p class="id">${esc(h[1][2])}</p><dl><dt>Finding</dt><dd>${esc(h[1][3])}</dd><dt>Placed by</dt><dd>${h[1][4]?"us":"the original game"}</dd><dt>Position</dt><dd>${h[1][0]}, ${h[1][1]}</dd></dl>`,h[1].join(" "));return}}
-  if(pon[5]){const c=near(prop.crossings,2);if(c&&c[0]<Math.max(r*1.4,70)){const q=c[1];openInfo(`<p class="id">${q[0]}</p><dl><dt>Was drawn</dt><dd>a star about ${q[4]} across (pink ring)</dd><dt>Becomes</dt><dd>${esc(q[5])}</dd><dt>Position</dt><dd>${q[2]}, ${q[3]}</dd></dl>`,q.join(" "));return}
-    const e=near(prop.repairs,1);if(e&&e[0]<Math.max(r*1.4,90)){openInfo(`<p class="id" style="font-family:inherit">${esc(e[1][0])}</p><dl><dt>Repair</dt><dd>${esc(e[1][3])}</dd></dl>`,e[1].join(" "));return}}
+  planPick=null;if(!prop)return false;const near=(l,i)=>l.map(q=>[Math.hypot(q[i]-x,q[i+1]-y),q]).sort((a,b)=>a[0]-b[0])[0];
+  if(pon[6]){const h=near(prop.hits,0);if(h&&h[0]<r){openInfo(`<p class="id">${esc(h[1][2])}</p><dl><dt>Finding</dt><dd>${esc(h[1][3])}</dd><dt>Placed by</dt><dd>${h[1][4]?"us":"the original game"}</dd><dt>Position</dt><dd>${h[1][0]}, ${h[1][1]}</dd></dl>`,h[1].join(" "));return true}}
+  if(pon[5]){const c=near(prop.crossings,2);if(c&&c[0]<Math.max(r*1.4,70)){const q=c[1];openInfo(`<p class="id">${q[0]}</p><dl><dt>Was drawn</dt><dd>a star about ${q[4]} across (pink ring)</dd><dt>Becomes</dt><dd>${esc(q[5])}</dd><dt>Position</dt><dd>${q[2]}, ${q[3]}</dd></dl>`,q.join(" "));return true}
+    const e=near(prop.repairs,1);if(e&&e[0]<Math.max(r*1.4,90)){openInfo(`<p class="id" style="font-family:inherit">${esc(e[1][0])}</p><dl><dt>Repair</dt><dd>${esc(e[1][3])}</dd></dl>`,e[1].join(" "));return true}}
   let hit=null,d1=r;for(const q of prop.lines)if(planShown(q)){const p=q[4];for(let i=2;i<p.length;i+=2){const ax=p[i-2],ay=p[i-1],bx=p[i],by=p[i+1],l=(bx-ax)**2+(by-ay)**2,t=l?Math.max(0,Math.min(1,((x-ax)*(bx-ax)+(y-ay)*(by-ay))/l)):0,d=Math.hypot(ax+t*(bx-ax)-x,ay+t*(by-ay)-y);if(d<d1){d1=d;hit=q}}}
-  if(hit){planPick=hit[4];openInfo(`<p class="id">${esc(hit[2])}</p><dl><dt>Type</dt><dd>${meta.types[hit[0]]}</dd><dt>Decision</dt><dd>${["stands already","build","leave out","build as a highway link"][hit[1]]}</dd>${hit[3]?`<dt>Why</dt><dd>${esc(hit[3])}</dd>`:""}</dl>`,hit[2]);return}
-  for(const q of prop.regions)for(const p of q.places)if(p.box&&x>p.box[0]&&x<p.box[2]&&y>p.box[1]&&y<p.box[3]){planInfo(q);return}
+  if(hit){planPick=hit[4];openInfo(`<p class="id">${esc(hit[2])}</p><dl><dt>Type</dt><dd>${meta.types[hit[0]]}</dd><dt>Decision</dt><dd>${["stands already","build","leave out","build as a highway link"][hit[1]]}</dd>${hit[3]?`<dt>Why</dt><dd>${esc(hit[3])}</dd>`:""}</dl>`,hit[2]);return true}
+  return false;
+}
+function planArea(x,y){
+  if(prop)for(const q of prop.regions)for(const p of q.places)if(p.box&&x>p.box[0]&&x<p.box[2]&&y>p.box[1]&&y<p.box[3]){planInfo(q);return}
   $("info").hidden=true;kick();
 }
 function planTable(){
   const f=v=>v.toFixed(0),names=["Highways","Ramps","Runways","City roads","Outer roads","Tracks","Rails"];
   let h=`<h2>New map, km to build</h2><table><tr><th></th><th>Build</th><th>Left out</th><th>Kept</th></tr>${prop.kinds.map((k,i)=>[names[i],...prop.total[k]]).filter(r=>r[2]).map(r=>`<tr><td>${r[0]}</td><td>${f(r[1])}</td><td>${f(r[2]-r[1])}</td><td>${Math.round(100*r[1]/r[2])}%</td></tr>`).join("")}</table><p class="note">${Math.round(100*prop.others)}% of the missing roads that are not highways are kept. A highway with two lanes each way counts once.</p>`;
   h+=`<h2>Regions, in building order</h2><table><tr><th>Round and region</th><th>Effort</th><th>Blocks</th></tr>${[...prop.regions].sort((a,b)=>a.wave-b.wave||b.work-a.work).map(r=>`<tr class="go" data-p="${r.id}" tabindex="0"><td>${r.wave}. ${esc(r.title)}</td><td>${r.effort}</td><td>${r.blocks}</td></tr>`).join("")}</table><p class="note">Regions of one round can be planned and built side by side. Installing is done one at a time.</p>`;
-  $("table").innerHTML=h;for(const e of $("table").querySelectorAll("tr.go")){e.onclick=()=>{const r=prop.regions.find(q=>q.id===e.dataset.p),b=r.places.filter(p=>p.box).map(p=>p.box);fit(b.length?[Math.min(...b.map(q=>q[0]))-200,Math.min(...b.map(q=>q[1]))-200,Math.max(...b.map(q=>q[2]))+200,Math.max(...b.map(q=>q[3]))+200]:r.box);planInfo(r)};e.onkeydown=k=>{if(k.key==="Enter")e.click()}}
+  h+=thingTable();$("table").innerHTML=h;for(const e of $("table").querySelectorAll("tr.go")){e.onclick=()=>{const r=prop.regions.find(q=>q.id===e.dataset.p),b=r.places.filter(p=>p.box).map(p=>p.box);fit(b.length?[Math.min(...b.map(q=>q[0]))-200,Math.min(...b.map(q=>q[1]))-200,Math.max(...b.map(q=>q[2]))+200,Math.max(...b.map(q=>q[3]))+200]:r.box);planInfo(r)};e.onkeydown=k=>{if(k.key==="Enter")e.click()}}
 }
 
 // ---- summary
@@ -483,7 +585,7 @@ function table(){
   }
   const line=(r,t,k)=>`<tr${k?` class="go" data-r="${esc(k)}" tabindex="0"`:""}><td>${esc(t)}</td><td>${f(r[2])}</td><td>${f(r[3])}</td><td>${pc(r)}</td><td>${f(r[4])}</td><td>${f(r[5])}</td></tr>`;
   const head="<tr><th></th><th>Built</th><th>Missing</th><th>Done</th><th>Extra</th><th>Unsure</th></tr>",by=t=>rows.find(r=>r[0]===t);
-  let h=`<h2>${esc(name)}, km</h2><table>${head}${[...meta.types,""].map(t=>by(t)?line(by(t),t?t[0].toUpperCase()+t.slice(1):"All"):"").join("")}</table>`;
+  let h=thingTable()+`<h2>${esc(name)}, km</h2><table>${head}${[...meta.types,""].map(t=>by(t)?line(by(t),t?t[0].toUpperCase()+t.slice(1):"All"):"").join("")}</table>`;
   h+=`<h2>By region, km</h2><table>${head}${meta.summary.filter(r=>!r[0]&&r[1]).sort((a,b)=>b[3]-a[3]).map(r=>line(r,r[1],"r:"+r[1])).join("")}</table><p class="note">1 km is 1,000 game units. A partial segment counts its built and missing lengths separately. A highway drawn as two lines counts once. Extra and unsure lengths are outside the percentage.</p>`;
   const W=works.filter(q=>region[0]==="r"?q[5]===region.slice(2):!region||q[7].length&&segs[q[7][0]][7]===region.slice(2)),A=areas.filter(mineArea),sq=v=>(v.reduce((a,q)=>a+q[3],0)/1e6).toFixed(2);
   h+=`<h2>Structures, ${esc(name)}</h2><table><tr><th></th><th>Built</th><th>Partial</th><th>Missing</th></tr>${["bridge","tunnel","interchange"].map(k=>`<tr><td>${k[0].toUpperCase()+k.slice(1)}s</td>${[0,2,1].map(z=>`<td>${W.filter(q=>q[1]===k&&q[2]===z).length}</td>`).join("")}</tr>`).join("")}</table>`;
@@ -504,6 +606,7 @@ async function load(){
   const[s,i,u,ar,wk]=await Promise.all(["segments","icons","unfinished","areas","structures"].map(f=>get("/"+f+".json")));
   const keep=picked!==null&&segs?segs[picked][0]:null;
   meta=m;segs=s;faults=u;areas=ar;works=wk;pickedFault=pickedArea=null;$("arsn").textContent=ar.length;{const g=$("arsw").getContext("2d");g.fillStyle="#a5672e99";g.fillRect(8,8,40,20);g.strokeStyle="#ff9d3c";g.lineWidth=3;g.setLineDash([8,5]);g.strokeRect(58,8,38,20)}$("unfn").textContent=u.length;icons=i.map(q=>[ICONS.indexOf(q[0]),...q.slice(1)]);ids=new Map(s.map((q,n)=>[q[0],n]));cells=new Map;pics.clear();sets={key:"",rows:[],paths:{}};for(const k in sheets)delete sheets[k];
+  await loadThings();
   uncovered=showUnc?await get("/uncovered.json"):null;picked=null;pickedIcon=null;
   const n=(k,v)=>s.filter(q=>q[k]===v).length;
   switches($("types"),"type",m.types,i=>n(1,i));switches($("stats"),"stat",m.statuses,i=>n(2,i));switches($("marks"),"icon",ICONS,i=>m.counts[ICONS[i]]||0);
@@ -512,6 +615,7 @@ async function load(){
   r.value=region;if(r.value!==region){region="";r.value=""}
   table();$("state").textContent="Data from "+new Date(m.version*1000).toLocaleString();if(keep&&ids.has(keep))pick(ids.get(keep));else $("info").hidden=true;kick();
 }
+$("thall").onclick=()=>{const v=$("thall").getAttribute("aria-pressed")!=="true";$("thall").setAttribute("aria-pressed",v);$("thall").textContent=v?"Shown":"Hidden";onT.cat.fill(v?1:0);for(const b of $("thcat").querySelectorAll("input"))b.checked=v;kick()};
 $("refresh").onclick=async()=>{
   const b=$("refresh");b.disabled=true;
   try{
@@ -522,8 +626,8 @@ $("refresh").onclick=async()=>{
   b.disabled=false;
 };
 choice($("views"),VIEWS.map(v=>[v,v]),()=>view,setView);choice($("backs"),Object.entries(BACKS),()=>back,k=>back=k);
-load().then(()=>{size();whole();const h=location.hash.slice(1).split("/"); // #new-map opens the plan; #new-map/x/y/scale goes to a place
-  if(h[0]==="new-map"){$("views").querySelector('[data-k="New map"]').click();if(h.length>3){cam={x:+h[1],y:+h[2],s:+h[3]};kick()}}}).catch(e=>fail("Could not load the map data: "+e.message));
+load().then(()=>{size();whole();const h=location.hash.slice(1).split("/"); // #new-map opens the plan, #built/x/y/scale a view at a place
+  const v=VIEWS.find(t=>t.toLowerCase().replaceAll(" ","-")===h[0]);if(v){$("views").querySelector(`[data-k="${v}"]`).click();if(h.length>3){cam={x:+h[1],y:+h[2],s:+h[3]};kick();readout()}}}).catch(e=>fail("Could not load the map data: "+e.message));
 </script></body></html>
 """
 PAGE = PAGE.replace("/*NAMES*/[]", json.dumps(NAMES))

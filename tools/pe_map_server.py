@@ -16,7 +16,8 @@ import pe_map_page  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 STORE = ROOT/"data/road-network/viewer"
-FILES = re.compile(r"/(meta|segments|icons|uncovered|unfinished|areas|structures|proposal|cells/\d_-?\d+_-?\d+)\.json")
+FILES = re.compile(r"/(meta|segments|icons|uncovered|unfinished|areas|structures|proposal|things|things/-?\d+_-?\d+|cells/\d_-?\d+_-?\d+)\.json")
+MODELS, PICTURES = re.compile(r"/models/(\d+)\.png"), ROOT/"data/city-survey/models"  # small pictures of the original models
 TILES = re.compile(r"/tiles/(map|real|plan|old|game)/(\d_\d+_\d+)\.png")
 PORT = 8765
 
@@ -86,8 +87,10 @@ class Handler(BaseHTTPRequestHandler):
             file = STORE/f"{m[1]}.json.gz"
             if file.exists():
                 return self.reply(file.read_bytes(), "application/json", Content_Encoding="gzip", Cache_Control="no-store")
-            if m[1].startswith("cells"):  # nothing lies there
+            if m[1].startswith(("cells", "things")):  # nothing lies there
                 return self.reply(gzip.compress(b"[]"), "application/json", Content_Encoding="gzip", Cache_Control="no-store")
+        if (m := MODELS.fullmatch(path)) and (file := PICTURES/f"{m[1]}.png").exists():
+            return self.reply(file.read_bytes(), "image/png", Cache_Control="max-age=604800")
         if m := TILES.fullmatch(path):
             file = STORE/f"tiles/{m[1]}/{m[2]}.png"
             if file.exists():

@@ -1184,6 +1184,8 @@ def build(everything=False, report=print):
     drawn = game.build(report)
     from pe_map_tiles import build as pictures
     pictures(report)
+    from pe_map_things import build as things
+    things(report)
     here = ROOT/"tools"
     ours = [here/n for n in ("pe_map_build.py", "pe_map_classify.py", "pe_map_game.py")]+[here/"road-survey"/n for n in ("trace_map.py", "compare_map.py", "missing.py", "under_missing.py", "patches.py", "trails.py", "mapcrop.py", "classes.py", "common.py", "complete.py", "sections.py")]
     inputs = [ROOT/"analysis/project_eagle_world.sqlite", ROOT/"analysis/map_correction/receipt.json", ROOT/"game/S&S/Cdimages/default/paths.img", ROOT/"config/regions.json", STORE/"game.json", ROOT/"analysis/regions/sea-floor/survey.pickle", *sorted((ROOT/"game/data/Paths").glob("tracks*.dat"))]
