@@ -20,7 +20,9 @@ The desktop window (`world_inspector.py view`) still works as before.
 ## Use
 
 - **Move:** drag to pan and scroll to zoom. Short lines appear as you zoom in.
-- **Views:** Intended, Built, Both, Swipe (drag the white handle) and Side by side.
+- **Views:** Intended, Built, Both, Swipe (drag the white handle), Side by side, and **New map**.
+- **New map** is the plan for everything still to be built, kept apart from the pause map and from what stands. It has its own background, switches, legend and table. Nothing in it counts as built. White lines stand already; red ones are highways to build; blue, yellow, brown and black ones other lines to build; dashed pink ones are left out; orange ones become highway links. White rings are compact interchanges, with a pink ring for the size drawn on the pause map. Orange diamonds are objects that touch finished roads. Click anything for the reason; click a region in the table to go there. `http://127.0.0.1:8765/#new-map` opens it directly.
+- The New map is made by `tools/city-rules/plan_proposal.py` (lines and table) and `tools/pe_plan_map.py` (background).
 - **Background:** pause map, Real-map, the game as installed now, or plain, with an opacity slider.
 - **Switches:** each type, status and icon group. The region list filters lines, icons and the summary.
 - **Click** a line or icon for its details. **Copy coordinates** copies the segment's ID, start, middle and end.
