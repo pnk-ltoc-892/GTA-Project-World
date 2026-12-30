@@ -298,7 +298,7 @@ def empty_roads(settings, edges, reach=1100., share=.25):
                 d = hypot(b[0]-a[0], b[1]-a[1])
                 total += d
                 far += d*(near(*a) == FAR)
-    return far <= total*share, f"{far/1000:.1f} of {total/1000:.1f} km lie more than {reach:.0f} from any place"
+    return far <= total*share or total < reach, f"{far/1000:.1f} of {total/1000:.1f} km lie more than {reach:.0f} from any place"
 
 
 def outdated(ground, cut):

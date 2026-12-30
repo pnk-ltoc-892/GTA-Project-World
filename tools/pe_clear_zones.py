@@ -143,6 +143,12 @@ def built(area):
                 p, u = at(e["points"], s)
                 rows.append((n, kind, *p, z, half, False, u))
             arms[e["a"]].append((half, kind)), arms[e["b"]].append((half, kind))
+        if (folder/"draped.pickle").exists():  # tracks laid onto original land
+            laid = pickle.loads((folder/"draped.pickle").read_bytes())
+            for n, l in laid["lines"].items():
+                for p, q in zip(l, l[1:]):
+                    size = hypot(q[0]-p[0], q[1]-p[1]) or 1.
+                    rows.append((n, "track", *p, laid["half"], False, ((q[0]-p[0])/size, (q[1]-p[1])/size)))
         order = ("highway", "ramp", "road", "street", "track")
         for n, v in arms.items():
             if len(v) > 2:

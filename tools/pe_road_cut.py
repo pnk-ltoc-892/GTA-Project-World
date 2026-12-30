@@ -611,7 +611,7 @@ def build(root, name):
     parts = ground_parts(root, area)
     plan = joined(parts)
     ground = Ground(plan)
-    boxes = [(x-14, y-24, x+66, y+24) for x, y, _ in area.get("leads", {}).values()]
+    boxes = [(x-66, y-66, x+66, y+66) if area.get("leads_round") else (x-14, y-24, x+66, y+24) for x, y, _ in area.get("leads", {}).values()]  # leads_round: ends in any direction
     stock = Stock(root, boxes)
     fixed, least, flare = leads(area, net, stock) if boxes else ([], [], {})
     fixed += [(*e, b["deck"]) for b in net.bridges for e in b["ends"]]
@@ -713,10 +713,33 @@ def summary(result):
                 ground_points_moved=len(lift), most_moved=round(max(lift, default=0), 2), typical_move=round(lift[len(lift)//2], 2) if lift else 0)
 
 
-def network(root, name):
+def mended(root, area, copies, free):
+    """The plates over holes of the original ground (pe_mend_ground.py), as models. Its copies with another texture join the trimmed ones."""
+    from pe_mend_ground import renamed
+    path = root/"analysis/regions"/area["streets"]/"mend.pickle"
+    if not path.exists():
+        return []
+    mend, place = pickle.loads(path.read_bytes()), lambda m: (m["list"], m["line"])
+    there = {place(m): m for m in copies}
+    for m in mend["copies"]:
+        if place(m) in there:  # trimmed as well: the same texture goes into the trimmed copy
+            for old, new in m["swapped"].items():
+                renamed(there[place(m)]["mesh"], old, new)
+        else:
+            copies.append(m)
+    use(mend["looks"])
+    for book, pair in mend["light"].items():
+        LIGHT.setdefault(book, tuple((*c, 255) for c in pair))
+    for look in mend["looks"].values():
+        LIGHT.setdefault(look["book"], ((130, 130, 130, 255), (25, 25, 28, 255)))
+    return road_models(mend["faces"], area["stem"]+"m", free, 500)
+
+
+def network(root, name, payloads):
     """The area's raised roads (pe_highway.py) and its trimmed copies of originals (pe_original_trim.py).
 
-    Returns (road models, new files, original placement lists the new files take the place of).
+    payloads: files of the installed release. Returns (road models, new files, original placement lists the new files take the place
+    of, {file of an earlier release: new bytes} where that one holds the list already).
     """
     import pe_original_trim as trim
     area = settings(root, "highways")[name]
@@ -730,20 +753,26 @@ def network(root, name):
     free = free_numbers(root, *area["model_ids"])
     built = road_models(pickle.loads((folder/"highway.pickle").read_bytes())["faces"], area["stem"], free)
     copies = pickle.loads((folder/"trim.pickle").read_bytes())
+    built += mended(root, area, copies, free)
+    draped = root/"analysis/regions"/area["streets"]/"draped.pickle"  # tracks laid onto original land (pe_draped_tracks.py)
+    if draped.exists() and (laid := pickle.loads(draped.read_bytes())["faces"]):
+        built += road_models(laid, area["stem"]+"d", free, 500)
     for m in copies:
         trim.finish(m, next(free))
     files = {"h"+k: v for k, v in resources(root, built, [], "rd"+area["stem"]).items()}
     if not copies:
-        return built, files, []
+        return built, files, [], {}
     entries = [(m["title"]+".dff", bytes(m["mesh"])) for m in copies]+[("vtsolid.col" if name == "vice-highways" else area["stem"]+"ts.col", b"".join(bytes(m["solid"]) for m in copies))]
     rows = []
     for m in copies:
         parts = [v.strip() for v in m["raw"].split(",")]
         rows.append(", ".join([str(m["id"]), m["title"], *parts[2:]]))
-    lists = trim.lists(root, copies)
+    before = trim.replaced(root, payloads, sorted({m["list"] for m in copies}))
+    lists = trim.lists(root, copies, before)
+    further = {before[p][0]: lists.pop(p) for p in list(lists) if p in before}
     files.update({"t.img": img(entries), "t.ide": "\r\n".join(["objs", *rows, "end", ""]).encode("ascii")})
     files.update({f"t{k}.ipl": v for k, (_, v) in enumerate(sorted(lists.items()))})
-    return built, files, [p.split("/", 1)[1] for p in sorted(lists)]
+    return built, files, [p.split("/", 1)[1] for p in sorted(lists)], further
 
 
 def stage(root, name, result):
@@ -752,16 +781,16 @@ def stage(root, name, result):
     models = rebuilt(root, area, result, loaded[1])
     built = road_models(result["faces"], area["stem"], free_numbers(root, *area["model_ids"]))
     extra = resources(root, built, result["net"].bridges, "rd"+area["stem"])
-    unlisted = []
+    unlisted, further = [], {}
     if "network" in area:
-        highways, more, unlisted = network(root, area["network"])
+        highways, more, unlisted, further = network(root, area["network"], loaded[1].payloads)
         built, extra = built+highways, {**extra, **more}
     areas = [name]+([area["network"]] if "network" in area else [])
     plants, placed, counts = wetland.cleared(loaded[1], wetland.zones_of(areas), lambda x, y: result["ground"].under(x, y)[0])
     print("wetland beside the roads:", ", ".join(f"{v} {k}" for k, v in counts.items()) or "nothing too close")
     models.update(plants)
     record = dict(title=area["title"], roads=len(built), model_ids=[built[0]["id"], built[-1]["lod_id"]], **{k: v for k, v in summary(result).items() if k in ("length", "bridges", "junctions")})
-    package = tiles_in.stage(root, name, models, extra, record, loaded, unlisted, placed)
+    package = tiles_in.stage(root, name, models, extra, record, loaded, unlisted, {**(placed or {}), **further})
     return package, models, built
 
 

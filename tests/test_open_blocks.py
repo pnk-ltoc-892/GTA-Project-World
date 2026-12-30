@@ -42,6 +42,73 @@ class Choice(unittest.TestCase):
         self.assertEqual({}, O.choose({**self.town(5), 1: land()}, O.rules()))
 
 
+class Slopes(unittest.TestCase):
+    ring = block(120, 90)
+    street = staticmethod(lambda x, y: None if inside(x, y, block(120, 90)) else (10., "street"))
+
+    @staticmethod
+    def hill(x, y):
+        return 10+max(0., 45-hypot(x-500, y-300))*.36
+
+    def test_only_a_steep_block_becomes_a_slope_park(self):
+        book = O.rules()["slope park"]
+        self.assertTrue(O.is_steep(self.ring, self.hill, book))
+        self.assertFalse(O.is_steep(self.ring, lambda x, y: 10+.02*x, book))
+
+    def test_the_walk_leads_from_the_street_to_the_top(self):
+        (x, y), ways = O.climb(lambda x, y: inside(x, y, self.ring), self.hill, self.street, self.ring)
+        self.assertLess(hypot(x-500, y-300), 6)
+        self.assertEqual(2, len(ways))
+        for line in ways:
+            self.assertIsNotNone(self.street(*line[0]))
+            self.assertLess(hypot(line[-1][0]-x, line[-1][1]-y), .1)
+            for a, b in zip(line, line[1:]):
+                self.assertLess(abs(self.hill(*a)-self.hill(*b)), .5*hypot(a[0]-b[0], a[1]-b[1])+.01)
+
+    def test_without_free_land_there_is_no_walk(self):
+        self.assertIsNone(O.climb(lambda x, y: False, self.hill, self.street, self.ring))
+
+    def test_its_shapes_are_convex_and_anticlockwise(self):
+        walk = O.climb(lambda x, y: inside(x, y, self.ring), self.hill, self.street, self.ring)
+        shapes, things = O.slope_park(walk, LOOK, self.hill)
+        self.assertGreater(len(things), 4)
+        for s in shapes:
+            r = s["ring"]
+            for a, b, c in zip(r, r[1:]+r[:1], r[2:]+r[:2]):
+                self.assertGreater((b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]), 0)
+
+    def test_a_house_up_the_slope_is_found(self):
+        from pe_house_plots import Plot
+        lot = lambda top: Plot(dict(front=(0., 0.), out=0., pad=[-5, 5, 2, 12], top=[0, 0, top]))
+        flat, street = lambda x, y: 10., lambda x, y: (10., "street") if x > 0 else None
+        self.assertAlmostEqual(0, O.rise(lot(10.), flat, street))
+        self.assertAlmostEqual(4, O.rise(lot(14.), flat, street))
+        self.assertIsNone(O.rise(lot(10.), flat, lambda x, y: None))
+
+
+class Airfield(unittest.TestCase):
+    look = dict(LOOK, runway="runway", taxi="runway", stripe="paint", apron="apron")
+
+    def test_runway_taxiway_apron_and_hangars_lie_inside(self):
+        ring = block(600, 230)
+        shapes, things = O.airfield(O.Frame(ring), lambda x, y: inside(x, y, ring), self.look)
+        self.assertEqual({"runway", "paint", "apron"}, {s["texture"] for s in shapes})
+        self.assertTrue(all(inside(*p, ring) for s in shapes for p in s["ring"]))
+        self.assertGreaterEqual(sum(t[0] == "hangar" for t in things), 2)
+        self.assertGreater(max(hypot(s["ring"][0][0]-s["ring"][1][0], s["ring"][0][1]-s["ring"][1][1]) for s in shapes), 500)
+
+    def test_hangars_look_to_the_runway(self):
+        ring = block(600, 230, 0.)
+        shapes, things = O.airfield(O.Frame(ring), lambda x, y: inside(x, y, ring), self.look)
+        run = next(s["ring"] for s in shapes if s["texture"] == "runway")
+        for _, x, y, turn in (t for t in things if t[0] == "hangar"):
+            self.assertGreater((sum(p[1] for p in run)/4-y)*-cos(turn), 0)  # the front of the model is its -y side
+
+    def test_a_small_block_gets_none(self):
+        ring = block(150, 90)
+        self.assertEqual(([], []), O.airfield(O.Frame(ring), lambda x, y: inside(x, y, ring), self.look))
+
+
 class Drawing(unittest.TestCase):
     def test_the_frame_lies_along_the_longer_side(self):
         f = O.Frame(block(100, 40))

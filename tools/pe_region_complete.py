@@ -132,6 +132,8 @@ def yard_models(root, faces, stem, free, size=120.):
         model = lambda label: dff(vertices, tris, uv, tuple(names), label, face_materials=mats, colors=(day, night))
         lookup, solid, hard, surface = {}, [], [], []
         for f in rows:
+            if f.get("part") == "thin":  # nothing to run into
+                continue
             row = []
             for p in f["p"]:
                 key = tuple(round((p[c]-origin[c])*128)/128 for c in (0, 1, 2))
@@ -271,14 +273,18 @@ def belongs(root, settings, city, roads, street, ready):
         return askew(way, atan2(b[1]-a[1], b[0]-a[0]))
     slanted = [(known(r)["main"]["name"], [round(v) for v in r["front"]]) for r in city["lots"] if off(*r["front"], r["out"]) > .2]
     rows.append(("every front runs along its street", not slanted, f"{len(slanted)} {slanted[:5]}"))
-    from pe_neighbourhood_plan import UNLIKE
-    odd = [(known(r)["main"]["name"], [round(v) for v in r["front"]], r["unlike"] and round(r["unlike"], 1)) for r in city["lots"] if r["unlike"] is None or r["unlike"] > UNLIKE]
+    from pe_neighbourhood_plan import unlike
+    odd = [(known(r)["main"]["name"], [round(v) for v in r["front"]], r["unlike"] and round(r["unlike"], 1)) for r in city["lots"] if r["unlike"] is None or r["unlike"] > unlike(settings)]
     rows.append(("every lot lies on ground shaped like its original ground", not odd, f"{len(odd)} {odd[:5]}"))
     size = Counter()
     for f in faces:
         size[f["plot"]] += 0 if f["upright"] else flat([p[:2] for p in f["p"]])
     off = {k: (round(size[k], 1), round(v, 1)) for k, v in land.items() if abs(size[k]-v) > .002*v+1}
     rows.append(("yards fill their land exactly once", not off, f"{len(out)} ground pieces, {len(faces)} faces {off}"))
+    from pe_yard_ground import undrawn
+    planned, drawn, gaps = undrawn(city["lots"], faces)
+    rows.append(("every planned fence is drawn", abs(planned-drawn) < .5, f"{planned} pieces planned, {drawn:g} drawn"))
+    rows.append(("every plot is closed all round: no line of sky at its edge", not gaps, f"{sum(f['part'] in ('thin', 'wall') for f in faces)} edge faces, {len(gaps)} plots open {[([round(v) for v in p], q) for p, q in gaps[:5]]}"))
     rows += plots(root, settings, city, street, faces, roads["area"])
     need = [set(m if isinstance(m, list) else [m]) for a in settings["areas"] if not a.get("roadside") for m in a.get("must", ())]
     rows.append(("the place has the buildings it needs", all(any(o["model"] in m for o in quads) for m in need), f"{len(need)} wanted"))
@@ -303,7 +309,7 @@ def plots(root, settings, city, street, faces, area):
         allowed |= {t for group in (mixed(r) or {}).values() for t in group}
     if city.get("grounds"):
         from pe_open_blocks import rules as open_places
-        allowed |= {t for pair in open_places()["bays"] for t in pair}
+        allowed |= {t for pair in open_places()["bays"] for t in pair} | set(open_places()["airfield"]["surfaces"].values())
     bare = misplaced(city["lots"], city["plots"], city.get("between", {}), city["objects"], street)
     rows.append(("house, yard and plants belong together: nothing grows out of concrete or a path", not bare, f"{[[round(v) for v in city['objects'][n]['at'][:2]] for n in bare[:5]]}"))
     alike = sameness(city["lots"])
@@ -423,7 +429,12 @@ def check(root, region, data=None, keep=None):
         rows.append(("no long country road stays empty", *empty_roads(settings, roads["edges"])))
     if "grounds" in city:
         kinds, town = Counter(g["kind"] for g in city["grounds"].values()), len({r["plot"] for r in city["lots"] if r["plot"] < city["closed"] or r["plot"] in city.get("old", ())})
-        rows.append(("a town has a park, a square and a car park", town < 8 or len(kinds) == 3, f"{town} blocks with houses, {dict(kinds)}"))
+        rows.append(("a town has a park, a square and a car park", town < 8 or {"park", "square", "car park"} <= set(kinds), f"{town} blocks with houses, {dict(kinds)}"))
+    if settings.get("lot_rise"):
+        from pe_open_blocks import rise
+        level_ = lambda x, y: (land(x, y) or street(x, y) or (None,))[0]
+        far = [([round(v) for v in p.lot["front"][:2]], d and round(d, 1)) for p in plots_ if (d := rise(p, level_, street)) is None or d > settings["lot_rise"]+.05]
+        rows.append((f"no house stands more than {settings['lot_rise']:g} above or below its street", not far, f"{len(far)} {far[:4]}"))
     rows.append(("no street object goes into a building", not walls, f"{len(walls)} {walls[:5]}"))
     rows.append(("every building shows above its ground", not hidden, f"{len(hidden)} {hidden[:5]}"))
     rows.append(("no building sinks or stands in water", not deep and not wet, f"{deep[:4]} {wet[:4]}"))
@@ -504,7 +515,18 @@ def stage(root, region):
     def moved(line):
         *head, lod = line.split(", ")
         return ", ".join([*head, str(int(lod)+shift if int(lod) >= 0 else -1)])
-    extra["r.ipl"] = "\r\n".join(["inst", *own, *map(moved, near), *distant, "end", ""]).encode("ascii")
+    parked = []
+    if settings.get("lot_rise"):  # cities planned since 2026-12-30
+        from pe_parked import rows as cars
+        from pe_paths import Surface
+        from pe_original_blocks import borrowed
+        first = borrowed(settings["area"])
+        land, street = Surface([dict(p=[q[:3] for q in tri], lift=(0, 0, 0), look="ground") for _, _, tri in pieces(roads, plan)]+first["land"]), Surface(roads["faces"]+first["faces"])
+        ground = terraced(city, land)
+        parked = cars(city, lambda x, y: ground(x, y) or street(x, y))
+        print(len(parked), "parked cars and planes")
+        parked = ["cars", *parked, "end"] if parked else []
+    extra["r.ipl"] = "\r\n".join(["inst", *own, *map(moved, near), *distant, "end", *parked, ""]).encode("ascii")
     kinds = Counter(r["type"] for r in city["objects"])
     record = dict(title=settings["title"], model_ids=[built[0]["id"], built[-1]["lod_id"]], yards=len(built), objects=dict(kinds), far_versions=len(distant))
     package = release.stage(root, region, models, extra, record, loaded)

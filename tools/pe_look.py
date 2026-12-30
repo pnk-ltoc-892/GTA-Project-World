@@ -135,6 +135,16 @@ def picture(job):
     return [bytes(r) for r in view.rows]
 
 
+def hands(each=5.):
+    """How many processes may draw a city side by side: each holds all of it, and the computer needs some room as well."""
+    import ctypes
+    state = (ctypes.c_ulonglong*8)()
+    ctypes.cast(state, ctypes.POINTER(ctypes.c_ulong))[0] = ctypes.sizeof(state)
+    if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(state)):
+        return 1
+    return 2 if state[2]/2**30 > 2*each+2 else 1  # the third value: free memory
+
+
 def town(job):
     from pe_plan_page import ours
     region, x, y, half = job
@@ -202,12 +212,12 @@ def main(region, houses=True):
         from pe_yard_mix import sameness
         city = json.loads((folder/f"{region}-city/city.json").read_text("utf-8"))
         tell("houses change their ground", sameness(city["lots"]))
-        with Pool(2) as pool:
+        with Pool(hands()) as pool:
             drawn = pool.map(town, [(region, *p, 65.) for p in busiest(city["lots"])], 1)
         sheet(out/"towns.png", drawn)
         from pe_settings import settings
         spots = open_places(region, city, settings(ROOT, "region_builds")[f"{region}-city"])
-        with Pool(2) as pool:
+        with Pool(hands()) as pool:
             drawn = pool.map(town, [(region, x, y, half) for _, x, y, half in spots], 1)
         for k in range(0, len(drawn), 6):
             sheet(out/f"places-{k//6+1}.png", drawn[k:k+6])

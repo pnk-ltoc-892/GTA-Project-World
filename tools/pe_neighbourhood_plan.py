@@ -236,6 +236,11 @@ def sources(settings, wanted=None):
     return cities(own) | cities(set(extra)-own, extra)
 
 
+def unlike(settings):
+    """How much the ground of a lot may differ in shape from its original ground: as much as the walls round it may take up."""
+    return max(UNLIKE, settings.get("wall_height", 0))
+
+
 class Planner:
     def __init__(self, region, settings, roads, plan):
         from pe_original_blocks import borrowed
@@ -271,6 +276,7 @@ class Planner:
         if rail:
             for mask in self.masks:
                 mask.close(rail)
+        self.most = unlike(settings)
         self.water = settings.get("water")  # ground below this height in any block, such as a canal, stays as it is
         if self.water is not None:
             for mask in self.masks:
@@ -297,7 +303,7 @@ class Planner:
             step = lambda d: (front[0]+cos(out)*d/2, front[1]+sin(out)*d/2)
             front = next((step(d) for d in range(-16, 20) if self.street(*step(d+3))), front)
         off = self.unlike(rule, source, front, out)
-        if self.barred(source, number, front) in self.banned or (source, number) in self.banned or off is None or off > UNLIKE or not self.fronts(front, out):
+        if self.barred(source, number, front) in self.banned or (source, number) in self.banned or off is None or off > self.most or not self.fronts(front, out):
             return False
         asked, turn = front, out-lot["out"]
         shift = (lot["span"][0]+lot["span"][1])/2
@@ -322,6 +328,10 @@ class Planner:
             if not all(apart(base.corners(house), Plot(r).corners(r["house"])) for r in self.lots if r["plot"] == number):
                 continue
             seat = self.seat(rule, lot, [h for h, _ in keep], go, base)
+            if seat and self.settings.get("lot_rise"):  # no house up a slope or down in a hollow
+                from pe_open_blocks import rise
+                far = rise(Plot(dict(front=front, out=out, pad=pad, top=seat[1])), self.height, self.street)
+                seat = seat if far is not None and far <= self.settings["lot_rise"] else None
             if seat:
                 break
         else:
@@ -495,7 +505,7 @@ class Planner:
                         continue
                     place = spot(run, s, lot["span"][1]-lot["span"][0], rule.get("bend", 1.))
                     off = place and self.unlike(rule, k, *place)
-                    if off is not None and off < UNLIKE:
+                    if off is not None and off < self.most:
                         beside = last is not None and good[last]["left"] == k and off < LIKE
                         choice.append((not beside, round(off/LIKE), len(self.used[k]), off, k, place))
                 for *_, k, place in sorted(choice):
@@ -747,14 +757,16 @@ class Planner:
         for x, y in free:
             if len(stood) >= want or not kinds:
                 break
-            if all(mask.free(x+3*cos(k*pi/4), y+3*sin(k*pi/4)) for k in range(8)) and all(hypot(x-a, y-b) > 9 for a, b in stood) and self.owner(x, y) is None and not self.taken(x, y) and (z := self.height(x, y)) is not None:
-                model = self.random.choices([m for m, _ in kinds], [n for _, n in kinds])[0]
+            model = self.random.choices([m for m, _ in kinds], [n for _, n in kinds])[0]
+            crown = self.spread(model)
+            room = max(3., .4*crown)  # a crown stays off streets and roofs, and trees don't grow into one another
+            if all(mask.free(x+r*cos(k*pi/4), y+r*sin(k*pi/4)) for r in {3., room} for k in range(8)) and all(hypot(x-a, y-b) > max(9., .35*(crown+c)) for a, b, c in stood) and self.owner(x, y) is None and not self.taken(x, y) and (z := self.height(x, y)) is not None:
                 if not self.allowed(model, x, y, z):
                     continue
                 turn, m = self.random.uniform(0, 2*pi), self.models[str(model)]
                 self.builder.put(dict(id=None, model=model, name=m["name"], type="plant", pos=(0, 0, 0), quat=(0, 0, 0, 1)), turn, move(turn, (0, 0), (x, y)), z-.05, number, None)
                 if not self.taken_back():
-                    stood.append((x, y))
+                    stood.append((x, y, crown))
 
     def share(self, number):
         """How much of a plot lies under buildings."""
@@ -764,8 +776,9 @@ class Planner:
         self.models = json.loads((ROOT/"data/city-survey/models.json").read_text("utf-8"))
         kinds, notes = {}, []
         self.serve_well()
-        from pe_open_blocks import lay, reserve
-        self.kept = places = reserve(self) | {n: "car park" for n in self.lone()}
+        from pe_open_blocks import fields, lay, leftover, reserve, slopes
+        self.kept = places = reserve(self) | {n: "car park" for n in self.lone()} | fields(self)
+        walks = slopes(self, places)
         for rule in self.settings["areas"]:
             self.must(rule)
             for number in sorted(rule["plots"], key=lambda n: area(self.plots[n])):
@@ -776,11 +789,12 @@ class Planner:
                         if self.share(number) < FULL:
                             self.fill(dict(rule, **more), number)
         self.settle()
+        places |= leftover(self, places, walks)
         self.services = {k: v for k, v in self.services.items() if any((r["city"], r["source"], r["plot"]) == v["lot"] for r in self.lots)}
         print(f"{len(self.services)} of {len(self.wanted)} essential buildings stand; missing:", sorted(w[0] for k, w in enumerate(self.wanted) if k not in self.services))
         self.taken = Taken(self.lots, self.street).by  # roads, houses, plots and fences stand; what follows gives way
         self.tidy()
-        grounds = lay(self, places)
+        grounds = lay(self, {n: "slope park" for n in walks} | places, walks)
         self.furnish()
         for rule in self.settings["areas"]:
             for number in rule["plots"]:
@@ -799,6 +813,7 @@ class Planner:
         if left:
             raise SystemExit(f"Plots without an area: {left}")
         concrete = paving(self.settings, kinds, self.lots, self.plots, [*range(self.closed), *sorted(self.old)], self.styles)
+        concrete = {n: t for n, t in concrete.items() if n not in walks}
         bare = set(misplaced(self.lots, self.plots, concrete, self.builder.rows, self.street))
         self.builder.rows = [r for n, r in enumerate(self.builder.rows) if n not in bare]
         print(len(bare), "plants taken away that would grow out of concrete")

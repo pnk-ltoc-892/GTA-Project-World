@@ -52,7 +52,8 @@ def one(region):
     grounds, filled = {int(k): v for k, v in city.get("grounds", {}).items()}, Counter(l["plot"] for l in city["lots"])
     blocks = []
     for n, (ring, kind) in enumerate(zip(city["plots"], city["kinds"])):
-        what = GROUND.index(grounds[n]["kind"]) if n in grounds and grounds[n]["kind"] in GROUND else 0 if filled[n] else 4
+        kind_ = grounds[n]["kind"].replace("slope park", "park") if n in grounds else None
+        what = GROUND.index(kind_) if kind_ in GROUND else 0 if filled[n] else 4
         blocks.append([what, kind, rounded(ring)])
     lots, names = [], {}
     service = {tuple(s["lot"]): s["service"] for s in city.get("services", ())}

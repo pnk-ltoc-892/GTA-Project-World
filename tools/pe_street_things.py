@@ -5,7 +5,7 @@ objects, junctions, district_things). The same rules make the paper plans; here 
 after houses, plots, fences and garden plants stand. pe_neighbourhood_plan.py calls furnish() for a region with "street_things": true.
 """
 from collections import Counter, defaultdict
-from math import atan2, cos, hypot, pi, sin
+from math import atan2, cos, floor, hypot, pi, sin
 from pathlib import Path
 import json
 import pickle
@@ -115,6 +115,42 @@ def beside_roads(things, lines, rules, places=(), level=None):
     return dict(put)
 
 
+def kerb(street, x, y, nx, ny, most=16.):
+    """How far the lanes reach from a place on a street to one side, or None where they don't end within reach."""
+    if not (h := street(x, y)) or h[1] == "pave":
+        return None
+    d = 0.
+    while d < most:
+        d += .5
+        h = street(x+nx*d, y+ny*d)
+        if not h or h[1] == "pave":
+            return d-.25
+    return None
+
+
+def half_of(street, line):
+    """Half the lanes of an original street, the middle of what is measured along it, or None where that is no even street."""
+    from plan_things import along, length
+    total, found = length(line), []
+    for k in range(1, max(3, int(total/8))):
+        s = total*k/max(3, int(total/8))
+        x, y, dx, dy = along(line, s)
+        found += [d for side in (1, -1) if (d := kerb(street, x, y, dy*side, -dx*side)) is not None]
+    found.sort()
+    return found[len(found)//2] if len(found) >= 3 and found[len(found)//2] >= 2.5 else None
+
+
+def standing(root, lines, models):
+    """What the original has along its own streets: [(x, y, name)] of everything small, such as lamps, signs and trees."""
+    from pe_region_surfaces import index
+    if not lines:
+        return []
+    xs, ys = [p[0] for l in lines for p in l], [p[1] for l in lines for p in l]
+    small = {v["name"].lower() for v in models.values() if "high" in v and max(v["high"][k]-v["low"][k] for k in (0, 1)) < 12}
+    rows = index(root).execute("select authored_name, x, y from placement where is_lod=0 and x between ? and ? and y between ? and ?", (min(xs)-20, max(xs)+20, min(ys)-20, max(ys)+20))
+    return [(x, y, n.lower()) for n, x, y in rows if n and n.lower() in small]
+
+
 RING = (0, 0), (.1, 0), (-.1, 0), (0, .1), (0, -.1)  # saving rounds places: right beside a fence is too close
 
 
@@ -163,6 +199,30 @@ def furnish(planner):
         if own:
             total += run
         things.street(line, HALF, *(own or (main, "open", None)))
+    if planner.settings.get("original_things"):  # streets of the original stand almost bare in its half-built cities
+        from pe_original_blocks import borrowed
+        first, old = borrowed(planner.settings["area"]), [[tuple(map(float, p[:2])) for p in l] for l in borrowed(planner.settings["area"])["lines"]]
+        own_free, busy, lit = things.free, first["busy"], []
+        for x, y, name in standing(ROOT, old, models):
+            things.at.add(x, y, "original")
+            if "lamp" in name or "light" in name:
+                lit.append((x, y))
+        def beside_old(x, y, room, kind):
+            if any(planner.height(x+3*a, y+3*b) is None for a, b in RING):  # at the very edge of a surface, saving could round it off
+                return False
+            return (floor(x), floor(y)) not in busy and not (kind == "lamp" and any(abs(a-x) < 22 and abs(b-y) < 22 for a, b in lit)) and own_free(x, y, room, kind)
+        things.free, before, far = beside_old, len(things.rows), 0.
+        for line in old:
+            half = half_of(planner.street, line)
+            own = owner(*line[len(line)//2], 130)
+            if half is None:
+                continue
+            far += sum(hypot(b[0]-a[0], b[1]-a[1]) for a, b in zip(line, line[1:]))
+            things.street(line, half, *(own or (main, "open", None)))
+        things.free = own_free
+        total += far
+        lamps_ = sum(r["kind"] == "lamp" for r in things.rows[before:])
+        print(f"original streets: {len(lit)} lamps there, {lamps_} more and {len(things.rows)-before-lamps_} other things along {far/1000:.1f} km, {1000*(len(lit)+lamps_)/max(1., far):.0f} lamps per km")
     rules = json.loads((ROOT/"config/roadside_communities.json").read_text("utf-8"))["beside"]
     bare = [("road", HALF, risen(e["points"], e["heights"])) for _, e in sorted(planner.roads["edges"].items()) if e["type"] == "road" and len(e["points"]) > 1]
     high = ROOT/"analysis/regions"/f"{planner.settings['area']}-highways/highway.pickle"
@@ -171,6 +231,9 @@ def furnish(planner):
     beside_roads(things, bare, rules, [r["at"] for r in planner.settings["open"] if r.get("by") == "roadside"], planner.height)
     things.behind(lots, None, total/1000, None)
     count = defaultdict(int)
+    from pe_layers import foot as foot_of
+    from pe_region_complete import terraced
+    shaped = terraced(dict(lots=planner.lots), lambda x, y: None if (z := planner.height(x, y)) is None else (z, "ground"))
     for r in things.rows:
         name = r["name"].lower()
         if name not in number:
@@ -207,6 +270,12 @@ def furnish(planner):
         if not plant and planner.zones and reaches(planner.builder.rows[-1], planner.zones):  # a wide board over the lane
             planner.builder.rows.pop()
             continue
+        if not plant and planner.settings.get("original_things"):  # beside a shaped plot the ground can lie lower than the land did
+            row = planner.builder.rows[-1]
+            z = (planner.street(*foot_of(row)) or shaped(*foot_of(row)) or (None,))[0]
+            if z is None or abs(row["at"][2]+size["low"][2]-z) > 1.:
+                planner.builder.rows.pop()
+                continue
         if not plant and into(planner.builder.rows[-1], homes, models):
             planner.builder.rows.pop()
             continue

@@ -12,6 +12,8 @@ PAVED = ("conc", "carpark", "pave", "tarmac")
 HARD = {"grass": 9, "lawn": 9, "gard": 9, "forest": 9, "dirt": 6, "mud": 6, "stones": 6, "gravel": 6, "pavebsand": 4, "sand": 33}  # collision surface by a word in the texture's name; else concrete
 SMALLEST = 5e-4
 WALL = "concretenewb256"  # sides of terraces
+DEEP, LIP = .35, .01  # how far the edge of a plot goes on below the ground, and how far it stands above it, so that no line of sky shows
+STEP = .05  # an edge lower than this has the look of the ground beside it, a higher one is a low wall
 OPEN = "desgreengrass"  # what our own open land looks like
 COUNTRY = {"sa-countryside", "sa-desert", "upstate-liberty", "cheyenne-frostwater"}  # towns in open country
 
@@ -176,13 +178,13 @@ def surfaces(city, areas, sources, pieces, styles, fences, water=None, terrain_l
         by.setdefault(lot["plot"], []).append(plot)
         lines[id(plot)] = hp.cuts(plot)
     built = {k: sum(flat(p.corners()) for p in plots)/max(1., flat(rows[k])) for k, plots in by.items()}
-    out, faces, land, ground = set(), [], Counter(), {}
-    def add(k, points, uv, name, stem, day, night, upright=False):
+    out, faces, land, ground, edges = set(), [], Counter(), {}, {}
+    def add(k, points, uv, name, stem, day, night, upright=False, part="ground"):
         for i in range(1, len(points)-1):
             pick = (0, i, i+1)
             tri = [points[j] for j in pick]
             if upright or flat([p[:2] for p in tri]) > SMALLEST/100:
-                faces.append(dict(p=tuple(tri), uv=tuple(uv[j] for j in pick), texture=name, book=stem, day=(day,)*3, night=(night,)*3, hard=hard(name), plot=k, upright=upright))
+                faces.append(dict(p=tuple(tri), uv=tuple(uv[j] for j in pick), texture=name, book=stem, day=(day,)*3, night=(night,)*3, hard=hard(name), plot=k, upright=upright, part=part))
     for number, piece, tri in pieces:
         x, y = (sum(q[c] for q in tri)/3 for c in (0, 1))
         k = next((k for k, b in enumerate(boxes) if b[0] <= x <= b[2] and b[1] <= y <= b[3] and inside(x, y, rows[k])), None)
@@ -228,6 +230,7 @@ def surfaces(city, areas, sources, pieces, styles, fences, water=None, terrain_l
                 own = texture == TERRAIN  # drawn as the land around it, so that no edge shows
                 name, stem, repeat, day, night = land_here(number, plot.lot["area"]) if own else known(plot.lot["area"], texture)
                 add(k, [(*p, plot.height(*p, height(p))) for p in part], [(u/repeat, v/repeat) for u, v in (part if own else at)], name, stem, day, night)
+                border(edges.setdefault(id(plot), {}), [(*p, plot.height(*p, height(p)), height(p)) for p in part], dict(texture=name, book=stem, day=day, night=night, repeat=repeat))
         for plot, kind, poly in ways:
             name, stem, repeat, day, night = known(plot.lot["area"], ground_at(plot, styles[areas[plot.lot["area"]]["plot_style"]], kind, 0.))
             add(k, [(*p, height(p)) for p in poly], [(u/repeat, v/repeat) for u, v in (plot.local(*p) for p in poly)], name, stem, day, night)
@@ -251,37 +254,58 @@ def surfaces(city, areas, sources, pieces, styles, fences, water=None, terrain_l
                 return None if z is None else plot.height(x, y, z)
             for points, uv, look in hp.fence_faces(plot, fences, finished):
                 name, stem, _, day, night = known(plot.lot["area"], look["texture"])
-                add(k, points, uv, name, stem, day, night, True)
+                add(k, points, uv, name, stem, day, night, True, "fence")
             paving = plot.lot.get("ground")  # the low wall is made of the yard's own concrete
             name, stem, _, day, night = known(plot.lot["area"], paving["apron"] if paving else areas[plot.lot["area"]].get("wall") or WALL)
-            faces += [dict(f, upright=True) for f in walls(plot.corners(), finished, terrain, dict(texture=name, book=stem, hard=4, plot=k), day, night)]
+            faces += [dict(f, plot=k, front=tuple(plot.lot["front"])) for f in sealed(edges.get(id(plot), {}).values(), dict(texture=name, book=stem, day=day, night=night, repeat=4.))]
     return out, faces, land
 
 
-def walls(ring, finished, height, look, day, night):
-    """Low sides where a plot does not end level with the ground beside it, facing outward where that lies lower and inward where it lies higher."""
+def border(edges, part, look):
+    """Keep the sides of a plot's pieces that no other piece of the plot shares: its edge. part: (x, y, finished height, height of the land)."""
+    for p, q in zip(part, part[1:]+part[:1]):
+        key = frozenset((round(r[0], 2), round(r[1], 2)) for r in (p, q))
+        if len(key) == 2 and edges.pop(key, None) is None:
+            edges[key] = p, q, look
+
+
+def sealed(edges, wall):
+    """The edge of a plot, closed down into the ground along the very corners of its pieces: where the plot does not end level with the
+    land a low wall, facing outward where the land lies lower and inward where it lies higher; elsewhere a thin strip that is seen from
+    both sides. Without it a line of sky shows between the two, also where both have the same height."""
     rows = []
-    for a, b in zip(ring, ring[1:]+ring[:1]):
-        long = hypot(b[0]-a[0], b[1]-a[1])
-        n = max(1, round(long/2))
-        spots = [(a[0]+(b[0]-a[0])*k/n, a[1]+(b[1]-a[1])*k/n) for k in range(n+1)]
-        land = [height(*p) for p in spots]
-        for k in range(n):
-            p, q, zp, zq = spots[k], spots[k+1], land[k], land[k+1]
-            if zp is None and zq is None:
+    for p, q, own in edges:
+        dp, dq = p[2]-p[3], q[2]-q[3]
+        thin = max(abs(dp), abs(dq)) < STEP
+        look = own if thin else wall
+        long = hypot(q[0]-p[0], q[1]-p[1])/look["repeat"]
+        for sign in (1, -1):
+            if not thin and max(sign*dp, sign*dq) <= 0:
                 continue
-            tp, tq = finished(*p), finished(*q)
-            if tp is None or tq is None:
-                continue
-            dp, dq = (tp-zp if zp is not None else tq-zq), (tq-zq if zq is not None else tp-zp)
-            for sign, start, end in ((1, p, q), (-1, q, p)):
-                (ts, ds), (te, de) = ((tp, dp), (tq, dq)) if sign > 0 else ((tq, dq), (tp, dp))
-                if max(sign*ds, sign*de) < .02:
-                    continue
-                hs, he = max(0, sign*ds), max(0, sign*de)
-                low, high = ((ts-hs-.15, te-he-.15), (ts, te)) if sign > 0 else ((ts-.15, te-.15), (ts+hs, te+he))
-                u, v = (long*k/n/4, long*(k+1)/n/4)[::sign]
-                corners = [((*start, low[0]), (u, low[0]/4)), ((*end, low[1]), (v, low[1]/4)), ((*end, high[1]), (v, high[1]/4)), ((*start, high[0]), (u, high[0]/4))]
-                for i, j, m in ((0, 1, 2), (0, 2, 3)):
-                    rows.append(dict(look, p=tuple(corners[c][0] for c in (i, j, m)), uv=tuple(corners[c][1] for c in (i, j, m)), day=(day,)*3, night=(night,)*3))
+            a, b = (p, q) if sign > 0 else (q, p)
+            corners = []
+            for r, along in ((a, 0.), (b, long)):
+                top = max(r[2:])+LIP if thin else r[2] if sign > 0 else max(r[2:])
+                low = min(r[2:])-DEEP
+                corners.append(((*r[:2], low), (*r[:2], top), (along, low/look["repeat"]), (along, top/look["repeat"])))
+            (al, at, ual, uat), (bl, bt, ubl, ubt) = corners
+            for tri, uv in (((al, bl, bt), (ual, ubl, ubt)), ((al, bt, at), (ual, ubt, uat))):
+                rows.append(dict(p=tri, uv=uv, texture=look["texture"], book=look["book"], day=(look["day"],)*3, night=(look["night"],)*3, hard=hard(look["texture"]), upright=True, part="thin" if thin else "wall"))
     return rows
+
+
+def undrawn(lots, faces):
+    """What was planned for the plots and is missing in their faces: (fence pieces planned, drawn, fronts of the plots whose edge is not closed all round)."""
+    import pe_house_plots as hp
+    fences, edge = sum(f["part"] == "fence" for f in faces), {}
+    for f in faces:
+        if f["part"] in ("thin", "wall"):
+            a, b = f["p"][:2]
+            edge.setdefault(f["front"], {})[round(a[0]+b[0], 2), round(a[1]+b[1], 2)] = hypot(a[0]-b[0], a[1]-b[1])  # both sides of a strip count once
+    open_ = []
+    for r in lots:
+        a, b, c, d = hp.Plot(r).rect
+        share = sum(edge.get(tuple(r["front"]), {}).values())/2/(b-a+d-c)
+        if share < .9:  # a corner on the pavement or in open land is cut off
+            open_.append((r["front"], round(share, 2)))
+    return sum(len(r.get("fence") or ()) for r in lots), fences/hp.FACES, open_

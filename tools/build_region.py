@@ -3,9 +3,10 @@
   start    plan again, check the plan, write the drafts, and make config/region_settings/<region>.json from them
   fresh    new settings from the draft: decisions made by hand (tools/city-rules/by_hand/<region>.py), small blocks joined, loose
            ends led on. Use it before the first "roads", and again after changing those decisions
-  roads    join highways to the original road ends and to the region's streets, interchanges, highways and bridges, cut the
+  roads    close holes of the original ground and give blank models a texture, finish the half-built roads, join highways to the original road ends and to the region's streets, interchanges, highways and bridges, cut the
            roads, and test them. Memory and analysis/ only. The log of "links" names what still meets nothing
-  city     give the plots to their areas, plan the houses, test them and compare them with the copied cities
+  city     give the plots to their areas, plan the houses, test them and compare them with the copied cities.
+           "nothing lost" compares all of it with the plan: what isn't built needs a written reason
   stage    write the release of the roads with their highways and guard the terrain. Starts only after "roads" has passed
   check    objects against roads and bridges, on what is staged
   install  put the roads into the working copy, then write and install the city, the trims and the road grass on top of them. Only after roads, city and
@@ -38,12 +39,12 @@ def steps(region):
     return dict(
         start=[["plan", rules+"plan_region.py", region], ["faults", rules+"check_plan.py", region], ["ground", rules+"ground_plans.py"], ["draft", rules+"plan_to_build.py", region], ["settings", adopt, region]],
         fresh=[["draft", rules+"plan_to_build.py", region], ["new settings", fresh, region]],
-        roads=[["curves", tool+"pe_curves.py", region, "--write"], ["border", rules+"border_ends.py", region, "--write"], ["original ends", tool+"pe_original_ends.py", n["high"], "--write"], ["links", tool+"pe_raised_links.py", region, "--write"], ["interchanges", tool+"pe_interchange.py", n["high"], "--write"], ["passes", tool+"pe_passes.py", region, "--write"], ["highways", tool+"pe_highway.py", n["high"]], ["highway check", tool+"pe_highway_check.py", n["high"]], ["cut", tool+"pe_road_cut.py", n["roads"]], ["ground moved", rules+"ground_moved.py", n["roads"]], ["loose ends", rules+"loose_ends.py", n["roads"]], ["road look", tool+"pe_look.py", region, "roads"]],
-        city=[["plots", plots, region], ["houses", tool+"pe_neighbourhood_plan.py", n["city"]], ["city check", tool+"pe_region_complete.py", n["city"], "check"], ["like the originals", rules+"check_region.py", n["city"], n["roads"]], ["town look", tool+"pe_look.py", region]],
+        roads=[["mended ground", tool+"pe_mend_ground.py", region], ["half-built roads", rules+"half_built.py", region, "--write"], ["tracks on original land", tool+"pe_draped_tracks.py", region, "--write"], ["curves", tool+"pe_curves.py", region, "--write"], ["border", rules+"border_ends.py", region, "--write"], ["original ends", tool+"pe_original_ends.py", n["high"], "--write"], ["links", tool+"pe_raised_links.py", region, "--write"], ["interchanges", tool+"pe_interchange.py", n["high"], "--write"], ["passes", tool+"pe_passes.py", region, "--write"], ["highways", tool+"pe_highway.py", n["high"]], ["highway check", tool+"pe_highway_check.py", n["high"]], ["cut", tool+"pe_road_cut.py", n["roads"]], ["ground moved", rules+"ground_moved.py", n["roads"]], ["loose ends", rules+"loose_ends.py", n["roads"]], ["road look", tool+"pe_look.py", region, "roads"]],
+        city=[["plots", plots, region], ["houses", tool+"pe_neighbourhood_plan.py", n["city"]], ["city check", tool+"pe_region_complete.py", n["city"], "check"], ["like the originals", rules+"check_region.py", n["city"], n["roads"]], ["town look", tool+"pe_look.py", region], ["people", tool+"pe_zones.py", "plan", region], ["nothing lost", rules+"nothing_lost.py", region]],
         stage=[["original limits", tool+"pe_engine_limits.py", "restore"], ["trim", tool+"pe_original_trim.py", n["high"]], ["stage roads", tool+"pe_road_cut.py", n["roads"], "--stage"], ["guard", tool+"pe_terrain_guard.py", n["roads"]]],
         check=[["objects", tool+"pe_object_clear.py", n["high"], n["roads"]]],
         install=[["original limits", tool+"pe_engine_limits.py", "restore"], ["install roads", tool+"pe_region_install.py", "install", n["roads"]], ["stage city", tool+"pe_region_complete.py", n["city"], "stage"],  # a release builds on what is installed, so the city waits for its roads
-                 ["install city", tool+"pe_region_install.py", "install", n["city"]], ["second trim", tool+"pe_original_trim.py", n["high"], "after", n["city"]], ["install trim", tool+"pe_region_install.py", "install", n["city"]+"-trim", "--if-staged"],
+                 ["city in package", rules+"nothing_lost.py", region, "package"], ["install city", tool+"pe_region_install.py", "install", n["city"]], ["people", tool+"pe_zones.py", "install", region], ["second trim", tool+"pe_original_trim.py", n["high"], "after", n["city"]], ["install trim", tool+"pe_region_install.py", "install", n["city"]+"-trim", "--if-staged"],
                  ["road grass", tool+"pe_road_grass.py", n["high"], "--stage"], ["install grass", tool+"pe_region_install.py", "install", n["high"]+"-grass", "--if-staged"], ["make way", tool+"pe_make_way.py", region], ["install way", tool+"pe_region_install.py", "install", region+"-way", "--if-staged"], ["traffic", tool+"pe_paths.py", "install"], ["map data", tool+"pe_region_complete.py", n["city"], "map"], ["Real-map", tool+"pe_real_map.py"], ["map data", tool+"pe_map_build.py"], ["gaps", rules+"gap_survey.py"], ["latest map", tool+"pe_latest_map.py"], ["pause map", tool+"pe_map_install.py", "install"],
                  ["engine limits", tool+"pe_engine_limits.py", "install"], ["objects", tool+"pe_object_clear.py", n["high"], n["roads"]], ["wetland plants", tool+"pe_wetland_clear.py", n["roads"], n["high"]], ["baseline", tool+"pe_baseline_verify.py"], ["state", rules+"state.py"]])
 
@@ -176,6 +177,8 @@ def plots(region):
             found["built"].setdefault(name, []).extend(fill)
             found["open"][name] = [k for k in numbers if k not in fill]
         found["open"] = {k: v for k, v in found["open"].items() if v}
+    build.setdefault("original_things", True)  # lamps, signs and plants along the original streets as well
+    build.setdefault("lot_rise", 3.)  # houses only where the ground differs by no more from their street; steep blocks become slope parks
     build["areas"] = [a for a in build["areas"] if a.get("build", True)]
     for area in build["areas"]:
         area["plots"] = found["built"].get(area["name"], [])
@@ -212,7 +215,7 @@ def fresh(region):
 
 
 # Steps that only look: a failed one still blocks the next stage, but the steps after it run too, so that everything wrong is known at once.
-LOOKS = {"highway check", "ground moved", "loose ends", "road look", "town look", "city check", "like the originals", "guard", "objects", "wetland plants"}
+LOOKS = {"highway check", "ground moved", "loose ends", "road look", "town look", "city check", "like the originals", "nothing lost", "guard", "objects", "wetland plants"}
 MAKES = dict(start=(), fresh=("roads", "city", "stage", "check", "install"), roads=("city", "stage", "check", "install"), city=("check", "install"), stage=("check", "install"), check=(), install=())
 
 

@@ -11,6 +11,7 @@ CELL = 2.5  # longest side of a piece of shaped ground
 SHORT = 4.  # a fence run shorter than this looks like a leftover
 WALL = 1.  # highest retaining wall beside or behind a house
 WIDE, STREET_WALL = 34., .85  # in a hilly city: a building wider than this may have a wall this high at the street
+FACES = 10  # triangles of one fence piece: two sides, top, two ends
 THICK = {"wall": .3, "hedge": .8, "boards": .12}
 
 

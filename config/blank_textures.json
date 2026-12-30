@@ -1,0 +1,22 @@
+{
+ "about": "Stand-ins for textures that original models ask for and their own texture file lacks (tools/pe_mend_ground.py). By texture file. A name that was only cut off after 31 letters needs no entry. A stand-in may not be longer than the room the model has for the name; the tool says so.",
+ "argalcode": {
+  "forestfloorbranchother": "rcforestysoil2",
+  "ce_ground01.rne": "pr_dirttrail",
+  "bow_abattoir_conc2": "bow_abattoir_conc",
+  "desgregrasdns": "rcgrass2a",
+  "rcgrafasne": "rcgrass",
+  "rcdeadgr12ssne": "rcdeadgrass"
+ },
+ "redland": {"pr_crops": "sw_crops"},
+ "peachkt": {
+  "car_ship_sfse_steel256128": "steel256128",
+  "dustytar_64hv": "plaintarmac1",
+  "y1ellow": "block",
+  "yellowclad": "cladding",
+  "dt_copper": "metal1_128",
+  "dt_worldmap1": "marble1",
+  "dt_sandstone6": "marble1",
+  "shutter2_64hv": "shutter64v"
+ }
+}

@@ -303,13 +303,33 @@ def finish(model, number):
     pack_into("<H", model["solid"], 30, number & 0xffff)  # like the original, for numbers above 65535
 
 
-def lists(root, models):
-    """The original placement lists with the copies' numbers and names: {original path: new bytes}."""
+def replaced(root, payloads, paths):
+    """{original path: (our file, its bytes)} of the original lists that an earlier release already loads a copy of."""
+    registered = {v.strip().upper() for v in payloads["data/gta.dat"].splitlines()}
+    out = {}
+    for path in paths:
+        if b"IPL "+path.split("/", 1)[1].replace("/", "\\").encode().upper() in registered:
+            continue
+        own = (root/path).read_bytes().split(b"\n")
+        rows = {f: v.split(b"\n") for f, v in payloads.items() if f.endswith(".ipl") and v[:4] != b"bnry" and v.count(b"\n")+1 == len(own)}
+        same = {f: sum(a == b for a, b in zip(v, own))/len(own) for f, v in rows.items()}
+        best = max(same, key=same.get, default=None)
+        if best is None or same[best] < .5:
+            raise ValueError(f"{path} is loaded no longer, and no copy of it was found")
+        out[path] = best, payloads[best]
+    return out
+
+
+def lists(root, models, copies=None):
+    """The original placement lists with the copies' numbers and names: {original path: new bytes}. copies: from replaced(); such a list is changed further."""
     out = {}
     for path in sorted({m["list"] for m in models}):
-        lines = (root/path).read_bytes().split(b"\n")
+        lines = (copies[path][1] if path in (copies or {}) else (root/path).read_bytes()).split(b"\n")
         for m in (m for m in models if m["list"] == path):
             row = lines[m["line"]-1].split(b",")
+            if path in (copies or {}) and int(row[0]) != m["model"]:
+                print(m["name"], "has been changed by an earlier release and stays as it is")
+                continue
             if int(row[0]) != m["model"] or row[1].strip().decode().lower() != m["name"].lower():
                 raise ValueError(f"Line {m['line']} of {path} is not {m['name']}")
             row[0], row[1] = str(m["id"]).encode(), b" "+m["title"].encode()

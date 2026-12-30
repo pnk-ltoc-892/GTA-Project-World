@@ -71,7 +71,7 @@ def collect():
         grounds = {int(k): v["kind"] for k, v in city["grounds"].items()}
         for n, ring in enumerate(city["plots"]):
             if n in grounds:
-                fill("green" if grounds[n] == "park" else "paving", LIGHT if grounds[n] == "park" else GREY, ring)
+                fill("green" if grounds[n] in ("park", "slope park") else "paving", LIGHT if grounds[n] in ("park", "slope park") else GREY, ring)
             elif n in filled and str(n) in {str(k) for k in city["between"]}:
                 fill("paving", GREY, ring)
         for l in city["lots"]:

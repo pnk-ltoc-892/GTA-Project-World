@@ -7,11 +7,33 @@
    "size": [6500, 30000],
    "grade": 0.05
   },
+  "railway station": {
+   "site": "station",
+   "size": [2500, 30000],
+   "grade": 0.12
+  },
   "stadium or arena": {
    "site": "stadium",
    "size": [11000, 45000],
    "grade": 0.05
   }
+ },
+ "airfield": {
+  "about": "A runway, a taxiway and an apron with hangars on a level block that the settings of a city name under airfields. Surfaces as in Carcer City's airport and Half-built city's own streets.",
+  "surfaces": {
+   "runway": "cc_runway",
+   "taxi": "cc_runway",
+   "stripe": "cc.ap_runwaystripe",
+   "apron": "ws_airpt_concrete"
+  },
+  "trees": 1000000
+ },
+ "slope park": {
+  "about": "Steep blocks for houses: houses along the street only, behind them a walk, a viewpoint and trees. fall and steep: how much the ground must differ in all, and for each unit of the block's width; size: smaller ones get houses only; trees: land for one tree.",
+  "fall": 8,
+  "steep": 0.13,
+  "size": 2800,
+  "trees": 150
  },
  "reach": 70,
  "kinds": {
@@ -50,6 +72,14 @@
   "aisle": 7.0
  },
  "things": {
+  "hangar": {
+   "model": 3814,
+   "name": "hangar1_sfxref"
+  },
+  "floodlight": {
+   "model": 1231,
+   "name": "streetlamp2"
+  },
   "bench": {
    "model": 1280,
    "name": "parkbench1",
