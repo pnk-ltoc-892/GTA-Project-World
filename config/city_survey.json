@@ -302,7 +302,7 @@
   "fire station": "cmn_firestat firestation fwfiredept dwtn_builds23",
   "hospital or clinic": "nd_hospital laehospital1 cmn_hospital wash_hospital hospital_law com_hospital rchospital cc_clarkhosp vc_vchospital des_stmedicentre_ hospital01_lvs hospital_ind hospital_sub kydl_clinic lthaclinic gtw_gthospital hosbibal_sfw hosbibal3_sfw hosbibal4_sfw wash_hosp02 wash_hosp03",
   "church": "nd_trinitychurch nd_oldnorthchurch church_sfe ch_church cms_church cc_stmarychurch nepchurch por_chapel lcc_t3_church greekchurch kychapel vegaschurchy1 chapel_sfn cmcathedral clnm_cthdrlfcde lanstap wddngchpl02_lvs vgschurch01_lvs cuntw_weechurch_",
-  "school or college": "cms_university rcunibuild1 rcunibuild2 rcunibuild3 rcunibuild4 rcunibuild5 vegascollege_lvs",
+  "school or college": "cms_university drivingschoolex_sfs rcunibuild1 rcunibuild2 rcunibuild3 rcunibuild4 rcunibuild5 vegascollege_lvs",
   "town hall or court": "nd_cityhall courthse_vgn courthse_vgn01 cityhall_sfs cityhall2_sfs lacityhall1_lan cms_cityhall cc_city_hall ros_townhall townhallbig icindpndnchall court1_lan nd_statecapitol smwbuild44 vgsecrthse iccityhall",
   "bank": "vegasnbank1 gtw_lcbank dwtn_bank cmn_smlbank bw_bus_29",
   "museum, theatre or gallery": "museum expo_lan fs_opera rcconferencecenter rctheatre ufo_museum lcc_observatory griffithoblas artgallery_sfs lacmabase1_lan cms_museum",

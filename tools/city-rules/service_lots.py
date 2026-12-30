@@ -14,6 +14,9 @@ sys.path[:0] = [str(ROOT/"tools"), str(ROOT/"tools/city-survey")]
 LARGE = {"shopping mall": [["las-venturas", 6947, "vgnmall258"], ["las-venturas", 7531, "vgnlowmall2"], ["las-venturas", 8495, "mall01_lvs"], ["san-fierro", 10974, "mall_01_sfs"]]}  # looked at one by one: closed on all sides, with a front to a street
 
 
+SMALL = {"school or college": [["san-fierro", 11015, "drivingschoolex_sfs"]]}  # the survey has it as a public building; fits blocks too small for the others
+
+
 NONE = {"dwtn_builds23"}  # offered by the survey, but an ordinary building
 
 
@@ -57,6 +60,8 @@ def main():
         parts = list(pool.map(lambda c: json.loads(run([sys.executable, "-B", __file__, c], capture_output=True, text=True, encoding="utf-8", check=True).stdout), names))
     out = {k: [r for p in parts for r in p[k]] for k in parts[0]}
     out |= LARGE
+    for service, rows in SMALL.items():
+        out[service] += rows
     (ROOT/"data/city-rules/service_lots.json").write_text(json.dumps(out, separators=(",", ":")), "utf-8")
     print({k: len(v) for k, v in out.items()})
 

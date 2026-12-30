@@ -378,7 +378,7 @@ def check(root, region, data=None, keep=None):
     from pe_original_blocks import borrowed
     street, stock, rows = Surface(roads["faces"]+borrowed(settings["area"])["faces"]), Stock(root), []
     models = json.loads((root/"data/city-survey/models.json").read_text("utf-8"))
-    land = Surface([dict(p=[q[:3] for q in tri], lift=(0, 0, 0), look="ground") for _, _, tri in pieces(roads, plan)])
+    land = Surface([dict(p=[q[:3] for q in tri], lift=(0, 0, 0), look="ground") for _, _, tri in pieces(roads, plan)]+borrowed(settings["area"])["land"])
     ground = terraced(city, land)
     houses = [r for r in city["objects"] if r["quad"]]
     on = [r["name"] for r in houses if any((hit := street(*p)) and hit[1] != "pave" for p in samples(r["quad"], 2.))]
@@ -437,7 +437,7 @@ def check(root, region, data=None, keep=None):
     rows.append(("no object hangs in the air or spans a whole street", not hang, f"{hang[:5]}"))
     from pe_house_plots import Plot, steep
     level = lambda x, y: (land(x, y) or street(x, y) or (None,))[0]
-    cliff = [([round(v) for v in r["front"]], s) for r in city["lots"] if (s := steep(Plot(r), level))]
+    cliff = [([round(v) for v in r["front"]], s) for r in city["lots"] if (s := steep(Plot(r), level, settings.get("wall_height", 1.)))]
     rows.append(("plots run gently into the ground around them", not cliff, f"{cliff[:5]}"))
     if settings.get("clear"):
         from pe_neighbourhood_plan import too_close, zones

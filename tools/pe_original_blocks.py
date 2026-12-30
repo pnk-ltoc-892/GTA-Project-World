@@ -16,6 +16,8 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT/"tools"), str(ROOT/"tools/road-survey"), str(ROOT/"tools/city-survey")]
 BESIDE = 26.  # original streets are read this far around a block
+GROUND = ("terrain", "road", "building with ground")  # kinds of original models that carry the ground of a town
+FULL = .5  # a block with more of its land under original things is no empty block
 RIM = .35  # share of a block's edge that has to lie along original ground; the others are blocks of our own streets
 WORDS = ("road", "freeway", "hiway", "crosswalk", "lines", "tar", "asphalt")  # in the name of a roadway's texture
 
@@ -23,7 +25,7 @@ WORDS = ("road", "freeway", "hiway", "crosswalk", "lines", "tar", "asphalt")  # 
 def borrowed(region):
     """dict(faces, lines) of the original streets around the blocks of a region, or an empty one."""
     path = ROOT/f"analysis/regions/{region}/original.pickle"
-    return pickle.loads(path.read_bytes()) if path.exists() else dict(faces=[], lines=[], busy=set())
+    return dict(dict(faces=[], lines=[], busy=set(), land=[]), **(pickle.loads(path.read_bytes()) if path.exists() else {}))
 
 
 def loops(triangles):
@@ -97,6 +99,11 @@ def find(region, build, roads, planned):
             rows.append(p if isinstance(p, tuple) else tuple(plan["triangles"][n]))
     textures = {t.lower() for c in rule_book()["cities"].values() for t in c["road"]}
     own, out, faces, busy = {(round(q[0]), round(q[1])) for a, b in roads["rim"] for q in (a, b)}, [], {}, set()
+    def streets_of(world, but=None):
+        for cell in world.cells.values():
+            for f in cell:
+                if world.names[f[4]][1] == "road" and (f[1][0]-f[0][0])*(f[2][1]-f[0][1])-(f[1][1]-f[0][1])*(f[2][0]-f[0][0]) > 0 and not (but and inside(sum(q[0] for q in f[:3])/3, sum(q[1] for q in f[:3])/3, but)):
+                    faces[tuple(tuple(round(v, 2) for v in p) for p in f[:3])] = look_of(f[3], textures)
     for r in loops(rows):
         ring = [tuple(map(float, points[i][:3])) for i in r]
         size = area(ring)
@@ -114,29 +121,48 @@ def find(region, build, roads, planned):
             count += d if beside and (round(a[0]), round(a[1])) not in own else 0
         if not along or count < RIM*along:
             continue
-        out.append([[round(v, 2) for v in p] for p in even(ring)])
+        flat = [p[:2] for p in ring]
+        spots = [(i, j) for i in range(floor(x0), floor(x1)+1) for j in range(floor(y0), floor(y1)+1) if inside(i+.5, j+.5, flat)]
+        full = {(i, j) for i, j in spots if any(world.names[h[2]][1] != "terrain" for h in world.at(i+.5, j+.5))}  # something original stands or hangs there
+        if len(full) > FULL*len(spots):
+            continue  # the original town fills this block already
+        out.append(dict(ring=[[round(v, 2) for v in p] for p in even(ring)], by="original"))
+        streets_of(world)
+        busy |= full
+    # Blocks of the plan on the original's own land: nothing of ours lies there, so the original ground gives the heights.
+    land, box = set(), lambda r: (min(p[0] for p in r), min(p[1] for p in r), max(p[0] for p in r), max(p[1] for p in r))
+    for q in planned["plots"]:
+        flat = [tuple(p[:2]) for p in q["ring"]]
+        middle = sum(p[0] for p in flat)/len(flat), sum(p[1] for p in flat)/len(flat)
+        if q.get("standing") or not build["smallest"] < abs(area(flat)) < 60000 or any(inside(*middle, [p[:2] for p in r["ring"]]) or inside(*r["ring"][0][:2], flat) for r in out):
+            continue
+        x0, y0, x1, y1 = box(flat)
+        world, bare = World((x0-BESIDE, y0-BESIDE, x1+BESIDE, y1+BESIDE)), 0
+        spots = [(i, j, world.at(i+.5, j+.5)) for i in range(floor(x0), floor(x1)+1) for j in range(floor(y0), floor(y1)+1) if inside(i+.5, j+.5, flat)]
+        taken = {(i, j) for i, j, hits in spots if any(world.names[h[2]][1] not in GROUND or look_of(h[1], textures) == "road" for h in hits)}
+        bare = sum(bool(hits) for _, _, hits in spots)
+        if not spots or bare < .8*len(spots) or len(taken) > FULL*len(spots):
+            continue  # a hole without ground, or most of it is built already
+        out.append(dict(ring=[[round(v, 2) for v in p] for p in flat], by="land"))
+        busy |= taken
+        streets_of(world, flat)
         for cell in world.cells.values():
             for f in cell:
-                if world.names[f[4]][1] == "road" and (f[1][0]-f[0][0])*(f[2][1]-f[0][1])-(f[1][1]-f[0][1])*(f[2][0]-f[0][0]) > 0:
-                    faces[tuple(tuple(round(v, 2) for v in p) for p in f[:3])] = look_of(f[3], textures)
-        flat = [p[:2] for p in ring]
-        for i in range(floor(x0), floor(x1)+1):
-            for j in range(floor(y0), floor(y1)+1):
-                if inside(i+.5, j+.5, flat) and any(world.names[h[2]][1] != "terrain" for h in world.at(i+.5, j+.5)):
-                    busy.add((i, j))  # something original stands or hangs there
-    return out, dict(faces=[dict(p=list(p), lift=(0, 0, 0), look=look) for p, look in faces.items()], lines=lines, busy=busy)
+                if world.names[f[4]][1] in GROUND and (f[1][0]-f[0][0])*(f[2][1]-f[0][1])-(f[1][1]-f[0][1])*(f[2][0]-f[0][0]) > 0:
+                    land.add(tuple(tuple(round(v, 2) for v in p) for p in f[:3]))
+    return out, dict(faces=[dict(p=list(p), lift=(0, 0, 0), look=look) for p, look in faces.items()], lines=lines, busy=busy, land=[dict(p=list(p), lift=(0, 0, 0), look="ground") for p in land])
 
 
 def add(region, build, roads):
     """Puts the outlines into a city's settings, beside those that stood there. Returns how many."""
     path, plan = ROOT/f"analysis/regions/{region}/original.pickle", ROOT/f"data/region-plans/{region}.json.gz"
-    build["open"] = [r for r in build.get("open") or () if r.get("by") != "original"]
+    build["open"] = [r for r in build.get("open") or () if r.get("by") not in ("original", "land")]
     if not build.get("original_blocks") or not plan.exists():
         return 0
     found, streets = find(region, build, roads, json.loads(gzip.decompress(plan.read_bytes())))
     if found:
         path.write_bytes(pickle.dumps(streets))
-        build["open"] += [dict(ring=r, by="original") for r in found]
+        build["open"] += found
     return len(found)
 
 

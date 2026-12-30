@@ -5891,7 +5891,7 @@
    "stem": "redlards",
    "model_ids": [
     148300,
-    148799
+    148549
    ],
    "network": "10-redland-and-leftovers-highways",
    "looks": {
@@ -12406,7 +12406,7 @@
    "stem": "redlahwy",
    "model_ids": [
     147800,
-    148049
+    147924
    ]
   }
  },
@@ -12421,7 +12421,7 @@
    "stem": "redlacty",
    "model_ids": [
     149300,
-    149749
+    149524
    ],
    "areas": [
     {

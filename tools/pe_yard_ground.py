@@ -252,8 +252,8 @@ def surfaces(city, areas, sources, pieces, styles, fences, water=None, terrain_l
             for points, uv, look in hp.fence_faces(plot, fences, finished):
                 name, stem, _, day, night = known(plot.lot["area"], look["texture"])
                 add(k, points, uv, name, stem, day, night, True)
-            ground = plot.lot.get("ground")  # the low wall is made of the yard's own concrete
-            name, stem, _, day, night = known(plot.lot["area"], ground["apron"] if ground else areas[plot.lot["area"]].get("wall") or WALL)
+            paving = plot.lot.get("ground")  # the low wall is made of the yard's own concrete
+            name, stem, _, day, night = known(plot.lot["area"], paving["apron"] if paving else areas[plot.lot["area"]].get("wall") or WALL)
             faces += [dict(f, upright=True) for f in walls(plot.corners(), finished, terrain, dict(texture=name, book=stem, hard=4, plot=k), day, night)]
     return out, faces, land
 

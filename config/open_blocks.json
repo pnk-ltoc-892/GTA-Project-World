@@ -4,7 +4,7 @@
   "about": "Large buildings that stand in a block of their own, the rest of it their car park. from_blocks: a city with at least so many blocks for houses gets one; site: the place in a region's plan that asks for one.",
   "shopping mall": {
    "from_blocks": 55,
-   "size": [7000, 30000],
+   "size": [6500, 30000],
    "grade": 0.05
   },
   "stadium or arena": {

@@ -10,6 +10,7 @@ STEP = .5
 CELL = 2.5  # longest side of a piece of shaped ground
 SHORT = 4.  # a fence run shorter than this looks like a leftover
 WALL = 1.  # highest retaining wall beside or behind a house
+WIDE, STREET_WALL = 34., .85  # in a hilly city: a building wider than this may have a wall this high at the street
 THICK = {"wall": .3, "hedge": .8, "boards": .12}
 
 
@@ -80,8 +81,11 @@ def grow(plots, free, apart, side=8., back=14.):
         p.rect = p.lot["rect"]
 
 
-def steep(p, height):
-    """The worst (rise, run) between pad and plot edge that is neither a gentle slope nor a low garden wall, or None. No wall at the street."""
+def steep(p, height, wall=WALL):
+    """The worst (rise, run) between pad and plot edge that is neither a gentle slope nor a low garden wall, or None. No wall at the street.
+
+    wall: the highest retaining wall; a hilly city has higher ones (setting "wall_height"), and there a wide building may have a low one at the street."""
+    front = STREET_WALL if wall > WALL and p.pad[1]-p.pad[0] > WIDE else .4
     a, b, c, d = p.pad
     r, worst = p.rect, None
     for k, room in enumerate((a-r[0], r[1]-b, c-r[2], r[3]-d)):
@@ -93,7 +97,7 @@ def steep(p, height):
             if z is None:
                 continue
             rise = abs(p.top[0]*x+p.top[1]*y+p.top[2]-z)
-            if rise > (.4 if k == 2 else WALL) and rise > max(room, 0) and (worst is None or rise > worst[0]):
+            if rise > (front if k == 2 else wall) and rise > max(room, 0) and (worst is None or rise > worst[0]):
                 worst = round(rise, 2), round(room, 2)
     return worst
 

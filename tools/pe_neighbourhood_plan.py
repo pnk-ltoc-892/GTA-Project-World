@@ -23,7 +23,7 @@ import pe_building_sound as sound  # noqa: E402
 from pe_clear_zones import Zones, built, kind_of  # noqa: E402
 from pe_layers import Taken  # noqa: E402
 from pe_object_clear import reaches  # noqa: E402
-from pe_house_plots import Plot, arrange, cover, fence, grow, steep  # noqa: E402
+from pe_house_plots import Plot, arrange, cover, fence, grow, steep, STREET_WALL, WIDE  # noqa: E402
 from city import inside  # noqa: E402
 from pe_yard_mix import at as ground_at, choose, misplaced, paving, soft, ways  # noqa: E402
 from pe_neighbourhoods import Ground, middle, settings as rule_book  # noqa: E402
@@ -249,7 +249,7 @@ class Planner:
                 for i in range(floor(min(ax, bx)/30)-1, floor(max(ax, bx)/30)+2):
                     for j in range(floor(min(ay, by)/30)-1, floor(max(ay, by)/30)+2):
                         self.lines[i, j].append(((ax, ay), (bx, by)))
-        self.street, land = lru_cache(None)(Surface(roads["faces"]+original["faces"])), Surface([dict(p=[q[:3] for q in tri], lift=(0, 0, 0), look="ground") for _, _, tri in pieces(roads, plan)])
+        self.street, land = lru_cache(None)(Surface(roads["faces"]+original["faces"])), Surface([dict(p=[q[:3] for q in tri], lift=(0, 0, 0), look="ground") for _, _, tri in pieces(roads, plan)]+original["land"])
 
         @lru_cache(None)
         def height(x, y):
@@ -426,7 +426,9 @@ class Planner:
         if not ahead:
             return None
         lift = (ahead[0]+ahead[-1])/2+.04
-        if ahead[-1]-ahead[0] > 2*DOORSTEP or max(abs(d-lift) for _, d in around) > UNEVEN:
+        hilly = self.settings.get("wall_height", 0)  # a city on hills: retaining walls, as in San Fierro
+        doorstep = STREET_WALL-.05 if hilly and plot.pad[1]-plot.pad[0] > WIDE else DOORSTEP
+        if ahead[-1]-ahead[0] > 2*doorstep or max(abs(d-lift) for _, d in around) > max(UNEVEN, hilly):
             return None
         return lift, [a, b, c+lift]
 
@@ -549,7 +551,7 @@ class Planner:
     @property
     def old(self):
         """The blocks that lie between original streets (pe_original_blocks.py)."""
-        return {self.closed+i for i, r in enumerate(self.settings.get("open") or ()) if r.get("by") == "original"}
+        return {self.closed+i for i, r in enumerate(self.settings.get("open") or ()) if r.get("by") in ("original", "land")}
 
     def lone(self):
         """The blocks that belong to one large building and its car park."""
@@ -637,7 +639,7 @@ class Planner:
         city = dict(lots=[r for r in self.lots if r["plot"] in numbers], objects=[o for o in self.builder.rows if o["plot"] in numbers])
         bad = {(r[1][0], r[1][1]) for r in sound_buildings(city, terraced(city, land), self.street)}
         wrong = {(o["block"], o["plot"]) for o in city["objects"] if o["quad"] and tuple(round(v) for v in o["at"][:2]) in bad}
-        wrong |= {(r["source"], r["plot"]) for r in city["lots"] if steep(Plot(r), self.height)}
+        wrong |= {(r["source"], r["plot"]) for r in city["lots"] if steep(Plot(r), self.height, self.settings.get("wall_height", 1.))}
         return wrong | {(o["block"], o["plot"]) for o in city["objects"] if o["quad"] and self.on_road(o)}  # beside a bend a house can lean over the road
 
     def gives_way(self, wrong):
@@ -782,7 +784,8 @@ class Planner:
         self.furnish()
         for rule in self.settings["areas"]:
             for number in rule["plots"]:
-                self.green(dict(rule, tree_every=grounds[number]["trees"]) if number in grounds else rule, number)
+                if not any(inside(*p, [q[:2] for q in self.plots[number]]) for p in self.settings.get("bare", ())):  # an airfield: nothing grows there
+                    self.green(dict(rule, tree_every=grounds[number]["trees"]) if number in grounds else rule, number)
                 mine = [r for r in self.lots if r["plot"] == number]
                 built = sum(size(r["quad"]) for r in self.builder.rows if r["plot"] == number and r["quad"])
                 notes.append(dict(plot=number, area=rule["name"], land=round(-area(self.plots[number])), lots=len(mine), cover=round(built/-area(self.plots[number]), 2), pairs=self.pairs(mine, rule)))
