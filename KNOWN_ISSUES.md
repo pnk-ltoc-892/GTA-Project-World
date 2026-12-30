@@ -269,6 +269,9 @@ Found on 2026-12-28 by `tools/pe_object_clear.py` in both finished regions, by t
 | NR38 | Pause map, zoomed far out | For some seconds squares show an older picture or stay black until they are loaded | Settles by itself. Probably the overview picture of the radar plugin (`ProperRadarSA.txd`), not checked | final | Open |
 | NR39 | Half-built city, 12510, -2785, seen in the game 2026-12-30 | The original's own rock `argls_mount23` has its texture stretched into long stripes (one repeat over up to 175 units). Nothing of ours lies there | Last pass: new texture coordinates for this model | ground | Open |
 | NR40 | Half-built city, airfield 12010, -2590 | The map still draws the plan's runway in pink further south; ours stands further north and isn't drawn | With the next map run: take built airfields from `city.json` (`gap_survey.py`, `pe_latest_map.py`) | map | Open |
+| NR41 | Anywhere City, 7100, 5610 | The original's bridge `chettest007` climbs to 47 and ends in the air above the river, beside our road | Original; leave, or take out in the last pass | roads | Open |
+| NR42 | Anywhere City, 6423, 4985 | The short street meets the western pavement over two kerb-high steps (.14 and .19) | Lower its first 5 to 27.45 | roads | Open |
+| NR43 | Anywhere City, 6684, 4766 (x 6639 to 6699, y 4732 to 4849) | No ground under the highway beside the slope park, about 1,400 m2: one looks and falls into nothing next to the pavement. The original has none there; our park stops at the deck and the hole check counts the deck as ground | Ground under the deck, and let the hole check look below decks. The owner approved the city with this left for later (2026-12-30) | terrain | Open, for later |
 
 ## Whole map
 
