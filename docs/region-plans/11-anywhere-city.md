@@ -9,7 +9,7 @@ Map with every line, building and object: open `data/region-plans/index.html#11-
 - **Checks:** 23 of 27 rules of the copied places kept; no hard faults (`check_plan.py 11-anywhere-city`).
 - **Tools to make first:** tunnel entrances and insides (1 of 40 or longer); joins on original ground; zone layer (6); site copier (1).
 
-**Effort:** small. **Round 1** (First region with the new tools, and the smallest one). Can be prepared side by side with the other regions of the same round. Neighbours: 06-central-city, 10-redland-and-leftovers; the heights where they meet are fixed already.
+**Effort:** small. **Round 3**. Can be prepared side by side with the other regions of the same round. Neighbours: 06-central-city, 10-redland-and-leftovers; the heights where they meet are fixed already.
 
 ## What it resembles
 
@@ -41,7 +41,7 @@ The numbers are shares: 2 to 1 means two blocks of the first for one of the seco
 | Off-road tracks | 2.4 | 0.4 | 86% |
 | Railways | 0.2 | 0.0 | 100% |
 
-Each line and the reason is in the viewer's New map (click a pink line). Left-out roads become the land beside them. A highway with two lanes each way counts once here.
+The lines to build are pink in the map viewer; every line and its reason is in layout.md. Left-out roads become the land beside them. A highway with two lanes each way counts once here.
 
 ## Objects
 
@@ -67,7 +67,7 @@ Distances and forbidden places are in `config/object_rules.json`: no tree within
 | bridge | 160 | road OR-8E1PD | 7090, 5582 | BR-0NNRJ | 156 | Redland 04 (9257, 1818) |
 | bridge | 133 | highway HW-7WXDY | 6155, 4505 | BR-0FRWF | 125 | Redland 04 (6815, 3978) |
 | bridge | 87 | highway HW-A0525 | 6119, 4538 | BR-0GSCQ | 84 | Redland 05 (10441, 4872) |
-| bridge | 83 | street CR-HH293 | 6221, 5360 | BR-PZ1HQ | 75 | Independence (11186, 6780) |
+| bridge | 83 | street CR-HH293 | 6221, 5360 | BR-R6REF | 75 | Jackalope (6847, 358) |
 | bridge | 73 | ramp IC-7RC31 | 6590, 5146 | BR-9Y96P | 75 | Redland 05 (6301, 5212) |
 | bridge | 60 | highway HW-7WXDY | 6003, 4546 | BR-8ZPN8 | 60 | Redland 04 (8143, 3547) |
 | bridge | 35 | highway HW-7WXDY | 6237, 4483 | BR-V3MF2 | 36 | Redland 05 (6165, 5087) |

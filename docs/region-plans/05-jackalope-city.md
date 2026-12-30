@@ -42,7 +42,7 @@ The numbers are shares: 2 to 1 means two blocks of the first for one of the seco
 | Off-road tracks | 35.6 | 24.4 | 59% |
 | Railways | 11.7 | 0.0 | 100% |
 
-Each line and the reason is in the viewer's New map (click a pink line). Left-out roads become the land beside them. A highway with two lanes each way counts once here.
+The lines to build are pink in the map viewer; every line and its reason is in layout.md. Left-out roads become the land beside them. A highway with two lanes each way counts once here.
 
 ## Objects
 

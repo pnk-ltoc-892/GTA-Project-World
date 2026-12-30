@@ -1,6 +1,7 @@
 """What is done, partly done and missing on the whole map: state.py   Writes data/region-plans/state.json and docs/whole-map-state.md.
 
-Reads the map viewer's fresh data (pe_map_build.py), the city survey and the region plans. Run it after every region.
+Reads what gap_survey.py found in the game, compared with the plan (not with the pause map: roads that the plan leaves out don't
+count as missing). Run gap_survey.py first, both after every region.
 """
 from collections import Counter, defaultdict
 import gzip
@@ -13,27 +14,23 @@ KINDS = ("highway", "road", "street", "track", "rail", "runway")
 DOCS = ROOT/"docs"
 
 
-def lines():
-    """Kilometres by place, kind and state. Lines inside areas we built count as built."""
-    boxes = json.loads((ROOT/"config/city_survey.json").read_text("utf-8"))["fill_areas"]
-    ours = R.settings()["built_route_areas"]
-    types, regions = R.read("meta")["types"], R.read("meta")["regions"]
+def lines(found):
+    """Kilometres by place, kind and state: [standing, standing and still to build]."""
     out = defaultdict(lambda: defaultdict(lambda: [0., 0.]))
-    for s in R.read("segments"):
-        x, y = s[11][1] if len(s[11]) > 1 else s[11][0]
-        place = next((p for p, (a, b, c, d) in boxes.items() if a <= x <= c and b <= y <= d), None) or (s[6] if isinstance(s[6], str) else regions[s[6]])
-        kind = {"ramp": "highway"}.get(R.KIND[types[s[1]]], R.KIND[types[s[1]]])
-        row = out[place][kind]
-        done = s[3] if s[2] in (0, 3) or s[7] in ours else s[4] if s[2] == 2 else 0
-        row[0] += done/1000
-        row[1] += s[3]/1000
+    for q in found:
+        row = out[q["place"]][{"ramp": "highway"}.get(q["kind"], q["kind"])]
+        row[0] += q["long"]/1000*(q["state"] == 0)
+        row[1] += q["long"]/1000
     return out
 
 
 def main():
-    km, blocks = lines(), defaultdict(Counter)
+    found = json.loads((R.OUT/"gaps.json").read_text("utf-8"))
+    km, blocks = lines(found["lines"]), defaultdict(Counter)
+    now = {b["id"]: b for b in found["blocks"]}
     for b in survey("blocks.json"):
-        blocks[b["place"]][b["state"]] += 1
+        g = now.get(b["id"])
+        blocks[b["place"]]["built" if g and (g["buildings"] or g["ours"] and g["ours"][0]) else "no buildings drawn" if g and ("purpose" in g["plan"] or g["ours"]) else b["state"]] += 1
     edges = Counter()
     for u in R.read("unfinished"):
         edges[u[2] if isinstance(u, list) and len(u) > 2 and isinstance(u[2], str) else "all"] += 1
@@ -52,8 +49,8 @@ def main():
     (R.OUT/"state.json").write_text(json.dumps(dict(places=rows, total=total, unfinished_edges=sum(edges.values())), indent=1), "utf-8")
     order = {"missing": 0, "partial": 1, "done": 2}
     text = ["# State of the whole map", "", "Written by `tools/city-rules/state.py` from the map viewer's data. Run it again after every region.", "",
-            "Terrain is finished everywhere. Kilometres are built / drawn on the pause map; blocks are those where the map draws buildings.", "",
-            "| Kind | Built km | Drawn km | Built |", "|---|---|---|---|", *(f"| {n} | {a:.0f} | {b:.0f} | {a/b:.0%} |" for n, (a, b) in total.items()), "",
+            "Terrain is finished everywhere. Kilometres are standing / planned in all (what the plan leaves out does not count); blocks are those meant to have buildings.", "",
+            "| Kind | Standing km | Planned km | Done |", "|---|---|---|---|", *(f"| {n} | {a:.0f} | {b:.0f} | {a/b:.0%} |" for n, (a, b) in total.items()), "",
             "| Place | State | Roads, tracks and rails | Highway | Street | Road | Track | Rail | Blocks with buildings | Plan |", "|---|---|---|---|---|---|---|---|---|---|"]
     cell = lambda r, n: "{:.0f} / {:.0f}".format(*r["km"][n]) if n in r["km"] and r["km"][n][1] >= .5 else ""
     for r in sorted(rows, key=lambda r: (order[r["state"]], r["roads"])):

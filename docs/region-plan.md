@@ -36,8 +36,8 @@ Set by the owner on 2026-12-27, after the plan below was approved. **Where the t
 
 - It starts as a copy of the corrected pause map. Each region saves the shapes it built differently in `analysis/real_map/shapes/<number>-<region>.json`; `tools/pe_real_map.py` draws them. The pause map picture stays unchanged beside it, in `analysis/map_correction`, and routes are still read from it.
 - Drawing it is part of building a region: a region isn't finished until its Real-map is right.
-- The viewer shows it under Background as "Real-map" ([map-viewer.md](map-viewer.md)).
-- **The game's own pause menu shows the Real-map** (owner, 2026-12-27), so the player's marker sits on the road. After building a region, run `tools/pe_real_map.py`, then `tools/pe_map_install.py install` with the game closed.
+- The latest map (`tools/pe_latest_map.py`) starts from it, takes off what the game lacks and marks what is still to build in pink. It is the only view of the viewer ([map-viewer.md](map-viewer.md)).
+- **The game's own pause menu shows the latest map** (owner, 2026-12-27 and 2026-12-30), so the player's marker sits on the road. After building a region, run `tools/pe_real_map.py`, `tools/pe_map_build.py`, `tools/city-rules/gap_survey.py`, `tools/pe_latest_map.py`, then `tools/pe_map_install.py install` with the game closed. The stage `install` of `build_region.py` does it.
 
 ### Tools this adds
 
@@ -91,7 +91,7 @@ Changed on 2026-12-28 with the owner's new goal ([direction.md](direction.md)); 
 
 **Changed while building, 2026-12-28:** round 0 comes last, as the owner asked. The regions whose blocks lie on our own ground come first and together: Argal town, Southern towns, Right city, Left city, West city, Northern towns. Then Jackalope city, Central city and Basin town, also on our own ground. Half-built city, Redland and Anywhere City come last, because they need a tool for blocks between original streets.
 
-**Proposed on 2026-12-30, the owner decides:** Central city, the biggest one, is next, so that the tools learn from the hardest place and the smaller ones go fast. Then West city and the northern towns, Basin town, Half-built city, Redland and Anywhere City.
+**Decided by the owner on 2026-12-30:** the smaller places first: Half-built city, what Argal town still lacks, Anywhere City, then everything south of Anywhere City with its roads and activity places. Central city and the other northern regions follow.
 
 **One city at a time (owner, 2026-12-29):** a city is built, installed, checked in game and corrected before the next one starts. Regions are no longer prepared side by side. Each has its own settings file, model numbers and fixed heights at its borders; every release builds on the one before. **Changed the same day:** Argal town, then the south up to Jackalope city (08a, 05, 02 and the part of 10 south of y 2600), with one combined check in game at the end instead of one for each city; then West city and the north.
 

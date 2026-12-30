@@ -98,7 +98,7 @@ def decided(spec, r, crossings, total_waves):
         out += ["", *tidy(table(["Interchange", "At", "Drawn, across#", "Becomes"], [(c[0], f"{c[2]}, {c[3]}", c[4], c[5]) for c in crossings]))]
     names = {"highway": "Highways", "ramp": "Ramps", "runway": "Runways", "street": "City streets", "road": "Country roads", "track": "Off-road tracks", "rail": "Railways"}
     out += ["", "## Roads kept and left out", "", *tidy(table(["Type", "km built#", "km left out#", "Kept#"], [(names[k], f"{a:.1f}", f"{b-a:.1f}", f"{100*a/max(.05, b):.0f}%") for k, (a, b) in sorted(r["km"].items(), key=lambda t: list(names).index(t[0]))])),
-            "", "Each line and the reason is in the viewer's New map (click a pink line). Left-out roads become the land beside them. A highway with two lanes each way counts once here.", "", "## Objects", "",
+            "", "The lines to build are pink in the map viewer; every line and its reason is in layout.md. Left-out roads become the land beside them. A highway with two lanes each way counts once here.", "", "## Objects", "",
             "Distances and forbidden places are in `config/object_rules.json`: no tree within 20 of a highway, nothing on the ground of an interchange, nothing tall below a bridge. Every planned object keeps to them. Objects come after the roads are final, and `tools/pe_object_clear.py` has to find nothing of ours touching a road.", ""]
     return out
 
@@ -167,15 +167,19 @@ def main():
     DOCS.mkdir(exist_ok=True)
     rows, all_need, prop = [], [], proposal()
     by = {r["id"]: r for r in prop["regions"]}
-    for spec in json.loads((ROOT/"config/region_plans.json").read_text("utf-8"))["regions"]:
+    plans = json.loads((ROOT/"config/region_plans.json").read_text("utf-8"))
+    later = plans.get("later", ())
+    for spec in plans["regions"]:
         plan = read(spec["id"])
         r = by[spec["id"]]
         text, s = page(plan, spec, r, [c for c in prop["crossings"] if c[6] == spec["id"]], prop["waves"])
-        (DOCS/f"{spec['id']}.md").write_text(text, "utf-8", newline="\n")
-        rows.append((r["wave"], f"[{plan['title']}]({spec['id']}.md)", "; ".join(dict.fromkeys(v["like"] for v in r["places"])) if len(r["places"]) < 6 else "each place its own finished part", r["effort"], f"{r['others_kept'][0]:.0f} of {r['others_kept'][1]:.0f}", f"{s['km']:.0f}", len(plan["plots"]), len(plan["lots"]), f"{s['passed']} of {s['of']}", s["steep"], "; ".join(n.split(" (")[0] for n in s["need"]) or "none"))
+        page_ = (ROOT/"later/plans" if spec["id"] in later else DOCS)/f"{spec['id']}.md"  # removed by the owner: kept for later
+        if not r["built"] or not page_.exists():  # a finished region keeps the page it was built from
+            page_.write_text(text, "utf-8", newline="\n")
+        rows.append((r["wave"], f"[{plan['title']}]({'../../later/plans/' if spec['id'] in later else ''}{spec['id']}.md)", "; ".join(dict.fromkeys(v["like"] for v in r["places"])) if len(r["places"]) < 6 else "each place its own finished part", r["effort"], f"{r['others_kept'][0]:.0f} of {r['others_kept'][1]:.0f}", f"{s['km']:.0f}", len(plan["plots"]), len(plan["lots"]), f"{s['passed']} of {s['of']}", s["steep"], "; ".join(n.split(" (")[0] for n in s["need"]) or "none"))
         all_need.append(s)
     out = ["# Region plans", "", "One plan for each region that is left, made on paper before any building, from the rules in [city-rules.md](../city-rules.md). How to build from them: [build-procedure.md](../build-procedure.md).", "",
-           "Made by `tools/city-rules/plan_docs.py`. **Approved by the owner on 2026-12-28.** What is built so far: [regions.md](../regions.md). The same plan on the map: view \"New map\" in the map viewer.", "", "Regions of one round can be planned and prepared side by side; installing is done one at a time.", ""]
+           "Made by `tools/city-rules/plan_docs.py`. **Approved by the owner on 2026-12-28.** What is built so far: [regions.md](../regions.md). The same plan on the map: the pink marks in the map viewer.", "", "Regions of one round can be planned and prepared side by side; installing is done one at a time.", ""]
     rows.sort(key=lambda v: v[0])
     out += tidy(table(["Round#", "Region", "Resembles", "Effort", "Other roads kept, km", "km to build#", "Blocks#", "Buildings#", "Rules kept", "Too steep#", "Tools to make first"], rows))
     out += ["", f"**Together:** {sum(s['km'] for s in all_need):,.0f} km of roads and rails, {sum(int(r[6]) for r in rows):,} blocks, {sum(int(r[7]) for r in rows):,} buildings. Rules kept: {sum(s['passed'] for s in all_need):,} of {sum(s['of'] for s in all_need):,}. Real districts of the original keep 96% under the same check.", "",
