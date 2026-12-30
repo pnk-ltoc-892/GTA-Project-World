@@ -19,7 +19,7 @@ import pe_game_tour as tour
 from pe_region_surfaces import Bins
 
 ROOT = Path(__file__).resolve().parents[1]
-CAMERA, MENU, PLAYER = 0xB6F028, 0xBA67A4, 0xB6F5F0  # GTA SA 1.0 US
+CAMERA, MENU, PLAYER, AREA = 0xB6F028, 0xBA67A4, 0xB6F5F0, 0xB72914  # GTA SA 1.0 US
 SHEET = """
 param($dir,$out,[string]$names)
 Add-Type -AssemblyName System.Drawing
@@ -95,6 +95,8 @@ def main(pid, region, places):
             for attempt in range(3):
                 eye.press("ctrl+k", "down", "down", "space", "space", "down", "space")
                 sleep(3.5)
+                if unpack("<I", eye.read(AREA, 4))[0]:  # a wrong line of the teleporter's menu was taken; the world outside stays hidden
+                    raise SystemExit(f"{name}: the game thinks the player is indoors; start it again and go on from here")
                 if max(abs(a-b) for a, b in zip(eye.place(), (x, y))) < 30:
                     break
                 eye.press("o")  # the carpet was still out, and it blocks the teleporter

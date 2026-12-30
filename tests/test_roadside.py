@@ -1,9 +1,12 @@
 """Communities beside country roads: pe_roadside.py, and what stands along the roads: pe_street_things.beside_roads."""
 from pathlib import Path
 from random import Random
+from math import cos, sin
 import json
 import sys
+import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT/"tools"), str(ROOT/"tools/city-rules")]
@@ -28,10 +31,16 @@ class Communities(unittest.TestCase):
 
     def test_fuel_stations_keep_their_distance_and_kinds_change(self):
         found = R.find([road(0, 4000)], flat, free, RULES)
-        fuel = sorted(r["at"][0] for r in found if r["kind"] == "fuel stop")
+        fuel = sorted(r["at"][0] for r in found if "fuel" in r["kind"])
         self.assertTrue(fuel)
         self.assertTrue(all(b-a >= RULES["fuel_apart"]-1 for a, b in zip(fuel, fuel[1:])))
         self.assertGreaterEqual(len({r["kind"] for r in found}), 3)
+
+    def test_a_small_station_stands_where_the_large_one_finds_no_room(self):
+        bent = [(600*sin(a/60), 600-600*cos(a/60), 10.) for a in range(0, 90)]
+        kinds = {r["kind"] for r in R.find([bent], flat, free, RULES)}
+        self.assertIn("small fuel stop", kinds)
+        self.assertNotIn("fuel stop", kinds)
 
     def test_a_border_with_developed_land_comes_first(self):
         found = R.find([road(0, 4000)], flat, free, RULES, border=lambda x, y: 3990-x if x > 3300 else R.FAR)
@@ -46,6 +55,12 @@ class Communities(unittest.TestCase):
         self.assertEqual([], R.find([road(0, 2000)], lambda x, y: 10+abs(y)*.6, free, RULES))
         self.assertEqual([], R.find([road(0, 2000, z=1.)], lambda x, y: 1., free, RULES))
         self.assertEqual([], R.find([road(0, 2000)], flat, lambda x, y: True, RULES))
+
+    def test_the_main_building_needs_level_ground_at_its_front(self):
+        ring = R.outline(road(0, 400), R.along(road(0, 400)), 200., 1, 85., 46.)
+        self.assertTrue(R.seated(ring, flat, [18, 20]))
+        self.assertFalse(R.seated(ring, lambda x, y: 10+x*.08, [18, 20]))
+        self.assertTrue(R.seated(ring, lambda x, y: 10+max(0, x-190)*.2, [18, 20]), "one level spot is enough")
 
     def test_no_road_runs_through_a_place(self):
         side = [(1000., float(y), 10.) for y in range(-300, 301, 20)]
@@ -77,8 +92,9 @@ class Communities(unittest.TestCase):
         stops = R.find([road(0, 4000)], flat, free, RULES)
         build = dict(open=[dict(ring=[], by="hand"), *(dict(r, by="roadside") for r in stops)], areas=[dict(name="town"), *R.areas(stops, RULES, 7, [])])
         self.assertEqual([[7+n] for n in range(len(stops))], [a["plots"] for a in build["areas"][1:]])
-        good, _ = R.poor(build, [dict(area=a["name"]) for a in build["areas"][1:] for _ in range(2)])
-        self.assertTrue(good)
+        lots = [dict(area=a["name"], model=m) for a in build["areas"][1:] for m in (a["must"][0][0], 1)]
+        self.assertTrue(R.poor(build, lots)[0])
+        self.assertFalse(R.poor(build, [dict(r, model=1) for r in lots])[0], "a fuel stop without its station")
         self.assertFalse(R.poor(build, [])[0])
         R.strip(build)
         self.assertEqual((1, 1), (len(build["open"]), len(build["areas"])))
@@ -87,6 +103,31 @@ class Communities(unittest.TestCase):
         names = {m.lower() for k in RULES["kinds"].values() for row in k["must"] for m in row}
         if (ROOT/"data/city-survey/models.json").exists():
             self.assertEqual(names, set(R.models(names)))
+
+
+class Rails(unittest.TestCase):
+    def test_a_railway_still_to_lay_is_kept_free(self):
+        import gzip
+        import pe_neighbourhood_plan as N
+        plan = dict(routes=[dict(kind="rail", state="missing", points=[[0, 0, 5], [100, 0, 5]]), dict(kind="rail", state="built", points=[[0, 50, 5], [100, 50, 5]])])
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(N, "ROOT", Path(folder)):
+            (Path(folder)/"data/region-plans").mkdir(parents=True)
+            (Path(folder)/"data/region-plans/x.json.gz").write_bytes(gzip.compress(json.dumps(plan).encode()))
+            on = N.planned_rails("x")
+            self.assertIsNone(N.planned_rails("other"))
+        self.assertEqual([True, True, False, False], [on(50, 0), on(50, 7), on(50, 20), on(50, 50)])
+
+
+class Sound(unittest.TestCase):
+    def test_a_wall_of_two_faces_back_to_back_is_closed(self):
+        import pe_building_sound as S
+        ring = [(0., 0.), (10., 0.), (10., 10.), (0., 10.)]
+        front = [((0, 0, 0), (0, 0, 5), (0, 10, 5)), ((0, 0, 0), (0, 10, 5), (0, 10, 0))]
+        back = [(a, c, b) for a, b, c in front]
+        seen = [S.Side(faces, ring, 0.).hit(.4, 2.)[1] for faces in (front, back)]
+        self.assertEqual({True, False}, set(seen))
+        for faces in (front+back, back+front):
+            self.assertTrue(S.Side(faces, ring, 0.).hit(.4, 2.)[1])
 
 
 class Beside(unittest.TestCase):
@@ -108,6 +149,13 @@ class Beside(unittest.TestCase):
 
     def test_a_raised_road_stays_bare(self):
         self.assertEqual({}, T.beside_roads(self.Things(), [("highway", 10., road(0, 2000, z=25.))], RULES["beside"], level=flat))
+
+
+class BuiltUp(unittest.TestCase):
+    def test_no_country_stop_in_a_block_with_houses(self):
+        from pe_roadside import built_up
+        blocked = built_up(lambda x, y: x < 0, [[(10, 10), (50, 10), (50, 50), (10, 50)]])
+        self.assertEqual([True, True, False], [blocked(-1, 0), blocked(30, 30), blocked(60, 30)])
 
 
 if __name__ == "__main__":

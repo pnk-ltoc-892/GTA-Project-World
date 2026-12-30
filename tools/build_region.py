@@ -3,9 +3,10 @@
   start    plan again, check the plan, write the drafts, and make config/region_settings/<region>.json from them
   fresh    new settings from the draft: decisions made by hand (tools/city-rules/by_hand/<region>.py), small blocks joined, loose
            ends led on. Use it before the first "roads", and again after changing those decisions
-  roads    join highways to the original road ends and to the region's streets, interchanges, highways and bridges, cut the
+  roads    close holes of the original ground and give blank models a texture, finish the half-built roads, join highways to the original road ends and to the region's streets, interchanges, highways and bridges, cut the
            roads, and test them. Memory and analysis/ only. The log of "links" names what still meets nothing
-  city     give the plots to their areas, plan the houses, test them and compare them with the copied cities
+  city     give the plots to their areas, plan the houses, test them and compare them with the copied cities.
+           "nothing lost" compares all of it with the plan: what isn't built needs a written reason
   stage    write the release of the roads with their highways and guard the terrain. Starts only after "roads" has passed
   check    objects against roads and bridges, on what is staged
   install  put the roads into the working copy, then write and install the city, the trims and the road grass on top of them. Only after roads, city and
@@ -38,13 +39,13 @@ def steps(region):
     return dict(
         start=[["plan", rules+"plan_region.py", region], ["faults", rules+"check_plan.py", region], ["ground", rules+"ground_plans.py"], ["draft", rules+"plan_to_build.py", region], ["settings", adopt, region]],
         fresh=[["draft", rules+"plan_to_build.py", region], ["new settings", fresh, region]],
-        roads=[["curves", tool+"pe_curves.py", region, "--write"], ["border", rules+"border_ends.py", region, "--write"], ["original ends", tool+"pe_original_ends.py", n["high"], "--write"], ["links", tool+"pe_raised_links.py", region, "--write"], ["interchanges", tool+"pe_interchange.py", n["high"], "--write"], ["passes", tool+"pe_passes.py", region, "--write"], ["highways", tool+"pe_highway.py", n["high"]], ["highway check", tool+"pe_highway_check.py", n["high"]], ["cut", tool+"pe_road_cut.py", n["roads"]], ["ground moved", rules+"ground_moved.py", n["roads"]], ["loose ends", rules+"loose_ends.py", n["roads"]], ["road look", tool+"pe_look.py", region, "roads"]],
-        city=[["plots", plots, region], ["houses", tool+"pe_neighbourhood_plan.py", n["city"]], ["city check", tool+"pe_region_complete.py", n["city"], "check"], ["like the originals", rules+"check_region.py", n["city"], n["roads"]], ["town look", tool+"pe_look.py", region]],
+        roads=[["mended ground", tool+"pe_mend_ground.py", region], ["half-built roads", rules+"half_built.py", region, "--write"], ["tracks on original land", tool+"pe_draped_tracks.py", region, "--write"], ["curves", tool+"pe_curves.py", region, "--write"], ["border", rules+"border_ends.py", region, "--write"], ["original ends", tool+"pe_original_ends.py", n["high"], "--write"], ["links", tool+"pe_raised_links.py", region, "--write"], ["interchanges", tool+"pe_interchange.py", n["high"], "--write"], ["passes", tool+"pe_passes.py", region, "--write"], ["highways", tool+"pe_highway.py", n["high"]], ["highway check", tool+"pe_highway_check.py", n["high"]], ["cut", tool+"pe_road_cut.py", n["roads"]], ["ground moved", rules+"ground_moved.py", n["roads"]], ["loose ends", rules+"loose_ends.py", n["roads"]], ["road look", tool+"pe_look.py", region, "roads"]],
+        city=[["plots", plots, region], ["houses", tool+"pe_neighbourhood_plan.py", n["city"]], ["city check", tool+"pe_region_complete.py", n["city"], "check"], ["like the originals", rules+"check_region.py", n["city"], n["roads"]], ["town look", tool+"pe_look.py", region], ["people", tool+"pe_zones.py", "plan", region], ["nothing lost", rules+"nothing_lost.py", region]],
         stage=[["original limits", tool+"pe_engine_limits.py", "restore"], ["trim", tool+"pe_original_trim.py", n["high"]], ["stage roads", tool+"pe_road_cut.py", n["roads"], "--stage"], ["guard", tool+"pe_terrain_guard.py", n["roads"]]],
         check=[["objects", tool+"pe_object_clear.py", n["high"], n["roads"]]],
         install=[["original limits", tool+"pe_engine_limits.py", "restore"], ["install roads", tool+"pe_region_install.py", "install", n["roads"]], ["stage city", tool+"pe_region_complete.py", n["city"], "stage"],  # a release builds on what is installed, so the city waits for its roads
-                 ["install city", tool+"pe_region_install.py", "install", n["city"]], ["second trim", tool+"pe_original_trim.py", n["high"], "after", n["city"]], ["install trim", tool+"pe_region_install.py", "install", n["city"]+"-trim", "--if-staged"],
-                 ["road grass", tool+"pe_road_grass.py", n["high"], "--stage"], ["install grass", tool+"pe_region_install.py", "install", n["high"]+"-grass", "--if-staged"], ["traffic", tool+"pe_paths.py", "install"], ["map data", tool+"pe_region_complete.py", n["city"], "map"], ["Real-map", tool+"pe_real_map.py"], ["pause map", tool+"pe_map_install.py", "install"],
+                 ["city in package", rules+"nothing_lost.py", region, "package"], ["install city", tool+"pe_region_install.py", "install", n["city"]], ["people", tool+"pe_zones.py", "install", region], ["second trim", tool+"pe_original_trim.py", n["high"], "after", n["city"]], ["install trim", tool+"pe_region_install.py", "install", n["city"]+"-trim", "--if-staged"],
+                 ["road grass", tool+"pe_road_grass.py", n["high"], "--stage"], ["install grass", tool+"pe_region_install.py", "install", n["high"]+"-grass", "--if-staged"], ["make way", tool+"pe_make_way.py", region], ["install way", tool+"pe_region_install.py", "install", region+"-way", "--if-staged"], ["traffic", tool+"pe_paths.py", "install"], ["map data", tool+"pe_region_complete.py", n["city"], "map"], ["Real-map", tool+"pe_real_map.py"], ["map data", tool+"pe_map_build.py"], ["gaps", rules+"gap_survey.py"], ["latest map", tool+"pe_latest_map.py"], ["pause map", tool+"pe_map_install.py", "install"],
                  ["engine limits", tool+"pe_engine_limits.py", "install"], ["objects", tool+"pe_object_clear.py", n["high"], n["roads"]], ["wetland plants", tool+"pe_wetland_clear.py", n["roads"], n["high"]], ["baseline", tool+"pe_baseline_verify.py"], ["state", rules+"state.py"]])
 
 
@@ -121,6 +122,24 @@ def widen(build, roads):
                 print(f"{a['name']}: also copies {', '.join(a['districts'][len(a['planned_districts']):])}")
 
 
+def sites_of(region):
+    """The special places of a region's plan, such as a stadium."""
+    import gzip
+    path = ROOT/f"data/region-plans/{region}.json.gz"
+    return json.loads(gzip.decompress(path.read_bytes())).get("sites", []) if path.exists() else []
+
+
+FILL = 1200., 26000.  # size of a block between streets that gets houses though the plan left it open
+
+
+def own_blocks(name, build):
+    """The closed outlines between our own new streets, numbered as the planner does. Those of the settings follow."""
+    import pickle
+    from pe_plots import area, rings
+    rows = [r for r in rings(pickle.loads((ROOT/f"analysis/regions/{name}/roads.pickle").read_bytes())["rim"]) if area(r) < -build["smallest"]]
+    return sorted(rows, key=lambda r: (round(min(p[0] for p in r)), round(min(p[1] for p in r))))
+
+
 def plots(region):
     """Number the closed outlines between the built roads and give each to the planned area it lies in."""
     sys.path[:0] = [str(ROOT/"tools"), str(ROOT/"tools/city-rules")]
@@ -130,11 +149,14 @@ def plots(region):
     n = names(region)
     build, folder = settings(ROOT, "region_builds")[n["city"]], ROOT/"analysis/regions"
     beside = blocks(pickle.loads((folder/n["roads"]/"roads.pickle").read_bytes()), pickle.loads((folder/n["high"]/"highway.pickle").read_bytes())["lines"]) if (folder/n["high"]/"highway.pickle").exists() else []
+    from pe_open_blocks import large
     from pe_roadside import add, strip
     strip(build)  # the places beside country roads are found anew below
     build["open"] = [r for r in build.get("open", ()) if r.get("by") != "highway"]+[dict(ring=r, by="highway") for r in beside]  # land that streets and a highway close together
+    from pe_original_blocks import add as original
+    known = original(n["roads"], build, pickle.loads((folder/n["roads"]/"roads.pickle").read_bytes()))
     save(ROOT, "region_builds", n["city"], build)
-    print(len(beside), "blocks between streets and a highway")
+    print(len(beside), "blocks between streets and a highway,", known, "between original streets")
     out = subprocess.run([sys.executable, "-B", "tools/city-rules/plan_to_build.py", "plots", region, n["roads"]], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
     if out.returncode:
         print(out.stderr[-1500:])
@@ -142,12 +164,28 @@ def plots(region):
     found = json.loads(out.stdout)
     draft = json.loads((DRAFTS/f"{region}.json").read_text("utf-8"))["region_build"]
     for key in ("open", "lowest", "map_file", "street_things"):
-        build.setdefault(key, draft.get(key, True if key == "street_things" else None))
+        if build.get(key) is None:
+            build[key] = draft.get(key, dict(street_things=True, lowest=2.2, map_file=f"{region}.json", open=[])[key])
+    if build.get("original_blocks") or build.get("fill_blocks"):  # a finished city has no empty blocks between its streets: houses along every frontage where the land allows
+        own = own_blocks(n["roads"], build)
+        first = len(own)
+        ring = lambda k: own[k] if k < first else build["open"][k-first]["ring"]
+        fits = lambda k: build.get("fill_blocks") if k < first else build["open"][k-first].get("by") in ("original", "land")
+        size = lambda r: abs(sum(a[0]*b[1]-b[0]*a[1] for a, b in zip(r, r[1:]+r[:1])))/2
+        for name, numbers in list(found["open"].items()):
+            fill = [k for k in numbers if fits(k) and FILL[0] <= size(ring(k)) <= FILL[1]]
+            found["built"].setdefault(name, []).extend(fill)
+            found["open"][name] = [k for k in numbers if k not in fill]
+        found["open"] = {k: v for k, v in found["open"].items() if v}
+    build.setdefault("original_things", True)  # lamps, signs and plants along the original streets as well
+    build.setdefault("lot_rise", 3.)  # houses only where the ground differs by no more from their street; steep blocks become slope parks
     build["areas"] = [a for a in build["areas"] if a.get("build", True)]
     for area in build["areas"]:
         area["plots"] = found["built"].get(area["name"], [])
     build["areas"] += [dict(next(a for a in build["areas"] if a["name"] == name), name="open land by "+name, build=False, plots=plots, blocks=[]) for name, plots in found["open"].items()]
     widen(build, n["roads"])
+    build["essential"] = [e for e in build.get("essential") or () if not e.get("alone")]
+    build["essential"] += [e for e in large(build, sites_of(region)) if e["service"] not in {q["service"] for q in build["essential"]} | set(build.get("stands", ()))]  # stands: large buildings the original has there already
     save(ROOT, "region_builds", n["city"], build)
     print(sum(map(len, found["built"].values())), "plots given to", len(found["built"]), "areas,", sum(map(len, found["open"].values())), "stay open land")
     add(region)
@@ -167,7 +205,7 @@ def fresh(region):
         (old/f"{time.strftime('%Y%m%d-%H%M%S')}.json").write_bytes(path.read_bytes())  # the file never goes missing: other regions read it
     adopt(region, True)
     hand, rules = ROOT/f"tools/city-rules/by_hand/{region}.py", "tools/city-rules/"
-    for args in ([str(hand)] if hand.exists() else None, [rules+"standing_streets.py", region, "--write"], [rules+"merge_blocks.py", region, "--write"], [rules+"bridge_ends.py", region, "--write"], [rules+"near_ground.py", region, "--write"], [rules+"open_ends.py", region, "--write"], ["tools/pe_highway.py", names(region)["high"]]):
+    for args in ([str(hand)] if hand.exists() else None, [rules+"plan_layout.py", "apply", region], [rules+"standing_streets.py", region, "--write"], [rules+"merge_blocks.py", region, "--write"], [rules+"bridge_ends.py", region, "--write"], [rules+"near_ground.py", region, "--write"], [rules+"open_ends.py", region, "--write"], ["tools/pe_highway.py", names(region)["high"]]):
         if args:
             out = subprocess.run([sys.executable, "-B", *args], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", env={**__import__("os").environ, "PYTHONIOENCODING": "utf-8"})
             print(out.stdout[-3000:], out.stderr[-1500:])
@@ -177,7 +215,7 @@ def fresh(region):
 
 
 # Steps that only look: a failed one still blocks the next stage, but the steps after it run too, so that everything wrong is known at once.
-LOOKS = {"highway check", "ground moved", "loose ends", "road look", "town look", "city check", "like the originals", "guard", "objects", "wetland plants"}
+LOOKS = {"highway check", "ground moved", "loose ends", "road look", "town look", "city check", "like the originals", "nothing lost", "guard", "objects", "wetland plants"}
 MAKES = dict(start=(), fresh=("roads", "city", "stage", "check", "install"), roads=("city", "stage", "check", "install"), city=("check", "install"), stage=("check", "install"), check=(), install=())
 
 
@@ -194,12 +232,30 @@ def needed_before(region, stage):
     return [f"{s}: {step[0]}" for s in before for step in steps(region)[s]]
 
 
+def on_original_land(region):
+    """How many planned houses stand on ground of the original game."""
+    sys.path.insert(0, str(ROOT/"tools"))
+    from pe_settings import settings
+    file = ROOT/f"analysis/regions/{region}-city/city.json"
+    if not file.exists():
+        return 0
+    build = settings(ROOT, "region_builds").get(names(region)["city"], {})
+    if not any(r.get("by") == "land" for r in build.get("open") or ()):
+        return 0
+    city = json.loads(file.read_text("utf-8"))
+    land = {city["closed"]+i for i, r in enumerate(build["open"]) if r.get("by") == "land"}
+    return sum(l["plot"] in land for l in city["lots"])
+
+
 def run(region, stage, again):
     folder = ROOT/"analysis/regions"/region
     folder.mkdir(parents=True, exist_ok=True)
     book = folder/"build.json"
     done = json.loads(book.read_text("utf-8")) if book.exists() else {}
     missing = [k for k in needed_before(region, stage) if k not in done]
+    if stage in ("stage", "install") and (n := on_original_land(region)):
+        print(f"{stage} not started: {n} houses are planned on the original's own land, and pe_yard_ground.py can shape only our ground so far (docs/remaining-plan.md, tools)")
+        return False
     if missing:
         print(f"{stage} not started: these steps have not passed since the last change:", ", ".join(missing))
         return 1
@@ -242,13 +298,15 @@ def main():
     args = parser.parse_args()
     plans = json.loads(PLANS.read_text("utf-8"))
     if args.region == "list" or not args.stage:
-        for r in sorted(plans["regions"], key=lambda r: r.get("wave", 9)):
+        for r in sorted([*plans["regions"], *plans.get("parts", ())], key=lambda r: r.get("wave", 9)):
             book = ROOT/"analysis/regions"/r["id"]/"build.json"
             last = list(json.loads(book.read_text("utf-8")))[-1:] if book.exists() else []
             print(f"round {r.get('wave')}  {r['id']:26} {r['title']:60} {last[0] if last else 'not started'}")
         return 0
-    if args.region not in [r["id"] for r in plans["regions"]]:
+    if args.region not in [r["id"] for r in (*plans["regions"], *plans.get("parts", ()))]:  # parts: taken out of a region by split_region.py
         raise SystemExit(f"No region {args.region}; see build_region.py list")
+    if args.region in plans.get("later", ()):
+        raise SystemExit(f"{args.region} was removed by the owner and waits in later/. To bring it back: later/tools/later.py back {args.region}")
     if args.stage in ("stage", "install") and not plans.get("approved"):
         raise SystemExit('The plan is not approved yet: config/region_plans.json has no "approved": true. Only the owner decides that.')
     return run(args.region, args.stage, args.again)

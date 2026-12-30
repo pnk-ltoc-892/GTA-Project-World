@@ -10,7 +10,7 @@ import json
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT/"tools")]
+sys.path[:0] = [str(ROOT/"tools"), str(ROOT/"tools/road-survey")]
 
 BELOW = json.loads((ROOT/"config/object_rules.json").read_text("utf-8"))["below_bridges"]
 ROOM = BELOW["wanted"]+BELOW["deck"]+.5  # free height, deck, and a little for the slopes of both roads
@@ -47,7 +47,14 @@ def standing(box):
     return [(r[:3], r[3:]) for r in rows if hypot(r[0]-r[3], r[1]-r[4]) < 400]
 
 
-def tight(lines, there):
+def is_built(x, y, z):
+    """Whether the original has a surface where its traffic data have a road. Some of those roads were never built, such as one through the empty land of Jackalope city."""
+    from common import World
+    world = World((x-6, y-6, x+6, y+6))
+    return any(abs(h[0]-z) < 3 for i in (-3, 0, 3) for j in (-3, 0, 3) for h in world.at(x+i, y+j))
+
+
+def tight(lines, there, built=lambda x, y, z: True):
     """Existing roads that cross a finished raised road with less room than a truck needs, or at its own height: [(name, x, y, free)]."""
     out = []
     for name, l in lines.items():
@@ -61,13 +68,13 @@ def tight(lines, there):
                 hit = crossing(a, b, c, d)
                 if hit and AWAY < run+size*hit[0] < whole-AWAY:
                     free = a[2]+(b[2]-a[2])*hit[0]-c[2]-(d[2]-c[2])*hit[1]-BELOW["deck"]
-                    if -BELOW["deck"]-3 < free < BELOW["least"]:
+                    if -BELOW["deck"]-3 < free < BELOW["least"] and built(*(c[k]+(d[k]-c[k])*hit[1] for k in (0, 1, 2))):
                         out.append((name, round(a[0]), round(a[1]), round(free, 1)))
             run += size
     return out
 
 
-def over_standing(raised, lines):
+def over_standing(raised, lines, built=lambda x, y, z: True):
     """The same as passes() for roads that already stand there."""
     out, told = {}, []
     for h, row in raised.items():
@@ -83,6 +90,8 @@ def over_standing(raised, lines):
                 if "heights" in row and row["heights"][k]+(row["heights"][k+1]-row["heights"][k])*hit[0] < z-3:
                     continue  # our road passes below that one
                 x, y = c[0]+(d[0]-c[0])*hit[1], c[1]+(d[1]-c[1])*hit[1]
+                if not built(x, y, z):
+                    continue
                 out.setdefault(h, []).append([[round(x, 1), round(y, 1)], round(z+ROOM, 1)])
                 told.append(f"{h} passes over an existing road at {x:.0f}, {y:.0f}: at least {z+ROOM:.1f}, that road lies at {z:.1f}")
             run += size
@@ -124,7 +133,7 @@ def main(region, write):
     streets, net = settings(ROOT, "road_areas")[region]["add"], settings(ROOT, "highways")[region+"-highways"]
     found, told = passes(streets, net["lines"])
     xs, ys = ([p[c] for r in net["lines"].values() for p in r["points"]] for c in (0, 1))
-    more, tell = over_standing(net["lines"], standing((min(xs), min(ys), max(xs), max(ys))))
+    more, tell = over_standing(net["lines"], standing((min(xs), min(ys), max(xs), max(ys))), is_built) if net["lines"] else ({}, [])
     for n, rows in more.items():
         found.setdefault(n, []).extend(rows)
     told += tell

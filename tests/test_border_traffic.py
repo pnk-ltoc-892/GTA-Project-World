@@ -55,5 +55,12 @@ class BorderTraffic(unittest.TestCase):
         self.assertEqual([True, True, False, False], [off_road(n) for n in ("link-tr-z6prv-a", "TR-6BR3C-b1", "link-or-trwt0-a", "hw10")])
 
 
+class Corners(unittest.TestCase):
+    def test_two_corners_of_one_junction_that_fall_together_become_one(self):
+        points = {("r", "walk", n): (x, 0., 1., False, 16) for n, x in (("a", 0.), ("b", 1.1), ("c", 9.))}
+        points, links = one_point(points, [(("r", "walk", "a"), ("r", "walk", "b"), 1, 1), (("r", "walk", "b"), ("r", "walk", "c"), 1, 1)])
+        self.assertEqual((2, 1), (len(points), len(links)))
+
+
 if __name__ == "__main__":
     unittest.main()

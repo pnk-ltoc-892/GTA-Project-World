@@ -22,6 +22,7 @@
   {"name": "lawn in front, concrete behind", "share": 2, "front": "grass", "back": "concrete", "path": "paving", "drive": "concrete"},
   {"name": "concrete in front, lawn behind", "share": 2, "front": "concrete", "back": "grass", "path": "paving", "drive": "concrete"}
  ],
+ "banded": ["pavetilealley256128", "der_pavetile", "slab64", "phx_pave", "upt_precinct_concretetile", "hub_paving001", "pave01_128", "pave02_128", "paveb256", "bow_bigpave", "cia_gardenfloor", "ac_pave", "pave04_128", "pchsidewalk2", "brick_floor02"],
  "surfaces": {
   "sa-countryside": {
    "concrete": ["heliconcrete", "concretenewb256", "dustyconcrete", "bow_abattoir_conc2"],

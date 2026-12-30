@@ -96,8 +96,11 @@ Set by the owner on 2026-12-28, after objects came through the bridges at the Vi
 Set by the owner on 2026-12-27 as the ground plan for all further work. Details are in [region-plan.md](region-plan.md).
 
 - Rely heavily on the parts the game already uses: whole city blocks, buildings, bridges, tunnels, interchanges and junctions. Fit them in new combinations instead of building our own.
-- What is planned is kept apart from what is built: the viewer shows the plan as **New map**, and nothing of it counts as built.
-- Keep the map of what we really build as the **Real-map**, beside the pause map, with the same copy in the map viewer under "Real-map". The game's own pause menu shows it too.
+- The map viewer has one view, the latest state of the world (the owner, 2026-12-30). What stands keeps the map's own colours, what is still to build is pink, and what the game lacks is not drawn as if it stood. The game's pause map shows the same picture.
+- The world is divided into 52 regions by how the land looks in the game, each round or oval and about as large as a city, not by city limits (the owner, 2026-12-30). The owner marks each one in the viewer as retained or removed. Only retained regions are built now; removed ones are kept for later development.
+- The marks are a rough guide (the owner, 2026-12-30). No region may be cut through the middle: the edge of the kept world follows rivers and coasts, and regions may be taken in or left out for that. Planned roads that would lead nowhere are left out, the others are cut back to their last junction.
+- Only the area was trimmed, not what the world needs: every rule for cities, roads, activity areas and countryside stays in force. What removed regions need is written in `later/README.md`, and their plans, settings and tools wait in `later/`, apart from the rest.
+- Keep the map of what we really build as the **Real-map** (`tools/pe_real_map.py`). The latest map starts from it.
 
 ## Place by neighbourhood
 
@@ -135,8 +138,9 @@ Set by the owner on 2026-12-27. It replaces the order below for everything after
 
 - Build each region complete: roads, city plan, buildings, objects, traffic and pedestrians.
 - **One city at a time** (owner, 2026-12-29), so that a mistake is found and corrected before it reaches the next city. A city is built, installed, looked at in game by the agent and corrected before any work on the next one starts, its roads included. What was learned goes into the tools and `docs/lessons.md` first. This replaces preparing the regions of a round side by side.
+- **The south first, with one combined look in game** (owner, 2026-12-29). After Argal town comes the whole south up to Jackalope city: Left city and Lake town, Jackalope city, Half-built city, and Redland and leftovers south of y 2600. They are still built one at a time, each with every check and picture before it is installed, but the look in game comes once, for all of them together. West city and the north follow after that.
 - **Trucks fit below every bridge** (owner, 2026-12-29). Every raised road leaves at least 5.5 free, and highways are built with 6, over new streets, existing roads and original roads alike. The numbers are in `config/object_rules.json` (`below_bridges`); `pe_passes.py` builds with them and `pe_look.py` checks them.
-- **A complete city, not only houses** (owner, 2026-12-29; for everything built from Argal town on, nothing approved is undone). In proportion to its size every city gets shops, places to eat, fuel stations, parks, car parks, a shopping mall where it is large enough, and its public buildings. The plan's list of essential buildings must really stand (`service_lots.py`, `serve` in `pe_neighbourhood_plan.py`; the city check compares them).
+- **A complete city, not only houses** (owner, 2026-12-29; for everything built from Argal town on, nothing approved is undone). In proportion to its size every city gets shops, places to eat, fuel stations, parks, car parks, a shopping mall where it is large enough, and its public buildings. The plan's list of essential buildings must really stand (`service_lots.py`, `serve_well` in `pe_neighbourhood_plan.py`; the city check compares them). Parks, squares and car parks are reserved before the houses and drawn into the ground by `pe_open_blocks.py`, in the proportions of `config/open_blocks.json`.
 - **Life along long roads** (owner, 2026-12-29). Along highways and country roads stand small stops as in the San Andreas countryside: fuel station, small shop or diner, small farms. The original has a fuel station about every 900 units, in the countryside as well.
 - **Many countryside communities** (owner, 2026-12-29). From Argal town on, every few stretches of new country road get a small community: a fuel station with a shop or diner, places to eat with a grocery, a hamlet, a small farm, or a stop at the beach where the sea is near. They stand about 450 units apart, fuel stations at least 900. **Those at the border of a region that is already developed come first**, so that its empty edge fills up as well. They are a main part of every further region, not an extra. `build_region.py <region> city` places them on its own (`tools/pe_roadside.py`, kinds and distances in `config/roadside_communities.json`), and its check fails when a community is empty or more than a quarter of the country roads lies far from any place.
 - **A road is laid together with its surroundings** (owner, 2026-12-29). From Argal town on, no highway or country road is finished as a bare surface: with it come lamps, wire poles, road signs, billboards and fences in the amounts measured beside the original's roads (`data/city-rules/roadside.json`), stops and small farms as above, rest places with a view where the land offers one, and traffic. All of it keeps the distances of `config/object_rules.json`, and it is placed only after the roads are final.
@@ -145,6 +149,7 @@ Set by the owner on 2026-12-27. It replaces the order below for everything after
 - **Accurate the first time** (owner, 2026-12-29): learn from the faults of the last regions, build to the rules, and find faults before installing, not by building again. `tools/pe_look.py` is the gate.
 - **Bends and curves come from finished original roads** (owner, 2026-12-29); the layout may change so that they fit. `tools/pe_curves.py` does this at the start of every region's roads.
 - **Highways stay clear of trees and plants, with some distance** (owner, 2026-12-29), above all at intersections. This includes plants we set earlier: `tools/pe_wetland_clear.py`.
+- **No thin lines at plot edges** (owner, 2026-12-30): where the ground of a house joins the ground beside it, nothing may show through, not even a hairline of sky. Holds from the next city on (Half-built city); the towns built before are mended at the very end (NR22 in [KNOWN_ISSUES.md](../KNOWN_ISSUES.md)).
 - Roads come first. Railways are laid as the map shows, but no trains run yet; that is later scope. They are laid in one last round for the whole map (owner, 2026-12-28).
 - Traffic and pedestrians are added in every region, not at the end.
 - The owner checks each finished region once in game, quickly. Don't ask for in-game checks of parts.
@@ -215,3 +220,7 @@ The owner's rules from 2026-12-27. The full list is in `.claude/skills/world-con
 ## Approval
 
 The owner approved the plan for the whole remaining map (`docs/region-plans/`, and "New map" in the viewer) on 2026-12-28, beginning with the round 0 repairs. `config/region_plans.json` says `"approved": true`. Regions are built in its rounds without a separate yes for each; small details are decided without asking. Basin town and Anywhere City keep these names.
+
+## Removed regions lie behind the sea (2026-12-30)
+
+Water separates the removed regions from the rest of the map. Whatever was built there stays; no road, rail or land leads over. The kept towns must stay on one road network without them.

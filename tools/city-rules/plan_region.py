@@ -388,7 +388,7 @@ def one(name):
 
 
 if __name__ == "__main__":
-    names = sys.argv[1:] or [r["id"] for r in R.settings()["regions"]]
+    names = sys.argv[1:] or [r["id"] for r in R.settings()["regions"] if r["id"] not in R.settings()["built_regions"]]  # a finished region keeps the plan it was built from
     if len(names) == 1:
         print(one(names[0]))
     else:

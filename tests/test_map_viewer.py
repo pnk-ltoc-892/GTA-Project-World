@@ -6,6 +6,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"tools"))
 
+import pe_latest_map as latest
 import pe_map_build as build
 import pe_map_classify as classify
 import pe_map_page as page
@@ -39,9 +40,9 @@ class ServerTests(unittest.TestCase):
         self.addCleanup(self.one.shutdown)
         port = self.one.server_address[1]
 
-        def ask(path, method="GET", **headers):
+        def ask(path, method="GET", body=None, **headers):
             c = HTTPConnection("127.0.0.1", port, timeout=5)
-            c.request(method, path, headers=headers)
+            c.request(method, path, body=body, headers=headers)
             r = c.getresponse()
             r.read()
             c.close()
@@ -49,8 +50,10 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(ask("/"), 200)
         self.assertEqual(ask("/", Host="example.com"), 403)
         self.assertEqual(ask("/refresh", "POST", Origin="http://example.com"), 403)
-        self.assertEqual(ask("/tiles/map/../../../game.json"), 404)
+        self.assertEqual(ask("/tiles/latest/../../../game.json"), 404)
         self.assertEqual(ask("/state.json"), 404)
+        self.assertEqual(ask("/choice", "POST", Origin="http://example.com"), 403)
+        self.assertEqual(ask("/choice", "POST", body='{"9999": "keep"}'), 400)
 
 
 class LineTests(unittest.TestCase):
@@ -112,11 +115,11 @@ class TypeTests(unittest.TestCase):
         for c in ((57, 105, 45), (120, 138, 57), (246, 229, 216), (0, 0, 0)):
             self.assertFalse(trace.wood(c) or trace.olive(c) or trace.dusk(c), c)
 
-    def test_page_knows_the_types_in_order(self):
-        """The page draws types by number, so another order would show roads as railways."""
-        names = ",".join(f'"{t}"' for t in build.TYPES)
-        self.assertIn(f"const KNOWN=[{names}]", page.PAGE)
-        self.assertIn(f"RAIL={build.TYPES.index('rail')};", page.PAGE)
+    def test_page_and_picture_know_the_types_in_order(self):
+        """Lines are drawn by number, so another order would show roads as railways."""
+        self.assertEqual(len(build.TYPES), len(latest.KINDS))
+        self.assertEqual((build.TYPES.index("rail"), build.TYPES.index("off-road track")), (latest.KINDS.index("rail"), latest.KINDS.index("track")))
+        self.assertIn('k<3?"big":k===5?"track":k===6?"rail":"road"', page.PAGE)
 
 
 class CompleteTests(unittest.TestCase):

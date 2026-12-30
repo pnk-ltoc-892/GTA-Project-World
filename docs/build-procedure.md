@@ -29,6 +29,20 @@ Written on 2026-12-28 from the survey of the original cities ([city-rules.md](ci
 - **One city at a time** (owner, 2026-12-29): no stage of the next region runs before this one is installed, checked in game and corrected.
 - **Settings** of a region are in `config/region_settings/<region>.json`, read through `tools/pe_settings.py`. `start` never overwrites them. `fresh` writes them anew and keeps the old ones in `analysis/regions/<region>/old-settings`.
 - **Look before installing** (owner, 2026-12-29: accurate the first time): `pe_look.py` is the last step of `roads` and of `city`. It measures bends, double surfaces, sudden slopes, the room under every raised road and whether houses change their ground, and draws every joint and the busiest streets with their real textures into `analysis/regions/<region>/look/`. Look at every picture before `stage`.
+- **Best order** (learnt in Jackalope city): `roads`, `stage` up to the guard, then `city`, then `install`. The guard finds cracks before the long city step.
+- **New steps since 2026-12-30:** `roads` begins with "mended ground" (`pe_mend_ground.py`: holes and blank textures of the original, inside the box `"mend"` of the highway settings), "half-built roads" (`half_built.py`) and "tracks on original land" (`pe_draped_tracks.py`). `city` ends with "nothing lost" (`nothing_lost.py`): what the plan holds is built or has a written reason (`"without"`). `install` compares the package with the plan once more before it goes in.
+- **Settings of a city that `plots` adds:** `"lot_rise": 3` (no house more than 3 above or below its street; steep blocks become slope parks) and `"original_things"` (lamps and signs along the original streets).
+- **Small tools for special cases:**
+
+| Tool | When |
+|---|---|
+| `city-rules/track_ends.py <region> --write` | Before `roads`, where original roads stand already: takes out tracks that lie on them |
+| `pe_original_blocks.py` | Blocks between original streets; `"original_blocks": true` in the city's settings |
+| `pe_ground_holes.py`, `pe_blank_textures.py` | Before building into a half-finished original city: places without ground, streets without their texture |
+| `pe_original_tears.py <region>` | After trimming original models: edges torn open |
+| `pe_make_way.py <region>` | Part of `install`: takes objects of our older regions off the new roads |
+| `city-rules/split_region.py` | A region too large for one go |
+
 - **Highways over streets:** `pe_passes.py`, a step of `roads`, lifts a highway over every street that goes on below it.
 - **After changing a road tool,** start `roads` from `analysis/regions/<region>/old-settings/before-curves.json`, a copy of the settings made before the first run: roads that were already curved are not curved again.
 - **Last steps of `roads`:** `ground_moved.py` lists places where the ground would move over 6 or a step stays beside a road; `loose_ends.py` lists raised roads that end in nothing or above their street. Both take seconds and name the road.
@@ -72,12 +86,13 @@ Written on 2026-12-28 from the survey of the original cities ([city-rules.md](ci
 | 6b | **No objects before this point.** The roads are final now; everything placed later keeps the distances of `config/object_rules.json` | `pe_clear_zones.py` | |
 | 7 | Number the plots and give each to its area. Open blocks between built ones are filled until about 30% stay open, as in the finished cities; an area with too few buildings to copy takes the most similar districts of the same city as well | `plan_to_build.py plots <region> <roads>` | no outline without an area, except parks |
 | 7b | Communities beside the country roads (`pe_roadside.py`, part of the step "plots", nothing to do by hand): fuel stops, food and grocery, hamlets, farms, beach stops, first at the borders with developed land. Look at the list it prints: a region with long roads and few places has steep land or roads that must run again. Poles, lamps, signs and billboards along country roads and highways come with the step "houses" |
+| 7c | Services, then parks, squares and car parks (`serve_well` in `pe_neighbourhood_plan.py`, `pe_open_blocks.py`, `config/open_blocks.json`; part of `city`, nothing to do by hand). Every service building is checked on its finished plot while the blocks are empty. A city of 55 blocks or more gets a shopping mall, one with a stadium in its plan the stadium, each in a block of its own with a car park | look at `places-<n>.png` | all services stand; the town has a park, a square and a car park |
 | 8 | Special places first, each copied as a whole. Then houses, plots, fences, plants, objects, in that order. Each area has its yard style (`plot_style`) and wall in the draft. Within it every house gets a ground of its own (`pe_yard_mix.py`, `config/yard_mixes.json`): mixed in towns and farmland, mostly concrete in cities. Open blocks become what the plan says | site copier (to make), `pe_neighbourhood_plan.py`, `pe_region_complete.py check` | its own checks pass, and `check_region.py <city> <roads>` keeps about as many rules as the plan |
 | 9 | Lamps, signals, wire poles, hydrants and the rest along the streets, by the rates of the copied neighbourhood | `pe_street_things.py`, part of `city` where the settings say `"street_things": true` | the "streets" rows of `check_region.py` pass |
 | 10 | Traffic, walkers, stop flags, parked cars | `pe_paths.py` | every link works in the direction meant |
 | 11 | Signs, roof parts and night lights of each building, from `building_parts` in the draft; far versions | object layer (to extend) | none hangs beside its building |
 | 12 | Zones: names, city and kind, from `people` in the draft | zone layer (to make) | `people.py`'s rules: every block in a zone with a kind |
-| 13 | Install, then the Real-map; name the region under `"built_regions"` in `config/region_plans.json` and run `plan_proposal.py` and `pe_plan_map.py`, so that the New map shows it as standing | `pe_region_install.py`, `pe_real_map.py`, `pe_map_install.py` | `pe_baseline_verify.py` passes |
+| 13 | Install, then the maps. First name the region under `"built_regions"` in `config/region_plans.json` and run `plan_proposal.py`. The stage `install` then draws the Real-map, brings the viewer's data up to date and puts the latest map into the pause menu | `pe_region_install.py`, `pe_real_map.py`, `pe_map_build.py`, `gap_survey.py`, `pe_latest_map.py`, `pe_map_install.py` | `pe_baseline_verify.py` passes |
 | 14 | My own drive over every new main road, then the owner's one test | `tools/game-check/` | |
 | 15 | Lessons, known issues, status | | documents are up to date |
 
@@ -132,8 +147,13 @@ After a change to `config/region_plans.json`, a rule or a tool, from the project
 0..5 | % { & $python -B tools/city-rules/plan_heights.py $_ 6 }   # block ground; only if terrain changed
 & $python -B tools/city-rules/plan_region.py      # all regions, about a minute; or name one
 & $python -B tools/city-rules/check_plan.py       # hard faults, and anything a plan forgot to say
-& $python -B tools/city-rules/plan_proposal.py    # the viewer's New map, and each region's effort
-& $python -B tools/pe_plan_map.py                 # the New map picture, 45 s
+& $python -B tools/city-rules/plan_proposal.py    # the plan as lines for the viewer, and each region's effort
+& $python -B tools/city-rules/gap_survey.py       # what the game lacks, whole map, 15 s; corrects the viewer's marks
+& $python -B tools/city-rules/plan_layout.py      # the safest layout for what is still to build, 8 s: docs/region-plans/layout.md
+& $python -B tools/city-rules/gap_survey.py lines # the viewer shows the layout
+& $python -B tools/city-rules/state.py            # docs/whole-map-state.md
+& $python -B tools/pe_design.py                   # the design in the viewer and as lists, after each `city`
+& $python -B tools/pe_latest_map.py               # the map of the viewer and of the pause menu, up to 90 s
 & $python -B tools/city-rules/plan_docs.py        # the pages in docs/region-plans
 & $python -B tools/city-rules/plan_page.py        # the map page
 & $python -B tools/city-rules/plan_to_build.py    # drafts for the build tools

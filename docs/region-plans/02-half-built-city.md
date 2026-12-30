@@ -9,7 +9,7 @@ Map with every line, building and object: open `data/region-plans/index.html#02-
 - **Checks:** 114 of 129 rules of the copied places kept; no hard faults (`check_plan.py 02-half-built-city`).
 - **Tools to make first:** rail layer (6 km); tunnel entrances and insides (1 of 40 or longer); joins on original ground; zone layer (53); site copier (3).
 
-**Effort:** medium. **Round 2**. Can be prepared side by side with the other regions of the same round. Neighbours: 08b-right-city, 10-redland-and-leftovers; the heights where they meet are fixed already.
+**Effort:** medium. **Round 1** (The first of the draft of 2026-12-30). Can be prepared side by side with the other regions of the same round. Neighbours: 08b-right-city, 10-redland-and-leftovers; the heights where they meet are fixed already.
 
 ## What it resembles
 
@@ -40,7 +40,7 @@ The numbers are shares: 2 to 1 means two blocks of the first for one of the seco
 | Off-road tracks | 8.3 | 5.1 | 62% |
 | Railways | 9.0 | 0.0 | 100% |
 
-Each line and the reason is in the viewer's New map (click a pink line). Left-out roads become the land beside them. A highway with two lanes each way counts once here.
+The lines to build are pink in the map viewer; every line and its reason is in layout.md. Left-out roads become the land beside them. A highway with two lanes each way counts once here.
 
 ## Objects
 

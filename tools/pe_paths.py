@@ -391,9 +391,13 @@ def border(points, links, planned, reach=8., level=1.5):
 
 
 def one_point(points, links, least=1., place_of=lambda k: None):
-    """Two regions put a point each on the place where their streets meet, or a street begins on a point the game already has.
+    """Two regions put a point each on the place where their streets meet, a street begins on a point the game already has, or two corners of one junction fall together.
     A link needs some length: keep one of the two, and always the game's own. place_of(key) gives the place of a point of the game."""
     same = {}
+    def kept(k):
+        while k in same:
+            k = same[k]
+        return k
     for a, b, *_ in links:
         if (a in points) != (b in points):
             mine, its = (a, b) if a in points else (b, a)
@@ -401,12 +405,8 @@ def one_point(points, links, least=1., place_of=lambda k: None):
             if spot and mine not in same and hypot(points[mine][0]-spot[0], points[mine][1]-spot[1]) < least:
                 same[mine] = its
     for a, b, *_ in links:
-        if a in points and b in points and a[0] != b[0] and a not in same and hypot(points[a][0]-points[b][0], points[a][1]-points[b][1]) < least:
-            same[a] = b
-    def kept(k):
-        while k in same:
-            k = same[k]
-        return k
+        if a in points and b in points and points[a][3] == points[b][3] and a not in same and kept(b) != a and hypot(points[a][0]-points[b][0], points[a][1]-points[b][1]) < least+.2*(a[0] == b[0]):
+            same[a] = b  # in one region: the corner of two roads that leave in nearly the same direction; places are rounded when they are saved
     out = {}
     for a, b, there, back in links:
         a, b = kept(a), kept(b)

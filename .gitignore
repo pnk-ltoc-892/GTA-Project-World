@@ -35,6 +35,13 @@
 !/manifests/**/
 !/manifests/**/*.json
 
+# The regions kept for later: their plans, settings and tools.
+!/later/
+!/later/**/
+!/later/**/*.md
+!/later/**/*.json
+!/later/**/*.py
+
 # Project skills only; local Claude settings stay out.
 !/.claude/
 !/.claude/skills/

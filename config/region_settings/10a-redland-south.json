@@ -1,0 +1,5443 @@
+{
+ "road_areas": {
+  "10a-redland-south": {
+   "title": "Redland south and leftovers: roads",
+   "plan": [
+    "inner-gaps-2/mor13",
+    "inner-gaps-2/mor147",
+    "inner-gaps-2/mor152",
+    "inner-gaps-2/mor25",
+    "inner-gaps-2/mor43",
+    "inner-gaps-2/mor60",
+    "inner-gaps-2/mor93",
+    "inner-gaps-4/wee162",
+    "inner-gaps-4/wee42",
+    "inner-gaps-4/wee51",
+    "inner-gaps-4/wee66",
+    "inner-gaps/gap06",
+    "inner-gaps/gap12"
+   ],
+   "box": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "kinds": {},
+   "add": {
+    "TR-EYFN5": {
+     "type": "track",
+     "points": [
+      [
+       4216,
+       894
+      ],
+      [
+       4225.0,
+       881.0
+      ],
+      [
+       4234.0,
+       875.5
+      ],
+      [
+       4243.0,
+       870.0
+      ],
+      [
+       4246.0,
+       858.7
+      ],
+      [
+       4249.0,
+       847.3
+      ],
+      [
+       4252.0,
+       836.0
+      ],
+      [
+       4256.5,
+       827.5
+      ],
+      [
+       4261.0,
+       819.0
+      ],
+      [
+       4265.0,
+       804.0
+      ],
+      [
+       4280.0,
+       804.0
+      ]
+     ],
+     "heights": [
+      24.4,
+      21.87,
+      22.7,
+      23.24,
+      22.99,
+      21.11,
+      20.86,
+      20.75,
+      21.88,
+      22.42,
+      21.1
+     ],
+     "curved": true
+    },
+    "TR-2VRC1": {
+     "type": "track",
+     "points": [
+      [
+       4280,
+       804
+      ],
+      [
+       4289.3,
+       808.7
+      ],
+      [
+       4298.7,
+       813.3
+      ],
+      [
+       4308.0,
+       818.0
+      ],
+      [
+       4315.0,
+       818.0
+      ],
+      [
+       4323.0,
+       807.0
+      ],
+      [
+       4324.0,
+       796.5
+      ],
+      [
+       4325.0,
+       786.0
+      ],
+      [
+       4335.0,
+       774.0
+      ],
+      [
+       4337.0,
+       763.0
+      ],
+      [
+       4335.7,
+       751.0
+      ],
+      [
+       4334.3,
+       739.0
+      ],
+      [
+       4333.0,
+       727.0
+      ],
+      [
+       4341.0,
+       719.0
+      ],
+      [
+       4349.0,
+       711.0
+      ],
+      [
+       4357.0,
+       703.0
+      ],
+      [
+       4365.0,
+       695.0
+      ],
+      [
+       4373.0,
+       687.0
+      ],
+      [
+       4373.0,
+       679.0
+      ],
+      [
+       4378.3,
+       668.3
+      ],
+      [
+       4381.0,
+       663.0
+      ],
+      [
+       4381.0,
+       647.0
+      ],
+      [
+       4381.0,
+       631.0
+      ]
+     ],
+     "heights": [
+      21.1,
+      22.49,
+      22.99,
+      23.3,
+      23.36,
+      24.27,
+      25.09,
+      24.43,
+      24.9,
+      24.9,
+      26.6,
+      28.3,
+      28.3,
+      29.27,
+      28.44,
+      27.61,
+      26.48,
+      25.12,
+      23.84,
+      22.11,
+      21.24,
+      20.8,
+      20.82
+     ],
+     "curved": true
+    },
+    "TR-N7NF4": {
+     "type": "track",
+     "points": [
+      [
+       10684.0,
+       2027.0
+      ],
+      [
+       10692.0,
+       2035.0
+      ],
+      [
+       10700.0,
+       2043.0
+      ],
+      [
+       10705.3,
+       2053.7
+      ],
+      [
+       10708.0,
+       2059.0
+      ],
+      [
+       10708,
+       2067
+      ],
+      [
+       10717.0,
+       2057.0
+      ],
+      [
+       10726.0,
+       2050.7
+      ],
+      [
+       10735.0,
+       2044.3
+      ],
+      [
+       10744.0,
+       2038.0
+      ],
+      [
+       10753.0,
+       2035.0
+      ],
+      [
+       10757.0,
+       2036.0
+      ],
+      [
+       10766.0,
+       2028.3
+      ],
+      [
+       10775.0,
+       2020.7
+      ],
+      [
+       10784.0,
+       2013.0
+      ],
+      [
+       10793.5,
+       2008.5
+      ],
+      [
+       10803.0,
+       2004.0
+      ],
+      [
+       10812.5,
+       1999.5
+      ],
+      [
+       10822.0,
+       1995.0
+      ],
+      [
+       10833.2,
+       1991.8
+      ],
+      [
+       10844.4,
+       1988.6
+      ],
+      [
+       10855.6,
+       1985.4
+      ],
+      [
+       10866.8,
+       1982.2
+      ],
+      [
+       10878.0,
+       1979.0
+      ],
+      [
+       10890.7,
+       1977.5
+      ],
+      [
+       10903.3,
+       1976.0
+      ],
+      [
+       10916.0,
+       1974.5
+      ],
+      [
+       10928.7,
+       1973.0
+      ],
+      [
+       10941.3,
+       1971.5
+      ],
+      [
+       10954.0,
+       1970.0
+      ],
+      [
+       10965.4,
+       1967.6
+      ],
+      [
+       10976.8,
+       1965.2
+      ],
+      [
+       10988.2,
+       1962.8
+      ],
+      [
+       10999.6,
+       1960.4
+      ],
+      [
+       11011.0,
+       1958.0
+      ],
+      [
+       11022.8,
+       1957.5
+      ],
+      [
+       11034.5,
+       1957.0
+      ],
+      [
+       11046.2,
+       1956.5
+      ],
+      [
+       11058.0,
+       1956.0
+      ],
+      [
+       11071.7,
+       1957.0
+      ],
+      [
+       11085.3,
+       1958.0
+      ],
+      [
+       11099.0,
+       1959.0
+      ],
+      [
+       11109.0,
+       1955.5
+      ],
+      [
+       11119.0,
+       1952.0
+      ],
+      [
+       11128.8,
+       1947.0
+      ],
+      [
+       11138.5,
+       1942.0
+      ],
+      [
+       11148.2,
+       1937.0
+      ],
+      [
+       11158.0,
+       1932.0
+      ],
+      [
+       11165.0,
+       1923.0
+      ]
+     ],
+     "heights": [
+      18.76,
+      18.44,
+      18.12,
+      18.12,
+      18.12,
+      18.2,
+      18.2,
+      19.3,
+      19.3,
+      19.3,
+      18.8,
+      18.8,
+      18.8,
+      18.8,
+      18.9,
+      18.9,
+      19.46,
+      21.14,
+      21.73,
+      19.87,
+      19.6,
+      18.8,
+      18.8,
+      18.8,
+      18.8,
+      18.53,
+      20.57,
+      21.3,
+      21.3,
+      21.81,
+      21.8,
+      20.19,
+      19.9,
+      19.9,
+      19.1,
+      19.1,
+      19.71,
+      19.39,
+      19.44,
+      18.83,
+      19.8,
+      19.6,
+      18.2,
+      18.2,
+      19.2,
+      19.2,
+      18.88,
+      17.12,
+      17.2
+     ],
+     "curved": true
+    },
+    "TR-GZ93F": {
+     "type": "track",
+     "points": [
+      [
+       10929.0,
+       1159.0
+      ],
+      [
+       10923.09,
+       1167.13
+      ],
+      [
+       10917.25,
+       1175.32
+      ],
+      [
+       10911.52,
+       1183.59
+      ],
+      [
+       10905.8,
+       1191.86
+      ],
+      [
+       10900.07,
+       1200.12
+      ],
+      [
+       10894.35,
+       1208.39
+      ],
+      [
+       10888.63,
+       1216.66
+      ],
+      [
+       10882.9,
+       1224.93
+      ],
+      [
+       10877.18,
+       1233.2
+      ],
+      [
+       10871.45,
+       1241.46
+      ],
+      [
+       10865.74,
+       1249.74
+      ],
+      [
+       10860.38,
+       1258.24
+      ],
+      [
+       10855.92,
+       1267.25
+      ],
+      [
+       10852.42,
+       1276.67
+      ],
+      [
+       10849.9,
+       1286.4
+      ],
+      [
+       10848.76,
+       1296.38
+      ],
+      [
+       10848.45,
+       1306.43
+      ],
+      [
+       10849.36,
+       1316.44
+      ],
+      [
+       10851.53,
+       1326.25
+      ],
+      [
+       10855.08,
+       1335.65
+      ],
+      [
+       10860.19,
+       1344.29
+      ],
+      [
+       10866.45,
+       1352.15
+      ],
+      [
+       10873.42,
+       1359.38
+      ],
+      [
+       10881.57,
+       1365.26
+      ],
+      [
+       10889.99,
+       1370.76
+      ],
+      [
+       10898.4,
+       1376.28
+      ],
+      [
+       10906.65,
+       1382.02
+      ],
+      [
+       10914.53,
+       1388.26
+      ],
+      [
+       10921.99,
+       1395.0
+      ],
+      [
+       10929.02,
+       1402.19
+      ],
+      [
+       10935.62,
+       1409.78
+      ],
+      [
+       10941.9,
+       1417.63
+      ],
+      [
+       10947.96,
+       1425.66
+      ],
+      [
+       10953.92,
+       1433.76
+      ],
+      [
+       10959.87,
+       1441.86
+      ],
+      [
+       10965.82,
+       1449.97
+      ],
+      [
+       10971.77,
+       1458.08
+      ],
+      [
+       10977.69,
+       1466.21
+      ],
+      [
+       10983.33,
+       1474.53
+      ],
+      [
+       10988.44,
+       1483.18
+      ],
+      [
+       10992.83,
+       1492.23
+      ],
+      [
+       10996.75,
+       1501.49
+      ],
+      [
+       10999.71,
+       1511.09
+      ],
+      [
+       11002.41,
+       1520.78
+      ],
+      [
+       11004.92,
+       1530.52
+      ],
+      [
+       11006.54,
+       1540.43
+      ],
+      [
+       11007.2,
+       1550.46
+      ],
+      [
+       11006.61,
+       1560.49
+      ],
+      [
+       11004.83,
+       1570.39
+      ],
+      [
+       11002.65,
+       1580.2
+      ],
+      [
+       11001.48,
+       1590.17
+      ],
+      [
+       11002.55,
+       1600.17
+      ],
+      [
+       11005.98,
+       1609.56
+      ],
+      [
+       11011.62,
+       1617.88
+      ],
+      [
+       11017.52,
+       1626.02
+      ],
+      [
+       11023.42,
+       1634.17
+      ],
+      [
+       11029.32,
+       1642.31
+      ],
+      [
+       11035.23,
+       1650.45
+      ],
+      [
+       11041.13,
+       1658.59
+      ],
+      [
+       11047.03,
+       1666.73
+      ],
+      [
+       11052.91,
+       1674.89
+      ],
+      [
+       11058.57,
+       1683.2
+      ],
+      [
+       11063.94,
+       1691.7
+      ],
+      [
+       11069.03,
+       1700.38
+      ],
+      [
+       11073.94,
+       1709.15
+      ],
+      [
+       11078.84,
+       1717.93
+      ],
+      [
+       11083.75,
+       1726.71
+      ],
+      [
+       11088.65,
+       1735.49
+      ],
+      [
+       11093.56,
+       1744.27
+      ],
+      [
+       11098.45,
+       1753.05
+      ],
+      [
+       11103.21,
+       1761.91
+      ],
+      [
+       11107.72,
+       1770.9
+      ],
+      [
+       11112.0,
+       1780.0
+      ]
+     ],
+     "heights": [
+      18.31,
+      18.31,
+      18.37,
+      18.45,
+      19.33,
+      20.93,
+      22.54,
+      24.11,
+      25.72,
+      27.32,
+      28.75,
+      28.06,
+      29.13,
+      30.55,
+      29.98,
+      30.34,
+      30.09,
+      28.86,
+      27.64,
+      26.78,
+      26.38,
+      26.44,
+      27.18,
+      28.74,
+      30.3,
+      31.63,
+      30.83,
+      29.79,
+      29.64,
+      29.83,
+      30.28,
+      30.72,
+      31.71,
+      33.22,
+      34.38,
+      34.16,
+      32.79,
+      32.41,
+      32.41,
+      33.81,
+      34.03,
+      33.54,
+      32.46,
+      34.06,
+      34.11,
+      32.69,
+      31.08,
+      29.47,
+      27.87,
+      26.26,
+      24.65,
+      23.04,
+      21.43,
+      19.94,
+      19.0,
+      18.4,
+      18.24,
+      18.56,
+      18.77,
+      18.44,
+      18.39,
+      18.84,
+      18.8,
+      18.73,
+      18.53,
+      18.49,
+      19.28,
+      20.31,
+      20.27,
+      20.24,
+      21.1,
+      22.1,
+      22.09,
+      22.0
+     ],
+     "curved": true
+    },
+    "TR-HTPBH": {
+     "type": "track",
+     "points": [
+      [
+       11165,
+       1923
+      ],
+      [
+       11177.0,
+       1921.0
+      ],
+      [
+       11188.0,
+       1915.0
+      ],
+      [
+       11197.0,
+       1909.0
+      ],
+      [
+       11206.0,
+       1903.0
+      ],
+      [
+       11217.0,
+       1896.5
+      ],
+      [
+       11228.0,
+       1890.0
+      ],
+      [
+       11238.5,
+       1881.5
+      ],
+      [
+       11249.0,
+       1873.0
+      ],
+      [
+       11259.5,
+       1866.2
+      ],
+      [
+       11270.0,
+       1859.5
+      ],
+      [
+       11280.5,
+       1852.8
+      ],
+      [
+       11291.0,
+       1846.0
+      ],
+      [
+       11302.0,
+       1837.5
+      ],
+      [
+       11313.0,
+       1829.0
+      ],
+      [
+       11320.5,
+       1822.0
+      ],
+      [
+       11328.0,
+       1815.0
+      ],
+      [
+       11335.6,
+       1804.8
+      ]
+     ],
+     "heights": [
+      17.2,
+      15.7,
+      15.7,
+      15.7,
+      15.3,
+      17.2,
+      17.2,
+      17.9,
+      18.9,
+      18.9,
+      18.9,
+      18.7,
+      18.1,
+      18.2,
+      18.2,
+      18.0,
+      18.4,
+      18.4
+     ],
+     "curved": true
+    },
+    "TR-RJFFR": {
+     "type": "track",
+     "points": [
+      [
+       13101.0,
+       -642.0
+      ],
+      [
+       13108.87,
+       -635.86
+      ],
+      [
+       13117.08,
+       -630.18
+      ],
+      [
+       13125.52,
+       -624.83
+      ],
+      [
+       13134.06,
+       -619.66
+      ],
+      [
+       13142.65,
+       -614.56
+      ],
+      [
+       13151.23,
+       -609.46
+      ],
+      [
+       13159.81,
+       -604.34
+      ],
+      [
+       13168.31,
+       -599.09
+      ],
+      [
+       13176.71,
+       -593.7
+      ],
+      [
+       13185.02,
+       -588.16
+      ],
+      [
+       13193.22,
+       -582.46
+      ],
+      [
+       13201.31,
+       -576.6
+      ],
+      [
+       13209.29,
+       -570.6
+      ],
+      [
+       13217.16,
+       -564.46
+      ],
+      [
+       13224.94,
+       -558.19
+      ],
+      [
+       13232.63,
+       -551.82
+      ],
+      [
+       13240.28,
+       -545.41
+      ],
+      [
+       13247.94,
+       -539.0
+      ],
+      [
+       13255.6,
+       -532.59
+      ],
+      [
+       13263.26,
+       -526.18
+      ],
+      [
+       13270.91,
+       -519.77
+      ],
+      [
+       13278.57,
+       -513.36
+      ],
+      [
+       13286.23,
+       -506.95
+      ],
+      [
+       13293.89,
+       -500.54
+      ],
+      [
+       13301.54,
+       -494.13
+      ],
+      [
+       13309.28,
+       -487.82
+      ],
+      [
+       13317.21,
+       -481.74
+      ],
+      [
+       13325.34,
+       -475.94
+      ],
+      [
+       13333.68,
+       -470.46
+      ],
+      [
+       13342.28,
+       -465.38
+      ],
+      [
+       13351.07,
+       -460.64
+      ],
+      [
+       13359.99,
+       -456.14
+      ],
+      [
+       13369.1,
+       -452.07
+      ],
+      [
+       13378.4,
+       -448.42
+      ],
+      [
+       13387.84,
+       -445.16
+      ],
+      [
+       13397.43,
+       -442.39
+      ],
+      [
+       13407.16,
+       -440.14
+      ],
+      [
+       13416.95,
+       -438.19
+      ],
+      [
+       13426.82,
+       -436.69
+      ],
+      [
+       13436.76,
+       -435.7
+      ],
+      [
+       13446.73,
+       -435.17
+      ],
+      [
+       13456.71,
+       -435.11
+      ],
+      [
+       13466.69,
+       -435.56
+      ],
+      [
+       13476.63,
+       -436.54
+      ],
+      [
+       13486.51,
+       -437.94
+      ],
+      [
+       13496.38,
+       -439.47
+      ],
+      [
+       13506.25,
+       -441.01
+      ],
+      [
+       13516.12,
+       -442.54
+      ],
+      [
+       13525.98,
+       -444.08
+      ],
+      [
+       13535.86,
+       -445.56
+      ],
+      [
+       13545.78,
+       -446.71
+      ],
+      [
+       13555.75,
+       -447.3
+      ]
+     ],
+     "heights": [
+      7.14,
+      7.4,
+      7.39,
+      7.55,
+      9.01,
+      9.39,
+      9.85,
+      10.2,
+      10.08,
+      9.13,
+      9.0,
+      8.95,
+      8.86,
+      8.04,
+      6.96,
+      6.96,
+      6.99,
+      7.0,
+      7.0,
+      7.12,
+      7.2,
+      7.12,
+      6.93,
+      7.18,
+      7.2,
+      6.89,
+      6.79,
+      6.9,
+      6.8,
+      6.3,
+      6.3,
+      6.3,
+      6.19,
+      4.82,
+      3.33,
+      3.29,
+      3.29,
+      2.07,
+      1.9,
+      1.98,
+      2.27,
+      3.34,
+      4.57,
+      4.99,
+      5.76,
+      7.49,
+      9.04,
+      10.78,
+      12.49,
+      14.18,
+      15.52,
+      16.55,
+      17.98
+     ],
+     "curved": true
+    }
+   },
+   "leads": {},
+   "merge": 22,
+   "spacing": 26,
+   "transitions": true,
+   "stem": "redlard0",
+   "model_ids": [
+    148800,
+    149299
+   ],
+   "network": "10a-redland-south-highways",
+   "looks": {
+    "street": {
+     "texture": "rcroad2",
+     "book": "rosecity",
+     "surface": 1,
+     "period": 5.0
+    },
+    "road": {
+     "texture": "rctarroad",
+     "book": "cheyene",
+     "surface": 1,
+     "period": 6.9
+    },
+    "highway": {
+     "texture": "cos_hiwaymid_256",
+     "book": "cheyene",
+     "surface": 1,
+     "period": 10.5
+    },
+    "crossing": {
+     "texture": "rccrossing",
+     "book": "rosecity",
+     "surface": 1,
+     "period": 20.0
+    },
+    "pave": {
+     "texture": "rcsidewalk1",
+     "book": "rosecity",
+     "surface": 4,
+     "period": 5.0,
+     "turned": true,
+     "full": true
+    }
+   },
+   "light": {
+    "rosecity": [
+     [
+      150,
+      140,
+      135
+     ],
+     [
+      57,
+      53,
+      39
+     ]
+    ],
+    "cheyene": [
+     [
+      160,
+      151,
+      145
+     ],
+     [
+      26,
+      26,
+      26
+     ]
+    ]
+   },
+   "meets": true,
+   "joined": []
+  }
+ },
+ "highways": {
+  "10a-redland-south-highways": {
+   "light": {},
+   "trim": {
+    "parts": {}
+   },
+   "title": "Redland south and leftovers: highways and bridges",
+   "lines": {
+    "hw1": {
+     "profile": "road",
+     "points": [
+      [
+       8948.29,
+       -2735.59
+      ],
+      [
+       8957.91,
+       -2732.68
+      ],
+      [
+       8967.48,
+       -2729.63
+      ],
+      [
+       8976.99,
+       -2726.39
+      ],
+      [
+       8986.5,
+       -2723.13
+      ],
+      [
+       8996.01,
+       -2719.87
+      ],
+      [
+       9005.51,
+       -2716.62
+      ],
+      [
+       9015.02,
+       -2713.36
+      ],
+      [
+       9024.53,
+       -2710.1
+      ],
+      [
+       9034.03,
+       -2706.85
+      ],
+      [
+       9043.54,
+       -2703.59
+      ],
+      [
+       9053.05,
+       -2700.34
+      ],
+      [
+       9062.55,
+       -2697.08
+      ],
+      [
+       9072.06,
+       -2693.82
+      ],
+      [
+       9081.57,
+       -2690.57
+      ],
+      [
+       9091.07,
+       -2687.31
+      ],
+      [
+       9100.58,
+       -2684.05
+      ],
+      [
+       9110.09,
+       -2680.8
+      ],
+      [
+       9119.59,
+       -2677.54
+      ],
+      [
+       9129.1,
+       -2674.29
+      ],
+      [
+       9138.61,
+       -2671.03
+      ],
+      [
+       9148.11,
+       -2667.77
+      ],
+      [
+       9157.62,
+       -2664.52
+      ],
+      [
+       9167.13,
+       -2661.26
+      ],
+      [
+       9176.63,
+       -2658.0
+      ],
+      [
+       9186.16,
+       -2654.79
+      ],
+      [
+       9195.74,
+       -2651.78
+      ],
+      [
+       9205.41,
+       -2649.02
+      ],
+      [
+       9215.13,
+       -2646.5
+      ],
+      [
+       9224.91,
+       -2644.19
+      ],
+      [
+       9234.7,
+       -2641.9
+      ],
+      [
+       9244.48,
+       -2639.62
+      ],
+      [
+       9254.27,
+       -2637.34
+      ],
+      [
+       9264.06,
+       -2635.05
+      ],
+      [
+       9273.84,
+       -2632.77
+      ],
+      [
+       9283.63,
+       -2630.49
+      ],
+      [
+       9293.41,
+       -2628.2
+      ],
+      [
+       9303.2,
+       -2625.92
+      ],
+      [
+       9313.0,
+       -2623.68
+      ],
+      [
+       9322.82,
+       -2621.54
+      ],
+      [
+       9332.66,
+       -2619.51
+      ],
+      [
+       9342.52,
+       -2617.58
+      ],
+      [
+       9352.4,
+       -2615.75
+      ],
+      [
+       9362.3,
+       -2614.03
+      ],
+      [
+       9372.22,
+       -2612.41
+      ],
+      [
+       9382.15,
+       -2610.9
+      ],
+      [
+       9392.1,
+       -2609.5
+      ],
+      [
+       9402.07,
+       -2608.21
+      ],
+      [
+       9412.05,
+       -2607.04
+      ],
+      [
+       9422.04,
+       -2605.99
+      ],
+      [
+       9432.05,
+       -2605.07
+      ],
+      [
+       9442.07,
+       -2604.27
+      ],
+      [
+       9452.09,
+       -2603.6
+      ],
+      [
+       9462.12,
+       -2602.98
+      ],
+      [
+       9472.15,
+       -2602.37
+      ],
+      [
+       9482.18,
+       -2601.76
+      ],
+      [
+       9492.21,
+       -2601.14
+      ],
+      [
+       9502.24,
+       -2600.53
+      ],
+      [
+       9512.27,
+       -2599.92
+      ],
+      [
+       9522.3,
+       -2599.3
+      ],
+      [
+       9532.33,
+       -2598.69
+      ],
+      [
+       9542.36,
+       -2598.08
+      ],
+      [
+       9552.4,
+       -2597.6
+      ],
+      [
+       9562.45,
+       -2597.37
+      ],
+      [
+       9572.5,
+       -2597.4
+      ],
+      [
+       9582.54,
+       -2597.64
+      ],
+      [
+       9592.59,
+       -2597.93
+      ],
+      [
+       9602.63,
+       -2598.22
+      ],
+      [
+       9612.68,
+       -2598.51
+      ],
+      [
+       9622.72,
+       -2598.82
+      ],
+      [
+       9645.16,
+       -2588.213
+      ],
+      [
+       9660.781,
+       -2591.677
+      ]
+     ],
+     "heights": [
+      17.19,
+      17.21,
+      17.23,
+      17.25,
+      17.27,
+      17.29,
+      17.17,
+      16.96,
+      16.76,
+      16.55,
+      16.34,
+      16.14,
+      15.93,
+      15.73,
+      15.52,
+      15.32,
+      15.12,
+      14.92,
+      14.71,
+      14.51,
+      14.31,
+      14.1,
+      13.9,
+      13.7,
+      13.49,
+      13.29,
+      13.09,
+      12.97,
+      12.91,
+      12.86,
+      12.81,
+      12.75,
+      12.7,
+      12.64,
+      12.59,
+      12.53,
+      12.48,
+      12.43,
+      12.37,
+      12.32,
+      12.26,
+      12.21,
+      12.15,
+      12.1,
+      12.04,
+      12.03,
+      12.17,
+      12.3,
+      12.44,
+      12.58,
+      12.72,
+      12.86,
+      13.0,
+      13.14,
+      13.28,
+      13.42,
+      13.56,
+      13.7,
+      13.84,
+      13.98,
+      14.12,
+      14.26,
+      14.4,
+      14.59,
+      14.96,
+      15.32,
+      15.68,
+      16.05,
+      16.41,
+      16.78,
+      16.78,
+      19.102
+     ],
+     "curved": true,
+     "to": 19.102,
+     "tail": [
+      0.9763,
+      -0.2165
+     ]
+    },
+    "old-tr-2vrc1-b": {
+     "profile": "road",
+     "points": [
+      [
+       4381.0,
+       631.0
+      ],
+      [
+       4380.96,
+       628.94
+      ]
+     ],
+     "bend": 20,
+     "gentle": true,
+     "from": 20.82,
+     "to": 20.72,
+     "curved": true
+    },
+    "old-tr-n7nf4-a": {
+     "profile": "road",
+     "points": [
+      [
+       10684.0,
+       2027.0
+      ],
+      [
+       10680.38,
+       2023.03
+      ]
+     ],
+     "bend": 20,
+     "gentle": true,
+     "from": 18.76,
+     "to": 18.92,
+     "curved": true
+    },
+    "old-tr-rjffr-b": {
+     "profile": "road",
+     "points": [
+      [
+       13555.75,
+       -447.3
+      ],
+      [
+       13565.67,
+       -447.39
+      ],
+      [
+       13575.59,
+       -446.92
+      ],
+      [
+       13585.48,
+       -446.07
+      ],
+      [
+       13595.37,
+       -445.2
+      ]
+     ],
+     "bend": 20,
+     "gentle": true,
+     "head": [
+      1.0,
+      -0.0089
+     ],
+     "tail": [
+      0.9961,
+      0.0879
+     ],
+     "from": 17.98,
+     "to": 17.49,
+     "curved": true
+    }
+   },
+   "interchanges": [],
+   "looks": {
+    "lane": {
+     "texture": "cos_hiwaymid_256",
+     "book": "cheyene",
+     "surface": 1,
+     "period": 10.5
+    },
+    "median": {
+     "texture": "lncntrysideconcrete",
+     "book": "leoredl",
+     "surface": 1,
+     "period": 8.0
+    },
+    "concrete": {
+     "texture": "lncntrysideconcrete",
+     "book": "leoredl",
+     "surface": 1,
+     "period": 8.0
+    },
+    "road": {
+     "texture": "rctarroad",
+     "book": "cheyene",
+     "surface": 1,
+     "period": 6.9
+    },
+    "bank": {
+     "texture": "soilmud0091_1_350",
+     "book": "leoredl",
+     "surface": 27,
+     "period": 5.0
+    }
+   },
+   "ground": [
+    "bay-peninsula",
+    "inner-gaps-2/mor01",
+    "inner-gaps-2/mor02",
+    "inner-gaps-2/mor05",
+    "inner-gaps-2/mor13",
+    "inner-gaps-2/mor147",
+    "inner-gaps-2/mor152",
+    "inner-gaps-2/mor167",
+    "inner-gaps-2/mor28",
+    "inner-gaps-2/mor32",
+    "inner-gaps-2/mor55",
+    "inner-gaps-2/mor60",
+    "inner-gaps-2/mor69",
+    "inner-gaps-4/wee00",
+    "inner-gaps-4/wee09",
+    "inner-gaps-4/wee109",
+    "inner-gaps-4/wee112",
+    "inner-gaps-4/wee16",
+    "inner-gaps-4/wee28",
+    "inner-gaps-4/wee37",
+    "inner-gaps-4/wee44",
+    "inner-gaps-4/wee99",
+    "inner-gaps/gap07",
+    "inner-gaps/gap08",
+    "inner-gaps/gap16",
+    "south-east-city",
+    "south-pilot",
+    "south-seams"
+   ],
+   "streets": "10a-redland-south",
+   "stem": "redlahw0",
+   "model_ids": [
+    148050,
+    148299
+   ]
+  }
+ },
+ "region_builds": {
+  "10a-redland-south-city": {
+   "title": "Redland south and leftovers",
+   "area": "10a-redland-south",
+   "place": "Redland south and leftovers",
+   "seed": 7360,
+   "smallest": 420,
+   "apart": 130,
+   "stem": "redlact0",
+   "model_ids": [
+    149750,
+    150199
+   ],
+   "areas": [
+    {
+     "name": "Redland 02 homes 1",
+     "city": "rose-city",
+     "districts": [
+      "RCSH //Sunny Hill"
+     ],
+     "uses": [
+      "house",
+      "small building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B-243_879",
+      "B-229_871"
+     ],
+     "like": "homes of RCSH //Sunny Hill",
+     "paved": false,
+     "pavement": [
+      "rcbrokersidewalk2"
+     ],
+     "yard_seen": [
+      "rcbrokersidewalk2",
+      "rcconcrete3",
+      "rcbrokersidewalk"
+     ],
+     "lamp": [
+      "lamppost3",
+      "vegaslampost"
+     ],
+     "plants": [
+      "sm_veg_tree4",
+      "pinetree02",
+      "veg_bevtree3",
+      "veg_bevtree1",
+      "veg_treea1"
+     ],
+     "plot_style": "rose-city/homes",
+     "wall": "rcbrokersidewalk"
+    },
+    {
+     "name": "Redland 02 shops 2",
+     "city": "rose-city",
+     "districts": [
+      "RCDTN //Downtown"
+     ],
+     "uses": [
+      "shop",
+      "mid-height building",
+      "office",
+      "garage or fuel",
+      "apartments",
+      "hotel",
+      "low building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B142_1193"
+     ],
+     "like": "shops of RCDTN //Downtown",
+     "paved": true,
+     "pavement": [
+      "rcsidewalk1"
+     ],
+     "yard_seen": [
+      "rcsidewalk1",
+      "rcconcrete",
+      "rcsidewalk2"
+     ],
+     "lamp": [
+      "streetlamp1",
+      "lamppost3"
+     ],
+     "plants": [
+      "sm_veg_tree6",
+      "sm_bevhiltreepv",
+      "sm_bevhiltree",
+      "veg_treeb1",
+      "new_bushsm"
+     ],
+     "plot_style": "rose-city/shops",
+     "wall": "rcconcreteold"
+    },
+    {
+     "name": "Redland 02 shops 3",
+     "city": "rose-city",
+     "districts": [
+      "ROSE01"
+     ],
+     "uses": [
+      "shop",
+      "mid-height building",
+      "office",
+      "garage or fuel",
+      "apartments",
+      "hotel",
+      "low building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B367_1231"
+     ],
+     "like": "shops of ROSE01",
+     "paved": true,
+     "pavement": [
+      "rcsidewalk1"
+     ],
+     "yard_seen": [
+      "rcconcrete3",
+      "rcconcrete",
+      "rcbrokersidewalk"
+     ],
+     "lamp": [
+      "lamppost3",
+      "streetlamp1"
+     ],
+     "plants": [
+      "sm_veg_tree4",
+      "sm_veg_tree6",
+      "sm_bevhiltree",
+      "veg_bevtree3",
+      "sm_veg_tree7vbig"
+     ],
+     "plot_style": "rose-city/ROSE01",
+     "wall": "rcconcreteold"
+    },
+    {
+     "name": "Redland 02 homes 4",
+     "city": "rose-city",
+     "districts": [
+      "RCSH //Sunny Hill"
+     ],
+     "uses": [
+      "house",
+      "small building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B416_1216"
+     ],
+     "like": "homes of RCSH //Sunny Hill",
+     "paved": false,
+     "pavement": [
+      "rcbrokersidewalk2"
+     ],
+     "yard_seen": [
+      "rcbrokersidewalk2",
+      "rcconcrete3",
+      "rcbrokersidewalk"
+     ],
+     "lamp": [
+      "lamppost3",
+      "vegaslampost"
+     ],
+     "plants": [
+      "sm_veg_tree4",
+      "pinetree02",
+      "veg_bevtree3",
+      "veg_bevtree1",
+      "veg_treea1"
+     ],
+     "plot_style": "rose-city/homes",
+     "wall": "rcbrokersidewalk"
+    },
+    {
+     "name": "Redland 03 apartments 1",
+     "city": "sa-countryside",
+     "districts": [
+      "BLUEB"
+     ],
+     "uses": [
+      "apartments",
+      "house"
+     ],
+     "plots": [],
+     "blocks": [
+      "B409_-67",
+      "B413_-69"
+     ],
+     "like": "apartments of BLUEB",
+     "paved": false,
+     "pavement": [
+      "pavebsand256"
+     ],
+     "yard_seen": [
+      "pavebsand256",
+      "desgreengrass",
+      "desertgryard256"
+     ],
+     "lamp": [
+      "mlamppost"
+     ],
+     "plants": [
+      "sm_veg_tree6",
+      "elmsparse_hism",
+      "elmdead_hi",
+      "pinebg_hism",
+      "sm_bevhiltree"
+     ],
+     "plot_style": "sa-countryside/BLUEB",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "Redland 03 downtown 2",
+     "city": "sa-countryside",
+     "districts": [
+      "MONT"
+     ],
+     "uses": [
+      "high-rise",
+      "office",
+      "hotel",
+      "mid-height building",
+      "shop",
+      "public"
+     ],
+     "plots": [],
+     "blocks": [
+      "B414_-229",
+      "B419_-231",
+      "B419_-224",
+      "B417_-236",
+      "B425_-228",
+      "B426_-234",
+      "B417_-243"
+     ],
+     "like": "downtown of MONT",
+     "paved": true,
+     "pavement": [
+      "pavebsand256"
+     ],
+     "yard_seen": [
+      "pavebsand256",
+      "des_dirt2",
+      "desgreengrass"
+     ],
+     "lamp": [
+      "mlamppost"
+     ],
+     "plants": [
+      "cedar3_hi",
+      "cj_bush_prop",
+      "sm_bevhiltree",
+      "veg_treeb1",
+      "elmsparse_hism"
+     ],
+     "plot_style": "sa-countryside/downtown",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "Redland 03 shops 3",
+     "city": "sa-countryside",
+     "districts": [
+      "DILLI"
+     ],
+     "uses": [
+      "shop",
+      "mid-height building",
+      "office",
+      "garage or fuel",
+      "apartments",
+      "hotel",
+      "low building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B416_-65"
+     ],
+     "like": "shops of DILLI",
+     "paved": true,
+     "pavement": [
+      "pavebsand256"
+     ],
+     "yard_seen": [
+      "pavebsand256",
+      "desgreengrass",
+      "desertgravelgrass256"
+     ],
+     "lamp": [
+      "mlamppost"
+     ],
+     "plants": [
+      "elmtreegrn_hism",
+      "elmsparse_hism",
+      "elmdead_hi",
+      "sm_veg_tree7vbig",
+      "sm_vegvbbigbrn"
+     ],
+     "plot_style": "sa-countryside/shops",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "Redland 03 downtown 4",
+     "city": "sa-countryside",
+     "districts": [
+      "MONT"
+     ],
+     "uses": [
+      "high-rise",
+      "office",
+      "hotel",
+      "mid-height building",
+      "shop",
+      "public"
+     ],
+     "plots": [],
+     "blocks": [
+      "B420_-72"
+     ],
+     "like": "downtown of MONT",
+     "paved": true,
+     "pavement": [
+      "pavebsand256"
+     ],
+     "yard_seen": [
+      "pavebsand256",
+      "des_dirt2",
+      "desgreengrass"
+     ],
+     "lamp": [
+      "mlamppost"
+     ],
+     "plants": [
+      "cedar3_hi",
+      "cj_bush_prop",
+      "sm_bevhiltree",
+      "veg_treeb1",
+      "elmsparse_hism"
+     ],
+     "plot_style": "sa-countryside/downtown",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "Redland 03 industrial 5",
+     "city": "sa-countryside",
+     "districts": [
+      "BLUEB",
+      "BLUAC"
+     ],
+     "uses": [
+      "industrial",
+      "large low building",
+      "low building",
+      "garage or fuel"
+     ],
+     "plots": [],
+     "blocks": [
+      "B558_-110",
+      "B568_-131",
+      "B574_-134",
+      "B585_-126"
+     ],
+     "like": "industrial of BLUEB, BLUAC",
+     "paved": true,
+     "pavement": [
+      "pavebsand256"
+     ],
+     "yard_seen": [
+      "pavebsand256",
+      "desgreengrass",
+      "desertgryard256"
+     ],
+     "lamp": [
+      "mlamppost"
+     ],
+     "plants": [
+      "sm_veg_tree6",
+      "elmsparse_hism",
+      "elmdead_hi",
+      "pinebg_hism",
+      "sm_bevhiltree"
+     ],
+     "plot_style": "sa-countryside/industrial",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "Redland 03 shops 6",
+     "city": "sa-countryside",
+     "districts": [
+      "PALO"
+     ],
+     "uses": [
+      "shop",
+      "mid-height building",
+      "office",
+      "garage or fuel",
+      "apartments",
+      "hotel",
+      "low building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B561_-129",
+      "B568_-116",
+      "B574_-119"
+     ],
+     "like": "shops of PALO",
+     "paved": true,
+     "pavement": [
+      "pavebsand256"
+     ],
+     "yard_seen": [
+      "grass_128hv",
+      "pavebsand256",
+      "desgreengrass"
+     ],
+     "lamp": [
+      "mlamppost"
+     ],
+     "plants": [
+      "pinebg_hism",
+      "elmsparse_hism",
+      "cedar1_hi",
+      "elmtreegrn_hism",
+      "cedar2_hi"
+     ],
+     "plot_style": "sa-countryside/shops",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "Redland 03 downtown 7",
+     "city": "sa-countryside",
+     "districts": [
+      "MONT"
+     ],
+     "uses": [
+      "high-rise",
+      "office",
+      "hotel",
+      "mid-height building",
+      "shop",
+      "public"
+     ],
+     "plots": [],
+     "blocks": [
+      "B623_-413"
+     ],
+     "like": "downtown of MONT",
+     "paved": true,
+     "pavement": [
+      "pavebsand256"
+     ],
+     "yard_seen": [
+      "pavebsand256",
+      "des_dirt2",
+      "desgreengrass"
+     ],
+     "lamp": [
+      "mlamppost"
+     ],
+     "plants": [
+      "cedar3_hi",
+      "cj_bush_prop",
+      "sm_bevhiltree",
+      "veg_treeb1",
+      "elmsparse_hism"
+     ],
+     "plot_style": "sa-countryside/downtown",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "Redland 03 shops 8",
+     "city": "sa-countryside",
+     "districts": [
+      "DILLI"
+     ],
+     "uses": [
+      "shop",
+      "mid-height building",
+      "office",
+      "garage or fuel",
+      "apartments",
+      "hotel",
+      "low building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B624_-405",
+      "B631_-415"
+     ],
+     "like": "shops of DILLI",
+     "paved": true,
+     "pavement": [
+      "pavebsand256"
+     ],
+     "yard_seen": [
+      "pavebsand256",
+      "desgreengrass",
+      "desertgravelgrass256"
+     ],
+     "lamp": [
+      "mlamppost"
+     ],
+     "plants": [
+      "elmtreegrn_hism",
+      "elmsparse_hism",
+      "elmdead_hi",
+      "sm_veg_tree7vbig",
+      "sm_vegvbbigbrn"
+     ],
+     "plot_style": "sa-countryside/shops",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "Redland 03 homes 9",
+     "city": "sa-countryside",
+     "districts": [
+      "HBARNS",
+      "LSINL"
+     ],
+     "uses": [
+      "house",
+      "small building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B745_-660",
+      "B755_-659"
+     ],
+     "like": "homes of HBARNS, LSINL",
+     "paved": false,
+     "pavement": [
+      "pavebsand256"
+     ],
+     "yard_seen": [
+      "pavebsand256",
+      "des_dirt2",
+      "desgreengrass"
+     ],
+     "lamp": [
+      "mlamppost"
+     ],
+     "plants": [
+      "cedar3_hi",
+      "cj_bush_prop",
+      "sm_bevhiltree",
+      "veg_treeb1",
+      "elmsparse_hism"
+     ],
+     "plot_style": "sa-countryside/HBARNS",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "Redland 03 shops 10",
+     "city": "sa-countryside",
+     "districts": [
+      "PALO"
+     ],
+     "uses": [
+      "shop",
+      "mid-height building",
+      "office",
+      "garage or fuel",
+      "apartments",
+      "hotel",
+      "low building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B805_-459"
+     ],
+     "like": "shops of PALO",
+     "paved": true,
+     "pavement": [
+      "pavebsand256"
+     ],
+     "yard_seen": [
+      "grass_128hv",
+      "pavebsand256",
+      "desgreengrass"
+     ],
+     "lamp": [
+      "mlamppost"
+     ],
+     "plants": [
+      "pinebg_hism",
+      "elmsparse_hism",
+      "cedar1_hi",
+      "elmtreegrn_hism",
+      "cedar2_hi"
+     ],
+     "plot_style": "sa-countryside/shops",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "Redland 03 homes 11",
+     "city": "sa-countryside",
+     "districts": [
+      "LSINL",
+      "HBARNS"
+     ],
+     "uses": [
+      "house",
+      "small building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B811_-455"
+     ],
+     "like": "homes of LSINL, HBARNS",
+     "paved": false,
+     "pavement": [
+      "pavebsand256"
+     ],
+     "yard_seen": [
+      "pavebsand256",
+      "des_dirt2",
+      "desgreengrass"
+     ],
+     "lamp": [
+      "mlamppost"
+     ],
+     "plants": [
+      "cedar3_hi",
+      "cj_bush_prop",
+      "sm_bevhiltree",
+      "veg_treeb1",
+      "elmsparse_hism"
+     ],
+     "plot_style": "sa-countryside/HBARNS",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "Redland 05 homes 1",
+     "city": "carcer-city",
+     "districts": [
+      "WAP"
+     ],
+     "uses": [
+      "house",
+      "small building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B452_1226"
+     ],
+     "like": "homes of WAP",
+     "paved": false,
+     "pavement": [
+      "curb_64h"
+     ],
+     "yard_seen": [
+      "pavegrass2_128v_est",
+      "est_slabpath2",
+      "pavementhexagon"
+     ],
+     "lamp": [],
+     "plants": [
+      "tree_hipoly19"
+     ],
+     "plot_style": "carcer-city/WAP",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "Redland 05 shops 2",
+     "city": "redland-05",
+     "districts": [
+      "ACBZ"
+     ],
+     "uses": [
+      "shop",
+      "mid-height building",
+      "office",
+      "garage or fuel",
+      "apartments",
+      "hotel",
+      "low building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B769_575"
+     ],
+     "like": "shops of ACBZ",
+     "paved": true,
+     "pavement": [
+      "ac_pave"
+     ],
+     "yard_seen": [
+      "ac_pave",
+      "ac_dotline",
+      "bow_abattoir_conc"
+     ],
+     "lamp": [],
+     "plants": [
+      "smwtree138",
+      "smwgrass150"
+     ],
+     "plot_style": "redland-05/shops",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "Redland 05 shops 3",
+     "city": "redland-05",
+     "districts": [
+      "ACBZ"
+     ],
+     "uses": [
+      "shop",
+      "mid-height building",
+      "office",
+      "garage or fuel",
+      "apartments",
+      "hotel",
+      "low building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B944_446"
+     ],
+     "like": "shops of ACBZ",
+     "paved": true,
+     "pavement": [
+      "ac_pave"
+     ],
+     "yard_seen": [
+      "ac_pave",
+      "ac_dotline",
+      "bow_abattoir_conc"
+     ],
+     "lamp": [],
+     "plants": [
+      "smwtree138",
+      "smwgrass150"
+     ],
+     "plot_style": "redland-05/shops",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "Redland 06 homes 1",
+     "city": "cottonmouth",
+     "districts": [
+      ""
+     ],
+     "uses": [
+      "house",
+      "small building"
+     ],
+     "plots": [
+      1
+     ],
+     "blocks": [
+      "B1083_-238"
+     ],
+     "like": "homes of the land outside named districts",
+     "paved": false,
+     "pavement": [
+      "der_pavetile"
+     ],
+     "yard_seen": [
+      "airport_concrete",
+      "txsubsdwalk",
+      "de_conrete003"
+     ],
+     "lamp": [
+      "lamppost3",
+      "lamppost1"
+     ],
+     "plants": [
+      "veg_palmbig14"
+     ],
+     "plot_style": "cottonmouth/homes",
+     "wall": "concretemanky",
+     "planned_districts": [
+      ""
+     ],
+     "second": [
+      {
+       "city": "los-santos",
+       "districts": [
+        "Los Flores",
+        "Las Colinas"
+       ]
+      },
+      {
+       "city": "san-fierro",
+       "districts": [
+        "OCEAF"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Redland 06 shops 2",
+     "city": "redland-06",
+     "districts": [
+      "RDVLS"
+     ],
+     "uses": [
+      "shop",
+      "mid-height building",
+      "office",
+      "garage or fuel",
+      "apartments",
+      "hotel",
+      "low building"
+     ],
+     "plots": [
+      2,
+      3
+     ],
+     "blocks": [
+      "B1088_-243"
+     ],
+     "like": "shops of RDVLS",
+     "paved": true,
+     "pavement": [
+      "paveb256"
+     ],
+     "yard_seen": [
+      "paveb256",
+      "floor_tileone_256",
+      "desertgryard256"
+     ],
+     "lamp": [
+      "mlamppost"
+     ],
+     "plants": [],
+     "plot_style": "redland-06/shops",
+     "wall": "concretenewb256",
+     "planned_districts": [
+      "RDVLS"
+     ],
+     "second": [
+      {
+       "city": "los-santos",
+       "districts": [
+        "Market"
+       ]
+      },
+      {
+       "city": "san-fierro",
+       "districts": [
+        "CHINA",
+        "ESPN",
+        "GARC"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Redland 06 apartments 3",
+     "city": "redland-06",
+     "districts": [
+      "PTCS1"
+     ],
+     "uses": [
+      "apartments",
+      "house"
+     ],
+     "plots": [],
+     "blocks": [
+      "B1089_-238"
+     ],
+     "like": "apartments of PTCS1",
+     "paved": false,
+     "pavement": [
+      "image"
+     ],
+     "yard_seen": [
+      "image",
+      "ws_carpark2",
+      "bow_abattoir_conc2"
+     ],
+     "lamp": [
+      "streetlamp1"
+     ],
+     "plants": [
+      "veg_palmkb4",
+      "veg_bevtree1",
+      "veg_treea1",
+      "genveg_tallgrass08",
+      "elmtreegrn_hi"
+     ],
+     "plot_style": "redland-06/PTCS1",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "Redland 06 homes 4",
+     "city": "cottonmouth",
+     "districts": [
+      ""
+     ],
+     "uses": [
+      "house",
+      "small building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B1244_-358"
+     ],
+     "like": "homes of the land outside named districts",
+     "paved": false,
+     "pavement": [
+      "der_pavetile"
+     ],
+     "yard_seen": [
+      "airport_concrete",
+      "txsubsdwalk",
+      "de_conrete003"
+     ],
+     "lamp": [
+      "lamppost3",
+      "lamppost1"
+     ],
+     "plants": [
+      "veg_palmbig14"
+     ],
+     "plot_style": "cottonmouth/homes",
+     "wall": "concretemanky"
+    },
+    {
+     "name": "Redland 06 homes 5",
+     "city": "cottonmouth",
+     "districts": [
+      ""
+     ],
+     "uses": [
+      "house",
+      "small building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B1326_-68"
+     ],
+     "like": "homes of the land outside named districts",
+     "paved": false,
+     "pavement": [
+      "der_pavetile"
+     ],
+     "yard_seen": [
+      "airport_concrete",
+      "txsubsdwalk",
+      "de_conrete003"
+     ],
+     "lamp": [
+      "lamppost3",
+      "lamppost1"
+     ],
+     "plants": [
+      "veg_palmbig14"
+     ],
+     "plot_style": "cottonmouth/homes",
+     "wall": "concretemanky",
+     "planned_districts": [
+      ""
+     ],
+     "second": [
+      {
+       "city": "los-santos",
+       "districts": [
+        "Los Flores",
+        "Las Colinas"
+       ]
+      },
+      {
+       "city": "san-fierro",
+       "districts": [
+        "OCEAF"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Redland 06 apartments 6",
+     "city": "redland-06",
+     "districts": [
+      "PTCS1"
+     ],
+     "uses": [
+      "apartments",
+      "house"
+     ],
+     "plots": [
+      4
+     ],
+     "blocks": [
+      "B1327_-72"
+     ],
+     "like": "apartments of PTCS1",
+     "paved": false,
+     "pavement": [
+      "image"
+     ],
+     "yard_seen": [
+      "image",
+      "ws_carpark2",
+      "bow_abattoir_conc2"
+     ],
+     "lamp": [
+      "streetlamp1"
+     ],
+     "plants": [
+      "veg_palmkb4",
+      "veg_bevtree1",
+      "veg_treea1",
+      "genveg_tallgrass08",
+      "elmtreegrn_hi"
+     ],
+     "plot_style": "redland-06/PTCS1",
+     "wall": "concretenewb256",
+     "planned_districts": [
+      "PTCS1"
+     ],
+     "second": [
+      {
+       "city": "los-santos",
+       "districts": [
+        "Downtown",
+        "Mulholland Intersection",
+        "Rodeo",
+        "Market"
+       ]
+      },
+      {
+       "city": "san-fierro",
+       "districts": [
+        "SFDWT",
+        "FINA",
+        "BATTP",
+        "THEA"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Redland 06 shops 7",
+     "city": "redland-06",
+     "districts": [
+      "RDVLS"
+     ],
+     "uses": [
+      "shop",
+      "mid-height building",
+      "office",
+      "garage or fuel",
+      "apartments",
+      "hotel",
+      "low building"
+     ],
+     "plots": [
+      5,
+      6
+     ],
+     "blocks": [
+      "B1331_-74",
+      "B1333_-68"
+     ],
+     "like": "shops of RDVLS",
+     "paved": true,
+     "pavement": [
+      "paveb256"
+     ],
+     "yard_seen": [
+      "paveb256",
+      "floor_tileone_256",
+      "desertgryard256"
+     ],
+     "lamp": [
+      "mlamppost"
+     ],
+     "plants": [],
+     "plot_style": "redland-06/shops",
+     "wall": "concretenewb256",
+     "planned_districts": [
+      "RDVLS"
+     ],
+     "second": [
+      {
+       "city": "los-santos",
+       "districts": [
+        "Market"
+       ]
+      },
+      {
+       "city": "san-fierro",
+       "districts": [
+        "CHINA",
+        "ESPN",
+        "GARC"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Redland 06 shops 8",
+     "city": "redland-06",
+     "districts": [
+      "RDVLS"
+     ],
+     "uses": [
+      "shop",
+      "mid-height building",
+      "office",
+      "garage or fuel",
+      "apartments",
+      "hotel",
+      "low building"
+     ],
+     "plots": [
+      7
+     ],
+     "blocks": [
+      "B1361_-156"
+     ],
+     "like": "shops of RDVLS",
+     "paved": true,
+     "pavement": [
+      "paveb256"
+     ],
+     "yard_seen": [
+      "paveb256",
+      "floor_tileone_256",
+      "desertgryard256"
+     ],
+     "lamp": [
+      "mlamppost"
+     ],
+     "plants": [],
+     "plot_style": "redland-06/shops",
+     "wall": "concretenewb256",
+     "planned_districts": [
+      "RDVLS"
+     ],
+     "second": [
+      {
+       "city": "los-santos",
+       "districts": [
+        "Market"
+       ]
+      },
+      {
+       "city": "san-fierro",
+       "districts": [
+        "CHINA",
+        "ESPN",
+        "GARC"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Redland 06 industrial 9",
+     "city": "cottonmouth",
+     "districts": [
+      "COTTONM"
+     ],
+     "uses": [
+      "industrial",
+      "large low building",
+      "low building",
+      "garage or fuel"
+     ],
+     "plots": [],
+     "blocks": [
+      "B1384_-324"
+     ],
+     "like": "industrial of COTTONM",
+     "paved": true,
+     "pavement": [
+      "der_pavetile"
+     ],
+     "yard_seen": [
+      "was_scrpyd_ground_muddier",
+      "de_floor",
+      "gb_pavement"
+     ],
+     "lamp": [
+      "lamppost1",
+      "streetlamp1"
+     ],
+     "plants": [
+      "veg_palmkb2",
+      "veg_palm04",
+      "veg_bevtree1",
+      "veg_palmbig14",
+      "pinetree01"
+     ],
+     "plot_style": "cottonmouth/industrial",
+     "wall": "concretemanky"
+    },
+    {
+     "name": "Redland 06 shops 10",
+     "city": "redland-06",
+     "districts": [
+      "RDVLS"
+     ],
+     "uses": [
+      "shop",
+      "mid-height building",
+      "office",
+      "garage or fuel",
+      "apartments",
+      "hotel",
+      "low building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B1385_-348",
+      "B1387_-353",
+      "B1393_-350",
+      "B1389_-358"
+     ],
+     "like": "shops of RDVLS",
+     "paved": true,
+     "pavement": [
+      "paveb256"
+     ],
+     "yard_seen": [
+      "paveb256",
+      "floor_tileone_256",
+      "desertgryard256"
+     ],
+     "lamp": [
+      "mlamppost"
+     ],
+     "plants": [],
+     "plot_style": "redland-06/shops",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "Redland 06 apartments 11",
+     "city": "redland-06",
+     "districts": [
+      "PTCS1"
+     ],
+     "uses": [
+      "apartments",
+      "house"
+     ],
+     "plots": [],
+     "blocks": [
+      "B1433_-106"
+     ],
+     "like": "apartments of PTCS1",
+     "paved": false,
+     "pavement": [
+      "image"
+     ],
+     "yard_seen": [
+      "image",
+      "ws_carpark2",
+      "bow_abattoir_conc2"
+     ],
+     "lamp": [
+      "streetlamp1"
+     ],
+     "plants": [
+      "veg_palmkb4",
+      "veg_bevtree1",
+      "veg_treea1",
+      "genveg_tallgrass08",
+      "elmtreegrn_hi"
+     ],
+     "plot_style": "redland-06/PTCS1",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "Redland 06 downtown 12",
+     "city": "cottonmouth",
+     "districts": [
+      "CM05",
+      "CM03"
+     ],
+     "uses": [
+      "high-rise",
+      "office",
+      "hotel",
+      "mid-height building",
+      "shop",
+      "public"
+     ],
+     "plots": [],
+     "blocks": [
+      "B1440_-54"
+     ],
+     "like": "downtown of CM05, CM03",
+     "paved": true,
+     "pavement": [
+      "der_pavetile"
+     ],
+     "yard_seen": [
+      "der_pavetile",
+      "brick_floor02",
+      "dome_floor"
+     ],
+     "lamp": [
+      "lamppost3",
+      "lamp_post_brok_l"
+     ],
+     "plants": [
+      "veg_palmkbb11",
+      "veg_palmkb8",
+      "veg_palm02",
+      "veg_palm04",
+      "sjmpalmbigpv"
+     ],
+     "plot_style": "cottonmouth/downtown",
+     "wall": "concretemanky"
+    },
+    {
+     "name": "Redland 06 shops 13",
+     "city": "cottonmouth",
+     "districts": [
+      "CM04"
+     ],
+     "uses": [
+      "shop",
+      "mid-height building",
+      "office",
+      "garage or fuel",
+      "apartments",
+      "hotel",
+      "low building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B1456_-79"
+     ],
+     "like": "shops of CM04",
+     "paved": true,
+     "pavement": [
+      "der_pavetile"
+     ],
+     "yard_seen": [
+      "gb_der_pavetile",
+      "mar_floor2",
+      "plaza_floor_big001"
+     ],
+     "lamp": [
+      "lamp_post_brok_l",
+      "lamppost2"
+     ],
+     "plants": [
+      "veg_palm04",
+      "veg_palmkb8",
+      "veg_palmkb10",
+      "veg_palmbig14"
+     ],
+     "plot_style": "cottonmouth/shops",
+     "wall": "concretemanky"
+    },
+    {
+     "name": "Redland 07 homes 1",
+     "city": "redland-07",
+     "districts": [
+      ""
+     ],
+     "uses": [
+      "house",
+      "small building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B968_-2"
+     ],
+     "like": "homes of the land outside named districts",
+     "paved": false,
+     "pavement": [
+      "roofconcrete"
+     ],
+     "yard_seen": [
+      "ce_ground01.desgreengrass",
+      "roofconcrete",
+      "rustyspeckle"
+     ],
+     "lamp": [],
+     "plants": [
+      "new_bushtest",
+      "sm_vegvbbig",
+      "sm_redwood_"
+     ],
+     "plot_style": "redland-07/homes",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "Redland 07 shops 2",
+     "city": "independence",
+     "districts": [
+      "IC08",
+      ""
+     ],
+     "uses": [
+      "shop",
+      "mid-height building",
+      "office",
+      "garage or fuel",
+      "apartments",
+      "hotel",
+      "low building"
+     ],
+     "plots": [
+      8
+     ],
+     "blocks": [
+      "B972_158",
+      "B984_161",
+      "B984_169",
+      "B990_158"
+     ],
+     "like": "shops of IC08, the land outside named districts",
+     "paved": true,
+     "pavement": [
+      "curb_64h"
+     ],
+     "yard_seen": [
+      "floor_tileone_256",
+      "bow_abattoir_conc",
+      "paveb256"
+     ],
+     "lamp": [
+      "lamppost1",
+      "lamppost3"
+     ],
+     "plants": [
+      "sm_bevhiltree",
+      "kylatttree",
+      "kywlowgrass4",
+      "kywgrass48",
+      "kydl_grassy1"
+     ],
+     "plot_style": "independence/shops",
+     "wall": "concretenewb256",
+     "planned_districts": [
+      "IC08",
+      ""
+     ],
+     "second": [
+      {
+       "city": "los-santos",
+       "districts": [
+        "Rodeo"
+       ]
+      },
+      {
+       "city": "san-fierro",
+       "districts": [
+        "JUNIHI",
+        "DOH"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Redland 07 homes 3",
+     "city": "redland-07",
+     "districts": [
+      ""
+     ],
+     "uses": [
+      "house",
+      "small building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B1000_143"
+     ],
+     "like": "homes of the land outside named districts",
+     "paved": false,
+     "pavement": [
+      "roofconcrete"
+     ],
+     "yard_seen": [
+      "ce_ground01.desgreengrass",
+      "roofconcrete",
+      "rustyspeckle"
+     ],
+     "lamp": [],
+     "plants": [
+      "new_bushtest",
+      "sm_vegvbbig",
+      "sm_redwood_"
+     ],
+     "plot_style": "redland-07/homes",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "Redland 07 homes 4",
+     "city": "independence",
+     "districts": [
+      "IC09",
+      "IC11"
+     ],
+     "uses": [
+      "house",
+      "small building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B1072_105"
+     ],
+     "like": "homes of IC09, IC11",
+     "paved": false,
+     "pavement": [
+      "curb_64h"
+     ],
+     "yard_seen": [
+      "concretenewb256128",
+      "pave04_128",
+      "pave01_128"
+     ],
+     "lamp": [
+      "lamppost1",
+      "lamppost2"
+     ],
+     "plants": [],
+     "plot_style": "independence/homes",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "Redland 07 shops 5",
+     "city": "independence",
+     "districts": [
+      ""
+     ],
+     "uses": [
+      "shop",
+      "mid-height building",
+      "office",
+      "garage or fuel",
+      "apartments",
+      "hotel",
+      "low building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B1082_305",
+      "B1097_296"
+     ],
+     "like": "shops of the land outside named districts",
+     "paved": true,
+     "pavement": [
+      "curb_64h"
+     ],
+     "yard_seen": [
+      "floor_tileone_256",
+      "bow_abattoir_conc",
+      "paveb256"
+     ],
+     "lamp": [
+      "lamppost1",
+      "lamppost3"
+     ],
+     "plants": [
+      "sm_bevhiltree",
+      "kylatttree",
+      "kywlowgrass4",
+      "kywgrass48",
+      "kydl_grassy1"
+     ],
+     "plot_style": "independence/shops",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "Redland 07 homes 6",
+     "city": "redland-07",
+     "districts": [
+      ""
+     ],
+     "uses": [
+      "house",
+      "small building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B1248_81",
+      "B1252_87"
+     ],
+     "like": "homes of the land outside named districts",
+     "paved": false,
+     "pavement": [
+      "roofconcrete"
+     ],
+     "yard_seen": [
+      "ce_ground01.desgreengrass",
+      "roofconcrete",
+      "rustyspeckle"
+     ],
+     "lamp": [],
+     "plants": [
+      "new_bushtest",
+      "sm_vegvbbig",
+      "sm_redwood_"
+     ],
+     "plot_style": "redland-07/homes",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "Redland 07 shops 7",
+     "city": "independence",
+     "districts": [
+      "IC08",
+      ""
+     ],
+     "uses": [
+      "shop",
+      "mid-height building",
+      "office",
+      "garage or fuel",
+      "apartments",
+      "hotel",
+      "low building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B1254_80"
+     ],
+     "like": "shops of IC08, the land outside named districts",
+     "paved": true,
+     "pavement": [
+      "curb_64h"
+     ],
+     "yard_seen": [
+      "floor_tileone_256",
+      "bow_abattoir_conc",
+      "paveb256"
+     ],
+     "lamp": [
+      "lamppost1",
+      "lamppost3"
+     ],
+     "plants": [
+      "sm_bevhiltree",
+      "kylatttree",
+      "kywlowgrass4",
+      "kywgrass48",
+      "kydl_grassy1"
+     ],
+     "plot_style": "independence/shops",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "Redland 07 shops 8",
+     "city": "independence",
+     "districts": [
+      ""
+     ],
+     "uses": [
+      "shop",
+      "mid-height building",
+      "office",
+      "garage or fuel",
+      "apartments",
+      "hotel",
+      "low building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B1398_265"
+     ],
+     "like": "shops of the land outside named districts",
+     "paved": true,
+     "pavement": [
+      "curb_64h"
+     ],
+     "yard_seen": [
+      "floor_tileone_256",
+      "bow_abattoir_conc",
+      "paveb256"
+     ],
+     "lamp": [
+      "lamppost1",
+      "lamppost3"
+     ],
+     "plants": [
+      "sm_bevhiltree",
+      "kylatttree",
+      "kywlowgrass4",
+      "kywgrass48",
+      "kydl_grassy1"
+     ],
+     "plot_style": "independence/shops",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "Cheyenne/Frostwater shops 1",
+     "city": "rose-city",
+     "districts": [
+      "RCDTN //Downtown"
+     ],
+     "uses": [
+      "shop",
+      "mid-height building",
+      "office",
+      "garage or fuel",
+      "apartments",
+      "hotel",
+      "low building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B-104_497"
+     ],
+     "like": "shops of RCDTN //Downtown",
+     "paved": true,
+     "pavement": [
+      "rcsidewalk1"
+     ],
+     "yard_seen": [
+      "rcsidewalk1",
+      "rcconcrete",
+      "rcsidewalk2"
+     ],
+     "lamp": [
+      "streetlamp1",
+      "lamppost3"
+     ],
+     "plants": [
+      "sm_veg_tree6",
+      "sm_bevhiltreepv",
+      "sm_bevhiltree",
+      "veg_treeb1",
+      "new_bushsm"
+     ],
+     "plot_style": "rose-city/shops",
+     "wall": "rcconcreteold"
+    },
+    {
+     "name": "Cheyenne/Frostwater homes 2",
+     "city": "cheyenne-frostwater",
+     "districts": [
+      "FWST3",
+      "FWST2"
+     ],
+     "uses": [
+      "house",
+      "small building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B-3_438"
+     ],
+     "like": "homes of FWST3, FWST2",
+     "paved": false,
+     "pavement": [
+      "fwindussidewalk4"
+     ],
+     "yard_seen": [
+      "fwsidewalk",
+      "plot0",
+      "fwtile1"
+     ],
+     "lamp": [],
+     "plants": [],
+     "plot_style": "cheyenne-frostwater/FWST3",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "Cheyenne/Frostwater homes 3",
+     "city": "rose-city",
+     "districts": [
+      "RCSH //Sunny Hill"
+     ],
+     "uses": [
+      "house",
+      "small building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B23_752"
+     ],
+     "like": "homes of RCSH //Sunny Hill",
+     "paved": false,
+     "pavement": [
+      "rcbrokersidewalk2"
+     ],
+     "yard_seen": [
+      "rcbrokersidewalk2",
+      "rcconcrete3",
+      "rcbrokersidewalk"
+     ],
+     "lamp": [
+      "lamppost3",
+      "vegaslampost"
+     ],
+     "plants": [
+      "sm_veg_tree4",
+      "pinetree02",
+      "veg_bevtree3",
+      "veg_bevtree1",
+      "veg_treea1"
+     ],
+     "plot_style": "rose-city/homes",
+     "wall": "rcbrokersidewalk"
+    },
+    {
+     "name": "Cheyenne/Frostwater shops 4",
+     "city": "rose-city",
+     "districts": [
+      "ROSE01"
+     ],
+     "uses": [
+      "shop",
+      "mid-height building",
+      "office",
+      "garage or fuel",
+      "apartments",
+      "hotel",
+      "low building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B216_781"
+     ],
+     "like": "shops of ROSE01",
+     "paved": true,
+     "pavement": [
+      "rcsidewalk1"
+     ],
+     "yard_seen": [
+      "rcconcrete3",
+      "rcconcrete",
+      "rcbrokersidewalk"
+     ],
+     "lamp": [
+      "lamppost3",
+      "streetlamp1"
+     ],
+     "plants": [
+      "sm_veg_tree4",
+      "sm_veg_tree6",
+      "sm_bevhiltree",
+      "veg_bevtree3",
+      "sm_veg_tree7vbig"
+     ],
+     "plot_style": "rose-city/ROSE01",
+     "wall": "rcconcreteold"
+    },
+    {
+     "name": "Cheyenne/Frostwater shops 5",
+     "city": "rose-city",
+     "districts": [
+      "RCDTN //Downtown"
+     ],
+     "uses": [
+      "shop",
+      "mid-height building",
+      "office",
+      "garage or fuel",
+      "apartments",
+      "hotel",
+      "low building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B325_657",
+      "B327_652"
+     ],
+     "like": "shops of RCDTN //Downtown",
+     "paved": true,
+     "pavement": [
+      "rcsidewalk1"
+     ],
+     "yard_seen": [
+      "rcsidewalk1",
+      "rcconcrete",
+      "rcsidewalk2"
+     ],
+     "lamp": [
+      "streetlamp1",
+      "lamppost3"
+     ],
+     "plants": [
+      "sm_veg_tree6",
+      "sm_bevhiltreepv",
+      "sm_bevhiltree",
+      "veg_treeb1",
+      "new_bushsm"
+     ],
+     "plot_style": "rose-city/shops",
+     "wall": "rcconcreteold"
+    },
+    {
+     "name": "Cheyenne/Frostwater homes 6",
+     "city": "rose-city",
+     "districts": [
+      "RCSH //Sunny Hill"
+     ],
+     "uses": [
+      "house",
+      "small building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B332_653"
+     ],
+     "like": "homes of RCSH //Sunny Hill",
+     "paved": false,
+     "pavement": [
+      "rcbrokersidewalk2"
+     ],
+     "yard_seen": [
+      "rcbrokersidewalk2",
+      "rcconcrete3",
+      "rcbrokersidewalk"
+     ],
+     "lamp": [
+      "lamppost3",
+      "vegaslampost"
+     ],
+     "plants": [
+      "sm_veg_tree4",
+      "pinetree02",
+      "veg_bevtree3",
+      "veg_bevtree1",
+      "veg_treea1"
+     ],
+     "plot_style": "rose-city/homes",
+     "wall": "rcbrokersidewalk"
+    },
+    {
+     "name": "Carcer City homes 1",
+     "city": "carcer-city",
+     "districts": [
+      "WAP"
+     ],
+     "uses": [
+      "house",
+      "small building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B878_1305"
+     ],
+     "like": "homes of WAP",
+     "paved": false,
+     "pavement": [
+      "curb_64h"
+     ],
+     "yard_seen": [
+      "pavegrass2_128v_est",
+      "est_slabpath2",
+      "pavementhexagon"
+     ],
+     "lamp": [],
+     "plants": [
+      "tree_hipoly19"
+     ],
+     "plot_style": "carcer-city/WAP",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "Carcer City homes 2",
+     "city": "carcer-city",
+     "districts": [
+      "WAP"
+     ],
+     "uses": [
+      "house",
+      "small building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B1033_935"
+     ],
+     "like": "homes of WAP",
+     "paved": false,
+     "pavement": [
+      "curb_64h"
+     ],
+     "yard_seen": [
+      "pavegrass2_128v_est",
+      "est_slabpath2",
+      "pavementhexagon"
+     ],
+     "lamp": [],
+     "plants": [
+      "tree_hipoly19"
+     ],
+     "plot_style": "carcer-city/WAP",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "Carcer City shops 3",
+     "city": "carcer-city",
+     "districts": [
+      "DNT"
+     ],
+     "uses": [
+      "shop",
+      "mid-height building",
+      "office",
+      "garage or fuel",
+      "apartments",
+      "hotel",
+      "low building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B1100_1114"
+     ],
+     "like": "shops of DNT",
+     "paved": true,
+     "pavement": [
+      "ind_trainyard_kerb"
+     ],
+     "yard_seen": [
+      "scp_groundbrown1",
+      "bow_sidewalk_drain",
+      "chu_sidewalkslab"
+     ],
+     "lamp": [
+      "mlamppost",
+      "lamppost2"
+     ],
+     "plants": [],
+     "plot_style": "carcer-city/shops",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "Rose City homes 1",
+     "city": "rose-city",
+     "districts": [
+      "RCBTH //Buckthorn",
+      "RCSH //Sunny Hill"
+     ],
+     "uses": [
+      "house",
+      "small building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B-255_784"
+     ],
+     "like": "homes of RCBTH //Buckthorn, RCSH //Sunny Hill",
+     "paved": false,
+     "pavement": [
+      "rcbrokersidewalk2"
+     ],
+     "yard_seen": [
+      "rcbrokersidewalk2",
+      "rcconcrete3",
+      "rcbrokersidewalk"
+     ],
+     "lamp": [
+      "lamppost3",
+      "vegaslampost"
+     ],
+     "plants": [
+      "sm_veg_tree4",
+      "pinetree02",
+      "veg_bevtree3",
+      "veg_bevtree1",
+      "veg_treea1"
+     ],
+     "plot_style": "rose-city/homes",
+     "wall": "rcbrokersidewalk"
+    },
+    {
+     "name": "Rose City shops 2",
+     "city": "rose-city",
+     "districts": [
+      "ROSE01"
+     ],
+     "uses": [
+      "shop",
+      "mid-height building",
+      "office",
+      "garage or fuel",
+      "apartments",
+      "hotel",
+      "low building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B-245_785"
+     ],
+     "like": "shops of ROSE01",
+     "paved": true,
+     "pavement": [
+      "rcsidewalk1"
+     ],
+     "yard_seen": [
+      "rcconcrete3",
+      "rcconcrete",
+      "rcbrokersidewalk"
+     ],
+     "lamp": [
+      "lamppost3",
+      "streetlamp1"
+     ],
+     "plants": [
+      "sm_veg_tree4",
+      "sm_veg_tree6",
+      "sm_bevhiltree",
+      "veg_bevtree3",
+      "sm_veg_tree7vbig"
+     ],
+     "plot_style": "rose-city/ROSE01",
+     "wall": "rcconcreteold"
+    },
+    {
+     "name": "Rose City countryside homes 1",
+     "city": "rose-city",
+     "districts": [
+      "RCSH //Sunny Hill"
+     ],
+     "uses": [
+      "house",
+      "small building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B-284_863"
+     ],
+     "like": "homes of RCSH //Sunny Hill",
+     "paved": false,
+     "pavement": [
+      "rcbrokersidewalk2"
+     ],
+     "yard_seen": [
+      "rcbrokersidewalk2",
+      "rcconcrete3",
+      "rcbrokersidewalk"
+     ],
+     "lamp": [
+      "lamppost3",
+      "vegaslampost"
+     ],
+     "plants": [
+      "sm_veg_tree4",
+      "pinetree02",
+      "veg_bevtree3",
+      "veg_bevtree1",
+      "veg_treea1"
+     ],
+     "plot_style": "rose-city/homes",
+     "wall": "rcbrokersidewalk"
+    },
+    {
+     "name": "Upstate Liberty homes 1",
+     "city": "upstate-liberty",
+     "districts": [
+      "LIBERTY"
+     ],
+     "uses": [
+      "house",
+      "small building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B1688_1039"
+     ],
+     "like": "homes of LIBERTY",
+     "paved": false,
+     "pavement": [
+      "curb_64h"
+     ],
+     "yard_seen": [
+      "grass_128hv",
+      "pave03_128",
+      "pathedge_64"
+     ],
+     "lamp": [
+      "lamppost1",
+      "lamppost2"
+     ],
+     "plants": [
+      "ulv_bushpine",
+      "veg_bush2",
+      "ulv_bushmid01",
+      "veg_bush14",
+      "ulv_treeautbsml"
+     ],
+     "plot_style": "upstate-liberty/LIBERTY",
+     "wall": "concretemanky"
+    },
+    {
+     "name": "Independence homes 1",
+     "city": "independence",
+     "districts": [
+      "IC09",
+      "IC11"
+     ],
+     "uses": [
+      "house",
+      "small building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B1174_614"
+     ],
+     "like": "homes of IC09, IC11",
+     "paved": false,
+     "pavement": [
+      "curb_64h"
+     ],
+     "yard_seen": [
+      "concretenewb256128",
+      "pave04_128",
+      "pave01_128"
+     ],
+     "lamp": [
+      "lamppost1",
+      "lamppost2"
+     ],
+     "plants": [],
+     "plot_style": "independence/homes",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "Cottonmouth homes 1",
+     "city": "liberty-city",
+     "districts": [
+      "PORT_S",
+      "SUB_ZON"
+     ],
+     "uses": [
+      "house",
+      "small building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B1149_-501"
+     ],
+     "like": "homes of PORT_S, SUB_ZON",
+     "paved": false,
+     "pavement": [
+      "curb_64h"
+     ],
+     "yard_seen": [
+      "pave03_128",
+      "pave02_128"
+     ],
+     "lamp": [
+      "doublestreetlght1",
+      "lamppost2"
+     ],
+     "plants": [
+      "veg_bush2",
+      "veg_bush14",
+      "veg_tree3",
+      "veg_treenew01",
+      "veg_treea3"
+     ],
+     "plot_style": "liberty-city/homes",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "SA countryside homes 1",
+     "city": "sa-countryside",
+     "districts": [
+      "HBARNS",
+      "LSINL",
+      "MUL",
+      "ELQUE",
+      "RED",
+      "ANGPI"
+     ],
+     "uses": [
+      "house",
+      "small building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B236_4"
+     ],
+     "like": "homes of HBARNS, LSINL",
+     "paved": false,
+     "pavement": [
+      "pavebsand256"
+     ],
+     "yard_seen": [
+      "pavebsand256",
+      "des_dirt2",
+      "desgreengrass"
+     ],
+     "lamp": [
+      "mlamppost"
+     ],
+     "plants": [
+      "cedar3_hi",
+      "cj_bush_prop",
+      "sm_bevhiltree",
+      "veg_treeb1",
+      "elmsparse_hism"
+     ],
+     "plot_style": "sa-countryside/HBARNS",
+     "wall": "concretenewb256",
+     "planned_districts": [
+      "HBARNS",
+      "LSINL"
+     ],
+     "second": [
+      {
+       "city": "los-santos",
+       "districts": [
+        "Las Colinas",
+        "Jefferson",
+        "Los Flores",
+        "Richman",
+        "Glen Park"
+       ]
+      },
+      {
+       "city": "san-fierro",
+       "districts": [
+        "OCEAF"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "SA countryside shops 2",
+     "city": "sa-countryside",
+     "districts": [
+      "CARSO",
+      "ANGPI",
+      "ELQUE",
+      "RED",
+      "MUL"
+     ],
+     "uses": [
+      "shop",
+      "mid-height building",
+      "office",
+      "garage or fuel",
+      "apartments",
+      "hotel",
+      "low building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B249_1"
+     ],
+     "like": "shops of CARSO",
+     "paved": true,
+     "pavement": [
+      "pavebsand256"
+     ],
+     "yard_seen": [
+      "des_dirt1",
+      "des_dirt2",
+      "pavebsand256"
+     ],
+     "lamp": [
+      "mlamppost"
+     ],
+     "plants": [
+      "sm_veg_tree4",
+      "sm_veg_tree6",
+      "sjmpalmbig",
+      "elmdead_hi",
+      "elmsparse_hism"
+     ],
+     "plot_style": "sa-countryside/shops",
+     "wall": "concretenewb256",
+     "planned_districts": [
+      "CARSO"
+     ],
+     "second": [
+      {
+       "city": "los-santos",
+       "districts": [
+        "Marina"
+       ]
+      },
+      {
+       "city": "san-fierro",
+       "districts": [
+        "DOH",
+        "EASB",
+        "OCEAF"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Las Venturas homes 1",
+     "city": "las-venturas",
+     "districts": [
+      "PRP"
+     ],
+     "uses": [
+      "house",
+      "small building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B230_146"
+     ],
+     "like": "homes of PRP",
+     "paved": false,
+     "pavement": [
+      "vegaspavement2_256"
+     ],
+     "yard_seen": [
+      "des_dirt1",
+      "concretedust2_256128",
+      "yardgrass1"
+     ],
+     "lamp": [
+      "vegaslampost",
+      "streetlamp2"
+     ],
+     "plants": [
+      "sjmpalmbig",
+      "new_bushsm",
+      "veg_treea1",
+      "veg_palm04",
+      "veg_palmbig14"
+     ],
+     "plot_style": "las-venturas/PRP",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "San Fierro homes 1",
+     "city": "san-fierro",
+     "districts": [
+      "OCEAF"
+     ],
+     "uses": [
+      "house",
+      "small building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B-276_-14"
+     ],
+     "like": "homes of OCEAF",
+     "paved": false,
+     "pavement": [
+      "sf_pave6"
+     ],
+     "yard_seen": [
+      "desgreengrass",
+      "concretenewb256",
+      "sf_pave6"
+     ],
+     "lamp": [
+      "lamppost3",
+      "streetlamp1"
+     ],
+     "plants": [
+      "sm_bevhiltree",
+      "sm_veg_tree4",
+      "aw_streettree3",
+      "sm_veg_tree7vbig",
+      "elmsparse_hi"
+     ],
+     "plot_style": "san-fierro/OCEAF",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "San Fierro shops 2",
+     "city": "san-fierro",
+     "districts": [
+      "GARC"
+     ],
+     "uses": [
+      "shop",
+      "mid-height building",
+      "office",
+      "garage or fuel",
+      "apartments",
+      "hotel",
+      "low building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B-265_-14",
+      "B-265_-1"
+     ],
+     "like": "shops of GARC",
+     "paved": true,
+     "pavement": [
+      "sf_pave6"
+     ],
+     "yard_seen": [
+      "was_scrpyd_floor_hangar",
+      "sf_pave6",
+      "ws_carparkmanky1"
+     ],
+     "lamp": [
+      "lamppost3"
+     ],
+     "plants": [
+      "sm_des_bush1",
+      "aw_streettree3",
+      "cedar2_hi",
+      "aw_streettree1"
+     ],
+     "plot_style": "san-fierro/shops",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "San Fierro homes 3",
+     "city": "san-fierro",
+     "districts": [
+      "OCEAF",
+      "DOH",
+      "CALT",
+      "GARC",
+      "WESTP"
+     ],
+     "uses": [
+      "house",
+      "small building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B-206_7"
+     ],
+     "like": "homes of OCEAF",
+     "paved": false,
+     "pavement": [
+      "sf_pave6"
+     ],
+     "yard_seen": [
+      "desgreengrass",
+      "concretenewb256",
+      "sf_pave6"
+     ],
+     "lamp": [
+      "lamppost3",
+      "streetlamp1"
+     ],
+     "plants": [
+      "sm_bevhiltree",
+      "sm_veg_tree4",
+      "aw_streettree3",
+      "sm_veg_tree7vbig",
+      "elmsparse_hi"
+     ],
+     "plot_style": "san-fierro/OCEAF",
+     "wall": "concretenewb256",
+     "planned_districts": [
+      "OCEAF"
+     ],
+     "second": [
+      {
+       "city": "los-santos",
+       "districts": [
+        "Las Colinas",
+        "Jefferson",
+        "Richman",
+        "El Corona",
+        "Los Flores",
+        "Glen Park",
+        "Ganton"
+       ]
+      },
+      {
+       "city": "las-venturas",
+       "districts": [
+        "PRP"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Los Santos homes 1",
+     "city": "los-santos",
+     "districts": [
+      "Las Colinas"
+     ],
+     "uses": [
+      "house",
+      "small building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B38_-163"
+     ],
+     "like": "homes of Las Colinas",
+     "paved": false,
+     "pavement": [
+      "sjmhoodlawn41"
+     ],
+     "yard_seen": [
+      "desgreengrass",
+      "desertgravelgrass256",
+      "grasspatch_64hv"
+     ],
+     "lamp": [
+      "lamppost1",
+      "mlamppost"
+     ],
+     "plants": [
+      "sm_veg_tree4",
+      "sm_bevhiltree",
+      "sm_bush_large_1",
+      "veg_palm02",
+      "veg_treeb1"
+     ],
+     "plot_style": "los-santos/Las Colinas",
+     "wall": "concretenewb256",
+     "planned_districts": [
+      "Las Colinas"
+     ],
+     "second": [
+      {
+       "city": "san-fierro",
+       "districts": [
+        "OCEAF"
+       ]
+      },
+      {
+       "city": "las-venturas",
+       "districts": [
+        "PRP"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Other land homes 1",
+     "city": "sa-countryside",
+     "districts": [
+      "LSINL",
+      "RED"
+     ],
+     "uses": [
+      "house",
+      "small building"
+     ],
+     "plots": [],
+     "blocks": [
+      "B1513_1155"
+     ],
+     "like": "homes of LSINL, RED",
+     "paved": false,
+     "pavement": [
+      "pavebsand256"
+     ],
+     "yard_seen": [
+      "desgreengrass",
+      "desertstones256",
+      "grasstype3"
+     ],
+     "lamp": [
+      "mlamppost",
+      "lamppost2"
+     ],
+     "plants": [
+      "tree_hipoly04",
+      "sm_veg_tree4",
+      "sm_veg_tree7vbig",
+      "veg_tree3",
+      "veg_treeb1"
+     ],
+     "plot_style": "sa-countryside/RED",
+     "wall": "concretenewb256"
+    },
+    {
+     "name": "open land by Redland 06 homes 1",
+     "city": "cottonmouth",
+     "districts": [
+      ""
+     ],
+     "uses": [
+      "house",
+      "small building"
+     ],
+     "plots": [
+      0
+     ],
+     "blocks": [],
+     "like": "homes of the land outside named districts",
+     "paved": false,
+     "pavement": [
+      "der_pavetile"
+     ],
+     "yard_seen": [
+      "airport_concrete",
+      "txsubsdwalk",
+      "de_conrete003"
+     ],
+     "lamp": [
+      "lamppost3",
+      "lamppost1"
+     ],
+     "plants": [
+      "veg_palmbig14"
+     ],
+     "plot_style": "cottonmouth/homes",
+     "wall": "concretemanky",
+     "planned_districts": [
+      ""
+     ],
+     "second": [
+      {
+       "city": "los-santos",
+       "districts": [
+        "Los Flores",
+        "Las Colinas"
+       ]
+      },
+      {
+       "city": "san-fierro",
+       "districts": [
+        "OCEAF"
+       ]
+      }
+     ],
+     "build": false
+    }
+   ],
+   "essential": [],
+   "clear": [
+    "10a-redland-south",
+    "10a-redland-south-highways"
+   ],
+   "original_blocks": true,
+   "lowest": 2.2,
+   "street_things": true,
+   "map_file": "10a-redland-south.json",
+   "open": [
+    {
+     "ring": [
+      [
+       10556.34,
+       -2674.65
+      ],
+      [
+       10562.3,
+       -2671.83
+      ],
+      [
+       10568.01,
+       -2668.86
+      ],
+      [
+       10572.66,
+       -2665.8
+      ],
+      [
+       10577.2,
+       -2661.95
+      ],
+      [
+       10581.77,
+       -2657.38
+      ],
+      [
+       10586.58,
+       -2652.33
+      ],
+      [
+       10591.93,
+       -2647.06
+      ],
+      [
+       10598.05,
+       -2641.95
+      ],
+      [
+       10605.0,
+       -2637.38
+      ],
+      [
+       10612.16,
+       -2633.83
+      ],
+      [
+       10619.08,
+       -2630.96
+      ],
+      [
+       10626.01,
+       -2628.42
+      ],
+      [
+       10632.93,
+       -2626.13
+      ],
+      [
+       10639.86,
+       -2624.03
+      ],
+      [
+       10646.8,
+       -2622.08
+      ],
+      [
+       10660.68,
+       -2618.55
+      ],
+      [
+       10674.62,
+       -2615.45
+      ],
+      [
+       10681.66,
+       -2614.05
+      ],
+      [
+       10688.89,
+       -2612.8
+      ],
+      [
+       10696.2,
+       -2611.77
+      ],
+      [
+       10703.58,
+       -2610.99
+      ],
+      [
+       10711.04,
+       -2610.53
+      ],
+      [
+       10718.57,
+       -2610.44
+      ],
+      [
+       10726.16,
+       -2610.8
+      ],
+      [
+       10722.84,
+       -2608.05
+      ],
+      [
+       10717.19,
+       -2608.12
+      ],
+      [
+       10711.1,
+       -2608.4
+      ],
+      [
+       10722.06,
+       -2591.93
+      ],
+      [
+       10730.72,
+       -2580.1
+      ],
+      [
+       10742.67,
+       -2566.61
+      ],
+      [
+       10745.2,
+       -2564.05
+      ],
+      [
+       10755.84,
+       -2554.31
+      ],
+      [
+       10770.11,
+       -2543.42
+      ],
+      [
+       10773.07,
+       -2541.38
+      ],
+      [
+       10785.37,
+       -2533.8
+      ],
+      [
+       10801.48,
+       -2525.75
+      ],
+      [
+       10818.27,
+       -2519.36
+      ],
+      [
+       10821.7,
+       -2518.26
+      ],
+      [
+       10832.14,
+       -2515.37
+      ],
+      [
+       10835.63,
+       -2514.5
+      ],
+      [
+       10849.55,
+       -2511.84
+      ],
+      [
+       10909.88,
+       -2502.48
+      ],
+      [
+       10912.17,
+       -2501.88
+      ],
+      [
+       10913.18,
+       -2501.48
+      ],
+      [
+       10913.81,
+       -2500.89
+      ],
+      [
+       10914.76,
+       -2499.36
+      ],
+      [
+       10915.2,
+       -2495.31
+      ],
+      [
+       10915.36,
+       -2470.67
+      ],
+      [
+       10871.01,
+       -2470.38
+      ],
+      [
+       10864.42,
+       -2470.12
+      ],
+      [
+       10857.91,
+       -2469.74
+      ],
+      [
+       10852.2,
+       -2465.73
+      ],
+      [
+       10848.36,
+       -2459.63
+      ],
+      [
+       10846.82,
+       -2452.71
+      ],
+      [
+       10846.52,
+       -2445.57
+      ],
+      [
+       10846.82,
+       -2401.22
+      ],
+      [
+       10822.18,
+       -2401.05
+      ],
+      [
+       10817.29,
+       -2400.24
+      ],
+      [
+       10812.47,
+       -2398.24
+      ],
+      [
+       10808.33,
+       -2395.06
+      ],
+      [
+       10805.15,
+       -2390.92
+      ],
+      [
+       10803.28,
+       -2386.38
+      ],
+      [
+       10802.6,
+       -2381.21
+      ],
+      [
+       10802.8,
+       -2351.64
+      ],
+      [
+       10803.61,
+       -2346.75
+      ],
+      [
+       10805.61,
+       -2341.92
+      ],
+      [
+       10808.78,
+       -2337.78
+      ],
+      [
+       10812.93,
+       -2334.6
+      ],
+      [
+       10817.46,
+       -2332.73
+      ],
+      [
+       10822.64,
+       -2332.05
+      ],
+      [
+       10916.28,
+       -2332.68
+      ],
+      [
+       10916.41,
+       -2312.97
+      ],
+      [
+       10919.51,
+       -2295.02
+      ],
+      [
+       10923.3,
+       -2282.87
+      ],
+      [
+       10925.77,
+       -2277.07
+      ],
+      [
+       10928.56,
+       -2271.48
+      ],
+      [
+       10934.5,
+       -2260.5
+      ],
+      [
+       10941.42,
+       -2250.05
+      ],
+      [
+       10945.16,
+       -2244.99
+      ],
+      [
+       10949.14,
+       -2240.08
+      ],
+      [
+       10953.32,
+       -2235.29
+      ],
+      [
+       10957.82,
+       -2230.68
+      ],
+      [
+       10962.61,
+       -2226.37
+      ],
+      [
+       10950.98,
+       -2223.44
+      ],
+      [
+       10938.47,
+       -2225.79
+      ],
+      [
+       10926.11,
+       -2225.18
+      ],
+      [
+       10924.91,
+       -2213.29
+      ],
+      [
+       10911.86,
+       -2213.05
+      ],
+      [
+       10898.97,
+       -2214.13
+      ],
+      [
+       10888.25,
+       -2210.87
+      ],
+      [
+       10875.41,
+       -2212.77
+      ],
+      [
+       10862.41,
+       -2224.44
+      ],
+      [
+       10850.61,
+       -2226.14
+      ],
+      [
+       10836.39,
+       -2225.07
+      ],
+      [
+       10824.45,
+       -2226.38
+      ],
+      [
+       10812.98,
+       -2225.03
+      ],
+      [
+       10814.17,
+       -2211.05
+      ],
+      [
+       10801.49,
+       -2212.65
+      ],
+      [
+       10788.77,
+       -2212.94
+      ],
+      [
+       10776.04,
+       -2212.32
+      ],
+      [
+       10762.9,
+       -2212.66
+      ],
+      [
+       10761.12,
+       -2224.44
+      ],
+      [
+       10750.63,
+       -2223.67
+      ],
+      [
+       10723.33,
+       -2223.49
+      ],
+      [
+       10713.05,
+       -2223.98
+      ],
+      [
+       10713.12,
+       -2210.97
+      ],
+      [
+       10699.43,
+       -2214.14
+      ],
+      [
+       10688.8,
+       -2211.77
+      ],
+      [
+       10674.79,
+       -2212.45
+      ],
+      [
+       10663.84,
+       -2212.2
+      ],
+      [
+       10661.16,
+       -2223.76
+      ],
+      [
+       10650.63,
+       -2226.25
+      ],
+      [
+       10637.77,
+       -2223.62
+      ],
+      [
+       10623.39,
+       -2223.32
+      ],
+      [
+       10611.03,
+       -2213.98
+      ],
+      [
+       10613.15,
+       -2223.36
+      ],
+      [
+       10614.02,
+       -2239.12
+      ],
+      [
+       10611.62,
+       -2249.45
+      ],
+      [
+       10613.34,
+       -2263.59
+      ],
+      [
+       10612.88,
+       -2274.48
+      ],
+      [
+       10611.58,
+       -2286.83
+      ],
+      [
+       10611.95,
+       -2298.92
+      ],
+      [
+       10613.62,
+       -2312.73
+      ],
+      [
+       10625.84,
+       -2323.97
+      ],
+      [
+       10612.17,
+       -2325.07
+      ],
+      [
+       10612.19,
+       -2338.02
+      ],
+      [
+       10614.02,
+       -2348.91
+      ],
+      [
+       10612.55,
+       -2360.94
+      ],
+      [
+       10613.32,
+       -2374.77
+      ],
+      [
+       10611.85,
+       -2386.41
+      ],
+      [
+       10611.35,
+       -2399.83
+      ],
+      [
+       10613.38,
+       -2412.91
+      ],
+      [
+       10614.27,
+       -2424.88
+      ],
+      [
+       10611.3,
+       -2438.09
+      ],
+      [
+       10612.41,
+       -2448.44
+      ],
+      [
+       10599.74,
+       -2462.2
+      ],
+      [
+       10588.95,
+       -2464.15
+      ],
+      [
+       10575.61,
+       -2461.34
+      ],
+      [
+       10563.6,
+       -2449.58
+      ],
+      [
+       10561.05,
+       -2461.09
+      ],
+      [
+       10550.58,
+       -2450.2
+      ],
+      [
+       10551.47,
+       -2461.56
+      ],
+      [
+       10549.61,
+       -2476.09
+      ],
+      [
+       10551.26,
+       -2487.91
+      ],
+      [
+       10551.2,
+       -2501.61
+      ],
+      [
+       10551.53,
+       -2525.73
+      ],
+      [
+       10551.1,
+       -2538.86
+      ],
+      [
+       10549.31,
+       -2549.56
+      ],
+      [
+       10548.55,
+       -2564.12
+      ],
+      [
+       10549.45,
+       -2575.98
+      ],
+      [
+       10551.66,
+       -2587.85
+      ],
+      [
+       10549.82,
+       -2599.34
+      ],
+      [
+       10549.27,
+       -2613.42
+      ],
+      [
+       10549.48,
+       -2625.41
+      ],
+      [
+       10549.0,
+       -2638.16
+      ],
+      [
+       10550.83,
+       -2651.04
+      ],
+      [
+       10551.38,
+       -2661.89
+      ]
+     ],
+     "by": "original"
+    },
+    {
+     "ring": [
+      [
+       10822.31,
+       -2381.34
+      ],
+      [
+       10876.52,
+       -2381.7
+      ],
+      [
+       10876.72,
+       -2352.13
+      ],
+      [
+       10822.51,
+       -2351.77
+      ]
+     ],
+     "by": "original"
+    },
+    {
+     "ring": [
+      [
+       10866.21,
+       -2450.63
+      ],
+      [
+       10915.49,
+       -2450.96
+      ],
+      [
+       10915.82,
+       -2401.68
+      ],
+      [
+       10866.54,
+       -2401.35
+      ]
+     ],
+     "by": "original"
+    },
+    {
+     "ring": [
+      [
+       10935.34,
+       -2431.38
+      ],
+      [
+       10989.55,
+       -2431.74
+      ],
+      [
+       10989.74,
+       -2402.17
+      ],
+      [
+       10935.53,
+       -2401.81
+      ]
+     ],
+     "by": "original"
+    },
+    {
+     "ring": [
+      [
+       13250.0,
+       -709.0
+      ],
+      [
+       13255.9,
+       -699.2
+      ],
+      [
+       13285.2,
+       -703.1
+      ],
+      [
+       13289.1,
+       -722.7
+      ],
+      [
+       13277.3,
+       -726.6
+      ],
+      [
+       13255.9,
+       -720.7
+      ],
+      [
+       13250.0,
+       -716.8
+      ]
+     ],
+     "by": "land"
+    },
+    {
+     "ring": [
+      [
+       13293.0,
+       -750.0
+      ],
+      [
+       13302.7,
+       -712.9
+      ],
+      [
+       13339.8,
+       -720.7
+      ],
+      [
+       13332.0,
+       -761.7
+      ],
+      [
+       13326.2,
+       -767.6
+      ],
+      [
+       13294.9,
+       -759.8
+      ]
+     ],
+     "by": "land"
+    },
+    {
+     "ring": [
+      [
+       13306.6,
+       -697.3
+      ],
+      [
+       13322.3,
+       -652.3
+      ],
+      [
+       13335.9,
+       -650.4
+      ],
+      [
+       13359.4,
+       -658.2
+      ],
+      [
+       13345.7,
+       -709.0
+      ],
+      [
+       13308.6,
+       -703.1
+      ]
+     ],
+     "by": "land"
+    },
+    {
+     "ring": [
+      [
+       13589.8,
+       -1552.7
+      ],
+      [
+       13625.0,
+       -1525.4
+      ],
+      [
+       13630.9,
+       -1525.4
+      ],
+      [
+       13646.5,
+       -1544.9
+      ],
+      [
+       13646.5,
+       -1552.7
+      ],
+      [
+       13638.7,
+       -1554.7
+      ],
+      [
+       13628.9,
+       -1570.3
+      ],
+      [
+       13613.3,
+       -1576.2
+      ],
+      [
+       13603.5,
+       -1574.2
+      ]
+     ],
+     "by": "land"
+    },
+    {
+     "ring": [
+      [
+       9687.5,
+       1687.5
+      ],
+      [
+       9722.7,
+       1683.6
+      ],
+      [
+       9722.7,
+       1679.7
+      ],
+      [
+       9765.6,
+       1671.9
+      ],
+      [
+       9765.6,
+       1668.0
+      ],
+      [
+       9779.3,
+       1668.0
+      ],
+      [
+       9806.6,
+       1656.2
+      ],
+      [
+       9763.7,
+       1478.5
+      ],
+      [
+       9755.9,
+       1470.7
+      ],
+      [
+       9720.7,
+       1502.0
+      ],
+      [
+       9705.1,
+       1533.2
+      ],
+      [
+       9697.3,
+       1570.3
+      ],
+      [
+       9695.3,
+       1652.3
+      ]
+     ],
+     "by": "land"
+    }
+   ]
+  }
+ },
+ "paths": {
+  "areas": [
+   {
+    "area": "10a-redland-south",
+    "leave": [],
+    "one_way": {},
+    "joins": {},
+    "raised": "10a-redland-south-highways",
+    "unbuilt": [],
+    "ends": true
+   }
+  ]
+ }
+}

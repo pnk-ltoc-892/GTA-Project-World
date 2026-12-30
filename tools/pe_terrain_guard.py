@@ -145,9 +145,15 @@ def compare(old, new, roads, rim, accepted=()):
     # ---- the ground's own open edges must lie on its old outer edge or on the road's edge ----
     def open_edges(faces):
         c = Counter((a, b) for f in faces for a, b in zip(map(key, f), map(key, (*f[1:], f[0]))))
-        return {e for e in c if e[::-1] not in c}, sum(v > 1 for v in c.values())
+        return {e for e in c if e[::-1] not in c}, {e for e in c if c[e] > 1}
     was_open, was_twice = open_edges(f for m in old.values() for f in once(m["draw"]))
     now_open, twice = open_edges(f for m in new.values() for f in once(m["draw"]))
+    def lay_double(a, b):  # two ground plans overlapped here before
+        x, y = (a[0]+b[0])/256, (a[1]+b[1])/256
+        size = hypot(b[0]-a[0], b[1]-a[1]) or 1
+        nx, ny = .05*(b[1]-a[1])/size, -.05*(b[0]-a[0])/size
+        return any(len(old_field.at(x+k*nx, y+k*ny)) > 1 for k in (-1, 1))
+    fresh = [(round(a[0]/128, 1), round(a[1]/128, 1)) for a, b in twice-was_twice if not lay_double(a, b)]
     lines = defaultdict(list)
     for a, b in [(tuple(v/128 for v in a), tuple(v/128 for v in b)) for a, b in was_open]+list(rim):
         for i in range(floor(min(a[0], b[0])/12.5)-1, floor(max(a[0], b[0])/12.5)+2):
@@ -168,7 +174,7 @@ def compare(old, new, roads, rim, accepted=()):
     cracks = [(round(x, 1), round(y, 1), round(z, 2)) for a, b in now_open for x, y, z in [((a[0]+b[0])/256, (a[1]+b[1])/256, (a[2]+b[2])/256)] if not beside(x, y, z) and not met(a, b)]
     wet = [c for c in cracks if c[2] <= -.25]  # below the water, where two ground plans meet
     cracks = [c for c in cracks if c[2] > -.25]
-    rule("no cracks in the ground", not cracks and twice <= was_twice, f"{len(now_open)} open edges, {len(cracks)} away from the road and the old outer edge {cracks[:5]}, {len(wet)} more under water, {twice} doubled, {was_twice} before")
+    rule("no cracks in the ground", not cracks and not fresh, f"{len(now_open)} open edges, {len(cracks)} away from the road and the old outer edge {cracks[:5]}, {len(wet)} more under water, {len(twice)} doubled, {len(was_twice)} before, {len(fresh)} where the ground was single {fresh[:4]}")
     steps, looked = [], 0
     for a, b in rim:
         size = hypot(b[0]-a[0], b[1]-a[1])

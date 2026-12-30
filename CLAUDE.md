@@ -5,7 +5,8 @@ Building the game's world with its pause-menu map as the reference, connected en
 Read these first:
 - [docs/SESSION_HANDOVER.md](docs/SESSION_HANDOVER.md): where the work stands, how to build a region, and lessons learned. Update it when a region is finished.
 - [docs/region-plan.md](docs/region-plan.md): which regions are built in which round, what complete means, and the tools
-- [docs/region-plans/README.md](docs/region-plans/README.md): the plan of every remaining region; the viewer shows it as "New map"
+- [docs/remaining-plan.md](docs/remaining-plan.md): the concrete plan for everything still to build: layout, tools first, order, what is missing
+- [docs/region-plans/README.md](docs/region-plans/README.md): the plan of every remaining region; the viewer shows what is still to build in pink
 - [docs/build-procedure.md](docs/build-procedure.md): the commands and steps that build a region. The skill `build-region` is the short form
 - [docs/whole-map-state.md](docs/whole-map-state.md): what is done, partial and missing everywhere (`tools/city-rules/state.py`)
 - [docs/lessons.md](docs/lessons.md): what works and what doesn't, from every region so far
@@ -27,7 +28,8 @@ Current rules:
 - One city at a time: build, install, check in game and correct it before starting the next.
 - Reuse first: fit existing blocks, buildings, bridges, tunnels and junctions.
 - Keep objects away from highways, bridges and intersections (`config/object_rules.json`), place them only after the roads are final, and check with `tools/pe_object_clear.py`.
-- What is planned stays apart from what is built: "New map" in the viewer is the plan, "Real-map" is what stands.
+- The viewer has one view, the latest map: what stands keeps the map's colours, what is still to build is pink. The game's pause map shows the same picture (`tools/pe_latest_map.py`, then `tools/pe_map_install.py install`).
+- The owner marks each region of `config/map_regions.json` in the viewer as retained or removed (`config/region_choice.json`). Work only on retained regions; removed ones wait in [later/](later/README.md) with their requirements, plans, settings and tools, and nothing of them is deleted. All other rules hold unchanged for the kept regions.
 - Keep the Real-map (`tools/pe_real_map.py`) equal to what is really built, in every region.
 - Keep `docs/lessons.md` up to date: read it before a region or new tool, add what worked or failed as soon as it is known, and fill in the region's row at the end.
 - Never work on `main` directly. Use the branch of the current task, such as `region/1-los-santos-extension`.

@@ -84,6 +84,21 @@ class Ends(unittest.TestCase):
         self.assertEqual(10., raised["b"]["to"])
 
 
+    def test_highway_end_comes_up_with_its_street_but_not_out_of_a_cutting(self):
+        for ground, up in ((10., 10.1), (20., 8.)):
+            streets = {"S": street((-100, 0), (-50, 0), (0, 0), z=8.)}
+            raised = {"h": dict(profile="twin", points=[[0., 0.], [80., 0.]], **{"from": 8., "to": 9.})}
+            links.abutments(streets, raised, lambda x, y: ground if x < 20 else 0.)
+            self.assertAlmostEqual(up, raised["h"]["from"])
+            self.assertEqual(9., raised["h"]["to"])  # no street there
+
+    def test_street_that_goes_on_in_a_finished_region_gets_no_link(self):
+        streets = {"S": street((0, 40), (0, 80), (0, 160), z=8.)}
+        raised = {"h": dict(profile="twin", points=[[-200., 0.], [200., 0.]], heights=[8., 8.], **{"from": 8., "to": 8.})}
+        links.connect(streets, raised, joined=[(0, 40), (0, 160)])
+        self.assertEqual(["h"], list(raised))
+
+
 class Heights(unittest.TestCase):
     def line(self, under, **row):
         return highway.Line("x", dict(profile="road", points=[[0., 0.], [300., 0.]], **row), under)

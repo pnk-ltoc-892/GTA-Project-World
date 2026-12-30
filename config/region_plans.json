@@ -46,7 +46,7 @@
      "why": "cities of this size have one"
     }
    ],
-   "wave": 2,
+   "wave": 1,
    "layout": []
   },
   {
@@ -88,7 +88,7 @@
      "why": "river town"
     }
    ],
-   "wave": 1,
+   "wave": 0,
    "layout": [
     "First region with the new tools: it has a highway, a river, bridges and a town in a small space"
    ]
@@ -147,7 +147,7 @@
      "why": "cities of this size have one"
     }
    ],
-   "wave": 2,
+   "wave": 0,
    "layout": []
   },
   {
@@ -222,7 +222,7 @@
      "area": "north-farm-city"
     }
    ],
-   "wave": 4,
+   "wave": 9,
    "layout": [
     "One city to a district, so the four styles never mix in one street"
    ]
@@ -290,7 +290,7 @@
      "why": "the place is a port"
     }
    ],
-   "wave": 3,
+   "wave": 5,
    "layout": [
     "The 421 wide star at Basin town becomes a crossing with four close ramps",
     "The port basin of San Fierro is copied as one piece"
@@ -370,7 +370,7 @@
      "why": "cities of this size have one"
     }
    ],
-   "wave": 3,
+   "wave": 0,
    "layout": [
     "The 687 wide star in the middle of the city goes; the highway ends in the main street and the freed ground becomes city blocks and a park"
    ]
@@ -435,7 +435,7 @@
      "area": "south-east-city"
     }
    ],
-   "wave": 3,
+   "wave": 0,
    "layout": [
     "The two stars (493 and 387 wide) become crossings with four close ramps; the freed ground becomes farmland and city edge"
    ]
@@ -503,7 +503,7 @@
      "why": "longest water front of an island town"
     }
    ],
-   "wave": 2,
+   "wave": 0,
    "layout": []
   },
   {
@@ -561,7 +561,7 @@
      "area": "north-green"
     }
    ],
-   "wave": 4,
+   "wave": 9,
    "layout": []
   },
   {
@@ -623,7 +623,7 @@
     "north-snow",
     "north-runway"
    ],
-   "wave": 4,
+   "wave": 9,
    "layout": [
     "Desert town buildings on snow: ground, plants and yards from Frostwater"
    ]
@@ -653,7 +653,7 @@
    },
    "route_areas": [],
    "sites": [],
-   "wave": 1,
+   "wave": 3,
    "layout": [
     "Named from the game's own text; stays a small riverside city with its airfield"
    ]
@@ -824,13 +824,16 @@
    "route_areas": [
     ""
    ],
-   "wave": 5,
+   "wave": 4,
    "layout": [
     "Five groups of blocks in open country become named hamlets in Red County style"
    ]
   }
  ],
- "built_regions": ["08c-southern-towns", "08b-right-city"], "built_already": [
+ "parts": [{"id": "10a-redland-south", "title": "Redland south and leftovers", "of": "10-redland-and-leftovers", "wave": 4, "edge": 4200},
+  {"id": "07a-basin-town", "title": "Basin town", "of": "07-basin-port-shore", "wave": 5, "part": "in:21"},
+  {"id": "10b-rest", "title": "The rest of the middle and north", "of": "10-redland-and-leftovers", "wave": 6, "part": "north:4200"}],
+ "built_regions": ["08c-southern-towns", "08b-right-city", "04-argal-town", "08a-left-city", "05-jackalope-city", "02-half-built-city"], "built_already": [
   "Los Santos extension",
   "Vice City north-west gap",
   "Vice City",
@@ -877,12 +880,13 @@
   ],
   "never_why": "Drawn twice: each runs within 14 of a longer line of the same kind for most of its length. The last six lie on another road where they meet, seen when the roads were cut in memory"
  },
+ "later": ["06-central-city", "09a-west-city", "09b-northern-towns"],
  "waves": {
-  "0": "Repairs in finished areas: the Vice City crossing, objects on roads",
-  "1": "First region with the new tools, and the smallest one",
-  "2": "",
+  "0": "Finished",
+  "1": "The first of the draft of 2026-12-30",
   "3": "",
-  "4": "",
-  "5": "Everything small that is left, then the railways of the whole map"
+  "4": "The south below Anywhere City now, the rest in round 6",
+  "5": "Basin town only; North-east port and Upstate east shore wait, see later/README.md",
+  "9": "Later: the owner removed it on 2026-12-30, see later/README.md"
  }
 }

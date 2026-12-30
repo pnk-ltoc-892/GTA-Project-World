@@ -1,4 +1,4 @@
-"""The whole plan in one file for the map viewer's "New map" view: plan_proposal.py   Writes data/road-network/viewer/proposal.json.gz.
+"""The whole plan in one file for the map viewer's pink marks: plan_proposal.py   Writes data/road-network/viewer/proposal.json.gz.
 
 Run it after plan_choice.py, plan_raised.py and plan_region.py. It also sums up every region: what it resembles, roads kept
 and dropped, layout changes, effort, and which regions can be built side by side.

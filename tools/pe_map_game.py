@@ -35,6 +35,19 @@ def registered():
     return [TARGET/p.replace("\\", "/") for a in lines if len(a.split(None, 1)) == 2 for p in [a.split(None, 1)[1].strip()] if p.lower().replace("/", "\\").startswith("data\\pe")]
 
 
+@lru_cache(None)
+def terrain_names():
+    """Name stems of the ground this project built, such as "norrun" for north-runway. Its dirt and rock textures are ground, not tracks and roads."""
+    regions = json.loads((ROOT/"config/regions.json").read_text("utf-8"))
+    regions = regions.get("regions", regions)
+    names = regions if isinstance(regions, dict) else [r["id"] for r in regions]
+    return frozenset("".join(w[:3] for w in n.split("-")) for n in names if not n.startswith(("inner-gaps", "missing-textures")))
+
+
+def is_ground(name):
+    return name.rstrip("0123456789") in terrain_names()
+
+
 def signature(paths):
     return sha1("|".join(f"{p.name}{p.parent.name}{p.stat().st_size}{p.stat().st_mtime_ns}" for p in sorted(paths)).encode()).hexdigest()
 
@@ -138,7 +151,7 @@ def draw(job):
         faces = model(path, off, size)
         if not faces:
             continue
-        look, memo = colours(txd), {}
+        look, memo, ground = colours(txd), {}, is_ground(name)
         for a, b, c, tex, *_ in faces:
             p = []
             for q in (a, b, c):
@@ -159,6 +172,8 @@ def draw(job):
             k = kinds[tex]
             if k == 9:
                 continue
+            if ground:
+                k = 0
             c3 = look.get(tex)
             if not c3:
                 c3 = (120, 120, 116) if k == 1 else (125, 128, 105)
@@ -195,17 +210,19 @@ def draw(job):
 
 def build(report=print, workers=14):
     """Bring every tile up to date. Returns the tiles drawn again."""
-    from classes import tally
+    from classes import kind, tally
     from common import cached
     extras, txds = installed()
     folder = STORE/"game"
     folder.mkdir(parents=True, exist_ok=True)
     keys = json.loads((STORE/"game.json").read_text()) if (STORE/"game.json").exists() else {}
     votes = {a: b for a, b in tally(cached("sections.pickle", None)[0]).items() if b > 900}
+    _txds.update({k[:-4]: v for k, v in txds.items()})
+    earthy = {t for t in {a[6] for rows in extras.values() for a in rows if is_ground(a[0])} if any(KINDS.get(kind(n, votes)) for n in colours(t))}  # ground of ours with a road-like texture
     jobs, new = [], {}
     for i in range(floor(AREA[0]/SIZE), floor(AREA[2]/SIZE)):
         for j in range(floor(AREA[1]/SIZE), floor(AREA[3]/SIZE)):
-            key = sha1(repr((VERSION, sorted((a[0], a[1], a[4], a[5]) for a in extras.get((i, j), ())))).encode()).hexdigest()
+            key = sha1(repr((VERSION, sorted((a[0], a[1], a[4], a[5]) for a in extras.get((i, j), ())), *["ground"]*any(is_ground(a[0]) and a[6] in earthy for a in extras.get((i, j), ())))).encode()).hexdigest()
             name = f"{i}_{j}"
             new[name] = key
             if keys.get(name) != key or not (folder/f"{name}.bin").exists():

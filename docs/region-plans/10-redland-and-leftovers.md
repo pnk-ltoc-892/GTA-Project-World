@@ -5,11 +5,11 @@ Map with every line, building and object: open `data/region-plans/index.html#10-
 
 ## At a glance
 
-- **Roads and rails to build:** 47 km. **Blocks to fill:** 88. **Buildings:** 245, 0 of them essential. **Street objects and plants:** 1,512.
-- **Checks:** 148 of 153 rules of the copied places kept; no hard faults (`check_plan.py 10-redland-and-leftovers`).
+- **Roads and rails to build:** 47 km. **Blocks to fill:** 88. **Buildings:** 251, 0 of them essential. **Street objects and plants:** 1,123.
+- **Checks:** 162 of 166 rules of the copied places kept; no hard faults (`check_plan.py 10-redland-and-leftovers`).
 - **Tools to make first:** rail layer (8 km); tunnel entrances and insides (27 of 40 or longer); joins on original ground; zone layer (62); site copier (1).
 
-**Effort:** large. **Round 5** (Everything small that is left, then the railways of the whole map). Can be prepared side by side with the other regions of the same round. Neighbours: 02-half-built-city, 04-argal-town, 05-jackalope-city, 06-central-city, 07-basin-port-shore, 08b-right-city, 09b-northern-towns, 11-anywhere-city; the heights where they meet are fixed already.
+**Effort:** large. **Round 4** (The south below Anywhere City now, the rest in round 6). Can be prepared side by side with the other regions of the same round. Neighbours: 02-half-built-city, 04-argal-town, 05-jackalope-city, 06-central-city, 07-basin-port-shore, 08b-right-city, 09b-northern-towns, 11-anywhere-city; the heights where they meet are fixed already.
 
 ## What it resembles
 
@@ -59,7 +59,7 @@ The numbers are shares: 2 to 1 means two blocks of the first for one of the seco
 | Off-road tracks | 45.6 | 36.5 | 56% |
 | Railways | 22.4 | 0.0 | 100% |
 
-Each line and the reason is in the viewer's New map (click a pink line). Left-out roads become the land beside them. A highway with two lanes each way counts once here.
+The lines to build are pink in the map viewer; every line and its reason is in layout.md. Left-out roads become the land beside them. A highway with two lanes each way counts once here.
 
 ## Objects
 
@@ -109,49 +109,49 @@ Each area copies one real neighbourhood; its blocks, buildings and positions are
 | Redland 02 | shops | 2 | 1.3 | 0 | Rose City: ROSE01 |
 | Redland 03 | apartments | 2 | 0.2 | 2 | SA countryside: BLUEB |
 | Redland 03 | downtown | 9 | 2.8 | 14 | SA countryside: MONT |
-| Redland 03 | shops | 7 | 2.1 | 19 | SA countryside: DILLI |
-| Redland 03 | industrial | 4 | 5.8 | 7 | SA countryside: BLUEB, BLUAC |
-| Redland 03 | homes | 3 | 1.2 | 14 | SA countryside: HBARNS, LSINL |
+| Redland 03 | shops | 7 | 2.1 | 15 | SA countryside: DILLI |
+| Redland 03 | industrial | 4 | 5.8 | 11 | SA countryside: BLUEB, BLUAC |
+| Redland 03 | homes | 3 | 1.2 | 16 | SA countryside: HBARNS, LSINL |
 | Redland 05 | homes | 1 | 0.5 | 0 | Carcer City: WAP |
 | Redland 05 | shops | 2 | 0.4 | 2 | Redland 05: ACBZ |
-| Redland 06 | homes | 3 | 0.5 | 10 | Cottonmouth: outside named districts |
-| Redland 06 | shops | 9 | 6.1 | 23 | Cottonmouth: CM04 |
+| Redland 06 | homes | 3 | 0.5 | 11 | Cottonmouth: outside named districts |
+| Redland 06 | shops | 9 | 6.1 | 24 | Cottonmouth: CM04 |
 | Redland 06 | apartments | 3 | 5.1 | 1 | Redland 06: PTCS1 |
-| Redland 06 | industrial | 1 | 1.6 | 10 | Cottonmouth: COTTONM |
+| Redland 06 | industrial | 1 | 1.6 | 11 | Cottonmouth: COTTONM |
 | Redland 06 | downtown | 1 | 4.8 | 2 | Cottonmouth: CM05, CM03 |
-| Redland 07 | homes | 5 | 12.8 | 21 | Redland 07: outside named districts |
-| Redland 07 | shops | 8 | 7.2 | 38 | Independence: outside named districts |
-| Cheyenne/Frostwater | shops | 4 | 1.3 | 7 | Rose City: ROSE01 |
-| Cheyenne/Frostwater | homes | 3 | 6.3 | 7 | Cheyenne/Frostwater: FWST3, FWST2 |
+| Redland 07 | homes | 5 | 12.8 | 20 | Redland 07: outside named districts |
+| Redland 07 | shops | 8 | 7.2 | 39 | Independence: outside named districts |
+| Cheyenne/Frostwater | shops | 4 | 1.3 | 5 | Rose City: ROSE01 |
+| Cheyenne/Frostwater | homes | 3 | 6.3 | 6 | Cheyenne/Frostwater: FWST3, FWST2 |
 | Carcer City | homes | 2 | 1.1 | 0 | Carcer City: WAP |
-| Carcer City | shops | 1 | 2.7 | 12 | Carcer City: DNT |
+| Carcer City | shops | 1 | 2.7 | 11 | Carcer City: DNT |
 | Rose City | homes | 1 | 0.8 | 0 | Rose City: RCBTH //Buckthorn, RCSH //Sunny Hill |
 | Rose City | shops | 1 | 1.3 | 0 | Rose City: ROSE01 |
 | Rose City countryside | homes | 1 | 0.2 | 3 | Rose City: RCSH //Sunny Hill |
-| Upstate Liberty | homes | 1 | 1.7 | 8 | Upstate Liberty: LIBERTY |
+| Upstate Liberty | homes | 1 | 1.7 | 10 | Upstate Liberty: LIBERTY |
 | Independence | homes | 1 | 0.4 | 0 | Independence: IC09, IC11 |
 | Cottonmouth | homes | 1 | 0.8 | 3 | Liberty City: PORT_S, SUB_ZON |
-| SA countryside | homes | 1 | 0.3 | 3 | SA countryside: HBARNS, LSINL |
+| SA countryside | homes | 1 | 0.3 | 4 | SA countryside: HBARNS, LSINL |
 | SA countryside | shops | 1 | 0.2 | 3 | SA countryside: CARSO |
-| Las Venturas | homes | 1 | 1.6 | 11 | Las Venturas: PRP |
-| San Fierro | homes | 2 | 1.7 | 15 | San Fierro: OCEAF |
+| Las Venturas | homes | 1 | 1.6 | 12 | Las Venturas: PRP |
+| San Fierro | homes | 2 | 1.7 | 16 | San Fierro: OCEAF |
 | San Fierro | shops | 2 | 1.9 | 6 | San Fierro: GARC |
 | Los Santos | homes | 1 | 0.4 | 1 | Los Santos: Las Colinas |
 | Other land | homes | 1 | 0.2 | 3 | SA countryside: LSINL, RED |
 
 ## Street objects, plants and traffic
 
-tree 834, lamp 203, palm 136, wire pole 111, rubbish 57, signal 54, skip or dumpster 25, road sign 24, bush or hedge 21, letter box at a house 20, fir or pine 18, bench or table 9.
+tree 737, palm 131, lamp 107, wire pole 41, signal 38, rubbish 29, skip or dumpster 12, road sign 10, bush or hedge 7, fir or pine 7, letter box at a house 4.
 
 | Copied city | New streets, km | Parked cars | Cars wait at signals |
 |---|---:|---:|---|
 | Rose City | 0.4 | 0 | yes, set the stop flag |
-| SA countryside | 7.0 | 69 | yes, set the stop flag |
+| SA countryside | 3.2 | 31 | yes, set the stop flag |
 | Carcer City | 0.3 | 2 | yes, set the stop flag |
-| Independence | 0.8 | 0 | yes, set the stop flag |
+| Independence | 0.3 | 0 | yes, set the stop flag |
 | San Fierro | 0.1 | 0 | no, as in that city |
 
-Signals stand at 27 of 45 new junctions.
+Signals stand at 18 of 32 new junctions.
 
 ## Special places
 
@@ -203,8 +203,8 @@ Copy each as a whole, with its ground, buildings, objects and parked cars. Pictu
 
 ## Joins with other regions
 
-95 ends meet standing roads and 25 meet lines of a later or earlier region. Their heights are fixed in the plan, so both sides meet.
-Shared with: 06-central-city (7), 05-jackalope-city (5), 08b-right-city (3), 02-half-built-city (3), 04-argal-town (2), 07-basin-port-shore (2), lines outside the plans, such as Bullworth's (1), 09b-northern-towns (1), 11-anywhere-city (1).
+95 ends meet standing roads and 24 meet lines of a later or earlier region. Their heights are fixed in the plan, so both sides meet.
+Shared with: 06-central-city (7), 05-jackalope-city (5), 02-half-built-city (3), 04-argal-town (2), 08b-right-city (2), 07-basin-port-shore (2), lines outside the plans, such as Bullworth's (1), 09b-northern-towns (1), 11-anywhere-city (1).
 
 ## Settle before building
 
@@ -224,16 +224,15 @@ Shared with: 06-central-city (7), 05-jackalope-city (5), 08b-right-city (3), 02-
 - At 5588, 5736: TR-H5Z1G: track climbs 31.1% between two fixed ends. Lengthen it with a bend, or move its join, before cutting the road.
 - and 2 more in the plan file
 
-**Crossings and empty blocks: 9**
+**Crossings and empty blocks: 8**
 
 - At 3711, 12288: block B367_1231 (1.0 ha) is only 0% built; originals of its kind and size have 36% to 94%. Add a second row, a car park or a square, or make it a park.
 - At 4175, 12179: block B416_1216 (1.1 ha) is only 0% built; originals of its kind and size have 13% to 74%. Add a second row, a car park or a square, or make it a park.
-- At 5872, -1201: block B585_-126 (4.8 ha) is only 6% built; originals of its kind and size have 7% to 64%. Add a second row, a car park or a square, or make it a park.
+- At 5872, -1201: block B585_-126 (4.8 ha) is only 5% built; originals of its kind and size have 7% to 64%. Add a second row, a car park or a square, or make it a park.
 - At 14380, -1052: block B1433_-106 (4.9 ha) is only 9% built; originals of its kind and size have 13% to 90%. Add a second row, a car park or a square, or make it a park.
-- At 9911, 1584: block B990_158 (0.6 ha) is only 28% built; originals of its kind and size have 36% to 94%. Add a second row, a car park or a square, or make it a park.
 - At 10347, 9358: block B1033_935 (0.9 ha) is only 0% built; originals of its kind and size have 13% to 74%. Add a second row, a car park or a square, or make it a park.
 - At -2550, 7839: block B-255_784 (0.8 ha) is only 0% built; originals of its kind and size have 13% to 74%. Add a second row, a car park or a square, or make it a park.
 - At -2456, 7880: block B-245_785 (1.3 ha) is only 0% built; originals of its kind and size have 11% to 91%. Add a second row, a car park or a square, or make it a park.
 - At -2661, -133: block B-265_-14 (1.1 ha) is only 35% built; originals of its kind and size have 36% to 94%. Add a second row, a car park or a square, or make it a park.
 
-**Rules the plan does not keep yet:** building height (2), distance from the pavement (1), building width (1), hydrant (1). Areas and figures are under `check` in the plan file.
+**Rules the plan does not keep yet:** building height (1), distance from the pavement (1), hydrant (1), bench or table (1). Areas and figures are under `check` in the plan file.

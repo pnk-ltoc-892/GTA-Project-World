@@ -5,11 +5,11 @@ Map with every line, building and object: open `data/region-plans/index.html#06-
 
 ## At a glance
 
-- **Roads and rails to build:** 170 km. **Blocks to fill:** 150. **Buildings:** 728, 79 of them essential. **Street objects and plants:** 4,632.
-- **Checks:** 218 of 235 rules of the copied places kept; no hard faults (`check_plan.py 06-central-city`).
+- **Roads and rails to build:** 171 km. **Blocks to fill:** 150. **Buildings:** 712, 79 of them essential. **Street objects and plants:** 4,513.
+- **Checks:** 228 of 245 rules of the copied places kept; no hard faults (`check_plan.py 06-central-city`).
 - **Tools to make first:** rail layer (21 km); tunnel entrances and insides (31 of 40 or longer); joins on original ground; zone layer (74); site copier (5).
 
-**Effort:** large. **Round 4**. Can be prepared side by side with the other regions of the same round. Neighbours: 09a-west-city, 09b-northern-towns, 10-redland-and-leftovers, 11-anywhere-city; the heights where they meet are fixed already.
+**Effort:** large. **Round 9** (Later: the owner removed it on 2026-12-30, see later/README.md). Can be prepared side by side with the other regions of the same round. Neighbours: 09a-west-city, 09b-northern-towns, 10-redland-and-leftovers, 11-anywhere-city; the heights where they meet are fixed already.
 
 ## What it resembles
 
@@ -39,10 +39,10 @@ The numbers are shares: 2 to 1 means two blocks of the first for one of the seco
 | Runways | 1.9 | 0.0 | 100% |
 | City streets | 44.8 | 6.3 | 88% |
 | Country roads | 50.0 | 12.0 | 81% |
-| Off-road tracks | 22.8 | 13.4 | 63% |
+| Off-road tracks | 24.4 | 13.5 | 64% |
 | Railways | 22.9 | 0.0 | 100% |
 
-Each line and the reason is in the viewer's New map (click a pink line). Left-out roads become the land beside them. A highway with two lanes each way counts once here.
+The lines to build are pink in the map viewer; every line and its reason is in layout.md. Left-out roads become the land beside them. A highway with two lanes each way counts once here.
 
 ## Objects
 
@@ -56,7 +56,7 @@ Distances and forbidden places are in `config/object_rules.json`: no tree within
 | City streets | 41.1 | 10 | `snpedtest1`, `upt_road` |
 | Highways | 40.0 | 21 | `pr_hiwayrd2`, `cos_hiwaymid_256` |
 | Railways | 20.8 | 7 | choose from the surface catalogue |
-| Off-road tracks | 19.3 | 8 | `sw_dirttrack`, `dirttracksgrass256` |
+| Off-road tracks | 20.5 | 8 | `dirttracksgrass256`, `sw_dirttrack` |
 | Airport runways | 3.1 | 40 | choose from the surface catalogue |
 | Ramps | 0.3 | 13 | `pr_hiwayrd2`, `pr_hiwayrd2a` |
 
@@ -87,21 +87,21 @@ Each area copies one real neighbourhood; its blocks, buildings and positions are
 
 | Place | Kind | Blocks | ha | Buildings | Mostly copies |
 |---|---|---:|---:|---:|---|
-| Central city | industrial | 29 | 43.8 | 105 | Carcer City: CAP, CPO, OLD |
-| Central city | shops | 28 | 37.8 | 132 | Los Santos: Market |
-| Central city | downtown | 50 | 69.9 | 162 | Los Santos: Downtown, Commerce |
-| Central city | homes | 25 | 42.3 | 225 | San Fierro: OCEAF, DOH |
-| Central city | apartments | 18 | 33.4 | 104 | Las Venturas: PILL, OVS, PRP |
+| Central city | industrial | 29 | 43.8 | 101 | Carcer City: CAP, CPO, OLD |
+| Central city | shops | 28 | 37.8 | 133 | Los Santos: Market |
+| Central city | downtown | 50 | 69.9 | 160 | Los Santos: Commerce, Downtown |
+| Central city | homes | 25 | 42.3 | 219 | San Fierro: OCEAF, DOH |
+| Central city | apartments | 18 | 33.4 | 99 | Las Venturas: PILL, OVS, PRP |
 
 **Essential buildings:** restaurant or fast food 16, grocery shop 8, clothes shop 7, bar or club 6, hotel or motel 5, barber or tattoo 4, car repair or spray shop 4, car park 4, police station 3, hospital or clinic 3, church 3, weapon shop 3, fuel station 2, bank 2, gym 2, fire station, school or college, town hall or court, power substation, museum, theatre or gallery, cinema, railway station.
 
 ## Street objects, plants and traffic
 
-tree 1,133, lamp 1,060, palm 814, bush or hedge 325, signal 318, wire pole 286, skip or dumpster 229, rubbish 161, hydrant 103, bench or table 69, news stand 55, bed or planter 30, bus stop 28, road sign 14, billboard 7.
+tree 1,119, lamp 1,040, palm 854, signal 318, wire pole 285, bush or hedge 264, skip or dumpster 228, rubbish 156, hydrant 102, bed or planter 38, bench or table 31, news stand 29, bus stop 28, road sign 14, billboard 7.
 
 | Copied city | New streets, km | Parked cars | Cars wait at signals |
 |---|---:|---:|---|
-| Los Santos | 13.7 | 34 | no, as in that city |
+| Los Santos | 13.7 | 32 | no, as in that city |
 | Carcer City | 9.3 | 64 | yes, set the stop flag |
 | San Fierro | 7.5 | 38 | no, as in that city |
 | Las Venturas | 9.5 | 53 | no, as in that city |
@@ -124,11 +124,11 @@ Copy each as a whole, with its ground, buildings, objects and parked cars. Pictu
 
 | Kind | Blocks | ha |
 |---|---:|---:|
-| open grass or soil | 53 | 125.3 |
+| open grass or soil | 53 | 126.8 |
 | car park | 6 | 3.3 |
 | park | 5 | 5.0 |
+| green land with trees | 3 | 3.9 |
 | square | 3 | 1.2 |
-| green land with trees | 3 | 5.3 |
 | paved yard | 2 | 1.8 |
 | stadium | 1 | 5.6 |
 | harbour | 1 | 4.3 |
@@ -141,25 +141,24 @@ Copy each as a whole, with its ground, buildings, objects and parked cars. Pictu
 |---|---|---:|---|
 | busy entertainment | Las Venturas | 6 | LOT, OVS, STAR1 |
 | rich homes | Las Venturas | 5 | PRP1, PRP2, PRP3 |
+| business | Los Santos | 4 | LDT1B, LDT1C, LDT3 |
 | industry | Carcer City | 3 | usual for such blocks |
 | posh shopping | Los Santos | 3 | MKT1, MKT2, MKT3 |
 | average homes | San Fierro | 3 | OCEAF2, DOH1, DOH2 |
 | industry | Los Santos | 3 | LDOC1A, LDOC1B, LDOC2 |
 | business | Carcer City | 3 | usual for such blocks |
 | business | Las Venturas | 2 | REDE1, REDE2 |
-| shopping | Los Santos | 2 | COM1A, COM1B, COM2 |
-| business | Los Santos | 2 | LDT1B, LDT1C, LDT3 |
 | average homes | Las Venturas | 2 | REDW1, REDW2 |
 | average homes | Los Santos | 2 | EBE1, EBE2A, EBE2B |
 | entertainment | Los Santos | 2 | SUN1, SUN3A, SUN3B |
 | business | San Fierro | 1 | FINA, SFDWT1, SFDWT2 |
 
-**Signs, roof parts and night lights:** 85 of the planned buildings carry parts of their own, 196 in all. They are listed under `building_parts` in the draft.
+**Signs, roof parts and night lights:** 90 of the planned buildings carry parts of their own, 199 in all. They are listed under `building_parts` in the draft.
 
 ## Joins with other regions
 
 53 ends meet standing roads and 25 meet lines of a later or earlier region. Their heights are fixed in the plan, so both sides meet.
-Shared with: 09b-northern-towns (17), 10-redland-and-leftovers (7), 09a-west-city (1), 11-anywhere-city (1).
+Shared with: 09b-northern-towns (17), 10-redland-and-leftovers (7), 11-anywhere-city (1), 09a-west-city (1).
 
 ## Settle before building
 
@@ -176,7 +175,7 @@ Shared with: 09b-northern-towns (17), 10-redland-and-leftovers (7), 09a-west-cit
 - At 6430, 6333: TR-QPF1D: track climbs 29.9% between two fixed ends. Lengthen it with a bend, or move its join, before cutting the road.
 - At 5742, 6910: OR-NZP79: road climbs 12.2% between two fixed ends. Lengthen it with a bend, or move its join, before cutting the road.
 
-**Crossings and empty blocks: 34**
+**Crossings and empty blocks: 33**
 
 - At 5452, 10747: highway passes over road. Deck at least 7.5 above; no junction here.
 - At 6296, 9845: highway passes over street. Deck at least 7.5 above; no junction here.
@@ -192,6 +191,6 @@ Shared with: 09b-northern-towns (17), 10-redland-and-leftovers (7), 09a-west-cit
 - At 7130, 8745: street passes over highway. Deck at least 7.5 above; no junction here.
 - At 5569, 10589: block B554_1061 (1.4 ha) is only 0% built; originals of its kind and size have 7% to 72%. Add a second row, a car park or a square, or make it a park.
 - At 5746, 9889: block B574_989 (0.6 ha) is only 35% built; originals of its kind and size have 36% to 94%. Add a second row, a car park or a square, or make it a park.
-- and 20 more in the plan file
+- and 19 more in the plan file
 
-**Rules the plan does not keep yet:** building height (6), straight row of fronts (5), building width (4), gap between neighbours (1), street front that is built (1). Areas and figures are under `check` in the plan file.
+**Rules the plan does not keep yet:** straight row of fronts (7), building height (5), building width (3), gap between neighbours (1), same building within 100 (1). Areas and figures are under `check` in the plan file.

@@ -37,6 +37,11 @@ def surfaces(area):
     return known.get(style) or known.get(area["city"])
 
 
+def even(textures):
+    """The textures that make no broad stripes when they are repeated over a large area, such as a square ("banded" in config/yard_mixes.json)."""
+    return [t for t in textures if t not in book()["banded"]]
+
+
 def soft(texture):
     """Whether garden plants may grow on a surface."""
     return texture == TERRAIN or any(w in texture for w in ("grass", "lawn", "dirt", "mud"))
@@ -72,13 +77,13 @@ def choose(area, style, lot, others):
     return dict(mix=m["name"], front=front, back=back, path=path, drive=texture(m["drive"]), apron=texture("concrete"))
 
 
-def paving(settings, kinds, lots, blocks, closed, styles):
-    """{block number: surface between its plots} for the city blocks that are built up; the others keep their green."""
+def paving(settings, kinds, lots, blocks, town, styles):
+    """{block number: surface between its plots} for the city blocks that are built up; the others keep their green. town: numbers of the blocks between streets."""
     from pe_house_plots import Plot
     rules, full = {a["name"]: a for a in settings["areas"]}, Counter()
     for r in lots:
         full[r["plot"]] += flat(Plot(r).corners())
-    rows = {n: between(rules[kinds[n]], styles[rules[kinds[n]]["plot_style"]], n) for n in range(closed) if full[n] > BUILT*flat([p[:2] for p in blocks[n]])}
+    rows = {n: between(rules[kinds[n]], styles[rules[kinds[n]]["plot_style"]], n) for n in town if full[n] > BUILT*flat([p[:2] for p in blocks[n]])}
     return {n: t for n, t in rows.items() if t}
 
 
@@ -90,7 +95,7 @@ def between(area, style, number):
     dice = Random(f"between {area['name']} {number}")
     if not style.get("paved") and dice.random() < .25:
         return None  # some blocks keep the lawn of their neighbourhood
-    return dice.choice(have["concrete"]+have["paving"][:1])
+    return dice.choice(even(have["concrete"]+have["paving"][:1]) or have["concrete"])
 
 
 def ways(area, style, ground):

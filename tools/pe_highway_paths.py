@@ -130,6 +130,9 @@ def network(lines, rows, nodes, old, open_=None):
                 side = min(chains[other], key=lambda c: hypot(c.rows[c.nearest(x, y)][0]-x, c.rows[c.nearest(x, y)][1]-y))
                 along = [((r[0]-x)*u+(r[1]-y)*v, k) for k, r in enumerate(side.rows) if hypot(r[0]-x, r[1]-y) < 60]
                 spots = [(-a, k) for a, k in along if a < -AWAY] if entry else [(a, k) for a, k in along if a > AWAY]
+                if not spots:  # the highway ends beside the slip road: its last point on that side
+                    spots = [min((a if entry else -a, k) for a, k in along)]
+                    print(f"{name}: joins at the end of its highway")
                 at = side.keys[min(spots)[1]]
                 link(at, here.keys[0], 1, 0) if entry else link(here.keys[-1], at, 1, 0)
             continue

@@ -9,7 +9,7 @@ Map with every line, building and object: open `data/region-plans/index.html#07-
 - **Checks:** 72 of 74 rules of the copied places kept; no hard faults (`check_plan.py 07-basin-port-shore`).
 - **Tools to make first:** rail layer (9 km); tunnel entrances and insides (49 of 40 or longer); joins on original ground; zone layer (18); site copier (4).
 
-**Effort:** large. **Round 3**. Can be prepared side by side with the other regions of the same round. Neighbours: 10-redland-and-leftovers; the heights where they meet are fixed already.
+**Effort:** large. **Round 5** (Basin town only; North-east port and Upstate east shore wait, see later/README.md). Can be prepared side by side with the other regions of the same round. Neighbours: 10-redland-and-leftovers; the heights where they meet are fixed already.
 
 ## What it resembles
 
@@ -50,7 +50,7 @@ The numbers are shares: 2 to 1 means two blocks of the first for one of the seco
 | Off-road tracks | 39.0 | 14.4 | 73% |
 | Railways | 9.4 | 0.0 | 100% |
 
-Each line and the reason is in the viewer's New map (click a pink line). Left-out roads become the land beside them. A highway with two lanes each way counts once here.
+The lines to build are pink in the map viewer; every line and its reason is in layout.md. Left-out roads become the land beside them. A highway with two lanes each way counts once here.
 
 ## Objects
 
@@ -79,9 +79,9 @@ Distances and forbidden places are in `config/object_rules.json`: no tree within
 | bridge | 662 | highway HW-XETP4 | 15414, 8710 | BR-5ET8C | 850 | Vice City (13600, -4358) |
 | bridge | 504 | rail RL-RZ301 | 12849, 10306 | BR-9RFRJ | 348 | Carcer City (9505, 9093) |
 | tunnel | 495 | street CR-V322K | 16342, 12361 | TN-AYMQB | 275 | Liberty City (13775, 8198) |
-| bridge | 475 | highway HW-YDSKG | 12050, 9099 | BR-XKP0G | 396 | Redland 07 (14238, 1391) |
+| bridge | 475 | highway HW-YDSKG | 12050, 9099 | BR-THPVT | 375 | Redland 05 (11143, 4002) |
 | bridge | 455 | track TR-8DB1J | 16357, 10064 | BR-ZAE2B | 372 | Redland 07 (13010, 3353) |
-| bridge | 440 | highway HW-ZMMZ9 | 12765, 10657 | BR-XKP0G | 396 | Redland 07 (14238, 1391) |
+| bridge | 440 | highway HW-ZMMZ9 | 12765, 10657 | BR-THPVT | 375 | Redland 05 (11143, 4002) |
 
 **Interchanges:**
 

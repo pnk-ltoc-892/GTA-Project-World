@@ -22,7 +22,7 @@ The plan for every remaining region exists. Building is running commands, settli
 | start | plans again, checks, writes `config/region_settings/<region>.json` | yes |
 | fresh | new settings from the draft, with `tools/city-rules/by_hand/<region>.py`, small blocks joined, room made before junctions at bridges, roads brought near the ground, loose ends led on. Before the first `roads` | yes, but not while the same region runs `city` |
 | roads | real bends from the original's roads (`pe_curves.py`, may move a line to fit), joins to original road ends, links, interchanges, highways, bridges, height over every street below a highway, cuts all roads in memory, measures and draws every joint | yes |
-| city | plots, communities beside the country roads (`pe_roadside.py`: fuel, food, grocery, farms, hamlets, beach stops; first at the borders with developed regions), houses, everything along streets, country roads and highways, checks against the copied cities | yes |
+| city | plots, communities beside the country roads (`pe_roadside.py`: fuel, food, grocery, farms, hamlets, beach stops; first at the borders with developed regions), services checked before the houses, parks, squares, car parks, and in large cities a mall or stadium in its own block (`pe_open_blocks.py`), houses, everything along streets, country roads and highways, checks against the copied cities | yes |
 | stage | writes the releases | no |
 | check | objects against roads and bridges | no |
 | install | only when roads, city and stage have passed since the last change: installs roads, writes and installs the city, then traffic, maps, state | no, game closed |
@@ -54,7 +54,7 @@ A step that makes something stops the stage when it fails. Checks all run and re
 - **`game/` is never changed.**
 
 ## Changing a plan
-Edit `config/region_plans.json` (styles as shares, `prefer`, `setting`, `roads.always`, `roads.never`), then follow "Plan again" in `docs/build-procedure.md`. It takes about three minutes for the whole map. Look at the result in the viewer under New map.
+Edit `config/region_plans.json` (styles as shares, `prefer`, `setting`, `roads.always`, `roads.never`), then follow "Plan again" in `docs/build-procedure.md`. It takes about three minutes for the whole map. Run `tools/pe_latest_map.py` and look at the pink in the viewer. Build only regions the owner retained (`python tools/pe_map_regions.py list`).
 
 ## Still missing
 Tools that the plans need and nobody has made: rail layer, tunnels, zones, copying whole sites such as airports. Order and reasons: `docs/build-procedure.md`, "Tools to make first".

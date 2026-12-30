@@ -29,7 +29,7 @@ const STATE={empty:'#e4572e',blank:'#d6407f','partly built':'#f2b134',built:'#3f
 const SAY={blank:'empty city block, nothing drawn',empty:'empty, buildings drawn'},say=s=>SAY[s]||s,pic=m=>'models/'+m+'.png';
 let view=[2700,-12200,6500,6000],show,focus;const put=(b)=>{view=[b[0]-150,-b[3]-150,b[2]-b[0]+300,b[3]-b[1]+300];show()};
 (function(){const sec=$('section',{id:'map'}),box=$('div',{className:'map'}),side=$('aside'),svg=S('svg',{}),back=S('g',{}),layer=S('g',{}),top=S('g',{'pointer-events':'none'}),info=$('div'),legend=$('div');svg.append(back,layer,top);
- let by='state',bg='map',only=false,hidden=false,last,moved=false,from,live=new Map(),tiles=new Map();
+ let by='state',bg='latest',only=false,hidden=false,last,moved=false,from,live=new Map(),tiles=new Map();
  const colour=b=>by=='state'?STATE[b.s]:TYPE[b.k||b.g]||'#c9cfcb',pts=s=>s.map(p=>p[0]+','+-p[1]).join(' '),unit=()=>Math.max(view[2]/(svg.clientWidth||1000),view[3]/(svg.clientHeight||800));
  const todo=b=>b.s=='empty'||b.s=='blank'||b.s=='partly built';
  show=()=>{svg.setAttribute('viewBox',view.join(' '));const u=unit(),w=u*(svg.clientWidth||1000),h=u*(svg.clientHeight||800),x0=view[0]+view[2]/2-w/2,y0=view[1]+view[3]/2-h/2,z=Math.max(0,Math.min(5,Math.floor(Math.log2(u*256/500)+.6))),t=500*2**z,want=new Set();
@@ -56,7 +56,7 @@ let view=[2700,-12200,6500,6000],show,focus;const put=(b)=>{view=[b[0]-150,-b[3]
   info.append($('h2',{},'Objects for this block'));const ob=$('dl');for(const[k,o]of Object.entries(D.plan.objects[pl.kind])){const c=Math.round(o.per_hectare*b.a/1e4);if(c)ob.append($('dt',{},k),$('dd',{},c+': '+o.models.slice(0,3).map(m=>(D.names[m]||m)).join(', ')))}info.append(ob)}
  const btn=(t,on,f)=>{const b=$('button',{textContent:t});b.setAttribute('aria-pressed',on);b.onclick=()=>{const v=b.getAttribute('aria-pressed')!='true';b.setAttribute('aria-pressed',v);f(v)};return b};
  const jump=$('select',{ariaLabel:'Go to'});jump.append($('option',{value:'',textContent:'Go to a place'}));D.fill.forEach((f,i)=>jump.append($('option',{value:i,textContent:f.name})));jump.onchange=()=>{if(jump.value!=='')put(D.fill[jump.value].box)};
- side.append($('div',{className:'bar'},jump,btn('In-game picture',false,v=>{bg=v?'game':'map';show()}),btn('Colour by district type',false,v=>{by=v?'type':'state';paint()}),btn('Only blocks to fill',false,v=>{only=v;show()}),btn('Hide blocks',false,v=>{hidden=v;show()})),legend,info);
+ side.append($('div',{className:'bar'},jump,btn('Colour by district type',false,v=>{by=v?'type':'state';paint()}),btn('Only blocks to fill',false,v=>{only=v;show()}),btn('Hide blocks',false,v=>{hidden=v;show()})),legend,info);
  info.append($('p',{},'Click a block for details. Scroll to zoom, drag to move. White shapes are buildings the map draws.'));
  svg.onpointerdown=e=>{from=[e.clientX,e.clientY,...view];moved=false};window.addEventListener('pointerup',()=>from=null);
  svg.onpointermove=e=>{if(!from)return;const u=unit();if(Math.hypot(e.clientX-from[0],e.clientY-from[1])>4)moved=true;if(!moved)return;view[0]=from[2]-(e.clientX-from[0])*u;view[1]=from[3]-(e.clientY-from[1])*u;show()};

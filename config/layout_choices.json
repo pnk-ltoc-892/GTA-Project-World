@@ -1,0 +1,4924 @@
+{
+"about": "Layout decisions of 2026-12-30 for the regions still to build, made by tools/city-rules/plan_layout.py: {region: {line: [verdict, kind, reason, middle]}}. build_region.py applies them in 'fresh'.",
+"regions": {
+"02-half-built-city": {
+"CR-3X54N": [
+"finish",
+"street",
+"44 missing",
+[
+12421,
+-1764
+]
+],
+"CR-B5HT1": [
+"finish",
+"street",
+"59 missing",
+[
+12144,
+-2213
+]
+],
+"CR-BGJSF": [
+"leave out",
+"street",
+"climbs 33%; the way round is 4.0 times as long",
+[
+12790,
+-2617
+]
+],
+"CR-J3DQ0": [
+"finish",
+"street",
+"80 missing",
+[
+12089,
+-2422
+]
+],
+"CR-J86JF": [
+"finish",
+"street",
+"75 missing",
+[
+12716,
+-1973
+]
+],
+"CR-KJ4QM": [
+"leave out",
+"street",
+"climbs 63%, 1 bridge, 55 long; the way round is 5.7 times as long",
+[
+12384,
+-2654
+]
+],
+"CR-NAZJN": [
+"finish",
+"street",
+"11 missing; ground moved over 6",
+[
+12638,
+-1929
+]
+],
+"CR-RDD9E": [
+"finish",
+"street",
+"33 missing",
+[
+12085,
+-2175
+]
+],
+"CR-V736K": [
+"beside",
+"street",
+"a road that is there runs along it, less than 28 away",
+[
+12921,
+-2243
+]
+],
+"CR-W4935": [
+"stands",
+"street",
+"lies on a road that is there",
+[
+12345,
+-1671
+]
+],
+"CR-XV6QZ": [
+"stands",
+"street",
+"lies on a road that is there",
+[
+13045,
+-1666
+]
+],
+"CR-YJBPF": [
+"stands",
+"street",
+"lies on a road that is there",
+[
+12351,
+-2253
+]
+],
+"CR-YMPZT": [
+"beside",
+"street",
+"a road that is there runs along it, less than 28 away",
+[
+12677,
+-3400
+]
+],
+"CR-ZDS4V": [
+"finish",
+"street",
+"111 missing",
+[
+11220,
+-774
+]
+],
+"OR-0HN9E": [
+"beside",
+"road",
+"a road that is there runs along it, less than 28 away",
+[
+12833,
+-3088
+]
+],
+"OR-4CW2R": [
+"stands",
+"road",
+"lies on a road that is there",
+[
+13260,
+-3025
+]
+],
+"OR-5KER5": [
+"beside",
+"road",
+"a road that is there runs along it, less than 28 away",
+[
+13133,
+-1940
+]
+],
+"OR-CV1ZN": [
+"finish",
+"road",
+"47 missing",
+[
+11536,
+-3092
+]
+],
+"OR-DDCAH": [
+"finish",
+"road",
+"178 missing",
+[
+11149,
+-1908
+]
+],
+"OR-RC5DE": [
+"finish",
+"road",
+"217 missing",
+[
+11283,
+-2072
+]
+],
+"TR-3934W": [
+"finish",
+"track",
+"396 missing",
+[
+13096,
+-3029
+]
+],
+"TR-3W0JC": [
+"leave out",
+"track",
+"1 bridge, 22 long; leads only to open land",
+[
+12536,
+-894
+]
+],
+"TR-CA52P": [
+"stands",
+"track",
+"lies on a road that is there",
+[
+13521,
+-1790
+]
+],
+"TR-CCSFJ": [
+"finish",
+"track",
+"14 missing",
+[
+12179,
+-1081
+]
+],
+"TR-G5R66": [
+"stands",
+"track",
+"lies on a road that is there",
+[
+13659,
+-2046
+]
+],
+"TR-GCNAJ": [
+"finish",
+"track",
+"328 missing",
+[
+11233,
+-2021
+]
+],
+"TR-QQRH8": [
+"finish",
+"track",
+"243 missing",
+[
+10869,
+-3328
+]
+],
+"TR-QZHGD": [
+"finish",
+"track",
+"46 missing",
+[
+11370,
+-1001
+]
+],
+"TR-XDAJX": [
+"finish",
+"track",
+"431 missing",
+[
+13009,
+-2867
+]
+]
+},
+"06-central-city": {
+"CR-026J1": [
+"finish",
+"street",
+"96 missing",
+[
+5571,
+8673
+]
+],
+"CR-1NNNY": [
+"finish",
+"street",
+"60 missing",
+[
+6179,
+9298
+]
+],
+"CR-1QBY0": [
+"stands",
+"street",
+"lies on a road that is there",
+[
+6812,
+9287
+]
+],
+"CR-2YGPE": [
+"beside",
+"street",
+"a road that is there runs along it, less than 28 away",
+[
+5690,
+9220
+]
+],
+"CR-3WG05": [
+"finish",
+"street",
+"248 missing",
+[
+5632,
+9317
+]
+],
+"CR-49J0Q": [
+"finish",
+"street",
+"60 missing; ground moved over 6",
+[
+6652,
+9663
+]
+],
+"CR-5HBQJ": [
+"finish",
+"street",
+"12 missing; 1 bridge, 24 long",
+[
+6604,
+9955
+]
+],
+"CR-6H935": [
+"finish",
+"street",
+"70 missing",
+[
+4542,
+9812
+]
+],
+"CR-6JXCM": [
+"finish",
+"street",
+"177 missing; 1 bridge, 24 long",
+[
+6201,
+9663
+]
+],
+"CR-72T1Y": [
+"finish",
+"street",
+"98 missing",
+[
+7020,
+9663
+]
+],
+"CR-7CH0W": [
+"finish",
+"street",
+"106 missing",
+[
+6385,
+9845
+]
+],
+"CR-7TD5G": [
+"finish",
+"street",
+"92 missing; 1 bridge, 58 long",
+[
+6987,
+10012
+]
+],
+"CR-93PE1": [
+"finish",
+"street",
+"38 missing",
+[
+5869,
+9177
+]
+],
+"CR-94RVY": [
+"finish",
+"street",
+"12 missing",
+[
+5789,
+9378
+]
+],
+"CR-97ZDB": [
+"finish",
+"street",
+"106 missing",
+[
+5913,
+9104
+]
+],
+"CR-9R063": [
+"leave out",
+"street",
+"climbs 42%; the way round is 3.4 times as long",
+[
+7032,
+9954
+]
+],
+"CR-9S9M6": [
+"beside",
+"street",
+"a road that is there runs along it, less than 28 away",
+[
+5898,
+9358
+]
+],
+"CR-9TRBY": [
+"finish",
+"street",
+"85 missing",
+[
+6604,
+8957
+]
+],
+"CR-AAR29": [
+"finish",
+"street",
+"75 missing; ground moved over 6",
+[
+6654,
+9511
+]
+],
+"CR-AX6MZ": [
+"beside",
+"street",
+"a road that is there runs along it, less than 28 away",
+[
+6776,
+9845
+]
+],
+"CR-B548R": [
+"stands",
+"street",
+"lies on a road that is there",
+[
+6711,
+9583
+]
+],
+"CR-BC3G2": [
+"finish",
+"street",
+"164 missing",
+[
+7016,
+9003
+]
+],
+"CR-BD4Z7": [
+"finish",
+"street",
+"94 missing",
+[
+4623,
+9759
+]
+],
+"CR-BVP5H": [
+"finish",
+"street",
+"194 missing",
+[
+6499,
+10146
+]
+],
+"CR-CX6PP": [
+"finish",
+"street",
+"97 missing",
+[
+6873,
+9663
+]
+],
+"CR-D9830": [
+"finish",
+"street",
+"88 missing",
+[
+6548,
+8995
+]
+],
+"CR-DVEA9": [
+"finish",
+"street",
+"12 missing; ground moved over 6",
+[
+6711,
+9712
+]
+],
+"CR-DZGSF": [
+"finish",
+"street",
+"118 missing",
+[
+6040,
+9448
+]
+],
+"CR-EHJQC": [
+"finish",
+"street",
+"33 missing",
+[
+6837,
+9358
+]
+],
+"CR-EMXY7": [
+"finish",
+"street",
+"80 missing",
+[
+6739,
+9902
+]
+],
+"CR-FNGVG": [
+"finish",
+"street",
+"45 missing",
+[
+3960,
+9432
+]
+],
+"CR-FS2YQ": [
+"finish",
+"street",
+"60 missing",
+[
+5772,
+9130
+]
+],
+"CR-FWR1E": [
+"finish",
+"street",
+"97 missing",
+[
+6987,
+9893
+]
+],
+"CR-G4Y1M": [
+"finish",
+"street",
+"123 missing",
+[
+6853,
+9444
+]
+],
+"CR-GDMAX": [
+"finish",
+"street",
+"99 missing",
+[
+6921,
+9600
+]
+],
+"CR-H0NQF": [
+"finish",
+"street",
+"63 missing",
+[
+6417,
+9005
+]
+],
+"CR-H1TTF": [
+"finish",
+"street",
+"49 missing",
+[
+6921,
+9748
+]
+],
+"CR-H5YVW": [
+"finish",
+"street",
+"97 missing",
+[
+6875,
+9954
+]
+],
+"CR-HPHTA": [
+"finish",
+"street",
+"134 missing",
+[
+6162,
+9845
+]
+],
+"CR-HSM2N": [
+"stands",
+"street",
+"lies on a road that is there",
+[
+6063,
+9669
+]
+],
+"CR-J72N5": [
+"finish",
+"street",
+"164 missing",
+[
+7014,
+9116
+]
+],
+"CR-JPNAQ": [
+"finish",
+"street",
+"59 missing",
+[
+6017,
+9112
+]
+],
+"CR-JPWQW": [
+"finish",
+"street",
+"61 missing; 1 tunnel, 1 bridge, 36 long",
+[
+6604,
+9783
+]
+],
+"CR-KQQK8": [
+"finish",
+"street",
+"175 missing; 1 bridge, 85 long",
+[
+6288,
+9034
+]
+],
+"CR-KX3BX": [
+"finish",
+"street",
+"72 missing",
+[
+6764,
+9228
+]
+],
+"CR-N88KF": [
+"finish",
+"street",
+"56 missing",
+[
+6138,
+9405
+]
+],
+"CR-NMCF4": [
+"finish",
+"street",
+"35 missing",
+[
+6062,
+9378
+]
+],
+"CR-P39QX": [
+"leave out",
+"street",
+"1 bridge, 105 long, ground moved over 6; the way round is 3.8 times as long",
+[
+6534,
+9511
+]
+],
+"CR-P661C": [
+"leave out",
+"street",
+"climbs 23%; the way round is 6.7 times as long",
+[
+5970,
+9202
+]
+],
+"CR-PAYQ6": [
+"finish",
+"street",
+"10 missing; ground moved over 6",
+[
+6306,
+9663
+]
+],
+"CR-QY6WY": [
+"finish",
+"street",
+"82 missing; 1 bridge, 59 long",
+[
+7144,
+9955
+]
+],
+"CR-RNVDH": [
+"finish",
+"street",
+"71 missing",
+[
+6921,
+9893
+]
+],
+"CR-S9G0Z": [
+"beside",
+"street",
+"a road that is there runs along it, less than 28 away",
+[
+6954,
+9845
+]
+],
+"CR-SPC9R": [
+"stands",
+"street",
+"lies on a road that is there",
+[
+6378,
+9378
+]
+],
+"CR-SQF5V": [
+"finish",
+"street",
+"48 missing; 1 bridge, 60 long, ground moved over 6",
+[
+6604,
+9438
+]
+],
+"CR-T1D7N": [
+"finish",
+"street",
+"33 missing",
+[
+6834,
+9378
+]
+],
+"CR-TBETP": [
+"finish",
+"street",
+"102 missing",
+[
+6452,
+9299
+]
+],
+"CR-TVX40": [
+"beside",
+"street",
+"a road that is there runs along it, less than 28 away",
+[
+6388,
+9358
+]
+],
+"CR-VPE9A": [
+"finish",
+"street",
+"75 missing",
+[
+6812,
+10004
+]
+],
+"CR-VYWCM": [
+"finish",
+"street",
+"166 missing; 1 bridge, 24 long",
+[
+6321,
+9440
+]
+],
+"CR-WQ49F": [
+"finish",
+"street",
+"59 missing",
+[
+5934,
+9534
+]
+],
+"CR-WT0TE": [
+"beside",
+"street",
+"a road that is there runs along it, less than 28 away",
+[
+6873,
+9845
+]
+],
+"CR-XE3QW": [
+"finish",
+"street",
+"49 missing",
+[
+6391,
+9663
+]
+],
+"CR-XENBQ": [
+"finish",
+"street",
+"61 missing",
+[
+6542,
+10224
+]
+],
+"CR-YAC4A": [
+"finish",
+"street",
+"74 missing",
+[
+6705,
+9357
+]
+],
+"CR-YEDSB": [
+"leave out",
+"street",
+"1 tunnel, 1 bridge, 36 long, ground moved over 6; the way round is 2.3 times as long",
+[
+6604,
+9581
+]
+],
+"HW-B5GDG": [
+"change",
+"highway",
+"2 tunnels, 3 bridges, 243 long, ground moved over 6",
+[
+7475,
+6511
+]
+],
+"HW-VJRZ5": [
+"change",
+"highway",
+"1 tunnel, 3 bridges, 261 long, ground moved over 6",
+[
+7487,
+6491
+]
+],
+"OR-0523P": [
+"finish",
+"road",
+"62 missing",
+[
+4821,
+9889
+]
+],
+"OR-24990": [
+"stands",
+"road",
+"lies on a road that is there",
+[
+6260,
+7026
+]
+],
+"OR-3ZRV3": [
+"leave out",
+"road",
+"1 tunnel, 2 bridges, 216 long, ground moved over 6; the way round is 3.1 times as long",
+[
+7290,
+6213
+]
+],
+"OR-7DZ9H": [
+"finish",
+"road",
+"607 missing; 4 bridges, 195 long, ground moved over 6",
+[
+5239,
+7763
+]
+],
+"OR-809J4": [
+"leave out",
+"road",
+"1 bridge, 64 long, ground moved over 6; the way round is 3.2 times as long",
+[
+8333,
+6141
+]
+],
+"OR-8M2Y8": [
+"leave out",
+"road",
+"1 bridge, 33 long, ground moved over 6; the way round is 2.3 times as long",
+[
+6688,
+7422
+]
+],
+"OR-A4PX9": [
+"finish",
+"road",
+"287 missing",
+[
+9211,
+6773
+]
+],
+"OR-C5XF6": [
+"leave out",
+"road",
+"1 tunnel, 3 bridges, 215 long, ground moved over 6; the way round is 1.6 times as long",
+[
+7307,
+6471
+]
+],
+"OR-GY74Z": [
+"finish",
+"road",
+"60 missing",
+[
+4158,
+9916
+]
+],
+"OR-KA7MQ": [
+"leave out",
+"road",
+"ground moved over 6; the way round is 4.4 times as long",
+[
+6991,
+6970
+]
+],
+"OR-NZP79": [
+"stands",
+"road",
+"lies on a road that is there",
+[
+5742,
+6910
+]
+],
+"OR-RNV3M": [
+"finish",
+"road",
+"218 missing",
+[
+4402,
+9120
+]
+],
+"OR-VSMHD": [
+"finish",
+"road",
+"104 missing",
+[
+9645,
+7339
+]
+],
+"OR-XD8FW": [
+"finish",
+"road",
+"106 missing",
+[
+7014,
+9550
+]
+],
+"OR-Z8VVH": [
+"finish",
+"road",
+"297 missing; 2 bridges, 325 long",
+[
+7799,
+6149
+]
+],
+"TR-0X3N0": [
+"leave out",
+"track",
+"climbs 21%, 5 bridges, 278 long, ground moved over 6; leads only to open land",
+[
+5253,
+7252
+]
+],
+"TR-3NARV": [
+"leave out",
+"track",
+"1 tunnel, 1 bridge, 62 long, ground moved over 6; leads only to open land",
+[
+4324,
+11434
+]
+],
+"TR-61XMM": [
+"change",
+"track",
+"1 tunnel, ground moved over 6; no good way round",
+[
+6040,
+6605
+]
+],
+"TR-7XS8Y": [
+"leave out",
+"track",
+"1 bridge, 200 long; leads only to open land",
+[
+6207,
+6818
+]
+],
+"TR-DXRRY": [
+"leave out",
+"track",
+"2 tunnels, 4 bridges, 343 long, ground moved over 6; leads only to open land",
+[
+5918,
+6395
+]
+],
+"TR-EXR0S": [
+"leave out",
+"track",
+"3 bridges, 81 long, ground moved over 6; leads only to open land",
+[
+5782,
+7116
+]
+],
+"TR-GE7GG": [
+"leave out",
+"track",
+"1 tunnel, climbs 23%, ground moved over 6; leads only to open land",
+[
+6007,
+6553
+]
+],
+"TR-GVVQJ": [
+"finish",
+"track",
+"49 missing",
+[
+4343,
+9598
+]
+],
+"TR-GWYM0": [
+"leave out",
+"track",
+"1 tunnel, climbs 20%, 1 bridge, 46 long; leads only to open land",
+[
+6112,
+6505
+]
+],
+"TR-K0776": [
+"leave out",
+"track",
+"1 tunnel, climbs 27%; leads only to open land",
+[
+5923,
+6576
+]
+],
+"TR-K5BV0": [
+"leave out",
+"track",
+"part of a road with trouble; leads only to open land",
+[
+5723,
+6634
+]
+],
+"TR-KZDNT": [
+"leave out",
+"track",
+"1 tunnel, 2 bridges, 63 long, ground moved over 6; leads only to open land",
+[
+6583,
+6750
+]
+],
+"TR-MZHA9": [
+"leave out",
+"track",
+"1 bridge, 122 long, ground moved over 6; leads only to open land",
+[
+7215,
+6635
+]
+],
+"TR-P1APQ": [
+"finish",
+"track",
+"900 missing; 2 tunnels, 3 bridges, 495 long, ground moved over 6",
+[
+5425,
+7499
+]
+],
+"TR-Q5XSZ": [
+"leave out",
+"track",
+"1 tunnel, 3 bridges, 122 long, ground moved over 6; leads only to open land",
+[
+6020,
+7183
+]
+],
+"TR-Q6G52": [
+"change",
+"track",
+"climbs 23%, ground moved over 6; no good way round",
+[
+5984,
+6610
+]
+],
+"TR-QPF1D": [
+"finish",
+"track",
+"265 missing; 1 tunnel, climbs 30%, 4 bridges, 687 long, ground moved over 6",
+[
+6430,
+6333
+]
+],
+"TR-REM0V": [
+"leave out",
+"track",
+"1 bridge, 72 long, ground moved over 6; leads only to open land",
+[
+5824,
+6615
+]
+],
+"TR-SBT1C": [
+"leave out",
+"track",
+"2 bridges, 267 long; leads only to open land",
+[
+5714,
+7458
+]
+],
+"TR-SQ65G": [
+"finish",
+"track",
+"456 missing",
+[
+4134,
+9031
+]
+],
+"TR-VJYK2": [
+"finish",
+"track",
+"202 missing; 1 bridge, 434 long",
+[
+6632,
+6307
+]
+],
+"TR-WKP21": [
+"finish",
+"track",
+"154 missing; 1 tunnel, climbs 23%, 1 bridge, 45 long",
+[
+6154,
+6696
+]
+],
+"TR-WMTG9": [
+"finish",
+"track",
+"274 missing; climbs 23%, 1 bridge, 382 long, ground moved over 6",
+[
+5859,
+6769
+]
+],
+"TR-Z78E3": [
+"change",
+"track",
+"1 tunnel, 1 bridge, 27 long; no good way round",
+[
+5742,
+7332
+]
+]
+},
+"07-basin-port-shore": {
+"CR-0C766": [
+"finish",
+"street",
+"32 missing",
+[
+2204,
+4914
+]
+],
+"CR-0GEEQ": [
+"finish",
+"street",
+"117 missing",
+[
+15892,
+12402
+]
+],
+"CR-2CYB0": [
+"finish",
+"street",
+"12 missing",
+[
+15769,
+12451
+]
+],
+"CR-2FA7D": [
+"stands",
+"street",
+"lies on a road that is there",
+[
+16542,
+12750
+]
+],
+"CR-3P3AX": [
+"change",
+"street",
+"1 tunnel; no good way round",
+[
+15428,
+9723
+]
+],
+"CR-6N7ZC": [
+"finish",
+"street",
+"83 missing; 1 bridge, 24 long, ground moved over 6",
+[
+16512,
+12960
+]
+],
+"CR-6NXHZ": [
+"finish",
+"street",
+"61 missing",
+[
+16416,
+12905
+]
+],
+"CR-6RJYT": [
+"stands",
+"street",
+"lies on a road that is there",
+[
+15394,
+9685
+]
+],
+"CR-7EGD0": [
+"change",
+"street",
+"1 tunnel, ground moved over 6; no good way round",
+[
+15418,
+9783
+]
+],
+"CR-9KSWK": [
+"finish",
+"street",
+"38 missing",
+[
+16654,
+12927
+]
+],
+"CR-B15XB": [
+"stands",
+"street",
+"lies on a road that is there",
+[
+16650,
+13064
+]
+],
+"CR-BK6NA": [
+"finish",
+"street",
+"35 missing",
+[
+16637,
+12939
+]
+],
+"CR-BT8EP": [
+"finish",
+"street",
+"12 missing; ground moved over 6",
+[
+16596,
+12908
+]
+],
+"CR-BWNA9": [
+"finish",
+"street",
+"164 missing; ground moved over 6",
+[
+11993,
+8736
+]
+],
+"CR-CPT9G": [
+"finish",
+"street",
+"35 missing",
+[
+15697,
+11914
+]
+],
+"CR-DPBDB": [
+"finish",
+"street",
+"84 missing",
+[
+16653,
+13002
+]
+],
+"CR-EWANW": [
+"leave out",
+"street",
+"ground moved over 6; the way round is 2.8 times as long",
+[
+16503,
+12558
+]
+],
+"CR-HH30S": [
+"finish",
+"street",
+"51 missing",
+[
+16315,
+12980
+]
+],
+"CR-J51DQ": [
+"finish",
+"street",
+"96 missing; ground moved over 6",
+[
+15652,
+12314
+]
+],
+"CR-MJ4XW": [
+"beside",
+"street",
+"a road that is there runs along it, less than 28 away",
+[
+16480,
+12617
+]
+],
+"CR-MWMEP": [
+"finish",
+"street",
+"40 missing",
+[
+15769,
+11913
+]
+],
+"CR-Q3G9C": [
+"finish",
+"street",
+"62 missing",
+[
+15288,
+9800
+]
+],
+"CR-SNJ6Q": [
+"finish",
+"street",
+"202 missing",
+[
+16656,
+13108
+]
+],
+"CR-TG1X0": [
+"finish",
+"street",
+"140 missing",
+[
+16281,
+12879
+]
+],
+"CR-TQCV0": [
+"finish",
+"street",
+"61 missing",
+[
+2080,
+5989
+]
+],
+"CR-V322K": [
+"stands",
+"street",
+"lies on a road that is there",
+[
+16347,
+12372
+]
+],
+"CR-VDZ2F": [
+"finish",
+"street",
+"13 missing",
+[
+16544,
+12625
+]
+],
+"CR-WJXQF": [
+"finish",
+"street",
+"46 missing; ground moved over 6",
+[
+16444,
+12422
+]
+],
+"CR-XB8MP": [
+"finish",
+"street",
+"85 missing",
+[
+16357,
+12886
+]
+],
+"CR-Z2ZE8": [
+"finish",
+"street",
+"49 missing; 1 bridge, 33 long",
+[
+15729,
+12069
+]
+],
+"CR-ZS3YF": [
+"finish",
+"street",
+"12 missing",
+[
+16567,
+13052
+]
+],
+"HW-11TZE": [
+"change",
+"highway",
+"1 tunnel, climbs 11%, ground moved over 6",
+[
+11912,
+8794
+]
+],
+"HW-16V8E": [
+"change",
+"highway",
+"2 tunnels, climbs 9%, 4 bridges, 295 long",
+[
+15912,
+9011
+]
+],
+"HW-1CBQM": [
+"change",
+"highway",
+"1 tunnel",
+[
+14452,
+11236
+]
+],
+"HW-34AA2": [
+"change",
+"highway",
+"climbs 8%, 1 bridge, 106 long",
+[
+12623,
+10475
+]
+],
+"HW-71R68": [
+"change",
+"highway",
+"1 tunnel",
+[
+11973,
+9959
+]
+],
+"HW-8R81X": [
+"change",
+"highway",
+"1 tunnel, 1 bridge, 167 long",
+[
+12075,
+9970
+]
+],
+"HW-8XC1Q": [
+"change",
+"highway",
+"1 tunnel",
+[
+12001,
+9863
+]
+],
+"HW-9266K": [
+"change",
+"highway",
+"climbs 11%, 1 bridge, 284 long",
+[
+16390,
+9335
+]
+],
+"HW-BV68X": [
+"change",
+"highway",
+"1 tunnel",
+[
+11951,
+9962
+]
+],
+"HW-E84SS": [
+"change",
+"highway",
+"climbs 9%, 1 bridge, 113 long",
+[
+11758,
+10541
+]
+],
+"HW-EVHJ8": [
+"change",
+"highway",
+"climbs 11%, 1 bridge, 189 long",
+[
+16360,
+9344
+]
+],
+"HW-FZE5V": [
+"change",
+"highway",
+"climbs 8%, 1 bridge, 412 long",
+[
+15267,
+8569
+]
+],
+"HW-GJJE0": [
+"change",
+"highway",
+"climbs 8%, 1 bridge, 67 long",
+[
+11716,
+10633
+]
+],
+"HW-GQ9JD": [
+"change",
+"highway",
+"1 tunnel, climbs 8%, 1 bridge, 50 long, ground moved over 6",
+[
+12027,
+9812
+]
+],
+"HW-GRCBR": [
+"change",
+"highway",
+"climbs 18%, 1 bridge, 239 long",
+[
+11787,
+10379
+]
+],
+"HW-HF8Y1": [
+"change",
+"highway",
+"climbs 8%, 1 bridge, 406 long",
+[
+12916,
+10750
+]
+],
+"HW-KEWR7": [
+"change",
+"highway",
+"1 tunnel, climbs 8%, 2 bridges, 185 long",
+[
+12226,
+10405
+]
+],
+"HW-N7PNC": [
+"change",
+"highway",
+"2 tunnels, climbs 8%, 4 bridges, 640 long",
+[
+16050,
+9070
+]
+],
+"HW-R1F4A": [
+"change",
+"highway",
+"1 tunnel, climbs 8%, ground moved over 6",
+[
+11992,
+9821
+]
+],
+"HW-R98W2": [
+"change",
+"highway",
+"climbs 12%, ground moved over 6",
+[
+12018,
+8839
+]
+],
+"HW-S5SA1": [
+"change",
+"highway",
+"1 tunnel, climbs 14%, 1 bridge, 155 long, ground moved over 6",
+[
+12032,
+10063
+]
+],
+"HW-T4VM1": [
+"change",
+"highway",
+"climbs 11%, 1 bridge, 69 long",
+[
+11720,
+10741
+]
+],
+"HW-VX3DS": [
+"change",
+"highway",
+"2 tunnels, climbs 14%, 2 bridges, 347 long, ground moved over 6",
+[
+12018,
+9281
+]
+],
+"HW-XCG67": [
+"change",
+"highway",
+"climbs 12%, 1 bridge, 58 long, ground moved over 6",
+[
+11997,
+10147
+]
+],
+"HW-Y274F": [
+"change",
+"highway",
+"climbs 8%, 1 bridge, 407 long",
+[
+16576,
+9596
+]
+],
+"HW-Y6TMN": [
+"change",
+"highway",
+"climbs 26%",
+[
+16654,
+10806
+]
+],
+"HW-YDSKG": [
+"change",
+"highway",
+"2 tunnels, climbs 11%, 3 bridges, 709 long, ground moved over 6",
+[
+12045,
+9354
+]
+],
+"HW-Z551G": [
+"change",
+"highway",
+"climbs 9%, 2 bridges, 261 long",
+[
+16628,
+9607
+]
+],
+"HW-ZMMZ9": [
+"change",
+"highway",
+"1 tunnel, climbs 8%, 1 bridge, 440 long, ground moved over 6",
+[
+12566,
+10470
+]
+],
+"IC-00N6Q": [
+"change",
+"ramp",
+"climbs 14%, 1 bridge, 20 long",
+[
+16241,
+9353
+]
+],
+"IC-1731K": [
+"change",
+"ramp",
+"climbs 11%, 1 bridge, 260 long",
+[
+16258,
+9312
+]
+],
+"IC-7JT43": [
+"change",
+"ramp",
+"climbs 12%, 1 bridge, 191 long",
+[
+11849,
+10210
+]
+],
+"IC-8H63A": [
+"change",
+"ramp",
+"climbs 14%, 1 bridge, 129 long",
+[
+16286,
+9390
+]
+],
+"IC-B4CAE": [
+"change",
+"ramp",
+"climbs 11%, 1 bridge, 56 long",
+[
+11918,
+10226
+]
+],
+"IC-GAZA6": [
+"change",
+"ramp",
+"climbs 15%, 1 bridge, 84 long, ground moved over 6",
+[
+11839,
+10226
+]
+],
+"IC-N49YB": [
+"change",
+"ramp",
+"climbs 12%, 1 bridge, 193 long",
+[
+15528,
+8831
+]
+],
+"IC-NNWZD": [
+"change",
+"ramp",
+"climbs 21%",
+[
+16228,
+9351
+]
+],
+"IC-Q94K3": [
+"change",
+"ramp",
+"climbs 12%",
+[
+16251,
+9339
+]
+],
+"IC-WB49P": [
+"change",
+"ramp",
+"climbs 16%, 1 bridge, 145 long",
+[
+16218,
+9293
+]
+],
+"IC-XCABR": [
+"change",
+"ramp",
+"climbs 24%, 1 bridge, 28 long",
+[
+16235,
+9342
+]
+],
+"IC-Z5Z6V": [
+"change",
+"ramp",
+"climbs 19%, 1 bridge, 68 long",
+[
+11938,
+10239
+]
+],
+"IC-ZAJQE": [
+"change",
+"ramp",
+"climbs 14%, 1 bridge, 92 long",
+[
+11871,
+10230
+]
+],
+"OR-0FE88": [
+"finish",
+"road",
+"58 missing; 1 bridge, 73 long",
+[
+16394,
+12347
+]
+],
+"OR-18A7G": [
+"finish",
+"road",
+"86 missing; 5 bridges, 190 long, ground moved over 6",
+[
+16042,
+8623
+]
+],
+"OR-1K95M": [
+"change",
+"road",
+"1 tunnel, climbs 19%, 1 bridge, 71 long, ground moved over 6; no good way round",
+[
+12669,
+8723
+]
+],
+"OR-1MB8W": [
+"finish",
+"road",
+"966 missing",
+[
+11673,
+8608
+]
+],
+"OR-27F0C": [
+"change",
+"road",
+"climbs 26%, 1 bridge, 232 long; no good way round",
+[
+16096,
+9349
+]
+],
+"OR-2Q862": [
+"leave out",
+"road",
+"1 tunnel, 1 bridge, 726 long; the way round is 2.2 times as long",
+[
+15642,
+10528
+]
+],
+"OR-3W4MJ": [
+"finish",
+"road",
+"23 missing; ground moved over 6",
+[
+16750,
+10213
+]
+],
+"OR-6CSX8": [
+"leave out",
+"road",
+"2 tunnels, 3 bridges, 423 long, ground moved over 6; the way round is 2.2 times as long",
+[
+14817,
+10442
+]
+],
+"OR-707FD": [
+"leave out",
+"road",
+"1 bridge, 52 long; the way round is 2.2 times as long",
+[
+16141,
+10371
+]
+],
+"OR-88TCB": [
+"finish",
+"road",
+"84 missing",
+[
+17688,
+10203
+]
+],
+"OR-8CR21": [
+"change",
+"road",
+"1 tunnel, 1 bridge, 50 long; no good way round",
+[
+12120,
+9915
+]
+],
+"OR-9E8YQ": [
+"finish",
+"road",
+"75 missing",
+[
+16959,
+11041
+]
+],
+"OR-9JP1N": [
+"finish",
+"road",
+"206 missing; 1 bridge, 52 long",
+[
+15159,
+8305
+]
+],
+"OR-9N00Z": [
+"finish",
+"road",
+"48 missing",
+[
+17676,
+10241
+]
+],
+"OR-9ZDRJ": [
+"finish",
+"road",
+"124 missing",
+[
+3230,
+5320
+]
+],
+"OR-BY3X6": [
+"leave out",
+"road",
+"1 tunnel, climbs 19%, 4 bridges, 606 long, ground moved over 6; the way round is 3.6 times as long",
+[
+3499,
+5809
+]
+],
+"OR-C5C4S": [
+"finish",
+"road",
+"277 missing; 1 tunnel, 5 bridges, 247 long, ground moved over 6",
+[
+15834,
+11026
+]
+],
+"OR-DPB8Z": [
+"finish",
+"road",
+"384 missing",
+[
+16779,
+12823
+]
+],
+"OR-EVHKS": [
+"stands",
+"road",
+"lies on a road that is there",
+[
+12469,
+9859
+]
+],
+"OR-FQBS2": [
+"finish",
+"road",
+"239 missing",
+[
+16714,
+10671
+]
+],
+"OR-G4847": [
+"change",
+"road",
+"1 tunnel, climbs 24%; no good way round",
+[
+12322,
+9905
+]
+],
+"OR-GCHBX": [
+"finish",
+"road",
+"258 missing",
+[
+3273,
+5122
+]
+],
+"OR-GEMN1": [
+"finish",
+"road",
+"120 missing; ground moved over 6",
+[
+3412,
+6210
+]
+],
+"OR-KYSAC": [
+"change",
+"road",
+"2 tunnels, 4 bridges, 569 long, ground moved over 6; no good way round",
+[
+12282,
+9158
+]
+],
+"OR-NHAG5": [
+"finish",
+"road",
+"71 missing",
+[
+15579,
+11489
+]
+],
+"OR-NJQBX": [
+"leave out",
+"road",
+"1 bridge, 59 long; the way round is 1.0 times as long",
+[
+15206,
+8808
+]
+],
+"OR-NTKW6": [
+"change",
+"road",
+"1 tunnel; no good way round",
+[
+3565,
+5166
+]
+],
+"OR-PCQE0": [
+"finish",
+"road",
+"60 missing",
+[
+16756,
+10162
+]
+],
+"OR-T20TS": [
+"stands",
+"road",
+"lies on a road that is there",
+[
+13039,
+9257
+]
+],
+"OR-VXS4C": [
+"leave out",
+"road",
+"1 bridge, 146 long; the way round is 1.0 times as long",
+[
+15154,
+8806
+]
+],
+"OR-X84WE": [
+"change",
+"road",
+"climbs 17%, 1 bridge, 260 long; no good way round",
+[
+12589,
+8619
+]
+],
+"OR-ZD72D": [
+"finish",
+"road",
+"24 missing",
+[
+17677,
+10289
+]
+],
+"TR-1AC9Y": [
+"leave out",
+"track",
+"3 bridges, 352 long; leads only to open land",
+[
+13636,
+10456
+]
+],
+"TR-1AVQJ": [
+"leave out",
+"track",
+"ground moved over 6; leads nowhere any more",
+[
+14549,
+10279
+]
+],
+"TR-21EYY": [
+"leave out",
+"track",
+"2 bridges, 344 long; leads only to open land",
+[
+16516,
+10940
+]
+],
+"TR-273B6": [
+"leave out",
+"track",
+"1 bridge, 114 long, ground moved over 6; leads only to open land",
+[
+15105,
+10619
+]
+],
+"TR-2J9X4": [
+"finish",
+"track",
+"23 missing",
+[
+15536,
+8103
+]
+],
+"TR-435JR": [
+"finish",
+"track",
+"48 missing",
+[
+13894,
+9017
+]
+],
+"TR-5YFNS": [
+"leave out",
+"track",
+"1 bridge, 38 long; leads only to open land",
+[
+17646,
+10635
+]
+],
+"TR-68QJ4": [
+"finish",
+"track",
+"280 missing",
+[
+16903,
+10868
+]
+],
+"TR-87961": [
+"finish",
+"track",
+"166 missing",
+[
+3309,
+5271
+]
+],
+"TR-8DB1J": [
+"leave out",
+"track",
+"1 bridge, 455 long; leads only to open land",
+[
+16368,
+10044
+]
+],
+"TR-91ZJB": [
+"leave out",
+"track",
+"2 bridges, 46 long; leads only to open land",
+[
+16619,
+10378
+]
+],
+"TR-9V973": [
+"leave out",
+"track",
+"1 tunnel; leads only to open land",
+[
+14152,
+10308
+]
+],
+"TR-9ZAEV": [
+"leave out",
+"track",
+"2 tunnels, 2 bridges, 49 long, ground moved over 6; leads only to open land",
+[
+14013,
+10230
+]
+],
+"TR-BEVJ3": [
+"leave out",
+"track",
+"1 bridge, 23 long, ground moved over 6; leads only to open land",
+[
+12217,
+8311
+]
+],
+"TR-BY1SA": [
+"leave out",
+"track",
+"3 bridges, 326 long; leads only to open land",
+[
+14630,
+10577
+]
+],
+"TR-DANNT": [
+"finish",
+"track",
+"64 missing; 1 bridge, 36 long, ground moved over 6",
+[
+3116,
+4262
+]
+],
+"TR-DJ7XQ": [
+"finish",
+"track",
+"248 missing",
+[
+3445,
+5009
+]
+],
+"TR-DY5KD": [
+"finish",
+"track",
+"204 missing",
+[
+16865,
+13221
+]
+],
+"TR-ECNWG": [
+"leave out",
+"track",
+"1 bridge, 35 long, ground moved over 6; leads only to open land",
+[
+12214,
+9358
+]
+],
+"TR-FSTRR": [
+"leave out",
+"track",
+"1 tunnel, 1 bridge, 83 long, ground moved over 6; leads only to open land",
+[
+2508,
+5890
+]
+],
+"TR-H5Q2B": [
+"leave out",
+"track",
+"1 bridge, 88 long; leads only to open land",
+[
+16552,
+9796
+]
+],
+"TR-HKCAD": [
+"leave out",
+"track",
+"ground moved over 6; leads only to open land",
+[
+11825,
+9591
+]
+],
+"TR-HZQQN": [
+"leave out",
+"track",
+"1 tunnel, 4 bridges, 352 long; leads only to open land",
+[
+15952,
+10255
+]
+],
+"TR-M06JA": [
+"finish",
+"track",
+"34 missing",
+[
+15494,
+8163
+]
+],
+"TR-MMAHV": [
+"leave out",
+"track",
+"1 tunnel, ground moved over 6; leads only to open land",
+[
+14918,
+10253
+]
+],
+"TR-MQ2T8": [
+"leave out",
+"track",
+"1 tunnel, ground moved over 6; leads only to open land",
+[
+14508,
+10165
+]
+],
+"TR-NNC8B": [
+"leave out",
+"track",
+"2 tunnels, 3 bridges, 222 long, ground moved over 6; leads only to open land",
+[
+16998,
+9820
+]
+],
+"TR-P14S8": [
+"leave out",
+"track",
+"part of a road with trouble; leads only to open land",
+[
+14878,
+11372
+]
+],
+"TR-PCW21": [
+"leave out",
+"track",
+"1 bridge, 25 long, ground moved over 6; leads only to open land",
+[
+16981,
+10176
+]
+],
+"TR-Q2NC5": [
+"leave out",
+"track",
+"part of a road with trouble; leads only to open land",
+[
+14880,
+11567
+]
+],
+"TR-QB7TM": [
+"leave out",
+"track",
+"3 bridges, 204 long; leads only to open land",
+[
+15187,
+11328
+]
+],
+"TR-RFP8Y": [
+"leave out",
+"track",
+"1 tunnel, 1 bridge, 64 long, ground moved over 6; leads only to open land",
+[
+14008,
+10379
+]
+],
+"TR-RMPFC": [
+"leave out",
+"track",
+"4 bridges, 157 long; leads only to open land",
+[
+16699,
+10559
+]
+],
+"TR-VD7DQ": [
+"finish",
+"track",
+"158 missing",
+[
+14990,
+9214
+]
+],
+"TR-VTF75": [
+"leave out",
+"track",
+"1 bridge, 21 long; leads only to open land",
+[
+15585,
+10680
+]
+],
+"TR-Z4QPX": [
+"leave out",
+"track",
+"2 bridges, 105 long; leads only to open land",
+[
+15914,
+12699
+]
+],
+"TR-ZKGAX": [
+"finish",
+"track",
+"132 missing",
+[
+16488,
+12872
+]
+]
+},
+"09a-west-city": {
+"HW-1BYJV": [
+"change",
+"highway",
+"1 tunnel, ground moved over 6",
+[
+1248,
+11908
+]
+],
+"HW-A02X7": [
+"change",
+"highway",
+"2 tunnels, 1 bridge, 288 long, ground moved over 6",
+[
+1062,
+11946
+]
+],
+"OR-881TV": [
+"leave out",
+"road",
+"part of a road with trouble; the way round is 3.9 times as long",
+[
+352,
+11070
+]
+],
+"OR-A5HJ2": [
+"change",
+"road",
+"1 tunnel; no good way round",
+[
+-1670,
+10558
+]
+],
+"OR-AJ1GB": [
+"leave out",
+"road",
+"1 bridge, 46 long; the way round is 3.9 times as long",
+[
+45,
+11112
+]
+],
+"OR-HRTYF": [
+"finish",
+"road",
+"217 missing; 2 bridges, 156 long",
+[
+-2030,
+9189
+]
+],
+"OR-KX3H9": [
+"leave out",
+"road",
+"1 tunnel; the way round is 3.9 times as long",
+[
+-237,
+11296
+]
+],
+"OR-NFQXY": [
+"leave out",
+"road",
+"1 bridge, 36 long; the way round is 3.9 times as long",
+[
+-315,
+11458
+]
+],
+"TR-ASVXD": [
+"leave out",
+"track",
+"2 bridges, 47 long; leads only to open land",
+[
+-4146,
+10738
+]
+],
+"TR-C4SZD": [
+"leave out",
+"track",
+"1 bridge, 21 long; leads only to open land",
+[
+-2763,
+12786
+]
+],
+"TR-EP0AR": [
+"leave out",
+"track",
+"1 bridge, 70 long, ground moved over 6; leads only to open land",
+[
+-3991,
+11308
+]
+],
+"TR-QB2RY": [
+"leave out",
+"track",
+"1 bridge, 24 long, ground moved over 6; leads only to open land",
+[
+-3659,
+11103
+]
+],
+"TR-VQQ6J": [
+"leave out",
+"track",
+"1 bridge, 36 long, ground moved over 6; leads only to open land",
+[
+712,
+9798
+]
+]
+},
+"09b-northern-towns": {
+"CR-3XAH5": [
+"finish",
+"street",
+"107 missing",
+[
+3893,
+9363
+]
+],
+"OR-64PS7": [
+"finish",
+"road",
+"554 missing",
+[
+430,
+8362
+]
+],
+"OR-6AJDV": [
+"finish",
+"road",
+"72 missing; 1 bridge, 89 long",
+[
+-3176,
+7787
+]
+],
+"OR-9BWQF": [
+"leave out",
+"road",
+"1 bridge, 69 long; the way round is 1.7 times as long",
+[
+3000,
+8801
+]
+],
+"OR-AZ0Y1": [
+"finish",
+"road",
+"719 missing; 1 bridge, 119 long",
+[
+3246,
+8462
+]
+],
+"OR-DCC97": [
+"leave out",
+"road",
+"1 bridge, 93 long; the way round is 1.7 times as long",
+[
+3127,
+8399
+]
+],
+"OR-EN2J2": [
+"finish",
+"road",
+"85 missing",
+[
+-613,
+8064
+]
+],
+"OR-JWKGW": [
+"change",
+"road",
+"1 tunnel; no good way round",
+[
+2968,
+8274
+]
+],
+"OR-NPRTA": [
+"leave out",
+"road",
+"1 tunnel, ground moved over 6; the way round is 1.2 times as long",
+[
+1880,
+9589
+]
+],
+"OR-QDPQ0": [
+"finish",
+"road",
+"692 missing; 3 tunnels, climbs 16%, 4 bridges, 336 long, ground moved over 6",
+[
+3112,
+7317
+]
+],
+"OR-QE1DR": [
+"finish",
+"road",
+"642 missing; 1 bridge, 114 long",
+[
+3610,
+8974
+]
+],
+"OR-RCGR4": [
+"leave out",
+"road",
+"ground moved over 6; the way round is 1.2 times as long",
+[
+1429,
+11907
+]
+],
+"OR-V1FR7": [
+"leave out",
+"road",
+"3 bridges, 79 long; the way round is 1.7 times as long",
+[
+2571,
+8625
+]
+],
+"OR-WJ5F1": [
+"leave out",
+"road",
+"2 bridges, 239 long; the way round is 3.3 times as long",
+[
+10567,
+11422
+]
+],
+"OR-XREAR": [
+"leave out",
+"road",
+"part of a road with trouble; the way round is 1.2 times as long",
+[
+1458,
+9627
+]
+],
+"OR-ZG8C3": [
+"leave out",
+"road",
+"1 tunnel; the way round is 1.7 times as long",
+[
+2867,
+8736
+]
+],
+"TR-0162W": [
+"leave out",
+"track",
+"1 bridge, 25 long; leads only to open land",
+[
+3470,
+11210
+]
+],
+"TR-0H2G1": [
+"leave out",
+"track",
+"part of a road with trouble; leads only to open land",
+[
+2628,
+11286
+]
+],
+"TR-1AQWD": [
+"finish",
+"track",
+"131 missing",
+[
+3540,
+7315
+]
+],
+"TR-1TT7T": [
+"leave out",
+"track",
+"2 bridges, 174 long, ground moved over 6; leads only to open land",
+[
+4337,
+12458
+]
+],
+"TR-2FJ95": [
+"leave out",
+"track",
+"1 tunnel; leads only to open land",
+[
+3926,
+12388
+]
+],
+"TR-3C2B2": [
+"leave out",
+"track",
+"part of a road with trouble; leads only to open land",
+[
+4808,
+12544
+]
+],
+"TR-3DR1K": [
+"leave out",
+"track",
+"part of a road with trouble; leads only to open land",
+[
+3608,
+11187
+]
+],
+"TR-4VJ20": [
+"leave out",
+"track",
+"part of a road with trouble; leads only to open land",
+[
+2788,
+11410
+]
+],
+"TR-5VJQA": [
+"leave out",
+"track",
+"part of a road with trouble; leads only to open land",
+[
+3464,
+11364
+]
+],
+"TR-6JPXQ": [
+"leave out",
+"track",
+"part of a road with trouble; leads only to open land",
+[
+4718,
+12544
+]
+],
+"TR-70GQA": [
+"leave out",
+"track",
+"1 bridge, 38 long, ground moved over 6; leads only to open land",
+[
+3670,
+11587
+]
+],
+"TR-78RHZ": [
+"leave out",
+"track",
+"3 bridges, 97 long, ground moved over 6; leads only to open land",
+[
+1509,
+9044
+]
+],
+"TR-79F3T": [
+"leave out",
+"track",
+"part of a road with trouble; leads only to open land",
+[
+3554,
+11264
+]
+],
+"TR-7TDMK": [
+"leave out",
+"track",
+"part of a road with trouble; leads only to open land",
+[
+4964,
+12532
+]
+],
+"TR-85CFY": [
+"leave out",
+"track",
+"part of a road with trouble; leads only to open land",
+[
+2860,
+11204
+]
+],
+"TR-88FES": [
+"leave out",
+"track",
+"part of a road with trouble; leads only to open land",
+[
+5136,
+12538
+]
+],
+"TR-8P94R": [
+"leave out",
+"track",
+"part of a road with trouble; leads only to open land",
+[
+3670,
+11205
+]
+],
+"TR-8PN2S": [
+"leave out",
+"track",
+"part of a road with trouble; leads only to open land",
+[
+3622,
+11187
+]
+],
+"TR-95ZYX": [
+"leave out",
+"track",
+"part of a road with trouble; leads only to open land",
+[
+3638,
+11188
+]
+],
+"TR-9T205": [
+"leave out",
+"track",
+"ground moved over 6; leads only to open land",
+[
+3956,
+12393
+]
+],
+"TR-AP2Z0": [
+"leave out",
+"track",
+"1 bridge, 39 long; leads only to open land",
+[
+3649,
+11225
+]
+],
+"TR-AYKKC": [
+"leave out",
+"track",
+"part of a road with trouble; leads only to open land",
+[
+5166,
+12543
+]
+],
+"TR-BYFNC": [
+"leave out",
+"track",
+"part of a road with trouble; leads only to open land",
+[
+5204,
+12547
+]
+],
+"TR-C3HRZ": [
+"leave out",
+"track",
+"part of a road with trouble; leads only to open land",
+[
+3480,
+11313
+]
+],
+"TR-CNQHA": [
+"finish",
+"track",
+"117 missing",
+[
+-303,
+7653
+]
+],
+"TR-EJNK8": [
+"leave out",
+"track",
+"part of a road with trouble; leads only to open land",
+[
+1242,
+8497
+]
+],
+"TR-EZDGZ": [
+"leave out",
+"track",
+"part of a road with trouble; leads only to open land",
+[
+2905,
+11202
+]
+],
+"TR-G3KX4": [
+"leave out",
+"track",
+"part of a road with trouble; leads only to open land",
+[
+3474,
+11627
+]
+],
+"TR-HTBDR": [
+"leave out",
+"track",
+"ground moved over 6; leads only to open land",
+[
+3642,
+11278
+]
+],
+"TR-P3TZ2": [
+"leave out",
+"track",
+"part of a road with trouble; leads only to open land",
+[
+5107,
+12538
+]
+],
+"TR-QZVZQ": [
+"leave out",
+"track",
+"ground moved over 6; leads only to open land",
+[
+3415,
+11384
+]
+],
+"TR-SJM10": [
+"leave out",
+"track",
+"part of a road with trouble; leads only to open land",
+[
+4764,
+12542
+]
+],
+"TR-VA1CN": [
+"finish",
+"track",
+"61 missing",
+[
+-3142,
+7403
+]
+],
+"TR-VT1EC": [
+"leave out",
+"track",
+"part of a road with trouble; leads only to open land",
+[
+2536,
+11460
+]
+],
+"TR-XGQA5": [
+"leave out",
+"track",
+"1 tunnel; leads only to open land",
+[
+3813,
+12382
+]
+],
+"TR-XP1D1": [
+"leave out",
+"track",
+"part of a road with trouble; leads only to open land",
+[
+3678,
+11192
+]
+],
+"TR-YEKNG": [
+"leave out",
+"track",
+"ground moved over 6; leads only to open land",
+[
+3890,
+12388
+]
+],
+"TR-YXH6F": [
+"leave out",
+"track",
+"part of a road with trouble; leads only to open land",
+[
+3464,
+11364
+]
+],
+"TR-ZGB0R": [
+"leave out",
+"track",
+"1 tunnel, 5 bridges, 155 long, ground moved over 6; leads only to open land",
+[
+2544,
+9091
+]
+],
+"TR-ZW510": [
+"leave out",
+"track",
+"1 bridge, 205 long; leads only to open land",
+[
+3058,
+11391
+]
+]
+},
+"10-redland-and-leftovers": {
+"CR-00SGJ": [
+"look",
+"street",
+"inside San Fierro, which is finished",
+[
+-2069,
+306
+]
+],
+"CR-1NQDA": [
+"change",
+"street",
+"1 tunnel; no good way round",
+[
+13584,
+3409
+]
+],
+"CR-27NX5": [
+"look",
+"street",
+"inside Vice City, which is finished",
+[
+13399,
+-5217
+]
+],
+"CR-2XNGQ": [
+"look",
+"street",
+"inside Vice City, which is finished",
+[
+13343,
+-5134
+]
+],
+"CR-4YPSN": [
+"finish",
+"street",
+"148 missing",
+[
+6940,
+5740
+]
+],
+"CR-7FYN0": [
+"finish",
+"street",
+"81 missing",
+[
+12374,
+5511
+]
+],
+"CR-89J82": [
+"look",
+"street",
+"inside Rose City, which is finished",
+[
+-1894,
+6242
+]
+],
+"CR-8J3MV": [
+"look",
+"street",
+"inside Carcer City, which is finished",
+[
+9744,
+10057
+]
+],
+"CR-8JWA9": [
+"look",
+"street",
+"inside Carcer City, which is finished",
+[
+9629,
+10075
+]
+],
+"CR-99NA3": [
+"look",
+"street",
+"inside San Fierro, which is finished",
+[
+-2021,
+156
+]
+],
+"CR-A0654": [
+"stands",
+"street",
+"lies on a road that is there",
+[
+13944,
+4483
+]
+],
+"CR-CFQCT": [
+"look",
+"street",
+"inside Vice City, which is finished",
+[
+13380,
+-4940
+]
+],
+"CR-CRA1F": [
+"look",
+"street",
+"inside Vice City, which is finished",
+[
+13278,
+-4995
+]
+],
+"CR-CZ91B": [
+"look",
+"street",
+"inside Rose City, which is finished",
+[
+-1858,
+6240
+]
+],
+"CR-D4EJV": [
+"look",
+"street",
+"inside San Fierro, which is finished",
+[
+-1605,
+-486
+]
+],
+"CR-DN9EF": [
+"look",
+"street",
+"inside Carcer City, which is finished",
+[
+10169,
+9790
+]
+],
+"CR-H2R2V": [
+"look",
+"street",
+"inside Vice City, which is finished",
+[
+13489,
+-5040
+]
+],
+"CR-J5TK1": [
+"look",
+"street",
+"inside Rose City, which is finished",
+[
+-1556,
+6857
+]
+],
+"CR-N7Y3M": [
+"look",
+"street",
+"inside Carcer City, which is finished",
+[
+9736,
+10142
+]
+],
+"CR-Q7KCC": [
+"look",
+"street",
+"inside Las Venturas, which is finished",
+[
+757,
+1923
+]
+],
+"CR-QFZM8": [
+"look",
+"street",
+"inside Carcer City, which is finished",
+[
+9584,
+10009
+]
+],
+"CR-QPNFD": [
+"look",
+"street",
+"inside Carcer City, which is finished",
+[
+9581,
+10092
+]
+],
+"CR-R43CM": [
+"look",
+"street",
+"inside Vice City, which is finished",
+[
+13695,
+-5005
+]
+],
+"CR-RJRCZ": [
+"look",
+"street",
+"inside Vice City, which is finished",
+[
+13616,
+-4946
+]
+],
+"CR-SC01J": [
+"look",
+"street",
+"inside Carcer City, which is finished",
+[
+10423,
+10749
+]
+],
+"CR-T79RR": [
+"look",
+"street",
+"inside SA countryside, which is finished",
+[
+312,
+-29
+]
+],
+"CR-VQS0S": [
+"look",
+"street",
+"inside Liberty City, which is finished",
+[
+14582,
+7171
+]
+],
+"CR-W1N65": [
+"look",
+"street",
+"inside Las Venturas, which is finished",
+[
+1905,
+1567
+]
+],
+"CR-W7P7D": [
+"look",
+"street",
+"inside SA countryside, which is finished",
+[
+2392,
+-75
+]
+],
+"CR-XJKGF": [
+"look",
+"street",
+"inside Carcer City, which is finished",
+[
+9803,
+10090
+]
+],
+"CR-YG2B1": [
+"look",
+"street",
+"inside San Fierro, which is finished",
+[
+-2088,
+206
+]
+],
+"HW-1PHSM": [
+"look",
+"highway",
+"inside Los Santos, which is finished",
+[
+2089,
+-1572
+]
+],
+"HW-4QXA9": [
+"change",
+"highway",
+"1 tunnel",
+[
+-2502,
+4333
+]
+],
+"HW-6QHJH": [
+"look",
+"highway",
+"inside Vice City, which is finished",
+[
+13239,
+-5075
+]
+],
+"HW-761GK": [
+"look",
+"highway",
+"inside Carcer City, which is finished",
+[
+9228,
+9608
+]
+],
+"HW-7AAD3": [
+"look",
+"highway",
+"inside Carcer City, which is finished",
+[
+9225,
+9629
+]
+],
+"HW-8VC3P": [
+"look",
+"highway",
+"inside Cottonmouth, which is finished",
+[
+10616,
+-4032
+]
+],
+"HW-94A85": [
+"look",
+"highway",
+"inside San Fierro, which is finished",
+[
+-2061,
+953
+]
+],
+"HW-A13YP": [
+"look",
+"highway",
+"inside San Fierro, which is finished",
+[
+-1972,
+517
+]
+],
+"HW-CC9M6": [
+"look",
+"highway",
+"inside Las Venturas, which is finished",
+[
+2799,
+1080
+]
+],
+"HW-H2JEZ": [
+"look",
+"highway",
+"inside Vice City, which is finished",
+[
+13433,
+-5163
+]
+],
+"HW-PX5SK": [
+"change",
+"highway",
+"1 tunnel",
+[
+-2494,
+4323
+]
+],
+"HW-SZE3R": [
+"look",
+"highway",
+"inside Vice City, which is finished",
+[
+13472,
+-5032
+]
+],
+"HW-TRSC2": [
+"look",
+"highway",
+"inside Los Santos, which is finished",
+[
+1638,
+-914
+]
+],
+"IC-036BC": [
+"look",
+"ramp",
+"inside Cottonmouth, which is finished",
+[
+10512,
+-5195
+]
+],
+"OR-0B00V": [
+"finish",
+"road",
+"12 missing; climbs 30%",
+[
+637,
+4740
+]
+],
+"OR-24VV6": [
+"finish",
+"road",
+"70 missing; 2 bridges, 180 long",
+[
+-1765,
+3847
+]
+],
+"OR-406R7": [
+"finish",
+"road",
+"47 missing; ground moved over 6",
+[
+3100,
+6746
+]
+],
+"OR-4YQX0": [
+"look",
+"road",
+"inside Carcer City, which is finished",
+[
+9200,
+9426
+]
+],
+"OR-5FPSS": [
+"finish",
+"road",
+"22 missing; ground moved over 6",
+[
+2997,
+6954
+]
+],
+"OR-5QZQD": [
+"look",
+"road",
+"inside SA countryside, which is finished",
+[
+-1048,
+2957
+]
+],
+"OR-63P0Z": [
+"finish",
+"road",
+"52 missing",
+[
+3261,
+6455
+]
+],
+"OR-6W0D1": [
+"look",
+"road",
+"inside SA desert, which is finished",
+[
+-344,
+1740
+]
+],
+"OR-7R8XM": [
+"beside",
+"road",
+"a road that is there runs along it, less than 28 away",
+[
+14035,
+-2330
+]
+],
+"OR-8JZMM": [
+"finish",
+"road",
+"347 missing; 1 tunnel, climbs 31%, 1 bridge, 670 long, ground moved over 6",
+[
+4092,
+6546
+]
+],
+"OR-8MW82": [
+"leave out",
+"road",
+"climbs 23%, 1 bridge, 310 long, ground moved over 6; the way round is 3.2 times as long",
+[
+5326,
+5943
+]
+],
+"OR-8PK2Y": [
+"stands",
+"road",
+"lies on a road that is there",
+[
+6558,
+2669
+]
+],
+"OR-9268T": [
+"beside",
+"road",
+"a road that is there runs along it, less than 28 away",
+[
+13986,
+-1925
+]
+],
+"OR-9Z2SH": [
+"finish",
+"road",
+"33 missing",
+[
+13823,
+4257
+]
+],
+"OR-BPEXV": [
+"look",
+"road",
+"inside Carcer City, which is finished",
+[
+9132,
+9562
+]
+],
+"OR-D1TZN": [
+"finish",
+"road",
+"28 missing",
+[
+3232,
+6563
+]
+],
+"OR-E5E32": [
+"finish",
+"road",
+"300 missing; 1 tunnel, 1 bridge, 261 long, ground moved over 6",
+[
+4888,
+6580
+]
+],
+"OR-EHZJV": [
+"look",
+"road",
+"inside Independence, which is finished",
+[
+10530,
+5934
+]
+],
+"OR-F0FTZ": [
+"look",
+"road",
+"inside Las Venturas, which is finished",
+[
+939,
+2882
+]
+],
+"OR-FKPZ9": [
+"stands",
+"road",
+"lies on a road that is there",
+[
+3540,
+1317
+]
+],
+"OR-JAVDA": [
+"look",
+"road",
+"inside Las Venturas, which is finished",
+[
+2905,
+1547
+]
+],
+"OR-M241M": [
+"finish",
+"road",
+"1603 missing; 3 tunnels, climbs 14%, 2 bridges, 807 long, ground moved over 6",
+[
+8726,
+10280
+]
+],
+"OR-P5DAQ": [
+"look",
+"road",
+"inside SA countryside, which is finished",
+[
+-2675,
+2182
+]
+],
+"OR-RVBEB": [
+"look",
+"road",
+"inside Vice City, which is finished",
+[
+13466,
+-4873
+]
+],
+"OR-S4ZHT": [
+"finish",
+"road",
+"356 missing; 3 bridges, 157 long",
+[
+12527,
+-10523
+]
+],
+"OR-TEKVF": [
+"beside",
+"road",
+"a road that is there runs along it, less than 28 away",
+[
+14298,
+3936
+]
+],
+"OR-TJKKM": [
+"finish",
+"road",
+"146 missing; 1 tunnel, climbs 32%, 2 bridges, 439 long, ground moved over 6",
+[
+5527,
+6726
+]
+],
+"OR-V6ZSX": [
+"finish",
+"road",
+"129 missing; 1 bridge, 37 long, ground moved over 6",
+[
+10441,
+-422
+]
+],
+"OR-VX0RF": [
+"finish",
+"road",
+"24 missing; ground moved over 6",
+[
+3020,
+6962
+]
+],
+"OR-VZRRM": [
+"look",
+"road",
+"inside Independence, which is finished",
+[
+10464,
+5936
+]
+],
+"OR-WDY5H": [
+"finish",
+"road",
+"39 missing",
+[
+3248,
+6502
+]
+],
+"OR-X0ZHP": [
+"stands",
+"road",
+"lies on a road that is there",
+[
+3010,
+3101
+]
+],
+"OR-XMMMK": [
+"beside",
+"road",
+"a road that is there runs along it, less than 28 away",
+[
+9174,
+2889
+]
+],
+"OR-ZWHCK": [
+"look",
+"road",
+"inside SA countryside, which is finished",
+[
+-2808,
+-1892
+]
+],
+"TR-0FKRA": [
+"finish",
+"track",
+"183 missing",
+[
+10722,
+-6121
+]
+],
+"TR-108Q8": [
+"finish",
+"track",
+"431 missing",
+[
+11128,
+620
+]
+],
+"TR-16X4J": [
+"finish",
+"track",
+"430 missing",
+[
+9398,
+2182
+]
+],
+"TR-17172": [
+"finish",
+"track",
+"437 missing",
+[
+3181,
+-35
+]
+],
+"TR-1ZS9T": [
+"leave out",
+"track",
+"1 tunnel; leads only to open land",
+[
+5470,
+7070
+]
+],
+"TR-25FCF": [
+"beside",
+"track",
+"a road that is there runs along it, less than 28 away",
+[
+4228,
+723
+]
+],
+"TR-2W2A7": [
+"leave out",
+"track",
+"2 bridges, 187 long, ground moved over 6; leads only to open land",
+[
+12203,
+1821
+]
+],
+"TR-3EFA6": [
+"leave out",
+"track",
+"part of a road with trouble; leads only to open land",
+[
+12341,
+1779
+]
+],
+"TR-525PF": [
+"leave out",
+"track",
+"part of a road with trouble; leads only to open land",
+[
+4599,
+852
+]
+],
+"TR-6KEDD": [
+"leave out",
+"track",
+"part of a road with trouble; leads only to open land",
+[
+4520,
+844
+]
+],
+"TR-6NS0H": [
+"finish",
+"track",
+"201 missing",
+[
+1254,
+3000
+]
+],
+"TR-6RHTZ": [
+"leave out",
+"track",
+"1 bridge, 39 long; leads nowhere any more",
+[
+5342,
+7068
+]
+],
+"TR-71YQ6": [
+"finish",
+"track",
+"27 missing",
+[
+11871,
+-176
+]
+],
+"TR-7WPKW": [
+"leave out",
+"track",
+"3 bridges, 74 long, ground moved over 6; leads only to open land",
+[
+5621,
+7132
+]
+],
+"TR-7YASA": [
+"finish",
+"track",
+"153 missing",
+[
+11847,
+-328
+]
+],
+"TR-823D0": [
+"leave out",
+"track",
+"1 bridge, 197 long; leads only to open land",
+[
+3694,
+6465
+]
+],
+"TR-877DF": [
+"finish",
+"track",
+"40 missing",
+[
+8490,
+4801
+]
+],
+"TR-9CMFS": [
+"leave out",
+"track",
+"1 bridge, 26 long, ground moved over 6; leads only to open land",
+[
+4452,
+2020
+]
+],
+"TR-9GG8Z": [
+"finish",
+"track",
+"212 missing",
+[
+12556,
+1034
+]
+],
+"TR-9M7FE": [
+"finish",
+"track",
+"135 missing",
+[
+-975,
+6269
+]
+],
+"TR-9MV9A": [
+"finish",
+"track",
+"273 missing",
+[
+-576,
+3130
+]
+],
+"TR-9RJN2": [
+"leave out",
+"track",
+"1 tunnel, 3 bridges, 216 long, ground moved over 6; leads only to open land",
+[
+5670,
+6231
+]
+],
+"TR-9X639": [
+"finish",
+"track",
+"71 missing",
+[
+8361,
+3592
+]
+],
+"TR-A8Q2V": [
+"finish",
+"track",
+"108 missing",
+[
+-144,
+3579
+]
+],
+"TR-AEMA0": [
+"leave out",
+"track",
+"1 tunnel, ground moved over 6; leads only to open land",
+[
+13655,
+3155
+]
+],
+"TR-B6XBB": [
+"leave out",
+"track",
+"1 tunnel, 2 bridges, 180 long; leads only to open land",
+[
+3542,
+6576
+]
+],
+"TR-BAWNQ": [
+"finish",
+"track",
+"82 missing",
+[
+9989,
+6003
+]
+],
+"TR-BKHCN": [
+"finish",
+"track",
+"74 missing",
+[
+4982,
+4222
+]
+],
+"TR-BMCXF": [
+"finish",
+"track",
+"379 missing",
+[
+12668,
+5497
+]
+],
+"TR-BZSZQ": [
+"leave out",
+"track",
+"part of a road with trouble; leads only to open land",
+[
+4498,
+768
+]
+],
+"TR-CTD59": [
+"leave out",
+"track",
+"1 tunnel; leads only to open land",
+[
+3654,
+6596
+]
+],
+"TR-D255H": [
+"finish",
+"track",
+"371 missing",
+[
+13808,
+-2779
+]
+],
+"TR-DC2XB": [
+"beside",
+"track",
+"a road that is there runs along it, less than 28 away",
+[
+4560,
+6526
+]
+],
+"TR-DXJQJ": [
+"finish",
+"track",
+"48 missing; 1 bridge, 23 long, ground moved over 6",
+[
+13520,
+2351
+]
+],
+"TR-EDDER": [
+"leave out",
+"track",
+"2 bridges, 133 long, ground moved over 6; leads only to open land",
+[
+11692,
+1794
+]
+],
+"TR-EPVC6": [
+"finish",
+"track",
+"297 missing",
+[
+12068,
+929
+]
+],
+"TR-F47R6": [
+"leave out",
+"track",
+"1 bridge, 21 long, ground moved over 6; leads only to open land",
+[
+4538,
+2058
+]
+],
+"TR-F4EER": [
+"leave out",
+"track",
+"3 bridges, 72 long, ground moved over 6; leads only to open land",
+[
+11345,
+763
+]
+],
+"TR-FAK87": [
+"stands",
+"track",
+"lies on a road that is there",
+[
+11149,
+-377
+]
+],
+"TR-GB7RN": [
+"finish",
+"track",
+"12 missing",
+[
+13517,
+-4739
+]
+],
+"TR-GENP9": [
+"leave out",
+"track",
+"3 bridges, 89 long, ground moved over 6; leads only to open land",
+[
+1316,
+3412
+]
+],
+"TR-GMHH4": [
+"leave out",
+"track",
+"part of a road with trouble; leads only to open land",
+[
+4583,
+824
+]
+],
+"TR-GNDV4": [
+"finish",
+"track",
+"49 missing",
+[
+-2510,
+3034
+]
+],
+"TR-GVCAR": [
+"leave out",
+"track",
+"1 bridge, 22 long; leads only to open land",
+[
+6138,
+2717
+]
+],
+"TR-GXZPA": [
+"leave out",
+"track",
+"2 bridges, 131 long, ground moved over 6; leads only to open land",
+[
+-844,
+7209
+]
+],
+"TR-H0T6Q": [
+"finish",
+"track",
+"157 missing; 1 bridge, 36 long, ground moved over 6",
+[
+2663,
+6923
+]
+],
+"TR-H169F": [
+"finish",
+"track",
+"140 missing; 1 bridge, 36 long",
+[
+14194,
+-669
+]
+],
+"TR-H39CC": [
+"finish",
+"track",
+"49 missing",
+[
+-2032,
+3026
+]
+],
+"TR-H5Z1G": [
+"leave out",
+"track",
+"climbs 31%, 2 bridges, 518 long; leads only to open land",
+[
+5588,
+5736
+]
+],
+"TR-HDBDZ": [
+"leave out",
+"track",
+"1 bridge, 52 long, ground moved over 6; leads only to open land",
+[
+13546,
+2940
+]
+],
+"TR-HH3RD": [
+"leave out",
+"track",
+"1 bridge, 291 long; leads only to open land",
+[
+3743,
+703
+]
+],
+"TR-HHRFK": [
+"leave out",
+"track",
+"ground moved over 6; leads only to open land",
+[
+6207,
+2629
+]
+],
+"TR-HV9RB": [
+"leave out",
+"track",
+"1 bridge, 289 long; leads only to open land",
+[
+13884,
+7753
+]
+],
+"TR-J77BS": [
+"finish",
+"track",
+"231 missing",
+[
+144,
+3418
+]
+],
+"TR-K1EFQ": [
+"finish",
+"track",
+"712 missing; 1 bridge, 43 long",
+[
+11090,
+663
+]
+],
+"TR-K447Z": [
+"leave out",
+"track",
+"2 bridges, 82 long, ground moved over 6; leads only to open land",
+[
+-60,
+3348
+]
+],
+"TR-M472Q": [
+"finish",
+"track",
+"48 missing",
+[
+9872,
+10816
+]
+],
+"TR-M646B": [
+"leave out",
+"track",
+"1 bridge, 32 long; leads only to open land",
+[
+-190,
+3431
+]
+],
+"TR-M9C1D": [
+"leave out",
+"track",
+"2 bridges, 69 long, ground moved over 6; leads only to open land",
+[
+-296,
+3404
+]
+],
+"TR-MGED8": [
+"leave out",
+"track",
+"1 tunnel, 2 bridges, 223 long; leads only to open land",
+[
+5481,
+6917
+]
+],
+"TR-MYBVC": [
+"finish",
+"track",
+"70 missing",
+[
+-1788,
+3089
+]
+],
+"TR-N6QGA": [
+"leave out",
+"track",
+"part of a road with trouble; leads only to open land",
+[
+6041,
+2616
+]
+],
+"TR-NCZQT": [
+"finish",
+"track",
+"168 missing",
+[
+11245,
+5
+]
+],
+"TR-NF0PS": [
+"finish",
+"track",
+"10 missing",
+[
+13518,
+2665
+]
+],
+"TR-NPKX7": [
+"leave out",
+"track",
+"ground moved over 6; leads only to open land",
+[
+12056,
+1833
+]
+],
+"TR-NWXY8": [
+"finish",
+"track",
+"97 missing",
+[
+3723,
+6591
+]
+],
+"TR-P1T6G": [
+"leave out",
+"track",
+"part of a road with trouble; leads only to open land",
+[
+4579,
+763
+]
+],
+"TR-P8R7Q": [
+"beside",
+"track",
+"a road that is there runs along it, less than 28 away",
+[
+-2325,
+5495
+]
+],
+"TR-PEAZR": [
+"finish",
+"track",
+"268 missing",
+[
+14168,
+2276
+]
+],
+"TR-PFDAK": [
+"finish",
+"track",
+"333 missing; 2 bridges, 46 long",
+[
+1558,
+3213
+]
+],
+"TR-PMFX4": [
+"leave out",
+"track",
+"1 bridge, 30 long; leads only to open land",
+[
+12026,
+1831
+]
+],
+"TR-PP881": [
+"leave out",
+"track",
+"3 bridges, 65 long, ground moved over 6; leads only to open land",
+[
+2792,
+3500
+]
+],
+"TR-PQYK7": [
+"finish",
+"track",
+"47 missing",
+[
+-1728,
+5665
+]
+],
+"TR-PZD8Q": [
+"finish",
+"track",
+"48 missing; 1 bridge, 21 long, ground moved over 6",
+[
+13492,
+2419
+]
+],
+"TR-Q1W5Q": [
+"finish",
+"track",
+"151 missing",
+[
+8581,
+3624
+]
+],
+"TR-Q9WXG": [
+"finish",
+"track",
+"50 missing",
+[
+8704,
+4794
+]
+],
+"TR-QDNKR": [
+"leave out",
+"track",
+"part of a road with trouble; leads only to open land",
+[
+5953,
+2608
+]
+],
+"TR-QHTFJ": [
+"leave out",
+"track",
+"1 bridge, 39 long, ground moved over 6; leads only to open land",
+[
+4038,
+5899
+]
+],
+"TR-QS2GV": [
+"finish",
+"track",
+"49 missing",
+[
+8740,
+3470
+]
+],
+"TR-R83C4": [
+"finish",
+"track",
+"169 missing; 1 bridge, 25 long",
+[
+14536,
+2363
+]
+],
+"TR-RF5KQ": [
+"finish",
+"track",
+"191 missing",
+[
+8597,
+4328
+]
+],
+"TR-RFQ9Y": [
+"leave out",
+"track",
+"4 bridges, 139 long, ground moved over 6; leads only to open land",
+[
+4966,
+3120
+]
+],
+"TR-S85S8": [
+"finish",
+"track",
+"600 missing",
+[
+9149,
+4077
+]
+],
+"TR-SBYEN": [
+"leave out",
+"track",
+"2 bridges, 46 long, ground moved over 6; leads only to open land",
+[
+1774,
+3528
+]
+],
+"TR-SBZRW": [
+"finish",
+"track",
+"183 missing",
+[
+8258,
+5123
+]
+],
+"TR-T43DB": [
+"finish",
+"track",
+"148 missing",
+[
+12396,
+188
+]
+],
+"TR-T8BVY": [
+"finish",
+"track",
+"342 missing",
+[
+3109,
+196
+]
+],
+"TR-V5D2A": [
+"finish",
+"track",
+"235 missing",
+[
+3807,
+5629
+]
+],
+"TR-VEV8Y": [
+"finish",
+"track",
+"13 missing",
+[
+10177,
+6184
+]
+],
+"TR-VK2HJ": [
+"leave out",
+"track",
+"2 bridges, 84 long, ground moved over 6; leads only to open land",
+[
+6117,
+2621
+]
+],
+"TR-VN4QK": [
+"leave out",
+"track",
+"1 bridge, 21 long, ground moved over 6; leads only to open land",
+[
+-357,
+3272
+]
+],
+"TR-VTWQ2": [
+"leave out",
+"track",
+"2 bridges, 58 long, ground moved over 6; leads only to open land",
+[
+1804,
+3379
+]
+],
+"TR-VYQZG": [
+"finish",
+"track",
+"178 missing",
+[
+10298,
+-2938
+]
+],
+"TR-VZJY8": [
+"stands",
+"track",
+"lies on a road that is there",
+[
+4151,
+922
+]
+],
+"TR-W2CQA": [
+"finish",
+"track",
+"255 missing",
+[
+10297,
+8716
+]
+],
+"TR-WDQ24": [
+"leave out",
+"track",
+"1 bridge, 26 long, ground moved over 6; leads only to open land",
+[
+4632,
+772
+]
+],
+"TR-WE1F3": [
+"finish",
+"track",
+"157 missing",
+[
+7509,
+5722
+]
+],
+"TR-WR2KP": [
+"leave out",
+"track",
+"1 bridge, 34 long, ground moved over 6; leads only to open land",
+[
+4792,
+4484
+]
+],
+"TR-X9300": [
+"leave out",
+"track",
+"part of a road with trouble; leads only to open land",
+[
+4574,
+2117
+]
+],
+"TR-XJPRC": [
+"stands",
+"track",
+"lies on a road that is there",
+[
+11417,
+8022
+]
+],
+"TR-XQMQW": [
+"finish",
+"track",
+"36 missing",
+[
+-1942,
+5807
+]
+],
+"TR-YF83A": [
+"finish",
+"track",
+"96 missing",
+[
+-2961,
+6683
+]
+],
+"TR-YQDPN": [
+"finish",
+"track",
+"62 missing",
+[
+-2783,
+5651
+]
+],
+"TR-ZAZ7T": [
+"finish",
+"track",
+"96 missing",
+[
+8479,
+4964
+]
+]
+},
+"11-anywhere-city": {
+"CR-2GH6T": [
+"stands",
+"street",
+"lies on a road that is there",
+[
+6548,
+4956
+]
+],
+"CR-6KX5Y": [
+"finish",
+"street",
+"62 missing",
+[
+6452,
+4985
+]
+],
+"CR-8FV3R": [
+"finish",
+"street",
+"45 missing",
+[
+6415,
+4789
+]
+],
+"CR-AWWH4": [
+"finish",
+"street",
+"74 missing",
+[
+6278,
+4255
+]
+],
+"CR-JQ8QN": [
+"beside",
+"street",
+"a road that is there runs along it, less than 28 away",
+[
+6887,
+4999
+]
+],
+"CR-PBCS7": [
+"finish",
+"street",
+"108 missing",
+[
+6802,
+5101
+]
+],
+"CR-SQYEC": [
+"finish",
+"street",
+"84 missing",
+[
+6367,
+4823
+]
+],
+"IC-QTTC0": [
+"change",
+"ramp",
+"climbs 10%",
+[
+6315,
+4451
+]
+],
+"OR-8E1PD": [
+"finish",
+"road",
+"133 missing; 1 bridge, 160 long, ground moved over 6",
+[
+7084,
+5591
+]
+],
+"OR-ZFZ8T": [
+"stands",
+"road",
+"lies on a road that is there",
+[
+6968,
+5095
+]
+],
+"TR-0P4F8": [
+"finish",
+"track",
+"178 missing",
+[
+7494,
+5450
+]
+],
+"TR-5KH0H": [
+"finish",
+"track",
+"48 missing",
+[
+5640,
+4199
+]
+],
+"TR-97516": [
+"finish",
+"track",
+"251 missing",
+[
+7211,
+5323
+]
+],
+"TR-BN5RX": [
+"finish",
+"track",
+"12 missing",
+[
+7916,
+4958
+]
+],
+"TR-YBBMA": [
+"finish",
+"track",
+"389 missing",
+[
+7536,
+4301
+]
+]
+}
+}
+}

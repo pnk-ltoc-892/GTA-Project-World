@@ -5,11 +5,11 @@ Map with every line, building and object: open `data/region-plans/index.html#09b
 
 ## At a glance
 
-- **Roads and rails to build:** 108 km. **Blocks to fill:** 14. **Buildings:** 93, 12 of them essential. **Street objects and plants:** 497.
+- **Roads and rails to build:** 120 km. **Blocks to fill:** 14. **Buildings:** 93, 12 of them essential. **Street objects and plants:** 497.
 - **Checks:** 39 of 43 rules of the copied places kept; no hard faults (`check_plan.py 09b-northern-towns`).
 - **Tools to make first:** rail layer (4 km); tunnel entrances and insides (14 of 40 or longer); joins on original ground; zone layer (6); site copier (1).
 
-**Effort:** large. **Round 4**. Can be prepared side by side with the other regions of the same round. Neighbours: 06-central-city, 09a-west-city, 10-redland-and-leftovers; the heights where they meet are fixed already.
+**Effort:** large. **Round 9** (Later: the owner removed it on 2026-12-30, see later/README.md). Can be prepared side by side with the other regions of the same round. Neighbours: 06-central-city, 09a-west-city, 10-redland-and-leftovers; the heights where they meet are fixed already.
 
 ## What it resembles
 
@@ -24,12 +24,12 @@ The numbers are shares: 2 to 1 means two blocks of the first for one of the seco
 ## Changes to the map
 
 - Desert town buildings on snow: ground, plants and yards from Frostwater.
-- 2 drawn interchanges become compact: 1 end, 1 road diamond.
+- 2 drawn interchanges become compact: 1 fork, 1 road diamond.
 - The two drawn lines of each highway become one highway with a middle strip.
 
 | Interchange | At | Drawn, across | Becomes |
 |---|---|---:|---|
-| JX-YNEYG | -1000, 8893 | 276 | the highway narrows into the main street |
+| JX-YNEYG | -993, 8892 | 262 | fork on the level with two slip lanes, about 100 across |
 | JX-4SJDY | -2428, 7356 | 227 | the road passes below the highway, with four close ramps, about 50 by 280 |
 
 ## Roads kept and left out
@@ -37,14 +37,14 @@ The numbers are shares: 2 to 1 means two blocks of the first for one of the seco
 | Type | km built | km left out | Kept |
 |---|---:|---:|---:|
 | Highways | 14.4 | 0.0 | 100% |
-| Ramps | 0.5 | 0.0 | 100% |
+| Ramps | 0.6 | 0.0 | 100% |
 | Runways | 0.5 | 0.0 | 100% |
 | City streets | 5.5 | 1.8 | 75% |
-| Country roads | 58.3 | 15.1 | 79% |
-| Off-road tracks | 24.3 | 12.4 | 66% |
+| Country roads | 58.7 | 15.1 | 80% |
+| Off-road tracks | 31.0 | 12.3 | 72% |
 | Railways | 5.0 | 0.0 | 100% |
 
-Each line and the reason is in the viewer's New map (click a pink line). Left-out roads become the land beside them. A highway with two lanes each way counts once here.
+The lines to build are pink in the map viewer; every line and its reason is in layout.md. Left-out roads become the land beside them. A highway with two lanes each way counts once here.
 
 ## Objects
 
@@ -54,15 +54,15 @@ Distances and forbidden places are in `config/object_rules.json`: no tree within
 
 | Type | km left | Usual width | Main surfaces |
 |---|---:|---:|---|
-| Country roads | 55.0 | 10 | `rctarroad`, `wb_rd1` |
+| Country roads | 55.4 | 10 | `rctarroad`, `wb_rd1` |
+| Off-road tracks | 30.3 | 8 | `sw_dirttrack`, `dirttracksgrass256` |
 | Highways | 23.0 | 25 | `pr_hiwayrd2`, `cos_hiwaymid_256` |
-| Off-road tracks | 18.7 | 8 | `sw_dirttrack`, `dirttracksgrass256` |
 | City streets | 5.4 | 10 | `roadnew4_256`, `upt_road` |
 | Railways | 4.4 | 7 | choose from the surface catalogue |
 | Airport runways | 1.1 | 40 | choose from the surface catalogue |
-| Ramps | 0.6 | 10 | `ys_roadmid1way`, `cos_hiwaymid_256` |
+| Ramps | 0.7 | 10 | `ys_roadmid1way`, `cos_hiwaymid_256` |
 
-**Bridges and tunnels:** 73 and 14. The longest, each with the original part to try first:
+**Bridges and tunnels:** 75 and 14. The longest, each with the original part to try first:
 
 | Kind | Length | On | At | Original part | Its length | Where it stands |
 |---|---:|---|---|---|---:|---|
@@ -81,7 +81,7 @@ Distances and forbidden places are in `config/object_rules.json`: no tree within
 
 | At | Drawn as | Nearest original in size | Where it stands |
 |---|---|---|---|
-| -1000, 8893 | 10 pieces, 6 curved ramps, about 276 across, 53% built | JX-PQE84: 7 pieces, 3 curved ramps, about 310 across, 100% built | Cottonmouth (11416, -4840) |
+| -993, 8892 | 10 pieces, 6 curved ramps, about 262 across, 45% built | JX-WY8GF: 17 pieces, 2 curved ramps, about 303 across, 100% built | Independence (9703, 6254) |
 | -2428, 7356 | 14 pieces, 2 curved ramps, about 227 across, 89% built | JX-P9GG0: 7 pieces, 6 curved ramps, about 180 across, 100% built | Redland 07 (12788, -386) |
 
 ## Neighbourhoods
@@ -139,8 +139,8 @@ Copy each as a whole, with its ground, buildings, objects and parked cars. Pictu
 
 ## Joins with other regions
 
-20 ends meet standing roads and 29 meet lines of a later or earlier region. Their heights are fixed in the plan, so both sides meet.
-Shared with: 06-central-city (17), 09a-west-city (12), 10-redland-and-leftovers (1).
+20 ends meet standing roads and 30 meet lines of a later or earlier region. Their heights are fixed in the plan, so both sides meet.
+Shared with: 06-central-city (17), 09a-west-city (13), 10-redland-and-leftovers (1).
 
 ## Settle before building
 
