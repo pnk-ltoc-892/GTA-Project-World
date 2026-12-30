@@ -1182,17 +1182,26 @@ def build(everything=False, report=print):
         (STORE/"state.json").unlink(missing_ok=True)
     STORE.mkdir(parents=True, exist_ok=True)
     drawn = game.build(report)
-    from pe_map_tiles import build as pictures
-    pictures(report)
+
+    def pictures():  # the map itself, from all the data
+        import pe_latest_map
+        import pe_map_tiles
+        import pe_finished_map
+        import pe_sea_border
+        if pe_latest_map.build(report) or not pe_sea_border.OUT.exists():
+            pe_sea_border.build(report)
+        pe_map_tiles.build(report)
+        pe_finished_map.build(report)
     from pe_map_things import build as things
     things(report)
     here = ROOT/"tools"
     ours = [here/n for n in ("pe_map_build.py", "pe_map_classify.py", "pe_map_game.py")]+[here/"road-survey"/n for n in ("trace_map.py", "compare_map.py", "missing.py", "under_missing.py", "patches.py", "trails.py", "mapcrop.py", "classes.py", "common.py", "complete.py", "sections.py")]
-    inputs = [ROOT/"analysis/project_eagle_world.sqlite", ROOT/"analysis/map_correction/receipt.json", ROOT/"game/S&S/Cdimages/default/paths.img", ROOT/"config/regions.json", STORE/"game.json", ROOT/"analysis/regions/sea-floor/survey.pickle", *sorted((ROOT/"game/data/Paths").glob("tracks*.dat"))]
+    inputs = [ROOT/"analysis/project_eagle_world.sqlite", ROOT/"analysis/map_correction/tiles.pickle", ROOT/"game/S&S/Cdimages/default/paths.img", ROOT/"config/regions.json", STORE/"game.json", ROOT/"analysis/regions/sea-floor/survey.pickle", *sorted((ROOT/"game/data/Paths").glob("tracks*.dat"))]
     key = key_of(inputs+ours)
     state = json.loads((STORE/"state.json").read_text()) if (STORE/"state.json").exists() else {}
     if state.get("key") == key and (STORE/"meta.json.gz").exists():
-        report(f"nothing changed ({time.time()-start:.0f} s)")
+        pictures()
+        report(f"nothing else changed ({time.time()-start:.0f} s)")
         return False
     report("matching the map with the game")
     survey, late = here/"road-survey", False
@@ -1208,6 +1217,7 @@ def build(everything=False, report=print):
     marks = icons(segs, count, parts, kinds, works, areas)
     write(segs, count, lines_, marks, why_dropped(dropped, raw), faults, works, areas)
     (STORE/"state.json").write_text(json.dumps(dict(key=key, tiles=len(drawn))))
+    pictures()
     report(f"{len(segs)} segments, {len(marks)} icons in {time.time()-start:.0f} s")
     return True
 

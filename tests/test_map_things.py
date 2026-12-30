@@ -66,14 +66,6 @@ class Things(unittest.TestCase):
         self.assertEqual((T.CATS, ["Here"]), (data["cats"], data["areas"]))
         self.assertTrue(all(len(row) == 12 for row in data["rows"]))
 
-    def test_the_page_and_the_server_know_them(self):
-        hues = page.PAGE.split("HUE=[")[1].split("]")[0].split(",")
-        self.assertEqual(len(T.CATS), len(hues))
-        for path in ("/things.json", "/things/-3_12.json"):
-            self.assertTrue(server.FILES.fullmatch(path))
-        self.assertTrue(server.MODELS.fullmatch("/models/123.png"))
-        self.assertFalse(server.MODELS.fullmatch("/models/../secret.png"))
-
 
 if __name__ == "__main__":
     unittest.main()

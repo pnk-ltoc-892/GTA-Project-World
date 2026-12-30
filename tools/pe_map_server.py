@@ -4,7 +4,6 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib import reload
 from pathlib import Path
 from threading import Lock, Thread
-import gzip
 import json
 import re
 import subprocess
@@ -13,13 +12,14 @@ import webbrowser
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pe_map_page  # noqa: E402
+import pe_map_regions as regions  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 STORE = ROOT/"data/road-network/viewer"
-FILES = re.compile(r"/(meta|segments|icons|uncovered|unfinished|areas|structures|proposal|things|things/-?\d+_-?\d+|cells/\d_-?\d+_-?\d+)\.json")
-MODELS, PICTURES = re.compile(r"/models/(\d+)\.png"), ROOT/"data/city-survey/models"  # small pictures of the original models
-TILES = re.compile(r"/tiles/(map|real|plan|old|game)/(\d_\d+_\d+)\.png")
+FILES = re.compile(r"/(latest|design|finished)\.json")
+TILES = re.compile(r"/tiles/(latest)/(\d_\d+_\d+)\.png")
 PORT = 8765
+SAVING = Lock()  # one choice at a time
 
 
 class Refresh:
@@ -81,26 +81,34 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?")[0]
         if path == "/":
             return self.reply(reload(pe_map_page).PAGE.encode(), "text/html; charset=utf-8", Cache_Control="no-store")
+        if path == "/regions.json":
+            return self.reply(json.dumps(dict(regions=regions.regions(), choice=regions.choice())).encode(), "application/json", Cache_Control="no-store")
         if path == "/status":
             return self.status()
         if m := FILES.fullmatch(path):
             file = STORE/f"{m[1]}.json.gz"
             if file.exists():
                 return self.reply(file.read_bytes(), "application/json", Content_Encoding="gzip", Cache_Control="no-store")
-            if m[1].startswith(("cells", "things")):  # nothing lies there
-                return self.reply(gzip.compress(b"[]"), "application/json", Content_Encoding="gzip", Cache_Control="no-store")
-        if (m := MODELS.fullmatch(path)) and (file := PICTURES/f"{m[1]}.png").exists():
-            return self.reply(file.read_bytes(), "image/png", Cache_Control="max-age=604800")
         if m := TILES.fullmatch(path):
             file = STORE/f"tiles/{m[1]}/{m[2]}.png"
             if file.exists():
-                # the page adds the data version to the address, so a kept copy is never out of date; the Real-map can change on its own
-                return self.reply(file.read_bytes(), "image/png", Cache_Control="no-cache" if m[1] in ("real", "plan") else "max-age=604800")
+                return self.reply(file.read_bytes(), "image/png", Cache_Control="max-age=604800")  # the page adds the data version to the address
         self.reply(b"not found", "text/plain", 404)
 
     def do_POST(self):
         if not self.local():
             return
+        if self.path == "/choice":
+            try:
+                size = int(self.headers.get("Content-Length") or 0)
+                if size > 20000:
+                    raise ValueError("too long")
+                with SAVING:
+                    now = regions.choose(json.loads(self.rfile.read(size)))
+            except (ValueError, AttributeError) as error:
+                self.close_connection = True
+                return self.reply(str(error).encode(), "text/plain", 400)
+            return self.reply(json.dumps(now).encode(), "application/json", Cache_Control="no-store")
         if self.path != "/refresh":
             return self.reply(b"not found", "text/plain", 404)
         self.refresh.start()
@@ -129,11 +137,11 @@ def open_server(port):
 
 
 def main(argv=None):
-    parser = ArgumentParser(prog="world_inspector.py serve", description="Open the road and rail map in the browser.")
+    parser = ArgumentParser(prog="world_inspector.py serve", description="Open the map in the browser.")
     parser.add_argument("--port", type=int, default=PORT, help=f"wanted port (default {PORT}); the next free one is used if it is busy")
     parser.add_argument("--no-browser", action="store_true", help="only print the address")
     args = parser.parse_args(argv)
-    if not (STORE/"meta.json.gz").exists():
+    if not (STORE/"latest.json.gz").exists():
         print("First start: preparing the map data (a few minutes)", flush=True)
         subprocess.run([sys.executable, "-B", str(ROOT/"tools/pe_map_build.py")], cwd=ROOT, check=True)
     server = open_server(args.port)

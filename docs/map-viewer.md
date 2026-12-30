@@ -1,6 +1,6 @@
-# Road and rail map viewer
+# Map viewer
 
-The World Inspector's browser map. It compares the roads and railways drawn on the pause map with those in the game. All map results are shown here.
+The map of the world as it stands today, in the browser, with its regions. Since 2026-12-30 it has one view; the older ones are in the Git history.
 
 ## Start
 
@@ -19,24 +19,16 @@ The desktop window (`world_inspector.py view`) still works as before.
 
 ## Use
 
-- **Move:** drag to pan and scroll to zoom. Short lines appear as you zoom in.
-- **Views:** Intended, Built, Both, Swipe (drag the white handle), Side by side, and **New map**.
-- **New map** is the plan for everything still to be built, kept apart from the pause map and from what stands. It has its own background, switches, legend and table. Nothing in it counts as built. White lines stand already; red ones are highways to build; blue, yellow, brown and black ones other lines to build; dashed pink ones are left out; orange ones become highway links. White rings are compact interchanges, with a pink ring for the size drawn on the pause map. Orange diamonds are objects that touch finished roads. Click anything for the reason; click a region in the table to go there. `http://127.0.0.1:8765/#new-map` opens it directly.
-- The New map is made by `tools/city-rules/plan_proposal.py` (lines and table) and `tools/pe_plan_map.py` (background).
-- **Buildings and objects** (own switches, in every view): filled shapes stand in the game, with a bright edge when we built them; pale, dashed ones are planned and still missing. The colour is the kind: homes, shops, public buildings, offices, industry. Trees and small objects show when you zoom in. White dots are special places, such as parks, farms and stations; hollow ones with a yellow name are missing. "Built" hides everything missing. Click one for its name, picture, state and position; search finds buildings and places by name; the table counts them by kind and region.
-- The building data is made by `tools/pe_map_things.py` on every refresh: originals from `data/city-survey`, ours from the installed releases, missing from `data/region-plans`. Pieces of terrain, trees and boards that the survey calls buildings are sorted out there.
-- **A view at a place:** `http://127.0.0.1:8765/#both/8200/-3250/0.3` opens a view at x, y and a scale.
-- **Background:** pause map, Real-map, the game as installed now, or plain, with an opacity slider.
-- **Switches:** each type, status and icon group. The region list filters lines, icons and the summary.
-- **Click** a line or icon for its details. **Copy coordinates** copies the segment's ID, start, middle and end.
-- **Names** (switch under Names): cities in white are finished, yellow ones are still to build. They come from `config/map_names.json`; search finds them too.
-- **Search:** a city or region name, or the ID of a segment, structure or off-road area.
-- **Off-road areas** (switch under Type) are filled brown when built and hatched when missing.
-- **Bridges, tunnels and interchanges** follow their icon switches. Pink instead of white means missing or unfinished.
-- **Map lines no segment covers:** shows, dotted, everything the tracing left out.
-- **Real-map:** the map as we really built it. It starts as a copy of the pause map; each region draws what it built differently (`tools/pe_real_map.py`). The coloured lines still come from the pause map.
-- **Old map:** the pause map as the game shipped it. "Pause map" is the corrected picture installed on 2026-12-27, and the coloured lines are traced from it.
-- **Refresh:** processes whatever changed in the game or the scripts, then reloads. With no changes it takes a few seconds.
+- **The map:** what stands in the game has the map's own colours. **Pink** is still to build: lines, buildings, places (rings) and dirt areas. What the pause map draws and the game lacks is taken off, so nothing looks built that isn't.
+- **Regions:** 52 areas, cut by how the land looks in the game (snow, desert, forest, town), each round or oval and about as large as a city. Yellow is not marked, green is retained, red with a dark veil is removed.
+- **Mark a region:** click it on the map or in the list, then **Retain** or **Remove**. A second click on the same button takes the choice back. Every click is saved at once in `config/region_choice.json`. **Remove all not marked** marks the rest in one go.
+- **What a choice does:** removed regions lose their pink marks and are not built for now. Nothing is deleted from the game or the plans. The pause menu follows after `pe_latest_map.py` and `pe_map_install.py install`.
+- **Move:** drag to pan, scroll to zoom. **Search:** a region or city. `http://127.0.0.1:8765/#8200/-3250/0.3` opens a place at a scale.
+- **Refresh map:** processes whatever changed in the game or the plans, then reloads.
+
+The same picture is in the game's pause menu. `pe_map_install.py install --plain` leaves out the pink there; `restore` puts the original map back.
+
+The terms below belong to the data behind the map, which the building tools use.
 
 ## What the terms mean
 
@@ -64,7 +56,7 @@ The desktop window (`world_inspector.py view`) still works as before.
 
 ## Unfinished places
 
-Orange lines and dots mark built roads that fall short of a road in a finished city. Click one for its measurements, or pick from the list under the summary. The switch is under **Check**. The segment's notes mention them too, but its status stays Built.
+Built roads that fall short of a road in a finished city are listed in `unfinished.json.gz` with their measurements. The segment's notes mention them too, but its status stays Built.
 
 **The standard:** on roads well inside the finished original cities, the ground beside the road carries on, or a wall, parapet or bridge side closes the edge. Fewer than 1% of road sides there simply stop in the air for 50 units or more.
 
@@ -85,7 +77,13 @@ It does not judge missing bridge supports, small cracks or how natural a slope l
 | File | Purpose |
 |---|---|
 | `tools/pe_map_game.py` | Draws the installed game from above and marks road, track and rail surfaces |
-| `tools/pe_map_tiles.py` | Cuts the backgrounds into zoom tiles |
+| `tools/pe_finished_map.py` | The map as it will look when the kept regions are finished, without marks: switch "Finished map", or `/?finished` |
+| `tools/pe_sea_border.py` | The sea between the kept land and the removed regions |
+| `tools/pe_design.py` | Collects the design of the regions still to build: every object where the builder will put it. Shown when you zoom in; lists in `data/design/`. Run it after `build_region.py <region> city` |
+| `tools/pe_latest_map.py` | Draws the latest map, for the viewer and the pause menu |
+| `tools/pe_layout_trim.py` | Leaves out planned roads that lead nowhere and cuts the rest back to their last junction |
+| `tools/pe_map_regions.py` | The regions, the owner's choice, and what each holds. `cut` divides the land again, and refuses once a region is marked |
+| `tools/pe_map_tiles.py` | Cuts the map into zoom tiles |
 | `tools/pe_real_map.py` | Draws the Real-map from the shapes each region saves |
 | `tools/pe_map_build.py` | Matches the pause map with the game. Run it alone to update the data; `--all` starts from scratch |
 | `tools/pe_map_classify.py` | Decides highway, interchange, runway or road |
@@ -100,7 +98,7 @@ Results are kept in `data/road-network/viewer/` (about 240 MB), which Git ignore
 - Some original models can't be opened by our reader (11.6 km of lines). They count as built, because the owner confirmed those two regions are finished off-road land.
 - 128 km of missing tracks lie on finished original land. About a quarter of San Andreas's trails are plain dirt that we can't tell from the ground, so some of these may exist already. Their notes say so.
 - Along canyons, the map's brown shading looks like tracks, so some lines there may not be routes.
-- If the page was open during an update, reload it. It refuses to draw data with types it doesn't know.
+- Buildings are judged by their outline and colours from above, so a small shed or yard may be drawn wrongly.
 - "Built" means a surface or path is there. Unfinished places are shown separately.
 - "In the game" means drawn or covered by a traffic or train path. It has not been test-driven.
 - Vegetation and small objects are left out of the in-game picture.

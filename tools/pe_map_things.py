@@ -112,25 +112,87 @@ def ours(rows, placed, models):
             rows.add(cat, OURS, pos[0], pos[1], name, model, corners(v, pos, fmt.instance_rotation(turn, 0)) if cat < len(BUILDINGS) else None)
 
 
-def lacking(rows, plan, done, roadside=()):
-    """What a region's plan has and the game doesn't. done: the region is built, so only its open wishes are left."""
+def still_open(plan, city):
+    """(services, open blocks) of a built region's plan that its installed city has no counterpart for. A city built before services
+    were recorded (2026-12-29) had none; a park or square may stand on another block than planned, so kinds are counted."""
+    def left(rows, kind, have):
+        have, out = Counter(have), []
+        for r in rows:
+            if have[r[kind]] > 0:
+                have[r[kind]] -= 1
+            else:
+                out.append(r)
+        return out
+    return left(plan["essential"], "service", [s["service"] for s in city.get("services", ())]), left(plan["open_blocks"], "kind", [g["kind"] for g in city.get("grounds", {}).values()])
+
+
+def taken(lots, square=200):
+    """Numbers of the planned houses on whose place the original has a building: that block was never empty."""
+    from common import World
+    groups, out = defaultdict(list), set()
+    for n, (x, y, ring) in enumerate(lots):
+        groups[floor(x/square), floor(y/square)].append((n, [(x, y), *(((p[0]+x)/2, (p[1]+y)/2) for p in ring)]))
+    for (i, j), found in groups.items():
+        world = World((i*square-30, j*square-30, (i+1)*square+30, (j+1)*square+30))
+        out |= {n for n, spots in found if sum(any(world.names[h[2]][1] in ("building", "other") for h in world.at(*s)) for s in spots) >= 3}
+    return out
+
+
+def designs():
+    """{region: city.json} of the regions still to build whose every object is worked out already (build_region.py <region> city)."""
+    plans, out = json.loads((ROOT/"config/region_plans.json").read_text("utf-8")), {}
+    for r in (*plans["regions"], *plans.get("parts", ())):
+        file = ROOT/f"analysis/regions/{r['id']}-city/city.json"
+        if r["id"] not in plans.get("built_regions", ()) and r["id"] not in plans.get("later", ()) and file.exists():
+            out[r["id"]] = json.loads(file.read_text("utf-8"))
+    return out
+
+
+def designed(rows, city, title, uses):
+    """The houses, objects and services of a design, where the builder will put them."""
+    from pe_house_plots import Plot
+    for l in city["lots"]:
+        plot = Plot(l)
+        for box in l["boxes"]:
+            ring = plot.corners(box)
+            rows.add(category("building", uses.get(l["area"], "house")), MISSING, sum(p[0] for p in ring)/4, sum(p[1] for p in ring)/4, l["area"], None, ring)
+    for o in city["objects"]:
+        if not o["quad"]:
+            rows.add(6 if o["type"] == "plant" else 7, MISSING, o["at"][0], o["at"][1], o["name"], None)
+    for s in city.get("services", ()):
+        rows.place(MISSING, *s["at"], s["service"], f"{s['name']}, {title}")
+
+
+def lacking(rows, plan, done, roadside=(), city=None, drawn=lambda x, y: False, stands=()):
+    """What a region's plan has and the game doesn't. done: the region is built, so only its open wishes are left; city: what stands there.
+    drawn: whether a place belongs to a finished design, which counts instead of the plan."""
     from plan_blocks import corners
     title = plan["title"]
     if done:
-        for e in plan["essential"]:
+        services, blocks = still_open(plan, city or {})
+        plan = dict(plan, open_blocks=blocks)
+        for e in services:
             rows.place(MISSING, *e["at"], e["service"], f"{e['name']}, planned in {title}; comes in the last pass")
     else:
-        for v in plan["lots"]:
-            ring = corners(v["front"], v["out"], v["house"])
+        lots = [(v, corners(v["front"], v["out"], v["house"])) for v in plan["lots"]]
+        lots = [(v, r) for v, r in lots if not drawn(r[0][0], r[0][1])]
+        full = taken([(sum(p[0] for p in r)/4, sum(p[1] for p in r)/4, r) for _, r in lots]) if lots else ()
+        for n, (v, ring) in enumerate(lots):
+            if n in full:
+                continue
             rows.add(category("building", v["use"]), MISSING, sum(p[0] for p in ring)/4, sum(p[1] for p in ring)/4, v["name"], v["model"], ring)
         for o in plan["objects"]:
+            if drawn(o["x"], o["y"]):
+                continue
             rows.add(6 if o["kind"] in PLANTS else 8 if o["kind"] in ("road sign", "billboard") else 7, MISSING, o["x"], o["y"], o["name"], None)
         for r in roadside:
             rows.place(MISSING, *r["at"], r["kind"], f"countryside community beside the road, {title}")
     for b in plan["open_blocks"]:
-        if b["kind"] in OPEN:
+        if b["kind"] in OPEN and not drawn(*b["at"]):
             rows.place(MISSING, *b["at"], b["kind"], f"open block in {b['place']}, {title}")
     for s in plan["sites"]:
+        if any(s["type"] in name for name in stands):
+            continue
         rows.place(MISSING, *s["at"], s["type"], f"{s.get('why', '')}; {title}".strip("; "), (s.get("copy") or {}).get("half"))
 
 
@@ -140,12 +202,23 @@ def collect():
     models = json.loads((SURVEY/"models.json").read_text("utf-8"))
     originals(rows, models)
     ours(rows, game.installed()[0], models)
-    built = set(json.loads((ROOT/"config/region_plans.json").read_text("utf-8")).get("built_regions", ()))
+    import pe_map_regions as regions
+    plans = json.loads((ROOT/"config/region_plans.json").read_text("utf-8"))
+    built, parts, areas = set(plans.get("built_regions", ())), {r["id"]: r for r in plans.get("parts", ())}, Counter()
+    for name, city in designs().items():
+        kinds = {a["name"]: next((u for u in a.get("uses", ()) if u != "small building"), "house") for b in json.loads((ROOT/f"config/region_settings/{name}.json").read_text("utf-8")).get("region_builds", {}).values() for a in b["areas"]}
+        designed(rows, city, next(r["title"] for r in (*plans["regions"], *plans.get("parts", ())) if r["id"] == name), kinds)
+        areas.update(regions.region_at(*l["front"][:2]) for l in city["lots"])
+    drawn = lambda x, y: areas[regions.region_at(x, y)] >= 5  # a map region whose town is designed
     for path in sorted(PLANS.glob("*.json.gz")):
+        if path.name[:-8] in parts:
+            continue  # its things are in the plan of the whole region too
         plan = json.loads(gzip.open(path).read())
         saved = ROOT/f"config/region_settings/{plan['id']}.json"
         builds = json.loads(saved.read_text("utf-8")).get("region_builds", {}) if saved.exists() else {}
-        lacking(rows, plan, plan["id"] in built, [r for b in builds.values() for r in b.get("open", ()) if r.get("by") == "roadside"])
+        stands = ROOT/f"analysis/regions/{plan['id']}-city/city.json"
+        lacking(rows, plan, plan["id"] in built, [r for b in builds.values() for r in b.get("open", ()) if r.get("by") == "roadside"],
+                json.loads(stands.read_text("utf-8")) if plan["id"] in built and stands.exists() else None, drawn, {s for b in builds.values() for s in b.get("stands", ())})
     return rows
 
 
@@ -163,7 +236,7 @@ def write(rows, folder=STORE):
 
 def sources():
     return [Path(__file__), *game.registered(), *SURVEY.glob("*/places.json"), SURVEY/"models.json", ROOT/"data/city-rules/special.json", *PLANS.glob("*.json.gz"),
-            ROOT/"config/region_plans.json", *(ROOT/"config/region_settings").glob("*.json")]
+            ROOT/"config/region_plans.json", *(ROOT/"config/region_settings").glob("*.json"), *(ROOT/"analysis/regions").glob("*-city/city.json")]
 
 
 def build(report=print):

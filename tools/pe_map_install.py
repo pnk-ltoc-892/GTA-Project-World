@@ -1,9 +1,9 @@
-"""Put the Real-map into the working copy as the game's pause map, or take it out again.
+"""Put the latest map into the working copy as the game's pause map, or take it out again.
 
-pe_map_install.py [dry-run | install | restore]
+pe_map_install.py [dry-run | install | restore] [--plain]      --plain: without the pink marks of what is still to build
 Overwrites only the pictures of the changed tiles inside radar.img; sizes and places stay. The original comes from
-game/, which is only read. The game must be closed. The Real-map is the corrected pause map (pe_map_correct.py) with
-what the regions built differently (pe_real_map.py). Run install again after a region changed it.
+game/, which is only read. The game must be closed. The latest map (pe_latest_map.py) is the same picture as in the map
+viewer. Run both again after a region was built or the owner marked regions.
 """
 from argparse import ArgumentParser
 from hashlib import sha256
@@ -66,28 +66,27 @@ def differences(a, b):
 
 
 def pictures(corrected, own):
-    """The corrected pause map with the Real-map's own images over it."""
+    """The corrected pause map with the latest map's own images over it."""
     return {**corrected, **own}
 
 
-def real_map(active):
-    """The Real-map's own images. They are drawn on the corrected map, so that has to be installed first."""
-    import pe_real_map as real
-    if not real.saved():
-        return {}
+def latest_map(active, plain):
+    """The latest map's own images. They are drawn on the corrected map, so that has to be installed first."""
+    import pe_latest_map as latest
     if not active:
-        print("Installing the corrected map only; run install again to add the Real-map's own changes")
+        print("Installing the corrected map only; run pe_latest_map.py and install again to add what stands today")
         return {}
-    file = real.FOLDER/"tiles.pickle"
-    if not file.exists() or pickle.loads(file.read_bytes())["key"] != real.key():
-        raise SystemExit("The Real-map is out of date; run pe_real_map.py first")
-    return real.tiles()
+    if not latest.fresh():
+        raise SystemExit("The latest map is out of date; run pe_latest_map.py first")
+    return latest.tiles(marks=not plain)
 
 
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("action", nargs="?", default="dry-run", choices=("dry-run", "install", "restore"))
-    action = parser.parse_args().action
+    parser.add_argument("--plain", action="store_true")
+    args = parser.parse_args()
+    action = args.action
     if "gta_sa.exe" in subprocess.run(["tasklist"], capture_output=True, text=True).stdout.lower():
         raise SystemExit("Close the game first")
     copy = ROOT/"analysis/phase6_working_game"
@@ -99,7 +98,7 @@ def main():
         raise SystemExit("The installed map is neither the original nor a build of this tool; nothing changed")
     tiles = pickle.loads((ROOT/"analysis/map_correction/tiles.pickle").read_bytes())
     if action != "restore":
-        tiles = pictures(tiles, real_map(known.get("active")))
+        tiles = pictures(tiles, latest_map(known.get("active"), args.plain))
     wanted = original if action == "restore" else patched(original, tiles)
     changed = differences(original, wanted)
     if action != "restore" and (set(changed) != set(tiles) or any(radar_texture(wanted[s:s+n])[1] != tiles[k] for k, (s, n) in places(wanted).items() if k in tiles)):
