@@ -1,6 +1,6 @@
 # Plan for the rest of the map
 
-**Draft of 2026-12-30, waits for the owner's approval.** The owner cut the world down to the regions kept in the map viewer. Only the area is smaller: every rule in [direction.md](direction.md) for roads, joints, bends, cities, activity areas and countryside stops holds as before. What the removed regions still need is in [later/README.md](../later/README.md).
+**Approved by the owner on 2026-12-30, with the order "tools first, then Half-built city".** The owner cut the world down to the regions kept in the map viewer. Only the area is smaller: every rule in [direction.md](direction.md) for roads, joints, bends, cities, activity areas and countryside stops holds as before. What the removed regions still need is in [later/README.md](../later/README.md).
 
 ## 0. The draft layout
 
@@ -124,6 +124,8 @@ What this means for the owner's rule "keep the best 70 to 80% of the other missi
 | 9 | Parked cars | None in any new town; Los Santos has 124, Carcer City 460 | One for about every 8 houses, and in every car park |
 | 10 | `gap_survey.py` and `state.py` as the last step of `install` | The viewer and this plan stay true without extra work | Runs by itself |
 | 11 | House plots on the original's own land, in `pe_yard_ground.py`: a thin plate on top of the old ground with low walls round it. The planner knows this land already (`"by": "land"`); `stage` refuses such houses until the tool exists | Six plots of the design in the south need it, and later the houses in gaps of finished towns | One block in the south, seen from the street |
+
+**State:** tools 1 to 4 are made (`pe_yard_ground.py`, `half_built.py`, `nothing_lost.py`, `pe_mend_ground.py`), and `pe_draped_tracks.py` lays tracks onto original land. Tools 5 to 9 are written: `slopes` in `pe_open_blocks.py`, `original_things` in `pe_street_things.py`, `pe_zones.py`, `airfield` in `pe_open_blocks.py` with the station among the large buildings, and `pe_parked.py`. None of it has been seen in the game yet.
 
 Tools 1 to 5 come before Half-built city. 6 to 10 are made while building it, because it needs all of them.
 

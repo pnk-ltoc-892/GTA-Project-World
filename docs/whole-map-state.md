@@ -6,10 +6,10 @@ Terrain is finished everywhere. Kilometres are standing / planned in all (what t
 
 | Kind | Standing km | Planned km | Done |
 |---|---|---|---|
-| highway | 431 | 505 | 85% |
-| road | 690 | 912 | 76% |
-| street | 594 | 709 | 84% |
-| track | 374 | 616 | 61% |
+| highway | 432 | 505 | 86% |
+| road | 691 | 911 | 76% |
+| street | 596 | 709 | 84% |
+| track | 380 | 616 | 62% |
 | rail | 70 | 184 | 38% |
 | runway | 34 | 54 | 64% |
 
@@ -34,17 +34,17 @@ Terrain is finished everywhere. Kilometres are standing / planned in all (what t
 | Cheyenne/Frostwater | partial | 74% | 12 / 18 | 6 / 6 | 48 / 68 | 29 / 40 | 11 / 11 | 36 of 43 | [10-redland-and-leftovers](region-plans/10-redland-and-leftovers.md) |
 | Carcer City | partial | 74% | 22 / 32 | 42 / 45 | 22 / 36 | 5 / 12 | 15 / 19 | 195 of 199 | [10-redland-and-leftovers](region-plans/10-redland-and-leftovers.md) |
 | Tip town | partial | 74% |  | 1 / 1 | 1 / 2 |  |  | 2 of 2 | [08c-southern-towns](region-plans/08c-southern-towns.md) |
-| Redland 06 | partial | 75% | 10 / 14 | 4 / 4 | 26 / 27 | 10 / 16 | 0 / 6 | 47 of 64 | [10-redland-and-leftovers](region-plans/10-redland-and-leftovers.md) |
+| Redland 06 | partial | 78% | 10 / 14 | 4 / 4 | 26 / 27 | 12 / 16 | 0 / 6 | 47 of 64 | [10-redland-and-leftovers](region-plans/10-redland-and-leftovers.md) |
 | Right city and suburb (south) | partial | 81% | 15 / 15 | 28 / 28 | 11 / 11 | 4 / 9 | 0 / 5 | 105 of 113 | [08b-right-city](region-plans/08b-right-city.md) |
 | Jackalope | partial | 81% | 6 / 6 | 4 / 4 | 21 / 21 | 29 / 38 | 0 / 6 | 17 of 17 |  |
 | Jackalope city | partial | 84% | 16 / 16 | 30 / 30 | 28 / 28 | 16 / 25 | 0 / 8 | 128 of 145 | [05-jackalope-city](region-plans/05-jackalope-city.md) |
 | Left city (south) | partial | 85% | 6 / 6 | 34 / 35 | 8 / 8 | 2 / 5 | 0 / 4 | 173 of 201 | [08a-left-city](region-plans/08a-left-city.md) |
 | Redland 04 | partial | 85% | 8 / 8 | 3 / 3 | 36 / 37 | 30 / 34 | 0 / 9 | 11 of 11 | [10-redland-and-leftovers](region-plans/10-redland-and-leftovers.md) |
-| Half-built city (south-east) | partial | 85% | 19 / 20 | 38 / 40 | 16 / 17 | 5 / 10 | 0 / 3 | 79 of 171 | [02-half-built-city](region-plans/02-half-built-city.md) |
 | Anywhere City | partial | 86% | 12 / 13 | 19 / 20 | 6 / 6 | 0 / 2 |  | 60 of 67 | [11-anywhere-city](region-plans/11-anywhere-city.md) |
 | Redland 07 | partial | 87% | 30 / 31 | 12 / 12 | 62 / 62 | 16 / 27 | 0 / 5 | 45 of 56 | [10-redland-and-leftovers](region-plans/10-redland-and-leftovers.md) |
 | Cottonmouth | partial | 91% | 25 / 25 | 26 / 26 | 19 / 19 | 15 / 17 | 5 / 11 | 187 of 187 | [10-redland-and-leftovers](region-plans/10-redland-and-leftovers.md) |
 | Rose City | partial | 94% | 6 / 7 | 25 / 25 | 26 / 26 | 16 / 18 | 1 / 1 | 133 of 134 | [10-redland-and-leftovers](region-plans/10-redland-and-leftovers.md) |
+| Half-built city (south-east) | partial | 94% | 20 / 20 | 40 / 40 | 17 / 17 | 9 / 10 | 0 / 3 | 153 of 172 | [02-half-built-city](region-plans/02-half-built-city.md) |
 | Liberty City | partial | 94% | 20 / 20 | 22 / 22 | 14 / 17 | 4 / 6 | 8 / 8 | 122 of 122 | [10-redland-and-leftovers](region-plans/10-redland-and-leftovers.md) |
 | Rose City countryside | partial | 96% | 3 / 3 | 1 / 1 | 10 / 10 | 9 / 10 |  | 15 of 16 | [10-redland-and-leftovers](region-plans/10-redland-and-leftovers.md) |
 | Argal town | partial | 97% | 9 / 9 | 18 / 18 | 15 / 16 | 4 / 4 | 0 / 1 | 47 of 48 | [04-argal-town](region-plans/04-argal-town.md) |

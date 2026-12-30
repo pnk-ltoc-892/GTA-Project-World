@@ -30,6 +30,8 @@ Written on 2026-12-28 from the survey of the original cities ([city-rules.md](ci
 - **Settings** of a region are in `config/region_settings/<region>.json`, read through `tools/pe_settings.py`. `start` never overwrites them. `fresh` writes them anew and keeps the old ones in `analysis/regions/<region>/old-settings`.
 - **Look before installing** (owner, 2026-12-29: accurate the first time): `pe_look.py` is the last step of `roads` and of `city`. It measures bends, double surfaces, sudden slopes, the room under every raised road and whether houses change their ground, and draws every joint and the busiest streets with their real textures into `analysis/regions/<region>/look/`. Look at every picture before `stage`.
 - **Best order** (learnt in Jackalope city): `roads`, `stage` up to the guard, then `city`, then `install`. The guard finds cracks before the long city step.
+- **New steps since 2026-12-30:** `roads` begins with "mended ground" (`pe_mend_ground.py`: holes and blank textures of the original, inside the box `"mend"` of the highway settings), "half-built roads" (`half_built.py`) and "tracks on original land" (`pe_draped_tracks.py`). `city` ends with "nothing lost" (`nothing_lost.py`): what the plan holds is built or has a written reason (`"without"`). `install` compares the package with the plan once more before it goes in.
+- **Settings of a city that `plots` adds:** `"lot_rise": 3` (no house more than 3 above or below its street; steep blocks become slope parks) and `"original_things"` (lamps and signs along the original streets).
 - **Small tools for special cases:**
 
 | Tool | When |

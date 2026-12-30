@@ -13,11 +13,12 @@ Written 2026-12-27 for a new session with no memory of the earlier ones. Read [d
 - **Built and approved:** Southern towns (08c), Right city (08b), Argal town (04), Left city with Lake town (08a), Jackalope city (05), and the original cities. Nothing of them is undone.
 - **Planned and designed, nothing installed:** [remaining-plan.md](remaining-plan.md) holds the layout, the design, the tools, the rounds and hours. Section 0 is the layout, 4 the tools, 5 the rounds.
 - **Clean picture of the goal:** `data/design/finished-map.png`, or the viewer at `/?finished`.
-- **In the game** only the pause-menu picture is new. The baseline passes (25,902 files), all tests pass.
+- **The owner is testing the game** with the regions marked on the pause map (`tools/pe_test_marks.py`: 27 TEST, 13 PARTLY, 3 TO BUILD, 9 REMOVED). Findings go into [KNOWN_ISSUES.md](../KNOWN_ISSUES.md) with the region's number.
+- **In the game** only the pause-menu picture is new; it was looked at in the game on 2026-12-30. The baseline passes (25,902 files), all tests pass.
 
-### Asked, not answered yet
+### Approved
 
-The owner has seen the finished map and asked what work remains. They have **not yet said yes** to "Do you approve this map, including the sea channel and the Vice City bridge, so that I can start with the tools and then build Half-built city?". Ask for that go-ahead first, unless the new message already gives it. After it, decide small details alone.
+On 2026-12-30 the owner approved the map and chose the shorter order: tools first, then Half-built city. Small details are decided alone. The state of the tools is in section 4 of [remaining-plan.md](remaining-plan.md).
 
 Assumed until the owner says otherwise: standing roads that end in open land stay (42 km paved, mostly original).
 
@@ -36,15 +37,12 @@ Assumed until the owner says otherwise: standing roads that end in open land sta
 | 9 | Railways, 50 km | 2 to 4 |
 | 10 | All improvements in finished places together: Jackalope NR19, NR20, NR21, NR23, plot edges of older towns, activity areas, round 0 | 3 to 5 |
 
-**First commands after the go-ahead:**
+**Done on 2026-12-30:** steps 1 and 2. Tools 1 to 9 are made. Half-built city is installed (128 plots, 43 services, station, airfield with 3 hangars) and was approved by the owner the same day. Eight of its planned blocks lie on original land and wait for tool 11. Before an install, add the region to `built_regions` in `config/region_plans.json`, or its buildings stay pink on the map.
 
-1. Tool 1: in the last loop of `surfaces()` in `tools/pe_yard_ground.py`, `ground = plot.lot.get("ground")` overwrites the terrain that `terrain()` reads. Name it `paving`. Tried on Argal: 6,866 upright edge faces instead of 0. The same fault swallowed all yard fences.
-2. Tools 2 to 5, each with the "done when" of section 4.
-3. `build_region.py 02-half-built-city roads --again`, then `city --again` (its settings changed after the last run), look, `stage`, `check`, `install`, look in game.
+**Next:** the rest of Argal.
 
 ### Known before building
 
-- **Half-built city:** the city check failed only for two services too many (stadium, one bar). They are out of the settings; the next `city` run confirms it. No plants on the airfield (`"bare"`). A cluster of trees hangs over a street (KNOWN_ISSUES).
 - **Basin town:** the bend of hw51 at 1920, 5926 and a bridge at 3684, 5170 with 1.3 of clearance. No fences there is right: Rose City has none.
 - **Anywhere City:** six raised highway ends stop 1 to 57 before an original road and differ 3 to 6 in height.
 - **The south:** 6 houses stand on original land; `stage` and `install` refuse them until tool 11 exists.

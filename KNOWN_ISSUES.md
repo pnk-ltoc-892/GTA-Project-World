@@ -266,6 +266,9 @@ Found on 2026-12-28 by `tools/pe_object_clear.py` in both finished regions, by t
 | NR35 | Finished regions, 99 places in Vice City alone | Brown dirt patches the pause map draws have no dirt in the game. They are not marked in finished regions | Last pass, or leave | ground | Open |
 | NR36 | Half-built city, block beside a shop street, seen in the design picture | A cluster of tree crowns hangs over the street. Find out whether they are original before building | round 1 | Open |
 | NR37 | Design of `10b-rest`: 4660, 4456; 5341, 7066; 9804, 10062 | Raised roads too low for trucks; two bridges at 5344, 6619 meet 51 apart in height and end in nothing | round 6 | Open |
+| NR38 | Pause map, zoomed far out | For some seconds squares show an older picture or stay black until they are loaded | Settles by itself. Probably the overview picture of the radar plugin (`ProperRadarSA.txd`), not checked | final | Open |
+| NR39 | Half-built city, 12510, -2785, seen in the game 2026-12-30 | The original's own rock `argls_mount23` has its texture stretched into long stripes (one repeat over up to 175 units). Nothing of ours lies there | Last pass: new texture coordinates for this model | ground | Open |
+| NR40 | Half-built city, airfield 12010, -2590 | The map still draws the plan's runway in pink further south; ours stands further north and isn't drawn | With the next map run: take built airfields from `city.json` (`gap_survey.py`, `pe_latest_map.py`) | map | Open |
 
 ## Whole map
 
