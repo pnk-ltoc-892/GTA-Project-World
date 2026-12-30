@@ -25,6 +25,8 @@ from pe_settings import settings  # noqa: E402
 PLANTS = ("swampplants", "swamptrees")
 TRUNK = "gen_log"
 ROOM = 5.
+EDGE = .5  # a corner that a neighbour shares stays, and may leave this much ground over the edge of a pavement
+DEEPEST = 8.  # lowering original ground further than this cuts into a hill: move the road or leave it out
 UNDER, SLOPE, REST = .3, .5, 1.5  # mounds: this far below the road, rising again at this slope, after this much level ground
 
 
@@ -223,16 +225,33 @@ def clear_plants(model, space, textures):
     return len(gone), len(dead)
 
 
-def settle(model, space):
-    """Lower a mound to just below the road and let it rise again beside it. Returns the most a point moved."""
+def shared(model, names):
+    """Corners of a model that a neighbour outside `names` shares: lowering one opens a gap. {(x, y, z) in whole units}, with the
+    places round each, since the two are not always rounded alike."""
+    from common import World
+    pts = [tuple(a+b for a, b in zip(p, (model["x"], model["y"], model["z"]))) for p in Mesh(model["mesh"]).vertices()]
+    box = [f(p[k] for p in pts)+d for f, d in ((min, -2), (max, 2)) for k in (0, 1)]
+    world, out = World(tuple(box)), set()
+    for faces in world.cells.values():
+        for f in faces:
+            if world.names[f[4]][0].lower() not in names:
+                for p in f[:3]:
+                    out |= {(floor(p[0]+i), floor(p[1]+j), floor(p[2]+k)) for i in (-.2, .2) for j in (-.2, .2) for k in (-.2, .2)}
+    return out
+
+
+def settle(model, space, fixed=frozenset()):
+    """Lower a mound to just below the road and let it rise again beside it. Corners in `fixed` (shared) stay.
+    Returns the most a point moved."""
     o, most = (model["x"], model["y"], model["z"]), 0.
     for kind in (Mesh(model["mesh"]), Solid(model["solid"])):
         faces = [t for t, _, _ in kind.faces()] if isinstance(kind, Mesh) else [r[:3] for r in kind.rows()]
         points = [list(a+b for a, b in zip(p, o)) for p in kind.vertices()]
         old = [p[2] for p in points]
-        for p in points:
+        stays = [(floor(p[0]), floor(p[1]), floor(p[2])) in fixed for p in points]
+        for p, stay in zip(points, stays):
             near = space.near(p[0], p[1], 2)
-            if near:
+            if near and not stay:
                 p[2] = min(p[2], near[1]-UNDER+max(0., near[0]-REST)*SLOPE)
         for _ in range(8):  # wide triangles can still cross the road between their corners
             left = 0
@@ -241,6 +260,8 @@ def settle(model, space):
                 if z is not None:
                     left += 1
                     for i in t:
+                        if stays[i]:
+                            continue
                         points[i][2] = min(points[i][2], max(z-UNDER, points[i][2]-1.))
             if not left:
                 break
@@ -334,11 +355,14 @@ def build(name, count):
             note = f"{hidden} faces hidden, {m.get('solid_gone', 0)} solid"
             changed = hidden
         else:
-            changed = settle(m, space)
+            changed = settle(m, space, shared(m, {r[0].lower() for r in found.values() if r[0] in trim.get("settle", ())}))
             note = f"lowered by up to {changed:.2f}"
+            if changed > DEEPEST:
+                good = False
+                print("FAIL", title, "would be cut into like a hill: move the road or leave it out")
         mesh = Mesh(m["mesh"])
         pts = [tuple(a+b for a, b in zip(p, (m["x"], m["y"], m["z"]))) for p in mesh.vertices()]
-        left = sum(space.hit(*(pts[i] for i in t)) is not None for t, _, _ in mesh.faces() if len(set(t)) == 3)
+        left = sum(space.hit(*(pts[i] for i in t), low=.2 if plant else EDGE) is not None for t, _, _ in mesh.faces() if len(set(t)) == 3)
         good &= not left
         if left or not plant:
             print("PASS" if not left else "FAIL", title, note, "still in the road:", left)
@@ -393,15 +417,17 @@ def after(name, city):
     lots = json.loads((ROOT/"analysis/regions"/city/"city.json").read_text("utf-8"))["lots"]
     paved, full = Space(rows), Space(rows+plots(lots, road))
     loaded = parent_of(ROOT)
-    where, good, models, copies = installed_tiles(loaded[1]), True, {}, pickle.loads((folder/"trim.pickle").read_bytes())
+    copies = pickle.loads((folder/"trim.pickle").read_bytes())
+    where, good, models = installed_tiles(loaded[1], alone={"vt"+m["name"][-18:] for m in copies}), True, {}
     for m in copies:
-        old, plant = (bytes(m["mesh"]), bytes(m["solid"])), m["name"].startswith(PLANTS)
+        old, plant = (bytes(m["mesh"]), bytes(m["solid"])), m["name"].startswith(PLANTS) or m["name"] in area["trim"].get("plants", ())
         title = "vt"+m["name"][-18:]
-        # twice: lowering one corner of a wide triangle can bring its middle up to the next piece of pavement
-        done = clear_plants(m, full, textures(m["mesh"]))[0] if plant else max(settle(m, paved), settle(m, paved))
+        fixed = frozenset() if plant else shared(m, {c["name"].lower() for c in copies})
+        # three times: lowering one corner of a wide triangle can bring its middle up to the next piece of pavement
+        done = clear_plants(m, full, textures(m["mesh"]))[0] if plant else max(settle(m, paved, fixed), settle(m, paved, fixed), settle(m, paved, fixed))
         mesh = Mesh(m["mesh"])
         pts = [tuple(a+b for a, b in zip(p, (m["x"], m["y"], m["z"]))) for p in mesh.vertices()]
-        left = sum((full if plant else paved).hit(*(pts[i] for i in t)) is not None for t, _, _ in mesh.faces() if len(set(t)) == 3)
+        left = sum((full if plant else paved).hit(*(pts[i] for i in t), low=.2 if plant else EDGE) is not None for t, _, _ in mesh.faces() if len(set(t)) == 3)
         good &= not left
         if left or (bytes(m["mesh"]), bytes(m["solid"])) != old:
             print("PASS" if not left else "FAIL", title, "faces hidden" if plant else "lowered by", round(done, 2), "still in the way:", left)

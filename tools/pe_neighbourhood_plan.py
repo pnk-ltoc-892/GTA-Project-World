@@ -35,6 +35,7 @@ STEEP, UNLIKE, LIKE = 6., 1.6, .4  # height range of a lot that may be copied; m
 SOLID = {"building", "building with ground", "structure", "small structure", "roof part"}
 WIDEST = 40.  # anything wider belongs to a whole street, such as overhead wires
 ROOM = 2.4  # least distance between two homes
+TRIES = 5  # places tried in one block for a service building before the next block
 FULL = .3  # a block with a smaller share under buildings looks to other cities for more
 CROWN = 45.  # a crown this wide spans a whole street
 APRON = .7  # paved edge around every house
@@ -203,19 +204,26 @@ def towns_of(settings):
 
 def services_of(settings, table=None):
     """[(service, place wanted, [(city, model)])] of a region's plan. Lots of the cities the region copies anyway go first, the
-    model of the plan before others; another city is only asked where those have none."""
+    model of the plan before others; those of one more city follow, for where none of the first fits."""
     wanted = settings.get("essential") or ()
     if not wanted:
         return []
     table = table or json.loads((ROOT/"data/city-rules/service_lots.json").read_text("utf-8"))
     own, more, out = towns_of(settings), set(), []
+    if not settings.get("own_parts"):  # the other cities that some service needs anyway can help with every other one
+        for e in wanted:
+            rows = [(c, m) for c, m, _ in table.get(e["service"], ())]
+            if not any(c in own for c, _ in rows):
+                more |= {r[0] for r in [r for r in rows if r[1] == e["model"]][:1] or rows[:1]}
     for e in wanted:
         rows = [(c, m) for c, m, _ in table.get(e["service"], ())]
-        choice = [r for r in rows if r[0] in own]
-        if not choice:
-            choice = [r for r in rows if r[0] in more] or [r for r in rows if r[1] == e["model"]][:1] or rows[:1]
-            more |= {c for c, _ in choice}
-        out.append((e["service"], tuple(e["at"]), sorted(choice, key=lambda r: r[1] != e["model"])))
+        choice, others = [r for r in rows if r[0] in own], [r for r in rows if r[0] not in own]
+        named = [r for r in others if r[1] == e["model"]][:1]
+        spare = [r for r in others if r[0] in more and r not in named]+named or others[:1]
+        if not settings.get("own_parts"):
+            more |= {c for c, _ in spare}
+            choice = sorted(choice, key=lambda r: r[1] != e["model"])+spare
+        out.append((e["service"], e["at"] and tuple(e["at"]), choice))
     return out
 
 
@@ -230,16 +238,18 @@ def sources(settings, wanted=None):
 
 class Planner:
     def __init__(self, region, settings, roads, plan):
+        from pe_original_blocks import borrowed
         from pe_region_complete import pieces
         self.settings, self.roads = settings, roads
         self.lines = defaultdict(list)  # street middle lines by square of 30, each also in the squares around it
-        for e in roads["edges"].values():
-            for a, b in zip(e["points"], e["points"][1:]):
+        original = borrowed(settings.get("area", ""))  # streets of the original game beside our blocks
+        for line in [*(e["points"] for e in roads["edges"].values()), *original["lines"]]:
+            for a, b in zip(line, line[1:]):
                 (ax, ay), (bx, by) = map(float, a[:2]), map(float, b[:2])
                 for i in range(floor(min(ax, bx)/30)-1, floor(max(ax, bx)/30)+2):
                     for j in range(floor(min(ay, by)/30)-1, floor(max(ay, by)/30)+2):
                         self.lines[i, j].append(((ax, ay), (bx, by)))
-        self.street, land = lru_cache(None)(Surface(roads["faces"])), Surface([dict(p=[q[:3] for q in tri], lift=(0, 0, 0), look="ground") for _, _, tri in pieces(roads, plan)])
+        self.street, land = lru_cache(None)(Surface(roads["faces"]+original["faces"])), Surface([dict(p=[q[:3] for q in tri], lift=(0, 0, 0), look="ground") for _, _, tri in pieces(roads, plan)])
 
         @lru_cache(None)
         def height(x, y):
@@ -254,6 +264,9 @@ class Planner:
         self.plots, self.masks = plots, [Mask(r) for r in plots]
         for mask in self.masks[self.closed:]:
             mask.close(lambda x, y: any(self.street(x+a, y+b) for a in (-1, 0, 1) for b in (-1, 0, 1)) or (height(x, y) or 0) < settings["lowest"])
+        if original["busy"]:
+            for mask in self.masks[self.closed:]:
+                mask.close(lambda x, y: (floor(x), floor(y)) in original["busy"])
         rail = planned_rails(settings.get("area", ""))  # laid in the last round: nothing may stand on their line by then
         if rail:
             for mask in self.masks:
@@ -265,7 +278,9 @@ class Planner:
         if above := viaducts(settings.get("clear", ())):  # a block may reach below a highway bridge: no building there
             for mask in self.masks:
                 mask.close(above)
-        self.wanted, self.services = services_of(settings), {}
+        self.alone = {k for k, e in enumerate(settings.get("essential") or ()) if e.get("alone")}  # large buildings, each in a block of its own
+        self.kept = {}  # blocks without houses: {number: "park", "square" or "car park"}
+        self.wanted, self.services, self.musts, self.by_spot = services_of(settings), {}, {}, False
         self.cities = sources(settings, self.wanted)
         self.road = {t for c in rule_book()["cities"].values() for t in c["road"]}
         self.known, self.lacking, self.pads, self.shapes, self.banned, self.doors = {}, [], [], {}, set(), {}
@@ -282,7 +297,7 @@ class Planner:
             step = lambda d: (front[0]+cos(out)*d/2, front[1]+sin(out)*d/2)
             front = next((step(d) for d in range(-16, 20) if self.street(*step(d+3))), front)
         off = self.unlike(rule, source, front, out)
-        if self.barred(source, number, front) in self.banned or off is None or off > UNLIKE or not self.fronts(front, out):
+        if self.barred(source, number, front) in self.banned or (source, number) in self.banned or off is None or off > UNLIKE or not self.fronts(front, out):
             return False
         asked, turn = front, out-lot["out"]
         shift = (lot["span"][0]+lot["span"][1])/2
@@ -339,7 +354,7 @@ class Planner:
 
     def barred(self, source, number, front):
         """What is not tried again after a house looked wrong: the house in this whole block, or ("by_spot") only at this place."""
-        return (source, number, round(front[0]/6), round(front[1]/6)) if self.settings.get("by_spot") else (source, number)
+        return (source, number, round(front[0]/6), round(front[1]/6)) if self.settings.get("by_spot") or self.by_spot else (source, number)
 
     def door(self, lot, shift):
         """Where the front door is along the street, or the middle of the house."""
@@ -489,14 +504,18 @@ class Planner:
                     s, last = s+STEP, None
 
     def must(self, rule):
-        """Buildings an area cannot do without get the first choice of frontage."""
-        lots = self.cities[rule["city"]][0]
-        for model in rule.get("must", ()):
-            order = {m: n for n, m in enumerate(model if isinstance(model, (list, tuple)) else [model])}
+        """Buildings an area cannot do without get the first choice of frontage. Those that stand already are left alone."""
+        lots, here = self.cities[rule["city"]][0], {(r["source"], r["plot"]) for r in self.lots}
+        for n, model in enumerate(rule.get("must", ())):
+            if self.musts.get((rule["name"], n)) in here:
+                continue
+            self.lacking = [r for r in self.lacking if r[:2] != (model, rule["name"])]
+            order = {m: i for i, m in enumerate(model if isinstance(model, (list, tuple)) else [model])}
             choice = [k for k, v in lots.items() if v["main"]["model"] in order and v["slope"] < 4]
             choice.sort(key=lambda k: (order[lots[k]["main"]["model"]], lots[k]["slope"]))
-            for number, run in sorted(((n, r) for n in rule["plots"] for r in chains(self.plots[n], self.street)), key=lambda t: -len(t[1])):
+            for number, run in sorted(((p, r) for p in rule["plots"] for r in chains(self.plots[p], self.street)), key=lambda t: -len(t[1])):
                 if any((place := spot(run, s, lots[k]["span"][1]-lots[k]["span"][0])) and self.stand(rule, number, k, *place) for k in choice for s in range(0, len(run)*2, 3)):
+                    self.musts[rule["name"], n] = self.lots[-1]["source"], number
                     break
             else:
                 self.lacking.append((model, rule["name"], [self.known.get(k) for k in choice]))
@@ -507,20 +526,65 @@ class Planner:
         built = [a for a in self.settings["areas"] if a.get("build", True) and not a.get("roadside")]
         middle = {n: (sum(p[0] for p in self.plots[n])/len(self.plots[n]), sum(p[1] for p in self.plots[n])/len(self.plots[n])) for a in built for n in a["plots"]}
         rule_of = {n: a for a in built for n in a["plots"]}
-        for k, (service, at, choice) in enumerate(self.wanted):
+        for k, (service, at, choice) in sorted(enumerate(self.wanted), key=lambda r: r[0] not in self.alone):  # the large ones first
             stands = self.services.get(k)
             if stands and any((r["city"], r["source"], r["plot"]) == stands["lot"] for r in self.lots):
                 continue
             self.services.pop(k, None)
-            near = sorted(middle, key=lambda n: hypot(middle[n][0]-at[0], middle[n][1]-at[1]))[:30]
-            for number in near if only is None else [n for n in near if n in only]:
+            if k in self.alone:
+                near = self.roomiest(service, at, middle, rule_of) if only is None else []
+            else:
+                own_blocks = self.lone()
+                near = [n for n in sorted(middle, key=lambda n: hypot(middle[n][0]-at[0], middle[n][1]-at[1]))[:30] if n not in own_blocks]
+            own = towns_of(self.settings)
+            for number, home in [(n, home) for home in (True, False) for n in near if only is None or n in only]:  # its own cities in every block before another city
                 runs = sorted(chains(self.plots[number], self.street), key=len, reverse=True)
-                hit = next(((city, i) for city, model in choice for i, v in self.cities[city][0].items()
+                hit = next(((city, i) for city, model in choice if (city in own) == home for i, v in self.cities[city][0].items()
                             if v["main"]["model"] == model and v["slope"] < 4 and usable(v, dict(districts=[v["main"]["district"]]), self.cities[city][1], self.road)
                             and any((place := spot(run, s, v["span"][1]-v["span"][0])) and self.stand(dict(rule_of[number], city=city, repeat=3, whole=True), number, i, *place) for run in runs for s in range(0, len(run)*2, 4))), None)
                 if hit:
                     self.services[k] = dict(service=service, lot=(*hit, number), at=[round(v) for v in self.lots[-1]["front"][:2]], name=self.cities[hit[0]][1][hit[1]]["name"])
                     break
+
+    @property
+    def old(self):
+        """The blocks that lie between original streets (pe_original_blocks.py)."""
+        return {self.closed+i for i, r in enumerate(self.settings.get("open") or ()) if r.get("by") == "original"}
+
+    def lone(self):
+        """The blocks that belong to one large building and its car park."""
+        return {v["lot"][2] for k, v in self.services.items() if k in self.alone}
+
+    def roomiest(self, service, at, middle, rule_of):
+        """Blocks in which a large building could stand alone: near the place the plan names, or else among the shops, the smallest first."""
+        from pe_open_blocks import Frame, grade, rules, size as land
+        r, busy, out = rules()["large"][service], {q["plot"] for q in self.lots}, []
+        for n in middle:
+            ring = [p[:2] for p in self.plots[n]]
+            if (n < self.closed or n in self.old) and n not in busy and r["size"][0] <= land(ring) <= r["size"][1] and grade(ring, self.height, Frame(ring)) <= r["grade"]:
+                kind = rule_of[n].get("like", "").split(" of ")[0]
+                out.append((hypot(middle[n][0]-at[0], middle[n][1]-at[1]) if at else (kind not in ("shops", "downtown"), land(ring)), n))
+        return [n for _, n in sorted(out)][:12]
+
+    def serve_well(self):
+        """The services and the buildings of the roadside communities, each looked at on its finished plot while the blocks are still empty, so that one that doesn't look right finds another place."""
+        self.by_spot, tries = True, Counter()  # the same building may still stand elsewhere in the block, but not after TRIES failures
+        for turn in range(40):
+            self.serve()
+            for rule in self.settings["areas"]:
+                if rule.get("roadside"):
+                    self.must(rule)
+            numbers = {r["plot"] for r in self.lots}
+            self.bound(numbers)
+            wrong = self.wrong(numbers)
+            if not wrong:
+                break
+            last = {r["plot"]: r["source"] for r in self.lots if (r["source"], r["plot"]) in wrong}  # two may only be too close: the first stays
+            gone = wrong if turn > 30 else {(source, plot) for plot, source in last.items()}
+            tries.update(gone)
+            self.drop(gone)
+            self.banned |= {q for q in gone if tries[q] >= TRIES}
+        self.by_spot = False
 
     def bound(self, numbers):
         """Bounds, path, drive and fence of every plot in some blocks. Needs all their houses in place."""
@@ -550,35 +614,60 @@ class Planner:
 
     def settle(self):
         """Bound all plots, look at every house again with its finished ground, and replace the ones that don't look right."""
-        from pe_region_complete import sound_buildings, terraced
-        land = lambda x, y: None if (z := self.height(x, y)) is None else (z, "ground")
         numbers = set(range(len(self.plots)))  # blocks to look at: all of them first, then the ones that changed
         self.bound(numbers)
         for turn in range(25):
-            city = dict(lots=[r for r in self.lots if r["plot"] in numbers], objects=[o for o in self.builder.rows if o["plot"] in numbers])
-            bad = {(r[1][0], r[1][1]) for r in sound_buildings(city, terraced(city, land), self.street)}
-            wrong = {(o["block"], o["plot"]) for o in city["objects"] if o["quad"] and tuple(round(v) for v in o["at"][:2]) in bad}
-            wrong |= {(r["source"], r["plot"]) for r in city["lots"] if steep(Plot(r), self.height)}
-            wrong |= {(o["block"], o["plot"]) for o in city["objects"] if o["quad"] and self.on_road(o)}  # beside a bend a house can lean over the road
+            wrong = self.wrong(numbers)
             if not wrong:
                 return
-            self.banned |= {self.barred(r["source"], r["plot"], r["asked"]) for r in self.lots if (r["source"], r["plot"]) in wrong}
-            for lot in [r for r in self.lots if (r["source"], r["plot"]) in wrong]:
-                self.lots.remove(lot)
-                spot = lot["go"](self.cities[lot["city"]][0][lot["source"]]["main"]["at"])
-                self.used[lot["source"]] = [p for p in self.used[lot["source"]] if hypot(p[0]-spot[0], p[1]-spot[1]) > .1]
-            self.builder.rows[:] = [o for o in self.builder.rows if (o["block"], o["plot"]) not in wrong]
-            numbers = {n for _, n in wrong}
+            numbers = self.drop(self.gives_way(wrong))
             for number in numbers:
-                self.masks[number].rows = [type(row)(old) for row, old in zip(self.masks[number].rows, self.empty[number])]
-                for o in self.builder.rows:
-                    if o["quad"] and o["plot"] == number:
-                        self.masks[number].take(o["quad"], .4)
                 if turn < self.settings.get("rounds", 4) and self.wanted:
                     self.serve({number})
-                if turn < self.settings.get("rounds", 4):  # later rounds only take away, so that nothing unfit is left at the end
+                if turn < self.settings.get("rounds", 4) and (home := next((a for a in self.settings["areas"] if number in a["plots"] and a.get("roadside")), None)):
+                    self.must(home)
+                if turn < self.settings.get("rounds", 4) and number not in self.kept:  # later rounds only take away, so that nothing unfit is left at the end
                     self.fill(next(a for a in self.settings["areas"] if number in a["plots"]), number)
             self.bound(numbers)
+
+    def wrong(self, numbers):
+        """{(lot, block)} of the houses in some blocks that don't look right on their finished ground."""
+        from pe_region_complete import sound_buildings, terraced
+        land = lambda x, y: None if (z := self.height(x, y)) is None else (z, "ground")
+        city = dict(lots=[r for r in self.lots if r["plot"] in numbers], objects=[o for o in self.builder.rows if o["plot"] in numbers])
+        bad = {(r[1][0], r[1][1]) for r in sound_buildings(city, terraced(city, land), self.street)}
+        wrong = {(o["block"], o["plot"]) for o in city["objects"] if o["quad"] and tuple(round(v) for v in o["at"][:2]) in bad}
+        wrong |= {(r["source"], r["plot"]) for r in city["lots"] if steep(Plot(r), self.height)}
+        return wrong | {(o["block"], o["plot"]) for o in city["objects"] if o["quad"] and self.on_road(o)}  # beside a bend a house can lean over the road
+
+    def gives_way(self, wrong):
+        """The same list, but a service that stood well while its block was empty stays: the house nearest to it goes instead, as long as there is one."""
+        services, out = {v["lot"][1:] for v in self.services.values()}, set()
+        for source, plot in wrong:
+            mine = next((r for r in self.lots if (r["source"], r["plot"]) == (source, plot)), None)
+            others = [r for r in self.lots if r["plot"] == plot and (r["source"], plot) not in services]
+            if (source, plot) in services and mine and others:
+                near = min(others, key=lambda r: hypot(r["front"][0]-mine["front"][0], r["front"][1]-mine["front"][1]))
+                out.add((near["source"], plot))
+            else:
+                out.add((source, plot))
+        return out
+
+    def drop(self, wrong):
+        """Take houses away again, and never try them there a second time. Returns their blocks."""
+        self.banned |= {self.barred(r["source"], r["plot"], r["asked"]) for r in self.lots if (r["source"], r["plot"]) in wrong}
+        for lot in [r for r in self.lots if (r["source"], r["plot"]) in wrong]:
+            self.lots.remove(lot)
+            spot = lot["go"](self.cities[lot["city"]][0][lot["source"]]["main"]["at"])
+            self.used[lot["source"]] = [p for p in self.used[lot["source"]] if hypot(p[0]-spot[0], p[1]-spot[1]) > .1]
+        self.builder.rows[:] = [o for o in self.builder.rows if (o["block"], o["plot"]) not in wrong]
+        numbers = {n for _, n in wrong}
+        for number in numbers:
+            self.masks[number].rows = [type(row)(old) for row, old in zip(self.masks[number].rows, self.empty[number])]
+            for o in self.builder.rows:
+                if o["quad"] and o["plot"] == number:
+                    self.masks[number].take(o["quad"], .4)
+        return numbers
 
     def on_road(self, house):
         """The two tests of pe_region_complete.py: its outline on a roadway, or any part of it in the space over one."""
@@ -672,12 +761,14 @@ class Planner:
     def run(self):
         self.models = json.loads((ROOT/"data/city-survey/models.json").read_text("utf-8"))
         kinds, notes = {}, []
-        self.serve()
+        self.serve_well()
+        from pe_open_blocks import lay, reserve
+        self.kept = places = reserve(self) | {n: "car park" for n in self.lone()}
         for rule in self.settings["areas"]:
             self.must(rule)
             for number in sorted(rule["plots"], key=lambda n: area(self.plots[n])):
                 kinds[number] = rule["name"]
-                if rule.get("build", True):
+                if rule.get("build", True) and number not in places:
                     self.fill(rule, number)
                     for more in rule.get("second", ()):  # nothing of its own neighbourhood fits, such as buildings from a steep street on flat ground
                         if self.share(number) < FULL:
@@ -687,10 +778,11 @@ class Planner:
         print(f"{len(self.services)} of {len(self.wanted)} essential buildings stand; missing:", sorted(w[0] for k, w in enumerate(self.wanted) if k not in self.services))
         self.taken = Taken(self.lots, self.street).by  # roads, houses, plots and fences stand; what follows gives way
         self.tidy()
+        grounds = lay(self, places)
         self.furnish()
         for rule in self.settings["areas"]:
             for number in rule["plots"]:
-                self.green(rule, number)
+                self.green(dict(rule, tree_every=grounds[number]["trees"]) if number in grounds else rule, number)
                 mine = [r for r in self.lots if r["plot"] == number]
                 built = sum(size(r["quad"]) for r in self.builder.rows if r["plot"] == number and r["quad"])
                 notes.append(dict(plot=number, area=rule["name"], land=round(-area(self.plots[number])), lots=len(mine), cover=round(built/-area(self.plots[number]), 2), pairs=self.pairs(mine, rule)))
@@ -703,13 +795,13 @@ class Planner:
         left = [n for n in range(len(self.plots)) if n not in kinds]
         if left:
             raise SystemExit(f"Plots without an area: {left}")
-        concrete = paving(self.settings, kinds, self.lots, self.plots, self.closed, self.styles)
+        concrete = paving(self.settings, kinds, self.lots, self.plots, [*range(self.closed), *sorted(self.old)], self.styles)
         bare = set(misplaced(self.lots, self.plots, concrete, self.builder.rows, self.street))
         self.builder.rows = [r for n, r in enumerate(self.builder.rows) if n not in bare]
         print(len(bare), "plants taken away that would grow out of concrete")
         keep = ("unlike", "source", "city", "area", "plot", "turn", "front", "out", "house", "boxes", "pad", "top", "rect", "lawn", "ground", "path", "drive", "fence", "door")
-        return dict(region=None, closed=self.closed, plots=[[[round(v, 2) for v in p] for p in r] for r in self.plots], kinds=[kinds[n] for n in range(len(self.plots))], notes=notes,
-                    between=concrete,
+        return dict(region=None, closed=self.closed, old=sorted(self.old), plots=[[[round(v, 2) for v in p] for p in r] for r in self.plots], kinds=[kinds[n] for n in range(len(self.plots))], notes=notes,
+                    between=concrete, grounds=grounds,
                     lots=[{k: r[k] for k in keep} for r in self.lots], lacking=self.lacking, objects=self.builder.rows,
                     services=list(self.services.values()), missing=[w[0] for k, w in enumerate(self.wanted) if k not in self.services])
 

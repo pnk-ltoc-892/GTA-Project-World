@@ -1,0 +1,147 @@
+"""Blocks whose edge is an original street: holes of the original world that our own ground fills. pe_original_blocks.py <region>
+
+In half-built cities the original has the streets and their pavements, but nothing between them. Our ground closes those holes.
+Each such piece of ground becomes an outline for houses, like the blocks between our own streets. The original pavement beside it
+and the middle lines of the original streets are kept in analysis/regions/<region>/original.pickle; the planner and the checks of
+the finished city take them for streets (borrowed). Part of the step "plots" of build_region.py; does nothing in other regions.
+"""
+from collections import defaultdict
+from math import floor, hypot
+from pathlib import Path
+import gzip
+import json
+import pickle
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT/"tools"), str(ROOT/"tools/road-survey"), str(ROOT/"tools/city-survey")]
+BESIDE = 26.  # original streets are read this far around a block
+RIM = .35  # share of a block's edge that has to lie along original ground; the others are blocks of our own streets
+WORDS = ("road", "freeway", "hiway", "crosswalk", "lines", "tar", "asphalt")  # in the name of a roadway's texture
+
+
+def borrowed(region):
+    """dict(faces, lines) of the original streets around the blocks of a region, or an empty one."""
+    path = ROOT/f"analysis/regions/{region}/original.pickle"
+    return pickle.loads(path.read_bytes()) if path.exists() else dict(faces=[], lines=[], busy=set())
+
+
+def loops(triangles):
+    """Closed outlines of some triangles given by point numbers: [[number]], the land on the left."""
+    edges = set()
+    for t in triangles:
+        for a, b in zip(t, (*t[1:], t[0])):
+            if (b, a) in edges:
+                edges.remove((b, a))
+            else:
+                edges.add((a, b))
+    after, out = defaultdict(list), []
+    for a, b in sorted(edges):
+        after[a].append(b)
+    while after:
+        start = here = min(after)
+        ring, at = [], {}
+        while here in after:
+            if here in at:  # a point that two outlines share: cut the finished one off
+                out.append(ring[at[here]:])
+                for p in ring[at[here]:]:
+                    at.pop(p, None)
+                ring = ring[:len(out[-1])*-1]
+            at[here] = len(ring)
+            ring.append(here)
+            q = after[here].pop()
+            if not after[here]:
+                del after[here]
+            here = q
+        if here in at:
+            out.append(ring[at[here]:])
+    return [r for r in out if len(r) > 2]
+
+
+def even(points, step=.6):
+    """An outline without the points that lie on a straight line."""
+    out = [tuple(p[:2]) for p in points]
+    k = 0
+    while k < len(out) and len(out) > 4:
+        (ax, ay), (bx, by), (cx, cy) = out[k-1], out[k], out[(k+1) % len(out)]
+        d = hypot(cx-ax, cy-ay)
+        if d > 0 and abs((bx-ax)*(cy-ay)-(by-ay)*(cx-ax))/d < step*.1:
+            out.pop(k)
+        else:
+            k += 1
+    return out
+
+
+def look_of(texture, roads):
+    """"road" or "pave", as the planner calls the faces of our own streets."""
+    t = texture.lower()
+    return "road" if t in roads or any(w in t for w in WORDS) else "pave"
+
+
+def find(region, build, roads, planned):
+    """(outlines, dict(faces, lines, busy)). planned: the plan of the region, with the streets of the original map."""
+    from common import World
+    from pe_neighbourhoods import settings as rule_book
+    from pe_neighbourhood_plan import inside
+    from pe_plots import area
+    from pe_region_complete import pieces
+    from pe_road_cut import ground_parts, joined
+    lines = [[tuple(p[:2]) for p in s["points"]] for s in planned["streets"] if s["built"]]
+    if not lines:
+        return [], None
+    plan, points = joined(ground_parts(ROOT, roads["area"])), roads["new"]["points"]
+    near = {(floor(x/60)+i, floor(y/60)+j) for l in lines for x, y in l for i in (-2, -1, 0, 1, 2) for j in (-2, -1, 0, 1, 2)}
+    rows = []
+    for n, p, corners in pieces(roads, plan):
+        if (floor(corners[0][0]/60), floor(corners[0][1]/60)) in near:
+            rows.append(p if isinstance(p, tuple) else tuple(plan["triangles"][n]))
+    textures = {t.lower() for c in rule_book()["cities"].values() for t in c["road"]}
+    own, out, faces, busy = {(round(q[0]), round(q[1])) for a, b in roads["rim"] for q in (a, b)}, [], {}, set()
+    for r in loops(rows):
+        ring = [tuple(map(float, points[i][:3])) for i in r]
+        size = area(ring)
+        if not build["smallest"] < abs(size) < 120000:
+            continue
+        x0, y0, x1, y1 = min(p[0] for p in ring), min(p[1] for p in ring), max(p[0] for p in ring), max(p[1] for p in ring)
+        world, count, along = World((x0-BESIDE, y0-BESIDE, x1+BESIDE, y1+BESIDE)), 0, 0
+        for a, b in zip(ring, ring[1:]+ring[:1]):
+            d = hypot(b[0]-a[0], b[1]-a[1])
+            if d < .5:
+                continue
+            x, y = (a[0]+b[0])/2, (a[1]+b[1])/2
+            along += d
+            beside = [h for s in (-1.5, 1.5) for h in world.at(x+(b[1]-a[1])/d*s, y-(b[0]-a[0])/d*s) if abs(h[0]-(a[2]+b[2])/2) < 2 and world.names[h[2]][1] == "road"]
+            count += d if beside and (round(a[0]), round(a[1])) not in own else 0
+        if not along or count < RIM*along:
+            continue
+        out.append([[round(v, 2) for v in p] for p in even(ring)])
+        for cell in world.cells.values():
+            for f in cell:
+                if world.names[f[4]][1] == "road" and (f[1][0]-f[0][0])*(f[2][1]-f[0][1])-(f[1][1]-f[0][1])*(f[2][0]-f[0][0]) > 0:
+                    faces[tuple(tuple(round(v, 2) for v in p) for p in f[:3])] = look_of(f[3], textures)
+        flat = [p[:2] for p in ring]
+        for i in range(floor(x0), floor(x1)+1):
+            for j in range(floor(y0), floor(y1)+1):
+                if inside(i+.5, j+.5, flat) and any(world.names[h[2]][1] != "terrain" for h in world.at(i+.5, j+.5)):
+                    busy.add((i, j))  # something original stands or hangs there
+    return out, dict(faces=[dict(p=list(p), lift=(0, 0, 0), look=look) for p, look in faces.items()], lines=lines, busy=busy)
+
+
+def add(region, build, roads):
+    """Puts the outlines into a city's settings, beside those that stood there. Returns how many."""
+    path, plan = ROOT/f"analysis/regions/{region}/original.pickle", ROOT/f"data/region-plans/{region}.json.gz"
+    build["open"] = [r for r in build.get("open") or () if r.get("by") != "original"]
+    if not build.get("original_blocks") or not plan.exists():
+        return 0
+    found, streets = find(region, build, roads, json.loads(gzip.decompress(plan.read_bytes())))
+    if found:
+        path.write_bytes(pickle.dumps(streets))
+        build["open"] += [dict(ring=r, by="original") for r in found]
+    return len(found)
+
+
+if __name__ == "__main__":
+    from pe_settings import settings
+    name = sys.argv[1]
+    build = dict(settings(ROOT, "region_builds")[name+"-city"], original_blocks=True)
+    print(add(name, build, pickle.loads((ROOT/f"analysis/regions/{name}/roads.pickle").read_bytes())), "blocks between original streets")

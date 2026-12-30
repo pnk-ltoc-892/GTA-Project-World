@@ -202,9 +202,12 @@ class Stock:
 class Pull:
     """How far the ground beside the road moves: all of the difference at the road's edge, nothing at the bank's end."""
     def __init__(self, rim, ground):
-        self.cells = defaultdict(list)
+        self.cells, self.edge = defaultdict(list), defaultdict(list)
         self.count = 0
         for a, b in rim:
+            for i in range(floor(min(a[0], b[0])/20), floor(max(a[0], b[0])/20)+1):
+                for j in range(floor(min(a[1], b[1])/20), floor(max(a[1], b[1])/20)+1):
+                    self.edge[i, j].append((a, b))
             n = max(1, round(hypot(b[0]-a[0], b[1]-a[1])/1.5))
             for k in range(n):
                 t = (k+.5)/n
@@ -229,6 +232,16 @@ class Pull:
                         pull += w*dz*f
                         strongest = max(strongest, f)
         return pull/total if total else 0.
+
+    def on_edge(self, x, y, near=.03):
+        """Height of the road's edge at a place that lies on it, else None. The average of __call__ is a little off there."""
+        for i, j in {(floor((x+a)/20), floor((y+b)/20)) for a in (-near, near) for b in (-near, near)}:
+            for a, b in self.edge.get((i, j), ()):
+                size = (b[0]-a[0])**2+(b[1]-a[1])**2
+                t = max(0, min(1, ((x-a[0])*(b[0]-a[0])+(y-a[1])*(b[1]-a[1]))/size)) if size else 0
+                if hypot(a[0]+t*(b[0]-a[0])-x, a[1]+t*(b[1]-a[1])-y) < near:
+                    return a[2]+t*(b[2]-a[2])
+        return None
 
 
 def leads(area, net, stock):
@@ -418,7 +431,8 @@ def cut(plan, ground, mesh, pull):
     boxes = {(floor(p[0]/SIZE)+i, floor(p[1]/SIZE)+j) for f in mesh.faces for p in f["p"] for i in (-2, -1, 0, 1, 2) for j in (-2, -1, 0, 1, 2)}
     near = sorted({n for c in boxes for n in ground.cells.get(c, ())})
     for i in sorted({i for n in near for i in plan["triangles"][n]}-rim):
-        d = pull(*points[i][:2])
+        edge_z = pull.on_edge(*points[i][:2])
+        d = pull(*points[i][:2]) if edge_z is None else edge_z-points[i][2]
         if abs(d) >= 1/128:
             moved[i] = d
             points[i] = (*points[i][:2], q(points[i][2]+d))

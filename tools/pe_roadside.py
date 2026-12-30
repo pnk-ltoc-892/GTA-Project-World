@@ -262,6 +262,13 @@ def areas(stops, rules, first, plants):
     return out
 
 
+def built_up(blocked, rings):
+    """Also blocked: the blocks of a town that get houses of their own. The planner compares only houses of one block."""
+    from pe_neighbourhood_plan import inside
+    boxes = [(min(p[0] for p in r), max(p[0] for p in r), min(p[1] for p in r), max(p[1] for p in r), r) for r in rings]
+    return lambda x, y: blocked(x, y) or any(a <= x <= b and c <= y <= d and inside(x, y, r) for a, b, c, d, r in boxes)
+
+
 def strip(build):
     """Takes the places of an earlier run out of a city's settings."""
     build["open"] = [r for r in build.get("open", ()) if r.get("by") != "roadside"]
@@ -302,7 +309,7 @@ def outdated(ground, cut):
 def surroundings(region, roads):
     """(height, blocked, border, sea) of a region as it is built."""
     from functools import lru_cache
-    from pe_neighbourhood_plan import viaducts
+    from pe_neighbourhood_plan import planned_rails, viaducts
     from pe_passes import standing
     from pe_paths import Surface
     from pe_region_complete import pieces
@@ -321,7 +328,8 @@ def surroundings(region, roads):
     raised = [p for l in pickle.loads(path.read_bytes())["lines"].values() for p in l["points"]] if path.exists() else []
     high = Near(raised, rules["from_highway"])
     below = viaducts([f"{region}-highways"]) or (lambda x, y: False)
-    blocked = lru_cache(None)(lambda x, y: street(x, y) is not None or city(x, y) < FAR or high(x, y) < FAR or below(x, y))
+    rail = planned_rails(region) or (lambda x, y: False)  # laid in the last round: its line stays free
+    blocked = lru_cache(None)(lambda x, y: street(x, y) is not None or city(x, y) < FAR or high(x, y) < FAR or below(x, y) or rail(x, y))
     pts = [(float(p[0]), float(p[1])) for e in roads["edges"].values() for p in e["points"]]
     box = min(p[0] for p in pts)-rules["border"], min(p[1] for p in pts)-rules["border"], max(p[0] for p in pts)+rules["border"], max(p[1] for p in pts)+rules["border"]
     there = [p for line in standing(box) for p in line]
@@ -335,11 +343,16 @@ def surroundings(region, roads):
 
 def add(region, write=True):
     """Finds the places of a region and puts them into its settings. Returns them."""
+    from functools import lru_cache
     from pe_plots import area as size, rings
     from pe_settings import save, settings
     build, roads = settings(ROOT, "region_builds")[region+"-city"], pickle.loads((ROOT/f"analysis/regions/{region}/roads.pickle").read_bytes())
     rules, height, blocked, border, sea = surroundings(region, roads)
     strip(build)
+    outlines = [r for r in rings(roads["rim"]) if size(r) < -build["smallest"]]+[r["ring"] for r in build["open"]]
+    taken = [[p[:2] for p in outlines[n]] for a in build["areas"] if a.get("build", True) for n in a["plots"] if n < len(outlines)]
+    poor_ground = [[[x-40, y-40], [x+40, y-40], [x+40, y+40], [x-40, y+40]] for x, y in build.get("no_stops", ())]  # places where a stop turned out badly
+    blocked = lru_cache(None)(built_up(blocked, taken+poor_ground))
     every = [(e, risen(e["points"], e["heights"])) for e in roads["edges"].values() if len(e["points"]) > 1]
     lines = chains([(e["a"], e["b"], line) for e, line in every if e["type"] == "road"])
     planned = [e["at"] for e in build.get("essential") or () if e["service"] == "fuel station"]

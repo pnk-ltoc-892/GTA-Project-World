@@ -22,7 +22,7 @@ The plan for every remaining region exists. Building is running commands, settli
 | start | plans again, checks, writes `config/region_settings/<region>.json` | yes |
 | fresh | new settings from the draft, with `tools/city-rules/by_hand/<region>.py`, small blocks joined, room made before junctions at bridges, roads brought near the ground, loose ends led on. Before the first `roads` | yes, but not while the same region runs `city` |
 | roads | real bends from the original's roads (`pe_curves.py`, may move a line to fit), joins to original road ends, links, interchanges, highways, bridges, height over every street below a highway, cuts all roads in memory, measures and draws every joint | yes |
-| city | plots, communities beside the country roads (`pe_roadside.py`: fuel, food, grocery, farms, hamlets, beach stops; first at the borders with developed regions), houses, everything along streets, country roads and highways, checks against the copied cities | yes |
+| city | plots, communities beside the country roads (`pe_roadside.py`: fuel, food, grocery, farms, hamlets, beach stops; first at the borders with developed regions), services checked before the houses, parks, squares, car parks, and in large cities a mall or stadium in its own block (`pe_open_blocks.py`), houses, everything along streets, country roads and highways, checks against the copied cities | yes |
 | stage | writes the releases | no |
 | check | objects against roads and bridges | no |
 | install | only when roads, city and stage have passed since the last change: installs roads, writes and installs the city, then traffic, maps, state | no, game closed |

@@ -25,6 +25,7 @@ from pe_settings import save, settings  # noqa: E402
 BEND = 24.  # how far back a sharp meeting is rounded off, on both roads
 SAME, NEAR, BY, AHEAD, OLD = 8., 30., 48., 130., 70.  # one place; end on side; side by end, and when the road points there; to a standing road
 ACROSS, CLEAR, SCRAP = 34., 5.5, 40.  # a road below a highway: how far apart its two ends may be, least height above it; a shorter street that cannot be joined goes
+DEEP = 6.  # a highway end this far below the ground comes up with its street; deeper ones stand in a cutting on purpose
 STUB, RUN, GRADE, STEEP, STUB_GRADE = 28., 24., .08, .095, .07  # least length of a stub; least length of a link; its slope as planned, and at most
 HALF = {"street": 10., "road": 5., "track": 4., "alley": 4.}
 
@@ -104,6 +105,8 @@ def under(streets, raised, solved):
             if over and others <= 2:
                 streets[a]["points"][x], streets[a]["heights"][x] = list(q), streets[b]["heights"][y]
                 done.append(f"{a} and {b} meet below {over[0]} at {[round(v) for v in mid]}")
+                if length(streets[a]["points"]) < 2:  # a short piece between two others is closed up by this
+                    del streets[a]
     return done
 
 
@@ -111,17 +114,21 @@ def abutments(streets, raised, ground):
     """Bring the ends of bridges, and the streets that meet them, up to the ground where the plan had them in a cutting."""
     done = []
     for n, l in raised.items():
-        if l.get("gentle") != "bridge" or "heights" not in l:
+        bridge = l.get("gentle") == "bridge" and "heights" in l
+        if l["profile"] == "ramp" or l.get("dry"):
             continue
         for key, end in (("from", 0), ("to", -1)):
-            p, z = l["points"][end], l["heights"][end]
+            p, z = l["points"][end], l["heights"][end] if bridge else l.get(key)
+            if not isinstance(z, (int, float)) or not bridge and not any(hypot(r["points"][e][0]-p[0], r["points"][e][1]-p[1]) < SAME for r in streets.values() if "heights" in r for e in (0, -1)):
+                continue  # on a highway, or on a road that stands already
             q = l["points"][1 if end == 0 else -2]
             d = hypot(p[0]-q[0], p[1]-q[1]) or 1.
             u, v = (p[0]-q[0])/d, (p[1]-q[1])/d
-            high = max(ground(p[0]-v*o, p[1]+u*o) for o in (-5, 0, 5))+.1  # across its whole width
-            if high < z+.3:
+            high = max(ground(p[0]-v*o, p[1]+u*o) for o in ((-5, 0, 5) if bridge else (-PROFILES[l["profile"]]["half"], 0, PROFILES[l["profile"]]["half"])))+.1  # across its whole width
+            if high < z+.3 or high > z+DEEP and not bridge:
                 continue
-            l["heights"][end] = round(high, 2)
+            if "heights" in l:
+                l["heights"][end] = round(high, 2)
             if key in l and not isinstance(l[key], str):
                 l[key] = round(high, 2)
             for r in streets.values():
@@ -174,8 +181,8 @@ def swing(streets, raised, ground=lambda x, y: -99.):
     return done, left
 
 
-def connect(streets, raised, solved=None, old=lambda x, y, z: None, ground=lambda x, y: -99.):
-    """old: the nearest edge of a standing road, (distance, (x, y), height, direction into it), or None."""
+def connect(streets, raised, solved=None, old=lambda x, y, z: None, ground=lambda x, y: -99., joined=()):
+    """joined: where streets go on in a finished region. old: the nearest edge of a standing road, (distance, (x, y), height, direction into it), or None."""
     # changes both sets of lines in place; returns what was done and what is left open, as text
     done, left = [], []
     names = [n for n, l in raised.items() if l["profile"] != "ramp"]
@@ -237,6 +244,8 @@ def connect(streets, raised, solved=None, old=lambda x, y, z: None, ground=lambd
         for end in (0, -1):
             r = streets[m]
             p = r["points"][end]
+            if any(hypot(p[0]-x, p[1]-y) < 3 for x, y in joined):
+                continue
             beside = any(foot(p, raised[n]["points"])[0] < PROFILES[raised[n]["profile"]]["half"]+20 for n in names)  # streets on both sides of a highway end close together, but do not meet
             reach = SAME if beside else 22
             if any(hypot(p[0]-o["points"][e][0], p[1]-o["points"][e][1]) < reach for k, o in streets.items() if k != m for e in (0, -1)) or any(foot(p, o["points"])[0] < min(reach, 20) for k, o in streets.items() if k != m):
@@ -340,14 +349,14 @@ def main(region, write):
     from pe_road_cut import ground_plan
     areas, nets = settings(ROOT, "road_areas"), settings(ROOT, "highways")
     area, net = areas[region], nets[region+"-highways"]
-    pts = [p for l in net["lines"].values() for p in l["points"]]
+    pts = [p for l in (*net["lines"].values(), *area["add"].values()) for p in l["points"]]  # some regions have no highway of their own
     box = [min(p[0] for p in pts)-40, min(p[1] for p in pts)-40, max(p[0] for p in pts)+40, max(p[1] for p in pts)+40]
     store = ROOT/f"analysis/regions/{region}-highways/highway.pickle"
     solved = pickle.loads(store.read_bytes())["lines"] if store.exists() else None
     ground = Under(box, [ground_plan(ROOT, n)[0]/"plan.pickle" for n in net["ground"]])
     raised = abutments(area["add"], net["lines"], ground)
     below = under(area["add"], net["lines"], solved)
-    done, left = connect(area["add"], net["lines"], solved, old_edge, ground)
+    done, left = connect(area["add"], net["lines"], solved, old_edge, ground, area.get("joined", ()))
     bent, tight = swing(area["add"], net["lines"], ground)
     print("\n".join(["MET   "+t for t in raised+below+done+bent]+["LEFT  "+t for t in left+tight]) or "nothing to connect")
     if write:

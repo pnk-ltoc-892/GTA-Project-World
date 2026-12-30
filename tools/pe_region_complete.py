@@ -260,7 +260,8 @@ def belongs(root, settings, city, roads, street, ready):
     rows.append(("every front faces its street at the original distance", not back, f"{len(back)} {back[:5]}"))
     out, faces, land = ready
     from pe_building_sound import askew
-    lines = [(a[:2], b[:2]) for e in roads["edges"].values() for a, b in zip(e["points"], e["points"][1:])]
+    from pe_original_blocks import borrowed
+    lines = [(a[:2], b[:2]) for line in [*(e["points"] for e in roads["edges"].values()), *borrowed(settings["area"])["lines"]] for a, b in zip(line, line[1:])]
     def off(x, y, way):
         def far(line):
             (ax, ay), (bx, by) = line
@@ -300,6 +301,9 @@ def plots(root, settings, city, street, faces, area):
     from pe_yard_mix import misplaced, sameness, surfaces as mixed
     for r in settings["areas"]:
         allowed |= {t for group in (mixed(r) or {}).values() for t in group}
+    if city.get("grounds"):
+        from pe_open_blocks import rules as open_places
+        allowed |= {t for pair in open_places()["bays"] for t in pair}
     bare = misplaced(city["lots"], city["plots"], city.get("between", {}), city["objects"], street)
     rows.append(("house, yard and plants belong together: nothing grows out of concrete or a path", not bare, f"{[[round(v) for v in city['objects'][n]['at'][:2]] for n in bare[:5]]}"))
     alike = sameness(city["lots"])
@@ -371,7 +375,8 @@ def sound_buildings(city, ground, street):
 def check(root, region, data=None, keep=None):
     settings, city, roads, plan = data or load(root, region)
     from pe_paths import Surface
-    street, stock, rows = Surface(roads["faces"]), Stock(root), []
+    from pe_original_blocks import borrowed
+    street, stock, rows = Surface(roads["faces"]+borrowed(settings["area"])["faces"]), Stock(root), []
     models = json.loads((root/"data/city-survey/models.json").read_text("utf-8"))
     land = Surface([dict(p=[q[:3] for q in tri], lift=(0, 0, 0), look="ground") for _, _, tri in pieces(roads, plan)])
     ground = terraced(city, land)
@@ -416,6 +421,9 @@ def check(root, region, data=None, keep=None):
         built = {(o["plot"], o["source"]): o["model"] for o in city["objects"] if o["quad"]}
         rows.append(("every roadside community has its buildings", *poor(settings, [dict(r, model=built.get((r["plot"], r["source"]))) for r in city["lots"]])))
         rows.append(("no long country road stays empty", *empty_roads(settings, roads["edges"])))
+    if "grounds" in city:
+        kinds, town = Counter(g["kind"] for g in city["grounds"].values()), len({r["plot"] for r in city["lots"] if r["plot"] < city["closed"] or r["plot"] in city.get("old", ())})
+        rows.append(("a town has a park, a square and a car park", town < 8 or len(kinds) == 3, f"{town} blocks with houses, {dict(kinds)}"))
     rows.append(("no street object goes into a building", not walls, f"{len(walls)} {walls[:5]}"))
     rows.append(("every building shows above its ground", not hidden, f"{len(hidden)} {hidden[:5]}"))
     rows.append(("no building sinks or stands in water", not deep and not wet, f"{deep[:4]} {wet[:4]}"))
@@ -452,6 +460,18 @@ def check(root, region, data=None, keep=None):
     return rows
 
 
+def forget():
+    """Give back the memory of what only the checks needed: the ground of the copied cities and the shapes of their buildings."""
+    import gc
+    import pe_building_sound
+    import pe_yard_ground
+    for kept in (pe_yard_ground.used_in, pe_yard_ground.filler):
+        kept.__defaults__[-1].clear()
+    pe_building_sound.shape.cache_clear()
+    survey.cache_clear()
+    gc.collect()
+
+
 def stage(root, region):
     data = settings, city, roads, plan = load(root, region)
     ready = []
@@ -460,16 +480,20 @@ def stage(root, region):
         print("PASS" if passed else "FAIL", "|", title, "|", detail)
     if not all(r[1] for r in results):
         raise SystemExit("Not staged")
+    out, faces, _ = ready
+    forget()
     loaded = pointer, parent = release.parent_of(root)
-    installed = {n: raw for p, raw in parent.payloads.items() if p.endswith(".img") and p in parent.manifest["coverage"]["regions"]["files"] for n, raw in release.members(raw).items()}
     same = tiles(root, roads, plan, parent)
+    installed = {n: raw for p, raw in parent.payloads.items() if p.endswith(".img") and p in parent.manifest["coverage"]["regions"]["files"] for n, raw in release.members(raw).items() if n.endswith(".dff") and n[:-4] in same}
     different = [n for n, m in same.items() if installed[n+".dff"].rstrip(b"\0") != m["dff"].rstrip(b"\0")]
     if different:
         raise SystemExit(f"The rebuilt ground is not the installed ground: {different[:5]}")
-    out, faces, _ = ready
+    installed.clear()
     models = tiles(root, *clear_tracks(roads, plan), parent, out)
     models = {n: m for n, m in models.items() if n not in same or m["dff"] != same[n]["dff"]}
     built, book = yard_models(root, faces, settings["stem"], cut.free_numbers(root, *settings["model_ids"]))
+    faces.clear()
+    ready.clear()
     extra = cut.resources(root, built, [], "ct"+settings["stem"])
     extra["r.img"] = img([*release.members(extra["r.img"]).items(), (settings["stem"]+"tx.txd", book)])
     near, distant, lone = placements(root, city)

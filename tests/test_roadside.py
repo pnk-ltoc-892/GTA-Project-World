@@ -151,5 +151,12 @@ class Beside(unittest.TestCase):
         self.assertEqual({}, T.beside_roads(self.Things(), [("highway", 10., road(0, 2000, z=25.))], RULES["beside"], level=flat))
 
 
+class BuiltUp(unittest.TestCase):
+    def test_no_country_stop_in_a_block_with_houses(self):
+        from pe_roadside import built_up
+        blocked = built_up(lambda x, y: x < 0, [[(10, 10), (50, 10), (50, 50), (10, 50)]])
+        self.assertEqual([True, True, False], [blocked(-1, 0), blocked(30, 30), blocked(60, 30)])
+
+
 if __name__ == "__main__":
     unittest.main()

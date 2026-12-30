@@ -139,5 +139,13 @@ class Tiles(unittest.TestCase):
             swap_tools.swap(self.archive(("one", one)), {"two": self.tile("two", 6, 1.)})
 
 
+
+class EdgeHeight(unittest.TestCase):
+    def test_a_ground_point_on_the_road_edge_takes_the_road_height(self):
+        pull = Pull([((0, 0, 5.), (30, 0, 8.))], Ground(field(lambda x, y: 0.)))
+        self.assertAlmostEqual(6.5, pull.on_edge(15, .01))
+        self.assertIsNone(pull.on_edge(15, .5))
+
+
 if __name__ == "__main__":
     unittest.main()

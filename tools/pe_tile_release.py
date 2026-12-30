@@ -61,8 +61,10 @@ def parent_of(root):
     return pointer, active_package(root, analysis/"phase9c_construction_batch", pointer["manifest_sha256"])
 
 
-def installed_tiles(parent, box=None):
-    """Where each installed region tile is: {name: dict(archive, id, origin, lod_id)}; box limits the origins."""
+def installed_tiles(parent, box=None, alone=()):
+    """Where each installed region tile is: {name: dict(archive, id, origin, lod_id)}; box limits the origins.
+
+    alone: names of models without a distant copy that are wanted too, such as copies of original trees."""
     paths = parent.manifest["coverage"]["regions"]["files"]
     tiles = {}
     for path in paths:
@@ -70,7 +72,9 @@ def installed_tiles(parent, box=None):
             rows = list(fmt.ipl(parent.payloads[path], lambda *a: None))
             for r in rows:
                 x, y, _ = r.position
-                if r.lod >= 0 and (not box or box[0] <= x <= box[2] and box[1] <= y <= box[3]):
+                if r.lod < 0 and r.authored_name in alone:
+                    tiles[r.authored_name] = dict(id=r.model, origin=r.position, ipl=path)
+                elif r.lod >= 0 and (not box or box[0] <= x <= box[2] and box[1] <= y <= box[3]):
                     tiles[r.authored_name] = dict(id=r.model, lod_id=rows[r.lod].model, lod=rows[r.lod].authored_name, origin=r.position, ipl=path)
     for path in paths:
         if path.endswith(".img"):
@@ -86,7 +90,7 @@ def stage(root, name, models, extra=None, record=None, loaded=None, unlisted=(),
     pointer, parent = loaded or parent_of(root)
     if name in parent.manifest["coverage"]["regions"]["built"]:
         raise ValueError("Already installed; roll it back before staging it again")
-    where = installed_tiles(parent)
+    where = installed_tiles(parent, alone=models)
     groups = {}
     for n, m in models.items():
         groups.setdefault(where[n]["archive"], {})[n] = m

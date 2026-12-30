@@ -96,13 +96,24 @@ def filler(rule, lots, ground, done={}):
                     count[name] += n
     name = rule["yard"] if "yard" in rule else count.most_common(1)[0][0]
     rows = [f for f in ground.faces if f[2] == name]
+    file = holder(name, Counter(f[3] for f in rows))
     def scale(f):
         (a, b, _), (s, t, _) = f[0], f[1]
         return hypot(b[0]-a[0], b[1]-a[1])/max(1e-3, hypot(t[0]-s[0], t[1]-s[1]))
     big = sorted(map(scale, rows))
     tone = lambda k: tuple(sorted(c[i] for f in rows for c in f[k])[len(rows)*3//2] for i in range(4))
-    done[key] = name, rows[0][3], max(2., min(20., big[len(big)//2])), tone(4), tone(5)
+    done[key] = name, file, max(2., min(20., big[len(big)//2])), tone(4), tone(5)
     return done[key]
+
+
+def holder(texture, files, inside=None):
+    """The dictionary to take a ground texture from: the one used most that really holds it. Some original ground gets its texture
+    from the parent of its dictionary, which a new model with the same dictionary would not."""
+    if inside is None:
+        from pe_topview import book
+        inside = lambda file: {t.lower() for t in book(file)}
+    order = [f for f, _ in files.most_common()]
+    return next((f for f in order if texture.lower() in inside(f)), order[0])
 
 
 def used_in(ground, done={}):
@@ -141,6 +152,7 @@ def surfaces(city, areas, sources, pieces, styles, fences, water=None, terrain_l
     import pe_house_plots as hp
     from pe_yard_mix import TERRAIN, at as ground_at
     between = {int(k): t for k, t in city.get("between", {}).items()}
+    places = {int(k): v["shapes"] for k, v in city.get("grounds", {}).items()}  # parks, squares and car parks
     rows = [[p[:2] for p in r] for r in city["plots"]]
     boxes = [(min(p[0] for p in r), min(p[1] for p in r), max(p[0] for p in r), max(p[1] for p in r)) for r in rows]
     def known(area, texture):
@@ -190,10 +202,15 @@ def surfaces(city, areas, sources, pieces, styles, fences, water=None, terrain_l
                 if r:
                     got, rest = carve(rest, plot.corners([r[0], r[1], r[2]-3, r[2]]))
                     ways += [(plot, name, p) for p in got]
+        laid = []
+        for s in places.get(k, ()):
+            got, rest = carve(rest, [tuple(p) for p in s["ring"]])
+            laid += [(s, p) for p in got]
         natural = terrain_look is not None and "own" not in areas[area] and keeps(areas[area], built.get(k, 0.), sparse)
-        if natural and not used and not ways:
+        if natural and not used and not ways and not laid:
             continue  # nothing of ours on it: the terrain itself stays
-        if k >= city["closed"] and rest and sum(flat(p) for _, p in used)+sum(flat(p) for *_, p in ways) < .02*flat([c[:2] for c in corners]):
+        wild = k >= city["closed"] and k not in city.get("old", ())  # not between streets
+        if wild and rest and sum(flat(p) for _, p in used)+sum(flat(p) for *_, p in ways) < .02*flat([c[:2] for c in corners]):
             continue  # open land keeps its own ground
         if water is not None and min(q[2] for q in tri) < water and not used and not ways:
             continue  # a canal and its banks
@@ -214,7 +231,11 @@ def surfaces(city, areas, sources, pieces, styles, fences, water=None, terrain_l
         for plot, kind, poly in ways:
             name, stem, repeat, day, night = known(plot.lot["area"], ground_at(plot, styles[areas[plot.lot["area"]]["plot_style"]], kind, 0.))
             add(k, [(*p, height(p)) for p in poly], [(u/repeat, v/repeat) for u, v in (plot.local(*p) for p in poly)], name, stem, day, night)
-        name, stem, repeat, day, night = terrain_look(number) if natural else open_land(area) if k >= city["closed"] else known(area, areas[area].get("yard") or between.get(k) or styles[areas[area]["plot_style"]]["lawn"][0])
+        for s, poly in laid:
+            name, stem, repeat, day, night = known(area, s["texture"])
+            x, y, way, wide, long = s.get("frame") or (0., 0., 0., repeat, repeat)  # marked bays lie along their own row
+            add(k, [(*p, height(p)) for p in poly], [(((p[0]-x)*cos(way)+(p[1]-y)*sin(way))/wide, ((p[1]-y)*cos(way)-(p[0]-x)*sin(way))/long) for p in poly], name, stem, day, night)
+        name, stem, repeat, day, night = terrain_look(number) if natural else open_land(area) if wild else known(area, areas[area].get("yard") or between.get(k) or styles[areas[area]["plot_style"]]["lawn"][0])
         for poly in rest:
             add(k, [(*p, height(p)) for p in poly], [(p[0]/repeat, p[1]/repeat) for p in poly], name, stem, day, night)
     def terrain(x, y):

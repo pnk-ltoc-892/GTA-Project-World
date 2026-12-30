@@ -368,7 +368,7 @@ class Build:
                 if not 3 < s1 < a.s[-1]-3 or any(low-.5 < v < top+.5 for low, top in a.gaps[side] for v in (s1, (s0+s1)/2)):
                     continue
                 c = self.arc(a, b, side, n, s0, s1, here, size)
-                if all(self.fits(p, a, b, under) for p in c["curve"]):
+                if all(self.fits(p, a, b, under) for p in c["curve"]) and not any(self.within(p, r) for p in c["curve"][1:-1] for r in (a, b)):
                     a.gaps[side].append((min(s0, s1), max(s0, s1)))
                     b.gaps[n].append((0., size) if end == 0 else (b.s[-1]-size, b.s[-1]))
                     self.arcs.append(c)
@@ -430,6 +430,12 @@ class Build:
             curve.append(tuple(f[0]*p+f[1]*c+f[2]*r for p, c, r in zip(first, corner, last_)))
         ka, kb = self.station(a, s1), self.station(b, far)
         return dict(edge=[p for _, p in fine], curve=curve, corner=corner, high=a.high[int(ka)] or b.high[min(int(kb), len(b.s)-1)], drops=(a.drop(ka), b.drop(kb)), at=s1)
+
+    @staticmethod
+    def within(p, road, slack=.2):
+        """Whether a point of a corner lies in one of the two roads it joins: a road that swings outward bulges past the curve, whose wall would then stand on it."""
+        k, d = road.nearest(p[0], p[1])
+        return d < road.half(k)-slack
 
     def fits(self, p, a, b, under):
         """Whether road surface can lie here: above the ground and clear of every other road."""

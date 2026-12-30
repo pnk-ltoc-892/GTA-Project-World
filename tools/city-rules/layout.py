@@ -30,7 +30,7 @@ def built(region, roads):
     settings = saved(ROOT, "region_builds")[region]
     models = survey("models.json")
     arms = Counter(n for e in net["edges"].values() if e["type"] in STREET_TYPES for n in (e["a"], e["b"]))
-    use = lambda a: Counter(GROUPS.get(u, "other") for u in a.get("uses", ["house"])).most_common(1)[0][0]
+    use = lambda a: Counter(GROUPS.get(u, "other") for u in a.get("uses") or ["house"]).most_common(1)[0][0]
     areas = {a["name"]: dict(city=a["city"], districts=a["districts"], group=use(a), build=a.get("build", True)) for a in settings["areas"]}
     main = {}
     for o in data["objects"]:

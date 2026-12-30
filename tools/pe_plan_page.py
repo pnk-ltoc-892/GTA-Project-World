@@ -45,6 +45,7 @@ def models(view, rows):
 
 def ours(region, box, scale):
     _, city, roads, faces, base = world(region)
+    cut.use(roads["area"].get("looks"))  # the region's own road surfaces, not the standard ones
     view = View(box, scale)
     seen = lambda pts: max(p[0] for p in pts) > box[0] and min(p[0] for p in pts) < box[2] and max(p[1] for p in pts) > box[1] and min(p[1] for p in pts) < box[3]
     for f in roads["faces"]:

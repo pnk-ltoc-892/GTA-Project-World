@@ -51,6 +51,12 @@ class HighwayTests(unittest.TestCase):
         self.assertTrue(any(lines["a"].open[0]))
         self.assertFalse(any(lines["a"].open[1]))
 
+    def test_a_corner_never_reaches_into_its_own_road(self):
+        lines, _ = solved(dict(a=dict(profile="twin", points=[[0, 0], [200, 0]], **{"from": 12., "to": 12.})))
+        a = lines["a"]
+        self.assertTrue(H.Build.within((100, a.half(5)-1), a))
+        self.assertFalse(H.Build.within((a.pts[5][0], a.half(5)), a))
+
     def test_road_surface_faces_up(self):
         _, faces = solved(dict(a=dict(profile="twin", points=[[0, 0], [150, 0], [200, 150]], narrow=45)))
         for f in faces:

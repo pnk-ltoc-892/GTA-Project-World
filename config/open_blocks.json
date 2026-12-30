@@ -1,0 +1,83 @@
+{
+ "about": "Parks, squares and car parks on empty blocks inside a town (tools/pe_open_blocks.py). share: how many for each block with houses, from the original cities (data/city-rules/open_blocks.json). size: land in square units. grade: steepest ground. apart: distance between two of one kind. trees: land for one tree.",
+ "large": {
+  "about": "Large buildings that stand in a block of their own, the rest of it their car park. from_blocks: a city with at least so many blocks for houses gets one; site: the place in a region's plan that asks for one.",
+  "shopping mall": {
+   "from_blocks": 55,
+   "size": [7000, 30000],
+   "grade": 0.05
+  },
+  "stadium or arena": {
+   "site": "stadium",
+   "size": [11000, 45000],
+   "grade": 0.05
+  }
+ },
+ "reach": 70,
+ "kinds": {
+  "car park": {
+   "share": 0.05,
+   "size": [2000, 11000],
+   "grade": 0.05,
+   "apart": 260,
+   "trees": 160,
+   "near": ["shops", "downtown"]
+  },
+  "square": {
+   "share": 0.04,
+   "size": [900, 6000],
+   "grade": 0.06,
+   "apart": 300,
+   "trees": 60,
+   "near": ["downtown", "shops"]
+  },
+  "park": {
+   "share": 0.08,
+   "size": [3500, 32000],
+   "grade": 0.14,
+   "apart": 220,
+   "trees": 420,
+   "near": ["homes", "apartments"]
+  }
+ },
+ "bays": [
+  ["ws_carparknew1", "ws_carparknew2"],
+  ["ws_carpark1", "ws_carpark2"]
+ ],
+ "bay": {
+  "wide": 3.2,
+  "long": 5.6,
+  "aisle": 7.0
+ },
+ "things": {
+  "bench": {
+   "model": 1280,
+   "name": "parkbench1",
+   "back": 0.0
+  },
+  "lamp": {
+   "model": 1231,
+   "name": "streetlamp2"
+  },
+  "bin": {
+   "model": 1300,
+   "name": "bin1"
+  },
+  "table": {
+   "model": 1281,
+   "name": "parktable1"
+  },
+  "hoop": {
+   "model": 21237,
+   "name": "basketballnet"
+  },
+  "pavilion": {
+   "model": 95031,
+   "name": "cmn_gazebo"
+  },
+  "fountain": {
+   "model": 9833,
+   "name": "fountain_sfw"
+  }
+ }
+}

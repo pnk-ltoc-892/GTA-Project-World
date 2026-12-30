@@ -142,10 +142,13 @@ def main(region, write):
     data = json.loads(path.read_text("utf-8"))
     streets = next(iter(data["road_areas"].values()))["add"]
     box = [f(p[k] for l in streets.values() for p in l["points"])+s for k, f, s in ((0, min, -40), (1, min, -40), (0, max, 40), (1, max, 40))]
-    done, near = join(streets, [e for e in installed(region) if box[0] < e[0] < box[2] and box[1] < e[1] < box[3]])
+    ends = [e for e in installed(region) if box[0] < e[0] < box[2] and box[1] < e[1] < box[3]]
+    done, near = join(streets, ends)
+    area = next(iter(data["road_areas"].values()))
+    was, area["joined"] = area.get("joined"), sorted([round(float(e[0]), 2), round(float(e[1]), 2)] for e in ends if any(hypot(l["points"][k][0]-e[0], l["points"][k][1]-e[1]) < 1 for l in streets.values() for k in (0, -1)))  # pe_raised_links.py leaves them alone
     print(*("JOIN  "+d for d in done), *(f"NEAR  {n} ends {d} from the end of {m} at {x}, {y}" for n, m, x, y, d in near), sep="\n")
     print(len(done), "joins with installed regions changed")
-    if write and done:
+    if write and (done or was != area["joined"]):
         path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), "utf-8", newline="\n")
 
 

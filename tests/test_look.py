@@ -132,13 +132,15 @@ class Boards(unittest.TestCase):
 class Services(unittest.TestCase):
     TABLE = {"fuel station": [["los-santos", 5, "a"], ["rose-city", 7, "b"]], "gym": [["san-fierro", 9, "c"]], "bank": [["las-venturas", 3, "d"], ["san-fierro", 4, "e"]]}
 
-    def test_the_copied_city_serves_first_and_others_only_where_it_has_none(self):
+    def test_the_copied_city_serves_first_and_one_other_only_as_a_spare(self):
         from pe_neighbourhood_plan import services_of
         need = lambda s, m: dict(service=s, model=m, at=[1, 2])
         rows = services_of(dict(areas=[dict(city="los-santos")], essential=[need("fuel station", 7), need("gym", 1), need("bank", 3)]), self.TABLE)
-        self.assertEqual([("los-santos", 5)], rows[0][2])  # not the plan's Rose City model
+        self.assertEqual([("los-santos", 5), ("rose-city", 7)], rows[0][2])  # its own first, the plan's Rose City model only if that fits nowhere
+        own = services_of(dict(areas=[dict(city="los-santos")], own_parts=True, essential=[need("fuel station", 7)]), self.TABLE)
+        self.assertEqual([("los-santos", 5)], own[0][2])  # Vice City uses its own parts only
         self.assertEqual([("san-fierro", 9)], rows[1][2])
-        self.assertEqual([("san-fierro", 4)], rows[2][2])  # San Fierro is asked already: no third city
+        self.assertEqual([("san-fierro", 4), ("las-venturas", 3)], rows[2][2])  # San Fierro is asked already; the plan's own building comes last
         self.assertEqual([], services_of(dict(areas=[dict(city="los-santos")]), self.TABLE))
 
 
