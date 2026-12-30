@@ -133,9 +133,11 @@ def check(region):
         return "no streets close round it: open land" if own >= .5*len(spots) else "the original's own land: houses there need tool 11 of docs/remaining-plan.md"
     rows = defaultdict(list)
     half = read(REGIONS/region/"half-built.json", {})
+    chosen = read(ROOT/"config/layout_choices.json", {}).get("regions", {}).get(region, {})  # what was decided since the layout was worked out
+    chosen = {i: [v[0], v[2]] for i, v in chosen.items() if v[0] == "leave out"}
     for r in plan["routes"]:
         if r["state"] in ("missing", "partly built"):
-            rows["roads"].append((*road(r, ours, half, layout["verdict"], trimmed, stands), r["id"]))
+            rows["roads"].append((*road(r, ours, half, {**layout["verdict"], **chosen}, trimmed, stands), r["id"]))
     advice = {q["id"]: q["advice"] for q in layout["land"]}
     for b in plan["plots"]:
         middle = [round(sum(p[k] for p in b["ring"])/len(b["ring"])) for k in (0, 1)]

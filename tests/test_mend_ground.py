@@ -13,6 +13,13 @@ class Plates(unittest.TestCase):
         self.assertEqual(len(mend.grouped(cells)), 2)
         self.assertEqual(len(mend.grouped(cells, 4)), 1)
 
+    def test_squares(self):
+        box = 0, 0, 2.5*mend.TILE, mend.TILE
+        rows = mend.squares(box)
+        self.assertEqual(sum((c-a)*(d-b) for a, b, c, d in rows), 2.5*mend.TILE**2)
+        self.assertTrue(all(c-a <= mend.TILE and d-b <= mend.TILE for a, b, c, d in rows))
+        self.assertEqual(len(mend.squares((12340, 2780, 12480, 2960))) >= 1, True)
+
     def test_even_slope(self):
         hole = {(i, j) for i in range(1, 9) for j in range(1, 9)}
         rim = {k: float(k[0]) for k in mend.ring(hole)}

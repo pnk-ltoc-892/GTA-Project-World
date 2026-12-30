@@ -174,12 +174,17 @@ def check(areas, extra=()):
         rows, spots, stars = rows+r, spots+s, stars+t
     box = min(r[2] for r in rows)-60, min(r[3] for r in rows)-60, max(r[2] for r in rows)+60, max(r[3] for r in rows)+60
     zones = Zones(rows, spots, stars)
-    todo = defaultdict(list)
+    todo, shapeless = defaultdict(list), defaultdict(int)
     for o in objects(box, extra):
         info = survey()[o["name"]]
+        if "low" not in info:  # a model without a shape: it has no size to compare
+            shapeless[o["name"]] += 1
+            continue
         half = max(map(abs, (*info["low"][:2], *info["high"][:2])))
         if o["sort"] not in GROUND and any(hypot(r[2]-o["pos"][0], r[3]-o["pos"][1]) < r[5]+half+26 for r in zones.near(*o["pos"][:2], half+30)):
             todo[floor(o["pos"][0]/150), floor(o["pos"][1]/150)].append(o)
+    if shapeless:
+        print("  not looked at, models without a shape:", dict(shapeless))
     n = max(2, min(12, (os.cpu_count() or 4)-2))
     with Pool(n, start, (rows, spots, stars)) as pool:
         return [f for part in pool.imap_unordered(judge, sorted(todo.values(), key=len, reverse=True)) for f in part], sum(map(len, todo.values()))
