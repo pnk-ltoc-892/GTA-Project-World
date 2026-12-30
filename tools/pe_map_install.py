@@ -1,6 +1,8 @@
 """Put the latest map into the working copy as the game's pause map, or take it out again.
 
-pe_map_install.py [dry-run | install | restore] [--plain]      --plain: without the pink marks of what is still to build
+pe_map_install.py [dry-run | install | restore] [--plain] [--no-regions]
+    --plain        without the pink marks of what is still to build
+    --no-regions   without the marks that tell which regions are ready to test (pe_test_marks.py)
 Overwrites only the pictures of the changed tiles inside radar.img; sizes and places stay. The original comes from
 game/, which is only read. The game must be closed. The latest map (pe_latest_map.py) is the same picture as in the map
 viewer. Run both again after a region was built or the owner marked regions.
@@ -85,6 +87,7 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("action", nargs="?", default="dry-run", choices=("dry-run", "install", "restore"))
     parser.add_argument("--plain", action="store_true")
+    parser.add_argument("--no-regions", action="store_true")
     args = parser.parse_args()
     action = args.action
     if "gta_sa.exe" in subprocess.run(["tasklist"], capture_output=True, text=True).stdout.lower():
@@ -99,6 +102,10 @@ def main():
     tiles = pickle.loads((ROOT/"analysis/map_correction/tiles.pickle").read_bytes())
     if action != "restore":
         tiles = pictures(tiles, latest_map(known.get("active"), args.plain))
+        if known.get("active") and not args.no_regions:
+            import pe_test_marks
+            where, before = places(original), dict(tiles)
+            tiles.update(pe_test_marks.marked(lambda t: before[t] if t in before else radar_texture(original[where[t][0]:sum(where[t])])[1]))
     wanted = original if action == "restore" else patched(original, tiles)
     changed = differences(original, wanted)
     if action != "restore" and (set(changed) != set(tiles) or any(radar_texture(wanted[s:s+n])[1] != tiles[k] for k, (s, n) in places(wanted).items() if k in tiles)):

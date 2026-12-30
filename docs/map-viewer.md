@@ -79,6 +79,7 @@ It does not judge missing bridge supports, small cracks or how natural a slope l
 | `tools/pe_map_game.py` | Draws the installed game from above and marks road, track and rail surfaces |
 | `tools/pe_finished_map.py` | The map as it will look when the kept regions are finished, without marks: switch "Finished map", or `/?finished` |
 | `tools/pe_sea_border.py` | The sea between the kept land and the removed regions |
+| `tools/pe_test_marks.py` | Marks each region on the game's pause map as TEST (green border), PARTLY (yellow stripes), TO BUILD (kept, blue stripes) or REMOVED (red), from what it still lacks. `pe_map_install.py install` draws the marks, `--no-regions` leaves them out |
 | `tools/pe_design.py` | Collects the design of the regions still to build: every object where the builder will put it. Shown when you zoom in; lists in `data/design/`. Run it after `build_region.py <region> city` |
 | `tools/pe_latest_map.py` | Draws the latest map, for the viewer and the pause menu |
 | `tools/pe_layout_trim.py` | Leaves out planned roads that lead nowhere and cuts the rest back to their last junction |
