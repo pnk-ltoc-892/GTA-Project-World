@@ -3,47 +3,60 @@
 Written 2026-12-27 for a new session with no memory of the earlier ones. Read [direction.md](direction.md) (the owner's rules) first, then this, then [lessons.md](lessons.md) (what works and what doesn't; add to it while building). Details per region are in [context.md](context.md); open small issues are in [KNOWN_ISSUES.md](../KNOWN_ISSUES.md).
 
 
-## Now: building the new regions
+## Now: the smaller world, ready to build
 
-The goal since 2026-12-28: the whole map, built quickly, resembling the finished cities, with the pause map as a guide. [direction.md](direction.md) holds the owner's rules. The plan is approved; small details are decided without asking. Older states of this section are in the Git history.
+**Start here.** Rewritten on 2026-12-30 at the end of the planning session. Everything from before that day is in the Git history.
 
-### Where it stands (2026-12-30)
+### Where it stands
 
-- **Finished and approved:** Southern towns (08c), Right city (08b), Argal town (04), Left city with Lake town (08a), Jackalope city (05); the last three "for now". Pictures: `analysis/regions/tour/<region>/`.
-- **Left:** Central city (06), West city (09a), Northern towns (09b), Basin town with North-east port and Upstate east shore (07), Half-built city (02), Redland (10a south, 10 rest), Anywhere City (11).
-- `build_region.py list` shows how far trial runs got, not what is installed. West city's `install: state` is from a release that was taken out again on 2026-12-29. Installed is what `config/region_status.json` says.
-- The game is closed, the raised engine limits are installed, the baseline passes (25,902 files).
+- **The owner trimmed the map.** 43 of the 52 regions in the viewer stay, 9 in the north wait in [later/](../later/README.md). Only the area is smaller: every rule in [direction.md](direction.md) holds.
+- **Built and approved:** Southern towns (08c), Right city (08b), Argal town (04), Left city with Lake town (08a), Jackalope city (05), and the original cities. Nothing of them is undone.
+- **Planned and designed, nothing installed:** [remaining-plan.md](remaining-plan.md) holds the layout, the design, the tools, the rounds and hours. Section 0 is the layout, 4 the tools, 5 the rounds.
+- **Clean picture of the goal:** `data/design/finished-map.png`, or the viewer at `/?finished`.
+- **In the game** only the pause-menu picture is new. The baseline passes (25,902 files), all tests pass.
 
-### Next
+### Asked, not answered yet
 
-1. **Thin bluish lines at plot edges (NR22), before any new city.** Find the cause in `pe_yard_ground.py`: the terrain below a plot is taken out, and neighbouring pieces probably don't share all corners along an edge (not proven). Reproduce it in memory on a saved plan of a finished town, mend it, and add a check to `city` that fails on such an edge.
-2. **The next city. Proposed: Central city, the biggest one** (the owner's idea, 2026-12-30; the owner has the last word). See below.
-3. After it, as proposed: West city and Northern towns, which share its borders and style of ground; Basin town; then Half-built city, Redland and Anywhere City, whose blocks lie between original streets.
-4. **At the very end, all improvements together** (the owner said so again on 2026-12-30: Jackalope's fixes only then): Jackalope NR19, NR20, NR21, NR23; NR22 in the towns already built; activity areas in finished regions; rails; round 0 (`analysis/regions/round-0-ready/`, nothing of it installed). Jackalope's places are in [KNOWN_ISSUES.md](../KNOWN_ISSUES.md); find the rest from the tour pictures (`e_pit`, `e_ring`, `e_lot`, `town1_above`, `town3_above`), `pe_ground_holes.py`, `pe_blank_textures.py` and a flight over every original street of the slopes. The owner doesn't list them.
+The owner has seen the finished map and asked what work remains. They have **not yet said yes** to "Do you approve this map, including the sea channel and the Vice City bridge, so that I can start with the tools and then build Half-built city?". Ask for that go-ahead first, unless the new message already gives it. After it, decide small details alone.
 
-### Central city: what the trial of 2026-12-29 showed
+Assumed until the owner says otherwise: standing roads that end in open land stay (42 km paved, mostly original).
 
-It ran in memory only, with the tools of that morning. Every hard check passed, but it did not resemble a big city yet:
+### What remains, in order (20 to 33 hours of work)
 
-| Finding | Do |
-|---|---|
-| 526 of 728 planned buildings stood | Fill more blocks; `pe_open_blocks.py` did not exist then |
-| Downtown buildings 25 high at the middle, 46 in the originals | Prefer tall lots for downtown, on blocks large enough for them |
-| Lamps 11 for 31 in the originals, junctions with signals 34% for 75%, benches, bus stops and wire poles also short | Mend in `pe_street_things.py`: it helps every later city |
-| CR-9R063 climbs 42%, CR-P661C 14% | Move or leave out before `roads` |
-| 18 original objects on new roads, mostly pier parts | Trim them |
-| OR-7C4YK leads to the Northern towns, 17 ends are shared with them | Keep the heights fixed in the plan; the Northern towns fit to them later |
+| Step | Work | Hours |
+|---|---|---|
+| 1 | Tools 1 to 5: plot edges and fences (NR22), half-built roads, nothing gets lost, holes and blank textures, slope parks | 2 to 3 |
+| 2 | Half-built city (`02-half-built-city`): 144 buildings, 42 services, airport, station; with it tools 6 to 10 | 3 to 4 |
+| 3 | The rest of Argal | 0.5 |
+| 4 | Anywhere City (`11-anywhere-city`) and the fields east of it | 1 to 1.5 |
+| 5 | The south (`10a-redland-south` and small gaps in finished towns): about 110 buildings, with tool 11 | 3 to 5 |
+| 6 | Basin town (`07a-basin-town`): 206 buildings, 20 km of roads | 1.5 to 2.5 |
+| 7 | Small rest in the middle and north (`10b-rest`): roads only | 2 to 3 |
+| 8 | The sea round the removed regions, and the bridge to Vice City | 2 to 4 |
+| 9 | Railways, 50 km | 2 to 4 |
+| 10 | All improvements in finished places together: Jackalope NR19, NR20, NR21, NR23, plot edges of older towns, activity areas, round 0 | 3 to 5 |
 
-- Start with `fresh` (its hand decisions are in `by_hand/06-central-city.py`), then scan the old half with `pe_ground_holes.py` and `pe_blank_textures.py`, and look first at its own bridges, quays and elevated highways ([lessons.md](lessons.md)).
-- Look closely at one district of each of the four styles before all is staged.
-- Not made yet: copying whole places (airport, harbour, stadium), zones and people, tunnels (here mostly for the railway), rail layer.
+**First commands after the go-ahead:**
 
-### Ready for later
+1. Tool 1: in the last loop of `surfaces()` in `tools/pe_yard_ground.py`, `ground = plot.lot.get("ground")` overwrites the terrain that `terrain()` reads. Name it `paving`. Tried on Argal: 6,866 upright edge faces instead of 0. The same fault swallowed all yard fences.
+2. Tools 2 to 5, each with the "done when" of section 4.
+3. `build_region.py 02-half-built-city roads --again`, then `city --again` (its settings changed after the last run), look, `stage`, `check`, `install`, look in game.
 
-- **Half-built city and Redland south:** `roads` passed once, but tracks of both lie on original roads: `track_ends.py <region> --write`, then `roads` again.
-- **Basin town:** decisions in `by_hand/07-basin-port-shore.py`; `ground moved` still names OR-RFEM5+, TR-GCNNB+, CR-PJ5JQ, OR-K36NM, TR-WZ9ZB.
-- **West city, Northern towns:** made with older tools: `fresh`, `roads`, `city` again.
-- **Blocks between original streets:** `pe_original_blocks.py`, switched on by `"original_blocks": true` in the city's settings.
+### Known before building
+
+- **Half-built city:** the city check failed only for two services too many (stadium, one bar). They are out of the settings; the next `city` run confirms it. No plants on the airfield (`"bare"`). A cluster of trees hangs over a street (KNOWN_ISSUES).
+- **Basin town:** the bend of hw51 at 1920, 5926 and a bridge at 3684, 5170 with 1.3 of clearance. No fences there is right: Rose City has none.
+- **Anywhere City:** six raised highway ends stop 1 to 57 before an original road and differ 3 to 6 in height.
+- **The south:** 6 houses stand on original land; `stage` and `install` refuse them until tool 11 exists.
+- **10b-rest:** highway check, loose ends and road look fail; places in KNOWN_ISSUES. Its `city` step stops with an error because it has no blocks: build roads only.
+- **The sea** (`tools/pe_sea_border.py`): 34.4 km, 300 wide, 3.72 km2 to dig, no building in it, 39 paved road sections touched, one highway across (HW-B5GDG). There is no tool yet that digs it. The pause menu and the normal view of the viewer don't show it.
+- **Vice City has no road link today.** `OR-VCNORTH` (`ADDED` in `tools/pe_layout_trim.py`) is the planned bridge. It belongs to no region's settings yet, and neither do about 19 km of country roads, 8 km of streets and 67 km of tracks inside finished regions (`data/design/lines.csv`).
+
+### Git
+
+- Everything up to this handover is committed and pushed on `region/4-argal-town`; `main` lacks it until the owner merges. The removed regions are a commit of their own, as the owner asked.
+- `data/` and `analysis/` stay out of Git. The designs can be made again with `roads`, `city` and `pe_design.py`.
+- `later/owner-marks-2026-12-30.json` holds the owner's own marks before the borders were moved to the water.
 
 ### How to work
 
@@ -52,9 +65,12 @@ It ran in memory only, with the tools of that morning. Every hard check passed, 
 - **Never run `fresh`** on 08b, 04, 08a, 05 or 08c: their last corrections are only in the settings.
 - **Corrections by hand** go into `analysis/regions/<region>/old-settings/before-curves.json`, are copied over `config/region_settings/<region>.json`, then `roads --again`. Lasting decisions go into `tools/city-rules/by_hand/<region>.py`.
 - **Memory:** one heavy step at a time, no map viewer beside `stage`.
-- **Map viewer:** `world_inspector.py serve`. Its first view, **Missing**, marks only what is still to build. Data from 2026-12-30, 00:27. The last change to its counts and table has not been looked at in a browser yet.
+- **Map viewer:** `world_inspector.py serve --no-browser`, then http://127.0.0.1:8765/. Pink is still to build, zoom in for the design, "Finished map" shows the goal without marks. `#x/y/scale` opens a place. Restart it after a change of `pe_map_server.py`.
+- **After any change of the plan:** `pe_design.py`, `pe_map_build.py`, `pe_map_install.py install` (game closed), `pe_baseline_verify.py`. `pe_map_build.py` also redraws the sea and the finished map.
+- **Tests:** `tools/pe_run_tests.py` runs all in about 20 seconds.
+- **Houses refused?** `tools/city-rules/why_refused.py <region>-city <blocks>` counts the reasons.
 - **A crash while loading:** `analysis/phase6_working_game/ProjectEagle_crashes/`, the older of two logs a minute apart; the second is the usual one at closing.
-- **Git:** `main` holds everything up to Right city. Argal town, Left city, Jackalope city and the viewer are on `region/4-argal-town`. The next city gets a branch of its own from `main` once that is merged. Commit, push and merge only when the owner asks.
+- **Git:** `main` holds everything up to Right city. Argal town, Left city, Jackalope city and the viewer are on `region/4-argal-town`. The next city gets a branch of its own from `main` once that is committed and merged. Commit, push and merge only when the owner asks.
 
 ## Vice City
 

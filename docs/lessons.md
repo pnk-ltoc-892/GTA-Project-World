@@ -228,6 +228,12 @@ Not proven yet: more than one lane each way, and signals. In tiles that already 
 
 | Works | Doesn't work | Proof |
 |---|---|---|
+| Counting what is drawn in the finished package | Counting what was planned: the check reported walls and fences of four towns as made, none was drawn | Survey, 2026-12-30 |
+| Comparing plan and result item by item, with a reason for whatever is missing | A list "still by hand" that no tool and no person reads: 654 half-built roads, all special places, zones and parked cars got lost that way | Survey, 2026-12-30 |
+| One name for one thing in a long function | Using `ground` for the terrain and again for the paving of a plot: from the second plot on every edge was lost without an error | `pe_yard_ground.py`, 2026-12-30 |
+| Scanning an original town for holes, blank textures, broken-off roads and bare streets before building in it | Taking everything original as complete | Jackalope city, survey 2026-12-30 |
+| Looking at the map picture of a few doubtful spots before believing a percentage | Trusting "a road lies along 90% of the line": 331 hectares of our own dirt and rock ground counted as road | Survey, 2026-12-30 |
+| Deciding steep, doubled and tunnel roads in the layout (`plan_layout.py`) | Finding them one by one in `roads` | Regions built so far |
 | Refusing to work with roads that were cut from an older ground | Reading them anyway: after Right city was installed, Left city's saved roads no longer matched the ground they share, and the land seemed 10 to 50 units above the road. A finished neighbour means `roads` again | Left city, 2026-12-29 |
 | Taking the front of two faces that lie back to back when judging walls | Taking whichever came first: the small countryside fuel station, planks with a face on both sides, was refused as 86% open | Argal town, 2026-12-29 |
 | Asking for the level ground that the main building itself needs when choosing a spot | Only looking at how uneven the whole site is: the fuel stop got its café but no station | Argal town, 2026-12-29 |
@@ -247,6 +253,8 @@ Not proven yet: more than one lane each way, and signals. In tiles that already 
 | Testing every service building once on level ground when the list of them is made (`sound_on_level` in `service_lots.py`) | Finding out at each place: a school with a wall that ends above level ground was refused 40 times, and used up the tries of all others | Left city, 2026-12-29 |
 | Country stops outside every block with houses and off planned railways (`built_up`, `planned_rails` in `pe_roadside.py`) | Only off roads and highways: one stood among the houses of a large block, one had a railway through its middle | Left city, 2026-12-29 |
 | Keeping planned railway lines free while houses are placed | Planning houses without the rails of the last round: four buildings in Right city stand on one | Right city, seen in the viewer 2026-12-29 |
+| Drawing the map from what the game holds: roads by surface, houses by outline, empty blocks by the colour of the ground | Showing the pause map with marks on top: unbuilt cities looked finished in the viewer and in the pause menu | Whole map, 2026-12-30 |
+| Trimming a layout: measure each road end against the whole line beside it (45 units), and count crossings on the level as junctions | Comparing only end with end (24 units): it dropped 40 km of good roads | Draft layout, 2026-12-30 |
 | Joining road pieces into whole roads before looking for places beside them | Looking at each piece between two junctions: most are too short, and 27 km of road seemed to have room for few places | West city, 2026-12-29 |
 | Loading only the few buildings needed from another city | Loading whole cities for a fire station: 8.7 GB of memory | Argal town, 2026-12-29 |
 | Lifting the end of a highway to the ground together with its street (`abutments` in `pe_raised_links.py`) | Correcting each end by hand: Jackalope had a dozen | Jackalope city, 2026-12-29 |
@@ -258,6 +266,15 @@ Not proven yet: more than one lane each way, and signals. In tiles that already 
 | Taking a ground texture from a file that really holds it (`holder` in `pe_yard_ground.py`); purple in a picture means the texture is missing | The file named by the first face: some original ground gets its texture from a parent file | Jackalope city, 2026-12-29 |
 | When a new neighbour squeezes the plot of a service, the neighbour goes (`gives_way` in `pe_neighbourhood_plan.py`) | Taking the service away: a school, two clothes shops and a restaurant were lost after they had stood well | Jackalope city, 2026-12-29 |
 | Building part of a large region earlier as a region of its own (`tools/city-rules/split_region.py`, "parts" in `config/region_plans.json`) | Starting all of Redland, which reaches over the whole map | Redland south, 2026-12-29 |
+| Letting a hilly city have retaining walls up to 2.2 and a low one before wide buildings (`"wall_height"` in the city's settings) | One limit of 1.0 for all: 40 of 41 services were refused in Half-built city, and the houses round them | Half-built city, design, 2026-12-30 |
+| Counting why places are refused, block by block, before changing a limit | Loosening limits by guess: the front step brought three more houses, the walls and the open blocks brought the rest | Half-built city, design, 2026-12-30 |
+| Asking for services once each and checking what stands beside them; the original had an arena next to the planned stadium | Four clothes shops of which the game has one copyable building, 57 wide | Half-built city, design, 2026-12-30 |
+| Giving every block between streets houses (`"original_blocks"`, `"fill_blocks"`) | Only the blocks named on paper: Basin town had 103 plots and empty blocks between its new streets, then 194 | Basin town, design, 2026-12-30 |
+| Looking at what stands on a planned house's place before counting it as missing (`taken` in `pe_map_things.py`) | Trusting the paper plan: 133 of 968 houses were planned on top of original buildings | Whole map, 2026-12-30 |
+| Working out the whole design in `analysis/` before asking for approval (`pe_design.py`): seconds to minutes a region, and every object can be looked at in the viewer | Showing only lines and house outlines from paper | Kept regions, 2026-12-30 |
+| Running at most two regions side by side | Three at once: every step took two to three times as long | Kept regions, 2026-12-30 |
+| Checking the road network town by town (`networks` in `pe_sea_border.py`) | Taking the lines on the map for connected: Vice City had no road to the rest, a bridge of 240 was missing | Whole map, 2026-12-30 |
+| Opening the very file that goes to the owner before naming it | Judging it by smaller test pictures: the large one lacked the whole south, because the viewer kept only 700 map images | Finished map, 2026-12-30 |
 | Independent checks side by side in one command | Long single commands | Whole project |
 | Looking in game | Drawing textured city views with `pe_preview.py` in several processes: no picture after five minutes, and it slowed everything else | Region 1, 2026-12-27 |
 | Waiting for an install to end before the next step | Watching for text in its log | North, 2026-12-26 |

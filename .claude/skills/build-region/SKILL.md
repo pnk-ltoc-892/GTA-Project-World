@@ -54,7 +54,7 @@ A step that makes something stops the stage when it fails. Checks all run and re
 - **`game/` is never changed.**
 
 ## Changing a plan
-Edit `config/region_plans.json` (styles as shares, `prefer`, `setting`, `roads.always`, `roads.never`), then follow "Plan again" in `docs/build-procedure.md`. It takes about three minutes for the whole map. Look at the result in the viewer under New map.
+Edit `config/region_plans.json` (styles as shares, `prefer`, `setting`, `roads.always`, `roads.never`), then follow "Plan again" in `docs/build-procedure.md`. It takes about three minutes for the whole map. Run `tools/pe_latest_map.py` and look at the pink in the viewer. Build only regions the owner retained (`python tools/pe_map_regions.py list`).
 
 ## Still missing
 Tools that the plans need and nobody has made: rail layer, tunnels, zones, copying whole sites such as airports. Order and reasons: `docs/build-procedure.md`, "Tools to make first".

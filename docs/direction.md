@@ -96,9 +96,11 @@ Set by the owner on 2026-12-28, after objects came through the bridges at the Vi
 Set by the owner on 2026-12-27 as the ground plan for all further work. Details are in [region-plan.md](region-plan.md).
 
 - Rely heavily on the parts the game already uses: whole city blocks, buildings, bridges, tunnels, interchanges and junctions. Fit them in new combinations instead of building our own.
-- What is planned is kept apart from what is built: the viewer shows the plan as **New map**, and nothing of it counts as built.
-- The map viewer marks only what is still to build (the owner, 2026-12-30): its first view, **Missing**, draws that in pink, and everything already built keeps the map's own colours. The other views stay available.
-- Keep the map of what we really build as the **Real-map**, beside the pause map, with the same copy in the map viewer under "Real-map". The game's own pause menu shows it too.
+- The map viewer has one view, the latest state of the world (the owner, 2026-12-30). What stands keeps the map's own colours, what is still to build is pink, and what the game lacks is not drawn as if it stood. The game's pause map shows the same picture.
+- The world is divided into 52 regions by how the land looks in the game, each round or oval and about as large as a city, not by city limits (the owner, 2026-12-30). The owner marks each one in the viewer as retained or removed. Only retained regions are built now; removed ones are kept for later development.
+- The marks are a rough guide (the owner, 2026-12-30). No region may be cut through the middle: the edge of the kept world follows rivers and coasts, and regions may be taken in or left out for that. Planned roads that would lead nowhere are left out, the others are cut back to their last junction.
+- Only the area was trimmed, not what the world needs: every rule for cities, roads, activity areas and countryside stays in force. What removed regions need is written in `later/README.md`, and their plans, settings and tools wait in `later/`, apart from the rest.
+- Keep the map of what we really build as the **Real-map** (`tools/pe_real_map.py`). The latest map starts from it.
 
 ## Place by neighbourhood
 
@@ -218,3 +220,7 @@ The owner's rules from 2026-12-27. The full list is in `.claude/skills/world-con
 ## Approval
 
 The owner approved the plan for the whole remaining map (`docs/region-plans/`, and "New map" in the viewer) on 2026-12-28, beginning with the round 0 repairs. `config/region_plans.json` says `"approved": true`. Regions are built in its rounds without a separate yes for each; small details are decided without asking. Basin town and Anywhere City keep these names.
+
+## Removed regions lie behind the sea (2026-12-30)
+
+Water separates the removed regions from the rest of the map. Whatever was built there stays; no road, rail or land leads over. The kept towns must stay on one road network without them.
