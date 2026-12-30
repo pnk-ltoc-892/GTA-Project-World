@@ -29,6 +29,18 @@ Written on 2026-12-28 from the survey of the original cities ([city-rules.md](ci
 - **One city at a time** (owner, 2026-12-29): no stage of the next region runs before this one is installed, checked in game and corrected.
 - **Settings** of a region are in `config/region_settings/<region>.json`, read through `tools/pe_settings.py`. `start` never overwrites them. `fresh` writes them anew and keeps the old ones in `analysis/regions/<region>/old-settings`.
 - **Look before installing** (owner, 2026-12-29: accurate the first time): `pe_look.py` is the last step of `roads` and of `city`. It measures bends, double surfaces, sudden slopes, the room under every raised road and whether houses change their ground, and draws every joint and the busiest streets with their real textures into `analysis/regions/<region>/look/`. Look at every picture before `stage`.
+- **Best order** (learnt in Jackalope city): `roads`, `stage` up to the guard, then `city`, then `install`. The guard finds cracks before the long city step.
+- **Small tools for special cases:**
+
+| Tool | When |
+|---|---|
+| `city-rules/track_ends.py <region> --write` | Before `roads`, where original roads stand already: takes out tracks that lie on them |
+| `pe_original_blocks.py` | Blocks between original streets; `"original_blocks": true` in the city's settings |
+| `pe_ground_holes.py`, `pe_blank_textures.py` | Before building into a half-finished original city: places without ground, streets without their texture |
+| `pe_original_tears.py <region>` | After trimming original models: edges torn open |
+| `pe_make_way.py <region>` | Part of `install`: takes objects of our older regions off the new roads |
+| `city-rules/split_region.py` | A region too large for one go |
+
 - **Highways over streets:** `pe_passes.py`, a step of `roads`, lifts a highway over every street that goes on below it.
 - **After changing a road tool,** start `roads` from `analysis/regions/<region>/old-settings/before-curves.json`, a copy of the settings made before the first run: roads that were already curved are not curved again.
 - **Last steps of `roads`:** `ground_moved.py` lists places where the ground would move over 6 or a step stays beside a road; `loose_ends.py` lists raised roads that end in nothing or above their street. Both take seconds and name the road.

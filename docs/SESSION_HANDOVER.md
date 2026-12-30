@@ -5,37 +5,56 @@ Written 2026-12-27 for a new session with no memory of the earlier ones. Read [d
 
 ## Now: building the new regions
 
-On 2026-12-28 the owner gave a new goal: the whole map, built quickly, resembling the finished cities, with the pause map as a guide. [direction.md](direction.md) holds the rules. **The owner approved the whole plan the same day.** Small details are decided without asking.
+The goal since 2026-12-28: the whole map, built quickly, resembling the finished cities, with the pause map as a guide. [direction.md](direction.md) holds the owner's rules. The plan is approved; small details are decided without asking. Older states of this section are in the Git history.
 
-- **Round 0, the repairs, comes last.** The owner parked it on 2026-12-28 to start on new places. Its finished plans are in `analysis/regions/round-0-ready/`; the state before it is in `analysis/regions/before-round-0/`. Nothing of it is installed.
-- **Being built:** Argal town, Southern towns, Right city, Left city, West city and Northern towns: the six regions whose blocks lie on our own ground. How far each is: `tools/build_region.py list`. Next are Jackalope city, Central city and Basin town, also on our own ground. Last come Half-built city, Redland and Anywhere City, whose blocks lie between original streets: they need one more tool.
-- **Where the building stands (2026-12-29).** The owner's rule since then: **one city at a time**, each installed, checked in game and corrected before the next starts. Round 0 (repairs of old regions) comes at the very end.
-  0. **Now (2026-12-30, 00:15): Argal town, Left city with Lake town, and Jackalope city are installed and seen in game** (79 pictures in `analysis/regions/tour/<region>/`, `_sheet.png`, and `_s0` to `_s2` for Jackalope). The owner made Jackalope the stopping point of that day and **approved all three for now on 2026-12-30**. The game is closed, its limits are installed and the baseline passes.
-     **Map viewer (2026-12-30):** the new first view **Missing** in `tools/pe_map_page.py` marks only what is still to build. Its unit tests pass and it was seen in two test pictures; the last change after them (counts beside the switches, finished regions left out of the table) has not been looked at in a browser. The data was refreshed at 00:27. Start it with `world_inspector.py serve`.
-     **Next, in this order (the owner, 2026-12-30: go on with the remaining cities; all improvements come at the very end):** (a) before any new city: find and mend the cause of the thin bluish lines at plot edges (NR22, owner's finding) in `pe_yard_ground.py`, with a check in `city` that fails on them; (b) Half-built city (`02`): `roads` passes, then `stage` up to the guard, `city`, `install`; (c) the south of Redland (`10a-redland-south`), the same; (d) one look in game, viewer refreshed and opened again. For (b) and (c) run `track_ends.py <region> --write` and `roads` again first: it now sees dirt roads whose faces point down, and tracks of both regions lie on original roads.
-     **For the very end, together with all other improvements (round 0, activity areas in finished regions):** NR22 in the towns already built, and Jackalope city: NR20 (missing textures on original streets), NR23 (incomplete roads and crossings in the sloping part: find the places yourself, the owner does not list them: from the pictures in `analysis/regions/tour/05-jackalope-city/`, such as `e_pit`, `e_ring`, `e_lot`, `town1_above` and `town3_above`, from the scans `pe_ground_holes.py` and `pe_blank_textures.py`, and from a flight in game over every original street and crossing of the slopes before anything is changed), NR21 (gaps in the ground), NR19 (sharp bridge corner).
-     Nothing since commit a750e52 is committed: ask the owner.
-     New in the tools: services checked before the houses, parks, squares, car parks (`pe_open_blocks.py`), a mall or stadium in a block of its own, even paving on large areas ("banded" in `config/yard_mixes.json`), less memory while a city is staged (`forget` in `pe_region_complete.py`).
-     **Memory:** one city at a time, and no map viewer beside `stage`: on 2026-12-29 both were stopped because the PC ran out. An `install` that was stopped goes on with the same command without `--again`.
-     **Corrections by hand** go into `analysis/regions/<region>/old-settings/before-curves.json`, are copied over `config/region_settings/<region>.json`, and then `roads --again`. Argal town (04) and Left city (08a) have theirs there.
-  1. **Before (2026-12-29, 17:30): Right city is installed (17:12) and looked at in game, and approved by the owner the same day.** Everything up to here was merged into `main` on 2026-12-29 (pull requests 1 and 2); Argal town is on the branch `region/4-argal-town`. 29 pictures in `analysis/regions/tour/08b-right-city/`: joints, passages below the highways (cars drive through), streets and towns are right; nothing had to be corrected after the install. The airport, rails and tunnels of the region are not built.
-     **Southern towns** was approved the same day. Two faults found there afterwards are in [KNOWN_ISSUES.md](../KNOWN_ISSUES.md) as NR12 (a country road blocked below the highway at 6803, -5979) and NR13 (two buried trailers).
-     **Owner's new rules for every city from now on** ([direction.md](direction.md)): trucks fit below every bridge; complete cities with shops, food, fuel, parks, car parks, malls; small stops and farms along highways and country roads. Done in the tools: the clearance and the essential buildings. Also done: **communities beside the country roads** (`tools/pe_roadside.py`, part of `city`; kinds and distances in `config/roadside_communities.json`) and poles, lamps, signs and billboards along country roads and highways (`beside_roads` in `pe_street_things.py`). **Still to make, before Argal town is built:** parks, squares and car parks on open blocks (their kinds are in the plan's `open_blocks`, nothing builds them yet), and the copier for whole places (`data/city-rules/special.json`: farms, stadium, station, mall). Argal town and Left city need `roads --again` first: Argal for the new clearance below highways, Left city because Right city's install changed the ground they share. The finished regions get theirs in the last pass: [region-plan.md](region-plan.md).
-     **New tools:** `pe_look.py` (measures and draws before installing, last step of `roads` and `city`), `pe_passes.py` (highways climb over streets), `unjogged` in `pe_curves.py`, `buried` in `pe_neighbourhood_plan.py`, `into` in `pe_street_things.py`, views below highways in `tools/game-check/places.py`. The saved city plans of all later regions were made before `buried` and `into`: run `city` again for each.
-     **Earlier plan: Argal town, then West city.** They were installed once, then taken out to get the same corrections. For each: `roads` (its first step now is `pe_curves.py`), `city`, `stage`, `install`, look in game (`tools/game-check/places.py`), correct, then the next. About 15 to 25 minutes each if nothing fails. In a trial run Argal town keeps its 121 junctions; West city has not been tried with the junction count. Copy the region's settings file aside before the first `roads`: roads marked `"curved"` are not fitted again, so a changed `pe_curves.py` needs the old file.
-     **New owner rule for all further cities:** a changing ground round the houses (`pe_yard_mix.py`, `config/yard_mixes.json`, [direction.md](direction.md)); `city` applies it on its own. The Real-map shapes of Argal town and West city wait in `analysis/real_map/waiting/`; their install writes new ones. The ground rule was tried on the saved plans of Southern towns, West city and Argal town (every check passes, nothing saved or installed); it has not been seen in game yet, so look at it closely in Right city. The pause map inside the game still draws Argal town and West city until the next install.
-     New tools of that day: `pe_curves.py` (real bends; `"own_bends"` in a road area keeps a steep road as it is), `pe_wetland_clear.py` (our wetland plants off the roads), `swung` in `pe_highway.py` and `turn` in `pe_interchange.py` (round joints and slip lanes), `on_road` in `pe_neighbourhood_plan.py`.
-     The game stopped while loading from 2026-12-29 00:26 until the limit of placed objects was raised (`tools/pe_engine_limits.py install`; `restore` undoes it). It loads again. Reading a crash: `analysis/phase6_working_game/ProjectEagle_crashes/`, the older of two logs a minute apart; the second is the usual one at closing.
-  2. **Then Left city:** roads, plots and houses pass; `city` goes on with its check, then `stage`, `install`.
-  3. **Parked until their turn:** Northern towns (roads pass); Jackalope city (`roads` again after Left city, about 14 shared border ends); Central city (OR-7C4YK now leads to the Northern towns, so `fresh`, `roads`, `city` again after them); Basin town (decisions in `by_hand/07-basin-port-shore.py`; `ground moved` still names OR-RFEM5+, TR-GCNNB+, CR-PJ5JQ, OR-K36NM and TR-WZ9ZB).
-  4. `fresh` must not be run on `08b-right-city` or `04-argal-town`: their last corrections are only in the settings files.
-  5. **Blocks between original streets** (Half-built city, Jackalope city, Redland, Anywhere City): done by `pe_original_blocks.py`; set `"original_blocks": true` in the city's settings. Run `tools/city-rules/track_ends.py <region> --write` before `roads` where original roads stand already.
-- **Order of a region:** `fresh`, `roads`, `city` (these three beside other regions), then `stage` and `install`, one region at a time. `install` refuses to start until everything before it has passed.
-- **Hand decisions** are in `tools/city-rules/by_hand/<region>.py`; `fresh` applies them. Right city is the exception: some of its corrections are only in `config/region_settings/08b-right-city.json`, so don't run `fresh` on it. Argal's settings are final as well.
-- **The plan:** 12 regions in 5 rounds, [region-plan.md](region-plan.md); one page each in [region-plans/](region-plans/README.md); in the viewer under "New map".
-- **How to build:** skill `build-region`, or [build-procedure.md](build-procedure.md). One command per stage: `tools/build_region.py`.
-- **Not made yet:** rail layer, tunnels, zones and people, whole sites, traffic stops.
-- **Git:** `main` holds everything up to Right city. Commit, push and merge only when the owner asks. `main` is the default branch on GitHub since 2026-12-29.
+### Where it stands (2026-12-30)
+
+- **Finished and approved:** Southern towns (08c), Right city (08b), Argal town (04), Left city with Lake town (08a), Jackalope city (05); the last three "for now". Pictures: `analysis/regions/tour/<region>/`.
+- **Left:** Central city (06), West city (09a), Northern towns (09b), Basin town with North-east port and Upstate east shore (07), Half-built city (02), Redland (10a south, 10 rest), Anywhere City (11).
+- `build_region.py list` shows how far trial runs got, not what is installed. West city's `install: state` is from a release that was taken out again on 2026-12-29. Installed is what `config/region_status.json` says.
+- The game is closed, the raised engine limits are installed, the baseline passes (25,902 files).
+
+### Next
+
+1. **Thin bluish lines at plot edges (NR22), before any new city.** Find the cause in `pe_yard_ground.py`: the terrain below a plot is taken out, and neighbouring pieces probably don't share all corners along an edge (not proven). Reproduce it in memory on a saved plan of a finished town, mend it, and add a check to `city` that fails on such an edge.
+2. **The next city. Proposed: Central city, the biggest one** (the owner's idea, 2026-12-30; the owner has the last word). See below.
+3. After it, as proposed: West city and Northern towns, which share its borders and style of ground; Basin town; then Half-built city, Redland and Anywhere City, whose blocks lie between original streets.
+4. **At the very end, all improvements together** (the owner said so again on 2026-12-30: Jackalope's fixes only then): Jackalope NR19, NR20, NR21, NR23; NR22 in the towns already built; activity areas in finished regions; rails; round 0 (`analysis/regions/round-0-ready/`, nothing of it installed). Jackalope's places are in [KNOWN_ISSUES.md](../KNOWN_ISSUES.md); find the rest from the tour pictures (`e_pit`, `e_ring`, `e_lot`, `town1_above`, `town3_above`), `pe_ground_holes.py`, `pe_blank_textures.py` and a flight over every original street of the slopes. The owner doesn't list them.
+
+### Central city: what the trial of 2026-12-29 showed
+
+It ran in memory only, with the tools of that morning. Every hard check passed, but it did not resemble a big city yet:
+
+| Finding | Do |
+|---|---|
+| 526 of 728 planned buildings stood | Fill more blocks; `pe_open_blocks.py` did not exist then |
+| Downtown buildings 25 high at the middle, 46 in the originals | Prefer tall lots for downtown, on blocks large enough for them |
+| Lamps 11 for 31 in the originals, junctions with signals 34% for 75%, benches, bus stops and wire poles also short | Mend in `pe_street_things.py`: it helps every later city |
+| CR-9R063 climbs 42%, CR-P661C 14% | Move or leave out before `roads` |
+| 18 original objects on new roads, mostly pier parts | Trim them |
+| OR-7C4YK leads to the Northern towns, 17 ends are shared with them | Keep the heights fixed in the plan; the Northern towns fit to them later |
+
+- Start with `fresh` (its hand decisions are in `by_hand/06-central-city.py`), then scan the old half with `pe_ground_holes.py` and `pe_blank_textures.py`, and look first at its own bridges, quays and elevated highways ([lessons.md](lessons.md)).
+- Look closely at one district of each of the four styles before all is staged.
+- Not made yet: copying whole places (airport, harbour, stadium), zones and people, tunnels (here mostly for the railway), rail layer.
+
+### Ready for later
+
+- **Half-built city and Redland south:** `roads` passed once, but tracks of both lie on original roads: `track_ends.py <region> --write`, then `roads` again.
+- **Basin town:** decisions in `by_hand/07-basin-port-shore.py`; `ground moved` still names OR-RFEM5+, TR-GCNNB+, CR-PJ5JQ, OR-K36NM, TR-WZ9ZB.
+- **West city, Northern towns:** made with older tools: `fresh`, `roads`, `city` again.
+- **Blocks between original streets:** `pe_original_blocks.py`, switched on by `"original_blocks": true` in the city's settings.
+
+### How to work
+
+- **One city at a time:** build, look, install, look in game, correct, write lessons, then the next. Skill `build-region`, or [build-procedure.md](build-procedure.md).
+- **Best order:** `roads`, `stage` up to the guard, `city`, `install`. A stopped `install` goes on with the same command without `--again`.
+- **Never run `fresh`** on 08b, 04, 08a, 05 or 08c: their last corrections are only in the settings.
+- **Corrections by hand** go into `analysis/regions/<region>/old-settings/before-curves.json`, are copied over `config/region_settings/<region>.json`, then `roads --again`. Lasting decisions go into `tools/city-rules/by_hand/<region>.py`.
+- **Memory:** one heavy step at a time, no map viewer beside `stage`.
+- **Map viewer:** `world_inspector.py serve`. Its first view, **Missing**, marks only what is still to build. Data from 2026-12-30, 00:27. The last change to its counts and table has not been looked at in a browser yet.
+- **A crash while loading:** `analysis/phase6_working_game/ProjectEagle_crashes/`, the older of two logs a minute apart; the second is the usual one at closing.
+- **Git:** `main` holds everything up to Right city. Argal town, Left city, Jackalope city and the viewer are on `region/4-argal-town`. The next city gets a branch of its own from `main` once that is merged. Commit, push and merge only when the owner asks.
 
 ## Vice City
 
