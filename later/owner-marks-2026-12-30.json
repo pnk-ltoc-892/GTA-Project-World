@@ -1,0 +1,17 @@
+{
+ "about": "The owner's choice for each region of config/map_regions.json, made in the map viewer: keep = build it now, remove = leave it for later.",
+ "choice": {
+  "1": "remove",
+  "2": "remove",
+  "3": "remove",
+  "4": "remove",
+  "5": "remove",
+  "8": "remove",
+  "9": "remove",
+  "10": "remove",
+  "12": "remove",
+  "13": "remove",
+  "14": "remove",
+  "15": "remove"
+ }
+}

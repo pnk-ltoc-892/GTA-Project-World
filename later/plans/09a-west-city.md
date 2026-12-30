@@ -5,11 +5,11 @@ Map with every line, building and object: open `data/region-plans/index.html#09a
 
 ## At a glance
 
-- **Roads and rails to build:** 99 km. **Blocks to fill:** 58. **Buildings:** 282, 40 of them essential. **Street objects and plants:** 2,434.
-- **Checks:** 91 of 99 rules of the copied places kept; no hard faults (`check_plan.py 09a-west-city`).
+- **Roads and rails to build:** 101 km. **Blocks to fill:** 58. **Buildings:** 285, 40 of them essential. **Street objects and plants:** 2,382.
+- **Checks:** 88 of 93 rules of the copied places kept; no hard faults (`check_plan.py 09a-west-city`).
 - **Tools to make first:** rail layer (5 km); tunnel entrances and insides (6 of 40 or longer); joins on original ground; zone layer (18); site copier (4).
 
-**Effort:** medium. **Round 4**. Can be prepared side by side with the other regions of the same round. Neighbours: 06-central-city, 09b-northern-towns; the heights where they meet are fixed already.
+**Effort:** medium. **Round 9** (Later: the owner removed it on 2026-12-30, see later/README.md). Can be prepared side by side with the other regions of the same round. Neighbours: 06-central-city, 09b-northern-towns; the heights where they meet are fixed already.
 
 ## What it resembles
 
@@ -37,11 +37,11 @@ The numbers are shares: 2 to 1 means two blocks of the first for one of the seco
 | Ramps | 0.3 | 0.0 | 100% |
 | Runways | 2.1 | 0.0 | 100% |
 | City streets | 24.6 | 1.2 | 95% |
-| Country roads | 32.9 | 13.1 | 72% |
+| Country roads | 33.1 | 13.1 | 72% |
 | Off-road tracks | 15.0 | 3.7 | 80% |
 | Railways | 5.0 | 0.0 | 100% |
 
-Each line and the reason is in the viewer's New map (click a pink line). Left-out roads become the land beside them. A highway with two lanes each way counts once here.
+The lines to build are pink in the map viewer; every line and its reason is in layout.md. Left-out roads become the land beside them. A highway with two lanes each way counts once here.
 
 ## Objects
 
@@ -51,10 +51,10 @@ Distances and forbidden places are in `config/object_rules.json`: no tree within
 
 | Type | km left | Usual width | Main surfaces |
 |---|---:|---:|---|
-| Country roads | 32.1 | 10 | `ys_roadmid`, `rctarroad` |
-| City streets | 24.5 | 10 | `sf_road5`, `road_yellowline256hv` |
-| Highways | 18.8 | 23 | `ys_roadmid1way`, `ys_roadmid1waynot` |
-| Off-road tracks | 14.5 | 8 | choose from the surface catalogue |
+| Country roads | 33.0 | 10 | `ys_roadmid`, `rctarroad` |
+| City streets | 24.6 | 10 | `sf_road5`, `road_yellowline256hv` |
+| Highways | 19.1 | 23 | `ys_roadmid1way`, `ys_roadmid1waynot` |
+| Off-road tracks | 15.0 | 8 | choose from the surface catalogue |
 | Railways | 5.0 | 7 | choose from the surface catalogue |
 | Airport runways | 4.2 | 40 | choose from the surface catalogue |
 | Ramps | 0.3 | 10 | `ys_roadmid1way` |
@@ -91,21 +91,21 @@ Each area copies one real neighbourhood; its blocks, buildings and positions are
 | West city shops 3 | San Fierro: GARC | 5 | 5.8 | 33 | `sf_pave6` | `san-fierro/shops` |
 | West city shops 4 | San Fierro: GARC | 10 | 10.7 | 28 | `sf_pave6` | `san-fierro/shops` |
 | West city downtown 5 | San Fierro: SFDWT, FINA, CALT | 12 | 12.6 | 25 | `sf_pave6` | `san-fierro/downtown` |
-| West city downtown 6 | Liberty City: PARK, SHOPING | 8 | 13.0 | 33 | `curb_64h` | `liberty-city/downtown` |
+| West city downtown 6 | Liberty City: PARK, SHOPING | 8 | 13.0 | 36 | `curb_64h` | `liberty-city/downtown` |
 | West city industrial 7 | Liberty City: PORT_I | 1 | 0.6 | 3 | `curb_64h` | `liberty-city/industrial` |
-| West city apartments 8 | Liberty City: LITTLEI | 2 | 4.6 | 20 | `curb_64h` | `liberty-city/apartments` |
-| West city downtown 9 | San Fierro: FINA, SFDWT, CALT | 8 | 10.4 | 17 | `sf_pave6` | `san-fierro/downtown` |
-| West city apartments 10 | Liberty City: LITTLEI | 1 | 1.9 | 5 | `curb_64h` | `liberty-city/apartments` |
+| West city apartments 8 | Liberty City: LITTLEI | 2 | 4.6 | 21 | `curb_64h` | `liberty-city/apartments` |
+| West city downtown 9 | San Fierro: FINA, SFDWT, CALT | 8 | 10.4 | 18 | `sf_pave6` | `san-fierro/downtown` |
+| West city apartments 10 | Liberty City: LITTLEI | 1 | 1.9 | 3 | `curb_64h` | `liberty-city/apartments` |
 | West city industrial 11 | Liberty City: PORT_I | 1 | 0.2 | 1 | `curb_64h` | `liberty-city/industrial` |
-| West city downtown 12 | San Fierro: SFDWT, FINA | 1 | 3.5 | 4 | `sf_pave6` | `san-fierro/downtown` |
-| West city homes 13 | San Fierro: OCEAF | 1 | 2.2 | 25 | `sf_pave6` | `san-fierro/OCEAF` |
-| West city apartments 14 | Liberty City: LITTLEI | 1 | 6.0 | 6 | `curb_64h` | `liberty-city/apartments` |
+| West city downtown 12 | San Fierro: SFDWT, FINA | 1 | 3.5 | 5 | `sf_pave6` | `san-fierro/downtown` |
+| West city homes 13 | San Fierro: OCEAF | 1 | 2.2 | 26 | `sf_pave6` | `san-fierro/OCEAF` |
+| West city apartments 14 | Liberty City: LITTLEI | 1 | 6.0 | 4 | `curb_64h` | `liberty-city/apartments` |
 
 **Essential buildings:** restaurant or fast food 7, grocery shop 3, bar or club 3, clothes shop 3, church 2, fuel station 2, barber or tattoo 2, hotel or motel 2, car park 2, police station, fire station, hospital or clinic, school or college, town hall or court, bank, weapon shop, gym, car repair or spray shop, power substation, museum, theatre or gallery, cinema, railway station, stadium or arena.
 
 ## Street objects, plants and traffic
 
-tree 1,165, lamp 629, bush or hedge 208, wire pole 137, signal 114, skip or dumpster 76, fir or pine 47, rubbish 41, hydrant 8, news stand 4, road sign 3, phone 1, billboard 1.
+tree 1,131, lamp 600, bush or hedge 208, wire pole 137, signal 114, skip or dumpster 79, rubbish 50, fir or pine 47, hydrant 8, news stand 4, road sign 3, phone 1.
 
 | Copied city | New streets, km | Parked cars | Cars wait at signals |
 |---|---:|---:|---|
@@ -129,9 +129,9 @@ Copy each as a whole, with its ground, buildings, objects and parked cars. Pictu
 
 | Kind | Blocks | ha |
 |---|---:|---:|
-| open grass or soil | 81 | 102.1 |
+| open grass or soil | 81 | 100.9 |
 | park | 8 | 10.3 |
-| green land with trees | 7 | 6.9 |
+| green land with trees | 7 | 8.1 |
 | paved yard | 2 | 0.7 |
 | harbour | 1 | 4.0 |
 
@@ -148,16 +148,16 @@ Copy each as a whole, with its ground, buildings, objects and parked cars. Pictu
 | industry | Liberty City | 2 | BIKE4, BIKE6, BIKE7 |
 | busy shopping | Liberty City | 1 | FOR1, FOR2, FOR4 |
 
-**Signs, roof parts and night lights:** 23 of the planned buildings carry parts of their own, 88 in all. They are listed under `building_parts` in the draft.
+**Signs, roof parts and night lights:** 24 of the planned buildings carry parts of their own, 88 in all. They are listed under `building_parts` in the draft.
 
 ## Joins with other regions
 
-3 ends meet standing roads and 12 meet lines of a later or earlier region. Their heights are fixed in the plan, so both sides meet.
-Shared with: 09b-northern-towns (12), 06-central-city (1).
+3 ends meet standing roads and 13 meet lines of a later or earlier region. Their heights are fixed in the plan, so both sides meet.
+Shared with: 09b-northern-towns (13), 06-central-city (1).
 
 ## Settle before building
 
-**Crossings and empty blocks: 14**
+**Crossings and empty blocks: 16**
 
 - At -3062, 11671: highway passes over road. Deck at least 7.5 above; no junction here.
 - At -3060, 11769: highway passes over street. Deck at least 7.5 above; no junction here.
@@ -172,6 +172,7 @@ Shared with: 09b-northern-towns (12), 06-central-city (1).
 - At -2263, 12126: block B-227_1211 (0.9 ha) is only 24% built; originals of its kind and size have 36% to 94%. Add a second row, a car park or a square, or make it a park.
 - At -2839, 10962: block B-284_1095 (0.8 ha) is only 22% built; originals of its kind and size have 30% to 95%. Add a second row, a car park or a square, or make it a park.
 - At -2596, 10911: block B-260_1088 (0.8 ha) is only 28% built; originals of its kind and size have 30% to 95%. Add a second row, a car park or a square, or make it a park.
-- At -2562, 11904: the harbour of San Fierro covers 31.2 ha, its block here has 4.0. Copy its middle only, or give it the next block too.
+- At -2455, 12100: block B-245_1207 (1.9 ha) is only 23% built; originals of its kind and size have 23% to 88%. Add a second row, a car park or a square, or make it a park.
+- and 2 more in the plan file
 
-**Rules the plan does not keep yet:** building height (2), building width (2), straight row of fronts (1), share of the block under buildings (1), distance from the pavement (1), signal (1). Areas and figures are under `check` in the plan file.
+**Rules the plan does not keep yet:** straight row of fronts (1), share of the block under buildings (1), building height (1), street front that is built (1), signal (1). Areas and figures are under `check` in the plan file.
