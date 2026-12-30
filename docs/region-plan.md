@@ -91,7 +91,7 @@ Changed on 2026-12-28 with the owner's new goal ([direction.md](direction.md)); 
 
 **Changed while building, 2026-12-28:** round 0 comes last, as the owner asked. The regions whose blocks lie on our own ground come first and together: Argal town, Southern towns, Right city, Left city, West city, Northern towns. Then Jackalope city, Central city and Basin town, also on our own ground. Half-built city, Redland and Anywhere City come last, because they need a tool for blocks between original streets.
 
-**One city at a time (owner, 2026-12-29):** a city is built, installed, checked in game and corrected before the next one starts. Regions are no longer prepared side by side. Each has its own settings file, model numbers and fixed heights at its borders; every release builds on the one before.
+**One city at a time (owner, 2026-12-29):** a city is built, installed, checked in game and corrected before the next one starts. Regions are no longer prepared side by side. Each has its own settings file, model numbers and fixed heights at its borders; every release builds on the one before. **Changed the same day:** Argal town, then the south up to Jackalope city (08a, 05, 02 and the part of 10 south of y 2600), with one combined check in game at the end instead of one for each city; then West city and the north.
 
 ## Last pass: activity areas in the finished regions
 
