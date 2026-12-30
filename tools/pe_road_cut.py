@@ -249,6 +249,8 @@ def leads(area, net, stock):
     fixed, least, flare = [], [], {}
     for name, (x, y, z) in area["leads"].items():
         far = lambda n: min(hypot(p[0]-x, p[1]-y) for p in (net.edges[n]["points"][0], net.edges[n]["points"][-1]))
+        if name not in net.edges and name[-2:] in (" a", " b") and name[:-2] in net.edges:  # a short piece held at both ends
+            name = name[:-2]
         if area.get("transitions") and (name not in net.edges or far(name) > 30):  # merged into another line, or split: take the line that ends there now
             name = min((n for n in net.edges if "fine" not in net.edges[n]), key=far, default=None)
             if name is None or far(name) > 30:
@@ -260,7 +262,7 @@ def leads(area, net, stock):
         e["points"] = pts if end == 0 else pts[::-1]
         e["length"] = sum(hypot(b[0]-a[0], b[1]-a[1]) for a, b in zip(e["points"], e["points"][1:]))
         net.nodes[e["a" if end == 0 else "b"]] = (x, y)
-        e["fine"] = (end, 2.8, 60.)  # first row, and how far rows stand close together
+        e.setdefault("fine", (end, 2.8, 60.))  # first row, and how far rows stand close together
         fixed.append((x, y, z))
         flare[name, end] = (8., 9.)
         for k in range(1, 60):

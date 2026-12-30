@@ -4812,9 +4812,9 @@
 ]
 ],
 "CR-AWWH4": [
-"finish",
+"leave out",
 "street",
-"74 missing",
+"a shortcut 74 long; the western street climbs 16% there, and a joint would leave a ledge across its lanes",
 [
 6278,
 4255
@@ -4917,6 +4917,69 @@
 [
 7536,
 4301
+]
+],
+"HW-7WXDY": [
+"leave out",
+"highway",
+"the highway from the west meets the shore road level already, and the loop street leads on to the big highway",
+[
+6169,
+4508
+]
+],
+"HW-A0525": [
+"leave out",
+"highway",
+"the highway from the west meets the shore road level already, and the loop street leads on to the big highway",
+[
+6124,
+4532
+]
+],
+"HW-WT7V6": [
+"leave out",
+"highway",
+"the highway from the west meets the shore road level already, and the loop street leads on to the big highway",
+[
+6209,
+4565
+]
+],
+"HW-28KWR": [
+"leave out",
+"highway",
+"the highway from the west meets the shore road level already, and the loop street leads on to the big highway",
+[
+6196,
+4455
+]
+],
+"HW-GXYQ2": [
+"leave out",
+"highway",
+"the original highway stands 20 beside it",
+[
+6514,
+5192
+]
+],
+"IC-7RC31": [
+"leave out",
+"ramp",
+"starts from HW-GXYQ2, which is left out",
+[
+6587,
+5141
+]
+],
+"IC-ZSG1J": [
+"leave out",
+"ramp",
+"25 long, on the big highway that stands",
+[
+6407,
+4478
 ]
 ]
 }

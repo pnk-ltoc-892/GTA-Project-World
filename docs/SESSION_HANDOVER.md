@@ -10,7 +10,7 @@ Written 2026-12-27 for a new session with no memory of the earlier ones. Read [d
 ### Where it stands
 
 - **The owner trimmed the map.** 43 of the 52 regions in the viewer stay, 9 in the north wait in [later/](../later/README.md). Only the area is smaller: every rule in [direction.md](direction.md) holds.
-- **Built and approved:** Southern towns (08c), Right city (08b), Argal town (04), Left city with Lake town (08a), Jackalope city (05), and the original cities. Nothing of them is undone.
+- **Built and approved:** Southern towns (08c), Right city (08b), Argal town (04), Left city with Lake town (08a), Jackalope city (05), Half-built city (02), and the original cities. Nothing of them is undone but what KNOWN_ISSUES lists.
 - **Planned and designed, nothing installed:** [remaining-plan.md](remaining-plan.md) holds the layout, the design, the tools, the rounds and hours. Section 0 is the layout, 4 the tools, 5 the rounds.
 - **Clean picture of the goal:** `data/design/finished-map.png`, or the viewer at `/?finished`.
 - **The owner is testing the game** with the regions marked on the pause map (`tools/pe_test_marks.py`: 27 TEST, 13 PARTLY, 3 TO BUILD, 9 REMOVED). Findings go into [KNOWN_ISSUES.md](../KNOWN_ISSUES.md) with the region's number.
@@ -39,12 +39,15 @@ Assumed until the owner says otherwise: standing roads that end in open land sta
 
 **Done on 2026-12-30:** steps 1 and 2. Tools 1 to 9 are made. Half-built city is installed (128 plots, 43 services, station, airfield with 3 hangars) and was approved by the owner the same day. Eight of its planned blocks lie on original land and wait for tool 11. Before an install, add the region to `built_regions` in `config/region_plans.json`, or its buildings stay pink on the map.
 
-**Next:** the rest of Argal.
+The rest of Argal turned out to be one crack, which is closed together with Anywhere City. The jetty stays for the last pass (NR18).
+
+Anywhere City (`11-anywhere-city`) is installed since 2026-12-30 (39 plots, 10 services, river road), looked at in the game and approved by the owner for now the same day. The hole under the highway at 6684, 4766 (NR43) is left for later, by the owner's decision.
+
+**Next:** the south (10a) with tool 11. Branch `region/12-argal-rest`.
 
 ### Known before building
 
 - **Basin town:** the bend of hw51 at 1920, 5926 and a bridge at 3684, 5170 with 1.3 of clearance. No fences there is right: Rose City has none.
-- **Anywhere City:** six raised highway ends stop 1 to 57 before an original road and differ 3 to 6 in height.
 - **The south:** 6 houses stand on original land; `stage` and `install` refuse them until tool 11 exists.
 - **10b-rest:** highway check, loose ends and road look fail; places in KNOWN_ISSUES. Its `city` step stops with an error because it has no blocks: build roads only.
 - **The sea** (`tools/pe_sea_border.py`): 34.4 km, 300 wide, 3.72 km2 to dig, no building in it, 39 paved road sections touched, one highway across (HW-B5GDG). There is no tool yet that digs it. The pause menu and the normal view of the viewer don't show it.
@@ -52,7 +55,7 @@ Assumed until the owner says otherwise: standing roads that end in open land sta
 
 ### Git
 
-- Everything up to this handover is committed and pushed on `region/4-argal-town`; `main` lacks it until the owner merges. The removed regions are a commit of their own, as the owner asked.
+- Everything up to Half-built city was merged into `main` on 2026-12-30 (pull request 3). Work goes on in `region/12-argal-rest`.
 - `data/` and `analysis/` stay out of Git. The designs can be made again with `roads`, `city` and `pe_design.py`.
 - `later/owner-marks-2026-12-30.json` holds the owner's own marks before the borders were moved to the water.
 
@@ -68,7 +71,7 @@ Assumed until the owner says otherwise: standing roads that end in open land sta
 - **Tests:** `tools/pe_run_tests.py` runs all in about 20 seconds.
 - **Houses refused?** `tools/city-rules/why_refused.py <region>-city <blocks>` counts the reasons.
 - **A crash while loading:** `analysis/phase6_working_game/ProjectEagle_crashes/`, the older of two logs a minute apart; the second is the usual one at closing.
-- **Git:** `main` holds everything up to Right city. Argal town, Left city, Jackalope city and the viewer are on `region/4-argal-town`. The next city gets a branch of its own from `main` once that is committed and merged. Commit, push and merge only when the owner asks.
+- **Git:** `main` holds everything up to Half-built city. Each next city gets a branch of its own from `main`. Commit, push and merge only when the owner asks.
 
 ## Vice City
 

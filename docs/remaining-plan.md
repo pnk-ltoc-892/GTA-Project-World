@@ -162,17 +162,19 @@ Hours are Claude's working time, with the runs of the tools and its own game che
 
 A small addition; the approved town is not rebuilt.
 
-1. The road OR-XSARR (12355, 2481) is left out: it ends in open land. Finish the short streets 10563, 3352 and 11766, 2882.
-2. Close the hole at 12393, 2889 and the one at 12470, 2745.
+**Looked at on 2026-12-30: nothing here needs a release of its own.**
+
+1. The road OR-XSARR (12355, 2481) is left out: it ends in open land. The short streets at 10563, 3352 and 11766, 2882 stand: the builder led them another way, and only the plan's old line looks like a gap.
+2. The hole at 12470, 2745 is closed. The crack at 12405, 2869 (150 long) is closed with the release of Anywhere City (`"also"` in its `mend`).
 3. A small jetty where the marina was planned (11686, 3631).
 4. Plot edges and fences wait for the last pass, as the owner decided for finished places.
 
 ### Anywhere City (11)
 
 1. Mend 4 holes and the blank textures (helipad, runway edge, mountain pieces such as `chettest014`).
-2. Roads: 21 as planned, 11 half-built ones to finish at 13 places (2.5 km), 3 not needed. The longest missing pieces: 631 at 5620, 4219; 458 at 7589, 4333; 356 at 7484, 5442. The ramp IC-QTTC0 (6315, 4451) climbs 10%: lengthen it.
+2. Roads, looked at on 2026-12-30: most half-built ones stand. Built are one short street (CR-6KX5Y; CR-AWWH4 is left out, its western street climbs 16%) and the road over the river (OR-8E1PD), laid anew south of the original's broken test bridge. The highway from the west already meets the shore road level, so its planned pieces and ramps are left out; so is the piece beside the original highway at 6510, 5190.
 3. Turn on `original_blocks`: 8 blocks, 30 houses, 10 services. There is no room for the school, bank and clothes shop, so two of the empty original blocks are given to them first.
-4. Airport at 7177, 4680: the runway is half built.
+4. Airport at 7177, 4680: complete in the original. The map missed its runways because their ground counts as a building.
 
 ### The south, below Anywhere City (10, up to y 4200)
 

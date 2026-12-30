@@ -248,6 +248,7 @@ def on_road(points, faces, most=.6):
     surface, off = Surface(faces), []
     for key, (x, y, z, *_) in points.items():
         heights = [round(h-z, 2) for h, _ in surface.found(x, y)]
+        heights = heights or [round(h-z, 2) for a in (-.02, 0, .02) for b in (-.02, 0, .02) for h, _ in surface.found(x+a, y+b)]  # corners are rounded to 1/128: a line's end can lie just past its last face
         if not any(abs(h) < most for h in heights):
             off.append((key[2:], round(x, 1), round(y, 1), round(z, 1), heights))
     if off:
@@ -265,6 +266,8 @@ def network(roads, rules, old, more=({}, []), whole=True):
     def put(key, x, y, z=None, vehicle=True):
         if key not in points:
             hit = surface(x, y)
+            if vehicle and z is None and (not hit or hit[1] == "pave"):  # the very end of a street, shared with the pavement's edge or rounded away
+                hit = max((h for a in (-.02, 0, .02) for b in (-.02, 0, .02) for h in surface.found(x+a, y+b) if h[1] != "pave"), default=hit)
             if z is None and (not hit or vehicle and hit[1] == "pave"):
                 raise ValueError(f"The path point {key} at {x:.1f}, {y:.1f} is not on the road")
             points[key] = x, y, hit[0] if z is None else z, vehicle, 0 if vehicle else 16

@@ -311,6 +311,13 @@ def light(db, pids):
     return (mean(day), mean(night)) if day else None
 
 
+def squares(box):
+    """A box in pieces of the size one process looks at."""
+    x0, y0, x1, y1 = box
+    rows = [(max(x0, i*TILE), max(y0, j*TILE), min(x1, (i+1)*TILE), min(y1, (j+1)*TILE)) for i in range(floor(x0/TILE), ceil(x1/TILE)) for j in range(floor(y0/TILE), ceil(y1/TILE))]
+    return [r for r in rows if r[0] < r[2] and r[1] < r[3]]
+
+
 def main(region):
     from pe_settings import settings
     net = settings(ROOT, "highways")[region+"-highways"]
@@ -318,16 +325,11 @@ def main(region):
     if not own.get("box"):
         print("no \"mend\" box in the highway settings of this region: nothing mended")
         return 0
-    x0, y0, x1, y1 = own["box"]
-    built = ours(own["box"])
+    boxes = [own["box"], *own.get("also", ())]  # "also": single holes elsewhere, in finished regions, closed with this release
+    built = [f for box in boxes for f in ours(box)]
     def near(a, b, c, d):
         return [f for f in built if max(p[0] for p in f) > a and min(p[0] for p in f) < c and max(p[1] for p in f) > b and min(p[1] for p in f) < d]
-    jobs = []
-    for i in range(floor(x0/TILE), ceil(x1/TILE)):
-        for j in range(floor(y0/TILE), ceil(y1/TILE)):
-            a, b, c, d = max(x0, i*TILE), max(y0, j*TILE), min(x1, (i+1)*TILE), min(y1, (j+1)*TILE)
-            if a < c and b < d:
-                jobs.append((a, b, c, d, near(a-20, b-20, c+20, d+20)))
+    jobs = [(a, b, c, d, near(a-20, b-20, c+20, d+20)) for box in boxes for a, b, c, d in squares(box)]
     db, plates, left = index(ROOT), [], []
     with Pool(5) as pool:
         bare = {k for part in pool.imap_unordered(look, jobs, 1) for k in part}
