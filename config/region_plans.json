@@ -830,7 +830,8 @@
    ]
   }
  ],
- "built_regions": ["08c-southern-towns", "08b-right-city"], "built_already": [
+ "parts": [{"id": "10a-redland-south", "title": "Redland south and leftovers", "of": "10-redland-and-leftovers", "wave": 2, "edge": 2600}],
+ "built_regions": ["08c-southern-towns", "08b-right-city", "04-argal-town", "08a-left-city", "05-jackalope-city"], "built_already": [
   "Los Santos extension",
   "Vice City north-west gap",
   "Vice City",
