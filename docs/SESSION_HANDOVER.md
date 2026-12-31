@@ -43,12 +43,20 @@ The rest of Argal turned out to be one crack, which is closed together with Anyw
 
 Anywhere City (`11-anywhere-city`) is installed since 2026-12-30 (39 plots, 10 services, river road), looked at in the game and approved by the owner for now the same day. The hole under the highway at 6684, 4766 (NR43) is left for later, by the owner's decision.
 
-**Next:** the south (10a) with tool 11. Branch `region/12-argal-rest`.
+**The south (`10a-redland-south`): installed 2026-12-31, waits for the owner's check.** Committed on branch `region/10a-south` 2026-12-31, not merged yet.
+
+- In the game with a correction on top (`10a-redland-south-fix1`), all files verified, looked at in about 45 places.
+- **Rule since 2026-12-31: patch, never reinstall.** `tools/pe_patch.py` puts only the differences into the game. Proven for roads and grass; for `city` not yet tried: without `--install` it must find nothing on an unchanged city.
+- The original's traffic lines without a road are off in the south (`tools/pe_ghost_traffic.py`, `config/ghost_traffic.json`); the rest is NR46. NR45: the owner saw a striped road, place not known. NR47: cars still beside the road at the initial location, for later. NR48: four highway stretches of the plan not built, to be looked at.
+- The full map data (`pe_map_build.py`, 25 minutes) has not run since the bridge's end was widened; the pause map and the list of what is missing are up to date.
+- After the approval: the south's row at the end of `docs/lessons.md`, tool 11 as done in `docs/remaining-plan.md`, then Basin town.
+
+`stage` sets the game's object limit back to the original, and the game then stops while loading. If the install does not follow at once, run `tools/pe_engine_limits.py install` (done on 2026-12-31).
+Left for the last pass: 25 empty blocks beside the edge streets of finished towns, and NR44 (a country road that ends below a hill). Then comes Basin town.
 
 ### Known before building
 
 - **Basin town:** the bend of hw51 at 1920, 5926 and a bridge at 3684, 5170 with 1.3 of clearance. No fences there is right: Rose City has none.
-- **The south:** 6 houses stand on original land; `stage` and `install` refuse them until tool 11 exists.
 - **10b-rest:** highway check, loose ends and road look fail; places in KNOWN_ISSUES. Its `city` step stops with an error because it has no blocks: build roads only.
 - **The sea** (`tools/pe_sea_border.py`): 34.4 km, 300 wide, 3.72 km2 to dig, no building in it, 39 paved road sections touched, one highway across (HW-B5GDG). There is no tool yet that digs it. The pause menu and the normal view of the viewer don't show it.
 - **Vice City has no road link today.** `OR-VCNORTH` (`ADDED` in `tools/pe_layout_trim.py`) is the planned bridge. It belongs to no region's settings yet, and neither do about 19 km of country roads, 8 km of streets and 67 km of tracks inside finished regions (`data/design/lines.csv`).

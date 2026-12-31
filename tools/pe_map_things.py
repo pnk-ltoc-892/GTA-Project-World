@@ -196,6 +196,13 @@ def lacking(rows, plan, done, roadside=(), city=None, drawn=lambda x, y: False, 
         rows.place(MISSING, *s["at"], s["type"], f"{s.get('why', '')}; {title}".strip("; "), (s.get("copy") or {}).get("half"))
 
 
+def beyond(plan, edge):
+    """The rest of a plan whose southern part, up to edge, is built: that part has a plan of its own."""
+    north = lambda p: p[1] >= edge
+    return dict(plan, lots=[v for v in plan["lots"] if north(v["front"])], objects=[o for o in plan["objects"] if o["y"] >= edge],
+                open_blocks=[b for b in plan["open_blocks"] if north(b["at"])], sites=[s for s in plan["sites"] if north(s["at"])])
+
+
 def collect():
     from city import area_of
     rows = Rows(area_of)
@@ -211,9 +218,12 @@ def collect():
         areas.update(regions.region_at(*l["front"][:2]) for l in city["lots"])
     drawn = lambda x, y: areas[regions.region_at(x, y)] >= 5  # a map region whose town is designed
     for path in sorted(PLANS.glob("*.json.gz")):
-        if path.name[:-8] in parts:
+        if path.name[:-8] in parts and path.name[:-8] not in built:
             continue  # its things are in the plan of the whole region too
         plan = json.loads(gzip.open(path).read())
+        for part in parts.values():
+            if part["of"] == plan["id"] and part["id"] in built and "edge" in part:
+                plan = beyond(plan, part["edge"])
         saved = ROOT/f"config/region_settings/{plan['id']}.json"
         builds = json.loads(saved.read_text("utf-8")).get("region_builds", {}) if saved.exists() else {}
         stands = ROOT/f"analysis/regions/{plan['id']}-city/city.json"

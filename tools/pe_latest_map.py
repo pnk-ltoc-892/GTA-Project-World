@@ -175,10 +175,20 @@ def shut():
 
 
 @lru_cache(None)
+def parts():
+    """{place: its northern edge} where only the southern part of a plan is built."""
+    plans = json.loads((ROOT/"config/region_plans.json").read_text("utf-8"))
+    whole = {r["id"]: r for r in plans["regions"]}
+    return {p: r["edge"] for r in plans.get("parts", ()) if r["id"] in plans["built_regions"] and "edge" in r for p in whole[r["of"]]["places"]}
+
+
+@lru_cache(None)
 def cell_open(i, j):
     sys.path.append(str(ROOT/"tools/city-rules"))
     from gap_survey import place
-    return place((i+.5)*32-24000, 24000-(j+.5)*32) not in shut()
+    y = 24000-(j+.5)*32
+    name = place((i+.5)*32-24000, y)
+    return name not in shut() and y >= parts().get(name, -99999)
 
 
 def is_open(x, y):

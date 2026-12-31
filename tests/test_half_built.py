@@ -8,6 +8,21 @@ import half_built as half  # noqa: E402
 
 
 class Breaks(unittest.TestCase):
+    def test_no_road_on_a_river_bed(self):
+        cut = lambda *heights: dict(verdict="cut", why="", name="fix", leads=[], line=dict(heights=list(heights), points=[]))
+        self.assertEqual("by hand", half.dry(cut(2.8, -1.8, -5.8, 1.2))["verdict"])
+        self.assertNotIn("name", half.dry(cut(2.8, -1.8, -5.8, 1.2)))
+        self.assertEqual("cut", half.dry(cut(4., 3., 2.5))["verdict"])
+        self.assertEqual("raised", half.dry(dict(verdict="raised"))["verdict"])
+
+    def test_a_joint_is_no_gap(self):
+        gap = lambda length, rise: dict(verdict="raised", why="", name="fix", line={"points": [[0, 0], [length, 0]], "from": 9., "to": 9.+rise})
+        self.assertEqual("stands", half.joint(gap(6, 0))["verdict"])
+        self.assertNotIn("line", half.joint(gap(6, 0)))
+        self.assertEqual("raised", half.joint(gap(60, 0))["verdict"])
+        self.assertEqual("raised", half.joint(gap(6, 2))["verdict"])
+        self.assertEqual("steep", half.joint(dict(verdict="steep"))["verdict"])
+
     def test_runs(self):
         self.assertEqual(half.runs([1, 0, 0, 1, 0], [6]*5), [(1, 2)])  # a single place of 6 is no break
         self.assertEqual(half.runs([0, 0], [6, 6]), [(0, 1)])

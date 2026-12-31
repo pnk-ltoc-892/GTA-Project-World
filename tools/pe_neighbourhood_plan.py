@@ -23,7 +23,7 @@ import pe_building_sound as sound  # noqa: E402
 from pe_clear_zones import Zones, built, kind_of  # noqa: E402
 from pe_layers import Taken  # noqa: E402
 from pe_object_clear import reaches  # noqa: E402
-from pe_house_plots import Plot, arrange, cover, fence, grow, steep, STREET_WALL, WIDE  # noqa: E402
+from pe_house_plots import PLATE, Plot, arrange, cover, fence, grow, steep, STREET_WALL, WIDE  # noqa: E402
 from city import inside  # noqa: E402
 from pe_yard_mix import at as ground_at, choose, misplaced, paving, soft, ways  # noqa: E402
 from pe_neighbourhoods import Ground, middle, settings as rule_book  # noqa: E402
@@ -324,7 +324,7 @@ class Planner:
             pad = [house[0]-APRON, house[1]+APRON, max(house[2]-APRON, min(house[2], 0.)), house[3]+APRON]
             for u, v in (local(lot, places[i]["pos"]) for i in loose):  # pumps stand on the same level ground as their building
                 pad = [min(pad[0], u-shift-1), max(pad[1], u-shift+1), min(pad[2], max(v-1, .3)), max(pad[3], v+1)]
-            base = Plot(dict(front=front, out=out, pad=pad, top=None))
+            base = Plot(dict(front=front, out=out, pad=pad, top=None, over=number in self.on_land))
             if not all(apart(base.corners(house), Plot(r).corners(r["house"])) for r in self.lots if r["plot"] == number):
                 continue
             seat = self.seat(rule, lot, [h for h, _ in keep], go, base)
@@ -344,7 +344,7 @@ class Planner:
         rows = [placed(h) for h, _ in keep]
         boxes = [[min(p[0] for p in r), max(p[0] for p in r), min(p[1] for p in r), max(p[1] for p in r)] for r in rows]
         self.lots.append(dict(unlike=off, source=source, city=rule["city"], area=rule["name"], plot=number, turn=turn, front=front, out=out, go=go, house=house, pad=pad, top=seat[1],
-                              boxes=boxes, door=self.door(lot, shift), asked=asked))
+                              boxes=boxes, door=self.door(lot, shift), asked=asked, **({"over": True} if number in self.on_land else {})))
         return True
 
     def fronts(self, front, out):
@@ -436,9 +436,12 @@ class Planner:
         if not ahead:
             return None
         lift = (ahead[0]+ahead[-1])/2+.04
+        if plot.lot.get("over"):  # the original's own land can't be dug away: the house stands on top of its highest place
+            inner = [(x, y, z) for i in range(n+1) for j in range(n+1) for x, y in (plot.world(u0+(u1-u0)*i/n, v0+(v1-v0)*j/n),) if (z := self.height(x, y)) is not None]
+            lift = max([lift, *(d+PLATE for _, d in around), *(z-a*x-b*y-c+PLATE for x, y, z in inner)])
         hilly = self.settings.get("wall_height", 0)  # a city on hills: retaining walls, as in San Fierro
         doorstep = STREET_WALL-.05 if hilly and plot.pad[1]-plot.pad[0] > WIDE else DOORSTEP
-        if ahead[-1]-ahead[0] > 2*doorstep or max(abs(d-lift) for _, d in around) > max(UNEVEN, hilly):
+        if ahead[-1]-ahead[0] > 2*doorstep or plot.lot.get("over") and lift-ahead[0] > 2*doorstep+PLATE or max(abs(d-lift) for _, d in around) > max(UNEVEN, hilly):
             return None
         return lift, [a, b, c+lift]
 
@@ -562,6 +565,11 @@ class Planner:
     def old(self):
         """The blocks that lie between original streets (pe_original_blocks.py)."""
         return {self.closed+i for i, r in enumerate(self.settings.get("open") or ()) if r.get("by") in ("original", "land")}
+
+    @property
+    def on_land(self):
+        """The blocks that lie on the original's own ground, where nothing of ours is."""
+        return {self.closed+i for i, r in enumerate(self.settings.get("open") or ()) if r.get("by") == "land" or r.get("land")}
 
     def lone(self):
         """The blocks that belong to one large building and its car park."""
@@ -818,9 +826,9 @@ class Planner:
         self.builder.rows = [r for n, r in enumerate(self.builder.rows) if n not in bare]
         print(len(bare), "plants taken away that would grow out of concrete")
         keep = ("unlike", "source", "city", "area", "plot", "turn", "front", "out", "house", "boxes", "pad", "top", "rect", "lawn", "ground", "path", "drive", "fence", "door")
-        return dict(region=None, closed=self.closed, old=sorted(self.old), plots=[[[round(v, 2) for v in p] for p in r] for r in self.plots], kinds=[kinds[n] for n in range(len(self.plots))], notes=notes,
+        return dict(region=None, closed=self.closed, old=sorted(self.old), finished=sorted(self.on_land), plots=[[[round(v, 2) for v in p] for p in r] for r in self.plots], kinds=[kinds[n] for n in range(len(self.plots))], notes=notes,
                     between=concrete, grounds=grounds,
-                    lots=[{k: r[k] for k in keep} for r in self.lots], lacking=self.lacking, objects=self.builder.rows,
+                    lots=[{k: r[k] for k in (*keep, *(("over",) if "over" in r else ()))} for r in self.lots], lacking=self.lacking, objects=self.builder.rows,
                     services=list(self.services.values()), missing=[w[0] for k, w in enumerate(self.wanted) if k not in self.services])
 
     def pairs(self, mine, rule):

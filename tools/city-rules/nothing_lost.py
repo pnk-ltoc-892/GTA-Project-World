@@ -66,6 +66,14 @@ def road(r, built, half, verdict, trimmed, stands):
     return "lost", f"{r['kind']}, {r['length']:.0f} long at {r['points'][0][0]:.0f}, {r['points'][0][1]:.0f}"
 
 
+def elsewhere(points, edge, region_at, left):
+    """Why a road is no work of this part, or None. edge: y where the next part of the region begins; left: regions the owner removed."""
+    x, y = (sum(p[k] for p in points)/len(points) for k in (0, 1))
+    if edge is not None and y >= edge:
+        return "north of this part: built with 10b-rest"
+    return "in a region the owner removed" if region_at(x, y) in left else None
+
+
 def block(b, city, advice, taken=lambda ring: False, ground=lambda ring: None):
     """(state, reason) of one planned block."""
     ring, middle = [tuple(p) for p in b["ring"]], lambda r: (sum(p[0] for p in r)/len(r), sum(p[1] for p in r)/len(r))
@@ -100,7 +108,10 @@ def services(planned, there, without):
 def check(region):
     from half_built import Land
     from pe_settings import settings
-    plans = {r["id"]: r.get("of") or r["id"] for r in json.loads((ROOT/"config/region_plans.json").read_text("utf-8")).get("parts", ())}
+    import pe_map_regions as kept
+    parts = {r["id"]: r for r in json.loads((ROOT/"config/region_plans.json").read_text("utf-8")).get("parts", ())}
+    plans, edge = {k: r.get("of") or k for k, r in parts.items()}, parts.get(region, {}).get("edge")
+    left = {int(k) for k, v in kept.choice().items() if v == "remove"}
     path = ROOT/f"data/region-plans/{region}.json.gz"
     plan = json.loads(gzip.open(path if path.exists() else ROOT/f"data/region-plans/{plans[region]}.json.gz").read())
     layout = json.loads((ROOT/"data/region-plans/layout.json").read_text("utf-8"))
@@ -137,7 +148,10 @@ def check(region):
     chosen = {i: [v[0], v[2]] for i, v in chosen.items() if v[0] == "leave out"}
     for r in plan["routes"]:
         if r["state"] in ("missing", "partly built"):
-            rows["roads"].append((*road(r, ours, half, {**layout["verdict"], **chosen}, trimmed, stands), r["id"]))
+            state, why = road(r, ours, half, {**layout["verdict"], **chosen}, trimmed, stands)
+            if state == "lost" and (other := elsewhere(r["points"], edge, kept.region_at, left)):
+                state, why = "reason", other
+            rows["roads"].append((state, why, r["id"]))
     advice = {q["id"]: q["advice"] for q in layout["land"]}
     for b in plan["plots"]:
         middle = [round(sum(p[k] for p in b["ring"])/len(b["ring"])) for k in (0, 1)]
@@ -152,12 +166,14 @@ def check(region):
     def people(z):  # pe_zones.py
         if z["code"] in zones.get("codes", {}):
             return "built", "", z["code"]
+        if z["code"] in zones.get("bare", ()):
+            return "reason", "the game has no zone for people there", z["code"]
         return ("reason", "none of its blocks is built", z["code"]) if z["code"] in zones.get("empty", ()) else ("lost", f"zone of {z['area']}", z["code"])
     rows["place names"] = list(map(people, plan["zones"]))
     sites = {"airport" for g in city.get("grounds", {}).values() if g["kind"] == "airfield"} | {"station" for v in there if v == "railway station"}
     for s in plan["sites"]:
         near = [k for k in build.get("stands", ()) if s["type"] in k]
-        rows["special places"].append(("built", "", s["type"]) if s["type"] in sites else ("reason", "the original has one there", s["type"]) if near else ("lost", f"at {s['at'][0]}, {s['at'][1]}", s["type"]))
+        rows["special places"].append(("built", "", s["type"]) if s["type"] in sites else ("reason", "the original has one there", s["type"]) if near else ("reason", without[s["type"]], s["type"]) if s["type"] in without else ("lost", f"at {s['at'][0]}, {s['at'][1]}", s["type"]))
     lost = 0
     for part, all_ in rows.items():
         count = Counter(r[0] for r in all_)

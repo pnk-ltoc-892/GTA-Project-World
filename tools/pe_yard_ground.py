@@ -65,6 +65,26 @@ def carve(pieces, shape):
     return inside, outside
 
 
+def uppermost(triangles):
+    """[(triangle, [pieces])] of ground whose layers lie on each other, such as a pavement over a meadow: every place once, with its highest layer."""
+    out = []
+    for n, tri in enumerate(triangles):
+        left = [[p[:2] for p in anticlockwise(tri)]]
+        box = [f(p[k] for p in tri) for f in (min, max) for k in (0, 1)]
+        for m, other in enumerate(triangles):
+            if m == n or max(p[0] for p in other) <= box[0] or min(p[0] for p in other) >= box[2] or max(p[1] for p in other) <= box[1] or min(p[1] for p in other) >= box[3]:
+                continue
+            under, left = carve(left, [p[:2] for p in anticlockwise(other)])
+            for poly in under:
+                middle = sum(p[0] for p in poly)/len(poly), sum(p[1] for p in poly)/len(poly)
+                mine, its = (sum(w*q[2] for w, q in zip(weights(t, middle), t)) for t in (tri, other))
+                if (mine, -n) > (its, -m):
+                    left.append(poly)
+        if left:
+            out.append((tri, left))
+    return out
+
+
 def anticlockwise(shape):
     return shape if sum(a[0]*b[1]-b[0]*a[1] for a, b in zip(shape, shape[1:]+shape[:1])) > 0 else shape[::-1]
 
@@ -147,12 +167,13 @@ def keeps(area, built=1., sparse=0.):
     return not area.get("build", True) or area["city"] in COUNTRY or built < sparse
 
 
-def surfaces(city, areas, sources, pieces, styles, fences, water=None, terrain_look=None, sparse=0.):
+def surfaces(city, areas, sources, pieces, styles, fences, water=None, terrain_look=None, sparse=0., original=()):
     """(ground pieces taken out, faces, land by block). Pieces: (number, piece, three points) of the terrain outside the roads.
-    terrain_look(number): (texture, dictionary, units for one repeat, day, night) of a terrain triangle, for what is left of it beside a plot."""
+    terrain_look(number): (texture, dictionary, units for one repeat, day, night) of a terrain triangle, for what is left of it beside a plot.
+    original: triangles of the original's own ground. It stays; plots marked "over" lie on it as a plate, closed down to it all round."""
     from city import inside
     import pe_house_plots as hp
-    from pe_yard_mix import TERRAIN, at as ground_at
+    from pe_yard_mix import TERRAIN, at as ground_at, soft
     between = {int(k): t for k, t in city.get("between", {}).items()}
     places = {int(k): v["shapes"] for k, v in city.get("grounds", {}).items()}  # parks, squares and car parks
     rows = [[p[:2] for p in r] for r in city["plots"]]
@@ -178,17 +199,18 @@ def surfaces(city, areas, sources, pieces, styles, fences, water=None, terrain_l
         by.setdefault(lot["plot"], []).append(plot)
         lines[id(plot)] = hp.cuts(plot)
     built = {k: sum(flat(p.corners()) for p in plots)/max(1., flat(rows[k])) for k, plots in by.items()}
-    out, faces, land, ground, edges = set(), [], Counter(), {}, {}
+    out, faces, land, ground, edges, high, plate = set(), [], Counter(), {}, {}, {}, {}
     def add(k, points, uv, name, stem, day, night, upright=False, part="ground"):
         for i in range(1, len(points)-1):
             pick = (0, i, i+1)
             tri = [points[j] for j in pick]
             if upright or flat([p[:2] for p in tri]) > SMALLEST/100:
                 faces.append(dict(p=tuple(tri), uv=tuple(uv[j] for j in pick), texture=name, book=stem, day=(day,)*3, night=(night,)*3, hard=hard(name), plot=k, upright=upright, part=part))
+    finished = {*city.get("finished", ())} | {k for k, plots in by.items() if any(p.lot.get("over") for p in plots)}  # the ground of these blocks stays, also where it is ours
     for number, piece, tri in pieces:
         x, y = (sum(q[c] for q in tri)/3 for c in (0, 1))
         k = next((k for k, b in enumerate(boxes) if b[0] <= x <= b[2] and b[1] <= y <= b[3] and inside(x, y, rows[k])), None)
-        if k is None:
+        if k is None or k in finished:
             continue
         corners, area = [tuple(q[:3]) for q in tri], city["kinds"][k]
         def height(p):
@@ -241,7 +263,62 @@ def surfaces(city, areas, sources, pieces, styles, fences, water=None, terrain_l
         name, stem, repeat, day, night = terrain_look(number) if natural else open_land(area) if wild else known(area, areas[area].get("yard") or between.get(k) or styles[areas[area]["plot_style"]]["lawn"][0])
         for poly in rest:
             add(k, [(*p, height(p)) for p in poly], [(p[0]/repeat, p[1]/repeat) for p in poly], name, stem, day, night)
+    for k, plots in by.items():
+        for plot in plots:
+            if not plot.lot.get("over"):
+                continue
+            style, lawn = styles[areas[plot.lot["area"]]["plot_style"]], areas[plot.lot["area"]].get("yard")
+            lawn = lawn or next((t for t in styles[areas[plot.lot["area"]]["plot_style"]]["lawn"] if t != TERRAIN), OPEN)
+            shapes = [("plot", plot.corners())]+[(name, plot.corners([r[0], r[1], r[2]-3, r[2]])) for name in ("path", "drive") if (r := plot.lot[name])]  # path and drive go on to the pavement
+            reach = [p for _, ring in shapes for p in ring]
+            x0, y0, x1, y1 = (f(p[c] for p in reach) for f, c in ((min, 0), (min, 1), (max, 0), (max, 1)))
+            near = [t for t in original if max(p[0] for p in t) > x0 and min(p[0] for p in t) < x1 and max(p[1] for p in t) > y0 and min(p[1] for p in t) < y1 and flat([p[:2] for p in t]) > SMALLEST]
+            for corners, rest in uppermost(near):
+                height = lambda p: sum(a*c[2] for a, c in zip(weights(corners, p), corners))
+                for what, ring in shapes:
+                    got, rest = carve(rest, ring)
+                    for poly in got:
+                        land[k] += flat(poly)
+                        plate[id(plot)] = plate.get(id(plot), 0.)+(flat(poly) if what == "plot" else 0.)
+                        for part in pieces_of(poly, plot, lines[id(plot)]) if what == "plot" else [poly]:
+                            at = [plot.local(*p) for p in part]
+                            v = sum(p[1] for p in at)/len(at)
+                            texture = ground_at(plot, style, hp.cover(plot, sum(p[0] for p in at)/len(at), v), v) if what == "plot" else ground_at(plot, style, what, 0.)
+                            name, stem, repeat, day, night = known(plot.lot["area"], lawn if texture == TERRAIN else texture)
+                            top = [(*p, plot.height(*p, height(p)) if what == "plot" else height(p)+hp.PLATE) for p in part]
+                            add(k, top, [(u/repeat, w/repeat) for u, w in at], name, stem, day, night)
+                            if what == "plot":
+                                border(edges.setdefault(id(plot), {}), [(*p, height(p[:2])) for p in top], dict(texture=name, book=stem, day=day, night=night, repeat=repeat))
+            for i in range(floor(x0/10), floor(x1/10)+1):
+                for j in range(floor(y0/10), floor(y1/10)+1):
+                    high.setdefault((i, j), []).extend(near)
+    for k in sorted(finished & set(places)):  # a park or square on finished ground: its walks and paving lie on top, the meadow between them stays
+        paved = [tuple(p) for s in places[k] if not soft(s["texture"]) for p in s["ring"]]
+        if not paved:
+            continue
+        x0, y0, x1, y1 = (f(p[c] for p in paved) for f, c in ((min, 0), (min, 1), (max, 0), (max, 1)))
+        near = [t for t in original if max(p[0] for p in t) > x0 and min(p[0] for p in t) < x1 and max(p[1] for p in t) > y0 and min(p[1] for p in t) < y1 and flat([p[:2] for p in t]) > SMALLEST]
+        for corners, rest in uppermost(near):
+            for plot in by.get(k, ()):
+                _, rest = carve(rest, plot.corners())
+                for r in (plot.lot[name] for name in ("path", "drive") if plot.lot[name]):
+                    _, rest = carve(rest, plot.corners([r[0], r[1], r[2]-3, r[2]]))
+            for s in places[k]:
+                got, rest = carve(rest, [tuple(p) for p in s["ring"]])
+                if soft(s["texture"]):
+                    continue
+                name, stem, repeat, day, night = known(city["kinds"][k], s["texture"])
+                x, y, way, wide, long = s.get("frame") or (0., 0., 0., repeat, repeat)
+                for p in got:
+                    land[k] += flat(p)
+                    add(k, [(*q, sum(a*c[2] for a, c in zip(weights(corners, q), corners))+hp.PLATE) for q in p], [(((q[0]-x)*cos(way)+(q[1]-y)*sin(way))/wide, ((q[1]-y)*cos(way)-(q[0]-x)*sin(way))/long) for q in p], name, stem, day, night)
+    bare = [(plot.lot["front"], round(plate.get(id(plot), 0.)/flat(plot.corners()), 2)) for plots in by.values() for plot in plots if plot.lot.get("over") and plate.get(id(plot), 0.) < .98*flat(plot.corners())]
+    if bare:
+        raise ValueError(f"Plots on original land that has holes: {bare[:5]}")
     def terrain(x, y):
+        tops = [sum(a*c[2] for a, c in zip(w, tri)) for tri in high.get((floor(x/10), floor(y/10)), ()) if min(w := weights(tri, (x, y))) > -1e-4]
+        if tops:
+            return max(tops)
         for tri in ground.get((floor(x/10), floor(y/10)), ()):
             w = weights(tri, (x, y))
             if min(w) > -1e-4:

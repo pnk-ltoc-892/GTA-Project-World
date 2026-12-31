@@ -67,5 +67,15 @@ class Things(unittest.TestCase):
         self.assertTrue(all(len(row) == 12 for row in data["rows"]))
 
 
+
+class BuiltPart(unittest.TestCase):
+    def test_only_the_rest_of_a_plan_is_still_to_build(self):
+        from pe_map_things import beyond
+        plan = dict(title="t", lots=[dict(front=[0, 100]), dict(front=[0, 5000])], objects=[dict(x=0, y=100)], open_blocks=[dict(at=[0, 4200])], sites=[dict(at=[0, 4199])])
+        rest = beyond(plan, 4200)
+        self.assertEqual([1, 0, 1, 0], [len(rest[k]) for k in ("lots", "objects", "open_blocks", "sites")])
+        self.assertEqual("t", rest["title"])
+
+
 if __name__ == "__main__":
     unittest.main()

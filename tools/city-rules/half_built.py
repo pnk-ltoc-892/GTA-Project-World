@@ -209,6 +209,21 @@ def judge(name, r, land, mask, old_edge, find):
     return out or [dict(verdict="stands", why="no break of 9 or more", at=[round(v) for v in spots[len(spots)//2][:2]], long=0)]
 
 
+def joint(q, short=15., level=.5):
+    """A gap of a few steps between two ends of the same height is a joint of a road that stands: a deck there would lie on top of it."""
+    line = q.get("line", {})
+    if q["verdict"] != "raised" or abs(line.get("from", 0)-line.get("to", 99)) > level or sum(hypot(b[0]-a[0], b[1]-a[1]) for a, b in zip(line["points"], line["points"][1:])) > short:
+        return q
+    return dict({k: v for k, v in q.items() if k not in ("line", "name")}, verdict="stands", why="a joint of the standing road")
+
+
+def dry(q, lowest=1.):
+    """A piece that would be dug into the bed of a river or the sea is no road: it needs a bridge."""
+    if q["verdict"] != "cut" or sum(h < lowest for h in q["line"]["heights"]) < 2:
+        return q
+    return dict({k: v for k, v in q.items() if k not in ("line", "name", "leads")}, verdict="by hand", why="under water: needs a bridge, or a bridge of ours beside it is this road")
+
+
 def main(region, write):
     from ground_plans import names
     from pe_map_build import Mask
@@ -218,8 +233,10 @@ def main(region, write):
     from pe_settings import save, settings
     plans = {r["id"]: r.get("of") or r["id"] for r in json.loads((ROOT/"config/region_plans.json").read_text("utf-8")).get("parts", ())}
     whole = plans.get(region, region)
-    chosen = json.loads((ROOT/"config/layout_choices.json").read_text("utf-8"))["regions"]
-    chosen = chosen.get(whole) or chosen.get("10-redland-and-leftovers" if region.startswith("10") else "07-basin-port-shore" if region.startswith("07") else region, {})
+    regions = json.loads((ROOT/"config/layout_choices.json").read_text("utf-8"))["regions"]
+    chosen = regions.get(whole) or regions.get("10-redland-and-leftovers" if region.startswith("10") else "07-basin-port-shore" if region.startswith("07") else region, {})
+    if whole != region:  # what was decided for this part alone since
+        chosen = {**chosen, **regions.get(region, {})}
     rich = {r["id"]: r for r in json.loads(gzip.open(ROOT/f"data/region-plans/{region}.json.gz").read())["routes"]}
     area, net = settings(ROOT, "road_areas")[region], settings(ROOT, "highways")[region+"-highways"]
     table, mask, known = json.loads((ROOT/"data/region-plans/ground_plans.json").read_text("utf-8")), Mask(), {}
@@ -236,6 +253,7 @@ def main(region, write):
             continue
         plan = names(r["points"], table)
         done[i] = judge(i, r, Land(r["points"], [ground(n) for n in plan]), mask, old_edge, find)
+        done[i] = [dry(joint(q)) for q in done[i]]
         for q in done[i]:
             if q["verdict"] == "cut" and q["name"] not in area["add"]:
                 area["add"][q["name"]] = q["line"]

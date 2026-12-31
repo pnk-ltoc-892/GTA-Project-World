@@ -51,5 +51,22 @@ class Tracks(unittest.TestCase):
         self.assertEqual((line[0], line[-1]), ((0., 0.), (60., 0.)))
 
 
+class WayRound(unittest.TestCase):
+    line = [(0., 0.), (200., 0.)]
+
+    def test_goes_round_a_mound(self):
+        mound = lambda x, y: max(0., 20-hypot(x-100, y)*.6)
+        way = laid.way_round(self.line, mound)
+        self.assertEqual((self.line[0], self.line[-1]), (way[0], way[-1]))
+        self.assertTrue(max(abs(p[1]) for p in way) > 12)
+        self.assertTrue(all(abs(mound(*b)-mound(*a))/hypot(b[0]-a[0], b[1]-a[1]) <= .42 for a, b in zip(way, way[1:]) if a != b))
+
+    def test_no_way_over_a_cliff(self):
+        self.assertIsNone(laid.way_round(self.line, lambda x, y: 0. if x < 100 else 30.))
+
+    def test_keeps_off_what_is_in_the_way(self):
+        way = laid.way_round(self.line, lambda x, y: None if abs(x-100) < 12 and y < 30 else 0.)
+        self.assertTrue(all(not (abs(x-100) < 12 and y < 30) for x, y in way))
+
 if __name__ == "__main__":
     unittest.main()

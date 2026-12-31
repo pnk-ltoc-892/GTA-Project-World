@@ -104,8 +104,9 @@ def faces(hole, z):
 
 
 # ---- the ground there is ----
-def ours(box):
-    """Triangles of everything this project has installed near a box, without far copies."""
+def ours(box, without=()):
+    """Triangles of everything this project has installed near a box, without far copies. without: beginnings of model names to leave out,
+    such as those of the region that is being planned again."""
     from pe_road_geometry import render_triangles
     from pe_tile_release import parent_of
     parent = parent_of(ROOT)[1]
@@ -121,7 +122,7 @@ def ours(box):
         if f.endswith(".img"):
             data = parent.payloads[f]
             for _, name, start, size in fmt.img_directory(BytesIO(data), len(data)):
-                if name.endswith(".dff") and name[:-4].lower() in spots and not name.startswith("lod"):
+                if name.endswith(".dff") and name[:-4].lower() in spots and not name.startswith("lod") and not name.lower().startswith(tuple(without)):
                     try:
                         rows = render_triangles(data[start:start+size])
                     except Exception:  # a stock model in a form this reader does not know: nothing to stand on

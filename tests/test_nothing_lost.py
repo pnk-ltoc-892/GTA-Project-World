@@ -52,6 +52,13 @@ class Rest(unittest.TestCase):
         self.assertEqual(lost.block(dict(ring=ring), dict(city, lots=[]), "houses")[0], "lost")
         self.assertEqual(lost.block(dict(ring=ring), dict(city, lots=[]), "join with its neighbour")[0], "reason")
 
+    def test_only_roads_of_this_part_count(self):
+        region = lambda x, y: 7 if x > 500 else 1
+        self.assertIsNone(lost.elsewhere(LINE, 4200, region, {7}))
+        self.assertIsNone(lost.elsewhere(LINE, None, region, {7}))
+        self.assertIn("north", lost.elsewhere([(0, 4300, 5), (100, 4300, 5)], 4200, region, set()))
+        self.assertIn("removed", lost.elsewhere([(600, 0, 5), (700, 0, 5)], 4200, region, {7}))
+
     def test_package(self):
         spots = lost.placed(["inst", "123, house, 0, 1.000000, 2.000000, 3.000000, 0, 0, 0, 1, -1", "end"])
         self.assertEqual(lost.absent([dict(model=123, at=[1, 2, 3])], spots), [])
