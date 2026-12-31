@@ -17,7 +17,9 @@ The owner approved [finish-plan.md](finish-plan.md): rounds 0 to 8 without a sto
 - **The sea (round 7) is left out** by the owner until the owner brings it up again. Also only noted, not to be corrected without a new word of the owner: plants on the mall roof (NR65), a few buildings with an open side (NR66), a check of all traffic for lines without a road (NR67).
 - **No traffic on the ways onto the airfields:** a road in `config/connections.json` with `"traffic": false` can be driven, but gets no cars.
 - **Two limits of the game stop it, see `tools/pe_engine_limits.py`:** too many collision files (crash while loading; `pe_fewer_collisions.py install` joins them) and too large a cache for streamed models (crash after a long drive; `Memory available`). To change a value: `restore` with the old tool, edit `ROOM`, then `install`.
-- **Still to do:** 11 houses in Carcer City, round 6 (small faults), round 8 (map run, pause map, viewer, checks, last look, report).
+- **Approved by the owner on 2026-12-31: the game as it was at the 60-place drive** (commit `f1386b2`; the last release in it is `fewer-collisions-1`, with the traffic of that evening). Two small changes after it (`17-fill-rest-fix1`, 102 zones) were rolled back at the owner's word, and all work was stopped. Start nothing new without the owner.
+- **A trial for later:** fences, plot edges and parked cars of the older towns need `pe_patch.py <town> city grass`, both layers together; `city` alone meets a conflict. The trial with both was stopped before its end, so nothing is known about it.
+- **Still to do, when the owner says so:** round 6 (small faults), round 8 (map run, pause map, viewer, checks, last look, report).
 - **Map run:** `pe_real_map.py`, `pe_map_build.py` (9 minutes), `plan_proposal.py`, `gap_survey.py`, `pe_latest_map.py`, in this order. Amber blocks in the viewer are bare or thin.
 
 ### Before: Basin town is in the game and waits for the owner's look (2026-12-31)
