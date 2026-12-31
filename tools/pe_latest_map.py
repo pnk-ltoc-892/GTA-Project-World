@@ -176,19 +176,20 @@ def shut():
 
 @lru_cache(None)
 def parts():
-    """{place: its northern edge} where only the southern part of a plan is built."""
+    """[(places of the plan, whether a spot lies in the built part)] of the plans of which only a part is built."""
     plans = json.loads((ROOT/"config/region_plans.json").read_text("utf-8"))
     whole = {r["id"]: r for r in plans["regions"]}
-    return {p: r["edge"] for r in plans.get("parts", ()) if r["id"] in plans["built_regions"] and "edge" in r for p in whole[r["of"]]["places"]}
+    from pe_map_things import within
+    return [(set(whole[r["of"]]["places"]), within(r)) for r in plans.get("parts", ()) if r["id"] in plans["built_regions"]]
 
 
 @lru_cache(None)
 def cell_open(i, j):
     sys.path.append(str(ROOT/"tools/city-rules"))
     from gap_survey import place
-    y = 24000-(j+.5)*32
-    name = place((i+.5)*32-24000, y)
-    return name not in shut() and y >= parts().get(name, -99999)
+    x, y = (i+.5)*32-24000, 24000-(j+.5)*32
+    name = place(x, y)
+    return name not in shut() and not any(name in names and built(x, y) for names, built in parts())
 
 
 def is_open(x, y):

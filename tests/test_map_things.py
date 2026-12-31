@@ -70,11 +70,17 @@ class Things(unittest.TestCase):
 
 class BuiltPart(unittest.TestCase):
     def test_only_the_rest_of_a_plan_is_still_to_build(self):
-        from pe_map_things import beyond
+        from pe_map_things import beyond, within
         plan = dict(title="t", lots=[dict(front=[0, 100]), dict(front=[0, 5000])], objects=[dict(x=0, y=100)], open_blocks=[dict(at=[0, 4200])], sites=[dict(at=[0, 4199])])
-        rest = beyond(plan, 4200)
+        rest = beyond(plan, within(dict(edge=4200)))
         self.assertEqual([1, 0, 1, 0], [len(rest[k]) for k in ("lots", "objects", "open_blocks", "sites")])
         self.assertEqual("t", rest["title"])
+
+    def test_a_part_made_of_map_regions(self):
+        from pe_map_things import within
+        basin = within(dict(part="in:21"))
+        self.assertTrue(basin(2460, 5195))
+        self.assertFalse(basin(16186, 13738))
 
 
 if __name__ == "__main__":

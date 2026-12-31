@@ -3,7 +3,8 @@
 The plan calls a road half built where the pause map's line runs partly beside every surface (config/layout_choices.json, "finish").
 Most of these stand after all, a little beside the line. Each break is looked at on the ground and gets one verdict:
   stands      a road, or a strip that looks like one, runs along within 30 of the line
-  nowhere     the line ends in the open there: nothing of the original waits to be joined
+  nowhere     the line ends in the open there: neither the original nor a new road of ours waits to be joined. Also everything
+              in a region the owner removed
   open        a track that fades out on open land and goes on behind it: one drives across
   block       a street through a block of the original that has its own ground: the plan's line is wrong there, not the block
   in the way  something stands there
@@ -30,6 +31,7 @@ SLOT = 8., 34.  # width of an open slot that was left for a road
 ROOM = 9.  # from the middle of our road to the edge of original ground
 SHORT, STEEP = 26., .16  # a shorter piece can't be cut; steeper than this isn't built
 END = 26.  # how far from its line's end a standing road may lie
+OURS = 40.  # the same for a new road of ours, whose end pe_curves.py may have moved
 PLANTS = ("tree", "leaf", "bush", "palm", "shad", "wire", "fern", "branch", "bark")
 
 
@@ -112,8 +114,16 @@ class Land:
         return any(self.world.names[h[2]][1] == "road" or str(h[1]).lower() in roads() for h in self.world.at(x, y)) or bool(earlier_roads.heights(x, y))
 
 
-def judge(name, r, land, mask, old_edge, find):
-    """[dict(verdict, at, long, and the new line)] for the breaks of one road."""
+def end_of_ours(lines, x, y, z, level=6.):
+    """(point, height) of the nearest end of one of our own new roads within OURS of a place, or None. A road that leads on from it doesn't
+    end in the open. lines: [{"points", "heights"}]"""
+    found = [(hypot(p[0]-x, p[1]-y), list(map(float, p[:2])), h) for l in lines if len(l.get("heights") or ()) == len(l["points"]) for p, h in ((l["points"][0], l["heights"][0]), (l["points"][-1], l["heights"][-1]))]
+    d, p, h = min((q for q in found if abs(q[2]-z) < level), default=(OURS, None, None), key=lambda q: q[0])
+    return (p, h) if d < OURS else None
+
+
+def judge(name, r, land, mask, old_edge, find, ours=()):
+    """[dict(verdict, at, long, and the new line)] for the breaks of one road. ours: our own new roads, which it may lead on from."""
     from gap_survey import walk
     spots, kind, out = list(walk([p[:2] for p in r["points"]], STEP)), r["kind"], []
     heights = [min(r["points"], key=lambda p: hypot(p[0]-q[0], p[1]-q[1]))[2] for q in spots]
@@ -136,7 +146,7 @@ def judge(name, r, land, mask, old_edge, find):
             if i != j:
                 return True  # the road goes on there
             e = old_edge(*spots[j][:2], heights[j])
-            return e is not None and e[0] < END
+            return e is not None and e[0] < END or kind in ("road", "street", "track") and end_of_ours(ours, *spots[j][:2], heights[j]) is not None
         if not (meets(0) and meets(-1)):
             say("nowhere", "ends in the open")
             continue
@@ -154,9 +164,13 @@ def judge(name, r, land, mask, old_edge, find):
         if sum(q[6] for q in best) >= SHORT and sum(q[6] for q in best) >= .5*row["long"]:
             offs = even([q[4] for q in best])
             pts = [[round(x-dy*o, 1), round(y+dx*o, 1)] for (x, y, dx, dy, *_), o in zip(best, offs)]
-            tips, high = [], [land.own(*p) for p in pts]
+            tips, held, high = [], [], [land.own(*p) for p in pts]
             for end in (0, -1):
                 e = old_edge(*pts[end], high[end] or z[0])
+                held.append(not (e and e[0] < END) and end_of_ours(ours, *pts[end], high[end] or z[0]) or None)
+                if held[-1]:  # it joins a road of ours there, so nothing holds it to an old one
+                    tips.append(held[-1])
+                    continue
                 tips.append((list(map(float, e[1])), e[2]) if e and e[0] < 2*END else None)
             keep = [i for i in range(len(pts)) if all(t is None or hypot(t[0][0]-pts[i][0], t[0][1]-pts[i][1]) > 12 for t in tips)][::3]  # the last stretch runs straight on to the edge
             pts, high = [pts[i] for i in keep], [high[i] for i in keep]
@@ -167,7 +181,7 @@ def judge(name, r, land, mask, old_edge, find):
             slot = [q[5] for q in best if q[5]]
             # "lead": a street without pavement of its own, which would lie across the pavement and the lanes of the streets it joins
             line = dict(type="track" if kind == "track" else "road" if slot or kind == "road" else "lead", points=[[round(v, 2) for v in p] for p in pts], heights=[round(h, 2) for h in high], curved=True)
-            row.update(line=line, name=f"fix-{name.lower()}-{n+1}", leads=[[*(round(v, 2) for v in t[0]), round(t[1], 2)] for t in tips if t])
+            row.update(line=line, name=f"fix-{name.lower()}-{n+1}", leads=[[*(round(v, 2) for v in t[0]), round(t[1], 2)] for t, h in zip(tips, held) if t and not h])
             say("cut", f"slot {sum(slot)/len(slot):.0f} wide" if slot else "")
             continue
         seen = [land.original(x, y, h) for (x, y, *_), h in zip(part, z)]
@@ -224,7 +238,15 @@ def dry(q, lowest=1.):
     return dict({k: v for k, v in q.items() if k not in ("line", "name", "leads")}, verdict="by hand", why="under water: needs a bridge, or a bridge of ours beside it is this road")
 
 
+def kept(q, removed):
+    """Nothing is built in a region the owner removed. removed(x, y): whether a place lies in one."""
+    if not removed(*q["at"]):
+        return q
+    return dict({k: v for k, v in q.items() if k not in ("line", "name", "leads")}, verdict="nowhere", why="in a region the owner removed")
+
+
 def main(region, write):
+    from pe_map_regions import choice, region_at
     from ground_plans import names
     from pe_map_build import Mask
     from pe_original_ends import find
@@ -245,6 +267,9 @@ def main(region, write):
             known[name] = Ground(pickle.loads((ground_plan(ROOT, name)[0]/"plan.pickle").read_bytes()))
         return known[name]
     done, hand = {}, set(area.get("by_hand", ()))
+    gone = {int(k) for k, v in choice().items() if v == "remove"}
+    removed = lambda x, y: region_at(x, y) in gone
+    ours = [l for n, l in area["add"].items() if not n.startswith("fix-")]
     left_out = {i for i, v in chosen.items() if v[0] in ("leave out", "stands", "beside", "look")}
     for i in sorted(i for i, r in rich.items() if r["state"] == "partly built" and r["kind"] not in ("rail", "runway") and i not in left_out and (r["kind"] in ("highway", "ramp") or i in chosen)):  # highways are not in the list of choices: all of them stay
         r = rich[i]
@@ -252,8 +277,8 @@ def main(region, write):
             done[i] = [dict(verdict="by hand", why="set in the by-hand file", at=[round(v) for v in r["points"][len(r["points"])//2][:2]], long=0)]
             continue
         plan = names(r["points"], table)
-        done[i] = judge(i, r, Land(r["points"], [ground(n) for n in plan]), mask, old_edge, find)
-        done[i] = [dry(joint(q)) for q in done[i]]
+        done[i] = judge(i, r, Land(r["points"], [ground(n) for n in plan]), mask, old_edge, find, ours)
+        done[i] = [kept(dry(joint(q)), removed) for q in done[i]]
         for q in done[i]:
             if q["verdict"] == "cut" and q["name"] not in area["add"]:
                 area["add"][q["name"]] = q["line"]

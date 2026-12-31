@@ -23,6 +23,20 @@ class Breaks(unittest.TestCase):
         self.assertEqual("raised", half.joint(gap(6, 2))["verdict"])
         self.assertEqual("steep", half.joint(dict(verdict="steep"))["verdict"])
 
+    def test_nothing_in_a_removed_region(self):
+        row = dict(verdict="cut", why="", at=[100, 0], name="fix", leads=[], line={})
+        self.assertEqual("nowhere", half.kept(row, lambda x, y: x > 50)["verdict"])
+        self.assertNotIn("name", half.kept(row, lambda x, y: x > 50))
+        self.assertEqual(row, half.kept(row, lambda x, y: x > 500))
+
+    def test_a_new_road_of_ours_is_something_to_join(self):
+        ours = [dict(points=[[0, 0], [100, 0]], heights=[5., 9.]), dict(points=[[300, 0], [400, 0]])]  # the second has no heights yet
+        self.assertEqual(([100., 0.], 9.), half.end_of_ours(ours, 110, 5, 9))
+        self.assertIsNone(half.end_of_ours(ours, 110, 5, 30))  # far above it
+        self.assertIsNone(half.end_of_ours(ours, 50, 0, 7))  # beside its middle
+        self.assertIsNone(half.end_of_ours(ours, 300, 0, 7))
+        self.assertIsNone(half.end_of_ours([], 0, 0, 0))
+
     def test_runs(self):
         self.assertEqual(half.runs([1, 0, 0, 1, 0], [6]*5), [(1, 2)])  # a single place of 6 is no break
         self.assertEqual(half.runs([0, 0], [6, 6]), [(0, 1)])

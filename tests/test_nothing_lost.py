@@ -52,6 +52,23 @@ class Rest(unittest.TestCase):
         self.assertEqual(lost.block(dict(ring=ring), dict(city, lots=[]), "houses")[0], "lost")
         self.assertEqual(lost.block(dict(ring=ring), dict(city, lots=[]), "join with its neighbour")[0], "reason")
 
+    def test_a_part_made_of_map_regions(self):
+        at = lambda x, y: 21 if x < 100 else 8
+        self.assertIsNone(lost.elsewhere([(0, 0), (50, 0)], None, at, {3}, {21}))
+        self.assertIn("another", lost.elsewhere([(200, 0), (300, 0)], None, at, {3}, {21}))
+        self.assertIsNone(lost.elsewhere([(200, 0), (300, 0)], None, at, {3}))
+
+    def test_one_highway_between_two_drawn_carriageways(self):
+        drawn = dict(id="HW-A", kind="highway", length=100, points=[(0, 40, 0), (100, 40, 0)])
+        state = lambda r: lost.road(r, {"hw1": [(0, 0), (100, 0)]}, {}, {}, set(), lambda r: 0)[0]
+        self.assertEqual("built", state(drawn))
+        self.assertEqual("lost", state(dict(drawn, kind="street")))
+
+    def test_blocks_with_heights(self):
+        ring = [(0, 0), (40, 0), (40, 40), (0, 40)]
+        city = dict(plots=[[(*p, 12.5) for p in ring]], lots=[dict(plot=0)], grounds={})
+        self.assertEqual(lost.block(dict(ring=ring), city, "houses")[0], "built")
+
     def test_only_roads_of_this_part_count(self):
         region = lambda x, y: 7 if x > 500 else 1
         self.assertIsNone(lost.elsewhere(LINE, 4200, region, {7}))

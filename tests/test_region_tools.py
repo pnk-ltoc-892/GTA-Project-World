@@ -186,9 +186,20 @@ class TrafficAreas(unittest.TestCase):
             (root/"config/paths.json").write_text(json.dumps(dict(areas=[dict(area="old")])))
             (root/"config/region_settings/new.json").write_text(json.dumps(dict(paths=dict(areas=[dict(area="new")]))))
             self.assertEqual(["old"], [r["area"] for r in traffic_areas(root)])
+            self.assertEqual(["old", "new"], [r["area"] for r in traffic_areas(root, "new")])  # tried before it is installed
             (root/"analysis/regions/new").mkdir(parents=True)
             (root/"analysis/regions/new/installed.json").write_text("{}")
             self.assertEqual(["old", "new"], [r["area"] for r in traffic_areas(root)])
+
+
+class PauseAfterAStep(unittest.TestCase):
+    def test_until(self):
+        from build_region import up_to
+        rows = [["a", 1], ["b", 2], ["c", 3]]
+        self.assertEqual(rows, up_to(rows, None))
+        self.assertEqual(rows[:2], up_to(rows, "b"))
+        with self.assertRaises(SystemExit):
+            up_to(rows, "d")
 
 
 if __name__ == "__main__":

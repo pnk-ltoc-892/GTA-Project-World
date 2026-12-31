@@ -5,16 +5,32 @@ Written 2026-12-27 for a new session with no memory of the earlier ones. Read [d
 
 ## Now: the smaller world, ready to build
 
-**Start here.** Rewritten on 2026-12-30 at the end of the planning session. Everything from before that day is in the Git history.
+**Start here: "Now: Basin town" just below.** The rest of this section was written on 2026-12-30 and brought up to date on 2026-12-31. Older things are in the Git history.
+
+### Now: Basin town is in the game and waits for the owner's look (2026-12-31)
+
+Basin town (`07a-basin-town`, 251 buildings, 15 km of new roads) is the last new town. Branch `region/7-basin-town`, committed and pushed on 2026-12-31 with the owner's approval, not merged: that waits for the owner's look in the game. The next step, Right city, starts only when the owner says so.
+
+**In the game:** roads, city, trims, grass, traffic, all files verified; looked at from 32 places in `analysis/regions/tour/07a-basin-town/`. Decisions by hand: `tools/city-rules/by_hand/07a-basin-town.py`.
+
+**Known fault, left for later by the owner:** NR49, a gap in the ground on both sides of the street CR-SKJY4 near 1840 to 1935, 5662 to 5700. Its row in KNOWN_ISSUES says how to correct it, about half an hour. `pe_patch.py` has not been proven for `city` yet: the trial on the unchanged city was started and stopped, so begin with `pe_patch.py 07a-basin-town roads city`, which must find nothing. The owner put it off to the last pass on 2026-12-31.
+
+**Maps:** the full map run, the pause map and all last checks passed on 2026-12-31. The viewer and the pause map show its houses as built. Still pink there: 16 short streets of the old plan (1 km), one zigzag road, a short track and four park or square marks; the check "nothing lost" has a reason for every planned line that was not used.
+
+**Next:** services for Right city and the Southern towns, then `10b-rest`. Both are planned in [plan-services-and-north.md](plan-services-and-north.md); the owner gave the go-ahead on 2026-12-31, but wants to see the updated map first: ask before starting.
+
+**Answered by the owner on 2026-12-31:** the services of Right city and the Southern towns are built now, not in the last pass.
+
+**Told to the owner on 2026-12-31:** the pink in those two towns is right: services, railways, tracks and short streets, no houses or ground. The viewer (`tools/world_inspector.py serve`, http://127.0.0.1:8765/) ran in the old session and may have to be started again.
 
 ### Where it stands
 
 - **The owner trimmed the map.** 43 of the 52 regions in the viewer stay, 9 in the north wait in [later/](../later/README.md). Only the area is smaller: every rule in [direction.md](direction.md) holds.
-- **Built and approved:** Southern towns (08c), Right city (08b), Argal town (04), Left city with Lake town (08a), Jackalope city (05), Half-built city (02), and the original cities. Nothing of them is undone but what KNOWN_ISSUES lists.
+- **Built and approved:** Southern towns (08c), Right city (08b), Argal town (04), Left city with Lake town (08a), Jackalope city (05), Half-built city (02), Anywhere City (11), the south (10a), and the original cities. Nothing of them is undone but what KNOWN_ISSUES lists.
 - **Planned and designed, nothing installed:** [remaining-plan.md](remaining-plan.md) holds the layout, the design, the tools, the rounds and hours. Section 0 is the layout, 4 the tools, 5 the rounds.
 - **Clean picture of the goal:** `data/design/finished-map.png`, or the viewer at `/?finished`.
 - **The owner is testing the game** with the regions marked on the pause map (`tools/pe_test_marks.py`: 27 TEST, 13 PARTLY, 3 TO BUILD, 9 REMOVED). Findings go into [KNOWN_ISSUES.md](../KNOWN_ISSUES.md) with the region's number.
-- **In the game** only the pause-menu picture is new; it was looked at in the game on 2026-12-30. The baseline passes (25,902 files), all tests pass.
+- **The game** passed its file check after the last install on 2026-12-31 (28,672 files).
 
 ### Approved
 
@@ -31,7 +47,7 @@ Assumed until the owner says otherwise: standing roads that end in open land sta
 | 3 | The rest of Argal | 0.5 |
 | 4 | Anywhere City (`11-anywhere-city`) and the fields east of it | 1 to 1.5 |
 | 5 | The south (`10a-redland-south` and small gaps in finished towns): about 110 buildings, with tool 11 | 3 to 5 |
-| 6 | Basin town (`07a-basin-town`): 206 buildings, 20 km of roads | 1.5 to 2.5 |
+| 6 | Basin town (`07a-basin-town`): **installed 2026-12-31**, waits for the owner's look | |
 | 7 | Small rest in the middle and north (`10b-rest`): roads only | 2 to 3 |
 | 8 | The sea round the removed regions, and the bridge to Vice City | 2 to 4 |
 | 9 | Railways, 50 km | 2 to 4 |
@@ -43,34 +59,34 @@ The rest of Argal turned out to be one crack, which is closed together with Anyw
 
 Anywhere City (`11-anywhere-city`) is installed since 2026-12-30 (39 plots, 10 services, river road), looked at in the game and approved by the owner for now the same day. The hole under the highway at 6684, 4766 (NR43) is left for later, by the owner's decision.
 
-**The south (`10a-redland-south`): installed 2026-12-31, waits for the owner's check.** Committed on branch `region/10a-south` 2026-12-31, not merged yet.
+**The south (`10a-redland-south`): installed 2026-12-31, merged by the owner the same day (pull request #5).**
 
 - In the game with a correction on top (`10a-redland-south-fix1`), all files verified, looked at in about 45 places.
 - **Rule since 2026-12-31: patch, never reinstall.** `tools/pe_patch.py` puts only the differences into the game. Proven for roads and grass; for `city` not yet tried: without `--install` it must find nothing on an unchanged city.
-- The original's traffic lines without a road are off in the south (`tools/pe_ghost_traffic.py`, `config/ghost_traffic.json`); the rest is NR46. NR45: the owner saw a striped road, place not known. NR47: cars still beside the road at the initial location, for later. NR48: four highway stretches of the plan not built, to be looked at.
+- The original's traffic lines without a road are off in the south (`tools/pe_ghost_traffic.py`, `config/ghost_traffic.json`); the rest is NR46. NR45: the owner saw a striped road, place not known. NR47: cars still beside the road at the initial location, for later. NR48: two highway stretches of the plan to be looked at.
 - The full map data (`pe_map_build.py`, 25 minutes) has not run since the bridge's end was widened; the pause map and the list of what is missing are up to date.
-- After the approval: the south's row at the end of `docs/lessons.md`, tool 11 as done in `docs/remaining-plan.md`, then Basin town.
+- NR48: of four highway stretches that seemed missing, three stand as the original's own highways; two places are left to look at.
 
 `stage` sets the game's object limit back to the original, and the game then stops while loading. If the install does not follow at once, run `tools/pe_engine_limits.py install` (done on 2026-12-31).
 Left for the last pass: 25 empty blocks beside the edge streets of finished towns, and NR44 (a country road that ends below a hill). Then comes Basin town.
 
 ### Known before building
 
-- **Basin town:** the bend of hw51 at 1920, 5926 and a bridge at 3684, 5170 with 1.3 of clearance. No fences there is right: Rose City has none.
+- **Basin town:** no fences there is right: Rose City has none.
 - **10b-rest:** highway check, loose ends and road look fail; places in KNOWN_ISSUES. Its `city` step stops with an error because it has no blocks: build roads only.
 - **The sea** (`tools/pe_sea_border.py`): 34.4 km, 300 wide, 3.72 km2 to dig, no building in it, 39 paved road sections touched, one highway across (HW-B5GDG). There is no tool yet that digs it. The pause menu and the normal view of the viewer don't show it.
 - **Vice City has no road link today.** `OR-VCNORTH` (`ADDED` in `tools/pe_layout_trim.py`) is the planned bridge. It belongs to no region's settings yet, and neither do about 19 km of country roads, 8 km of streets and 67 km of tracks inside finished regions (`data/design/lines.csv`).
 
 ### Git
 
-- Everything up to Half-built city was merged into `main` on 2026-12-30 (pull request 3). Work goes on in `region/12-argal-rest`.
+- Everything up to the south is merged into `main` (pull request 5, 2026-12-31). Work goes on in `region/7-basin-town`.
 - `data/` and `analysis/` stay out of Git. The designs can be made again with `roads`, `city` and `pe_design.py`.
 - `later/owner-marks-2026-12-30.json` holds the owner's own marks before the borders were moved to the water.
 
 ### How to work
 
 - **One city at a time:** build, look, install, look in game, correct, write lessons, then the next. Skill `build-region`, or [build-procedure.md](build-procedure.md).
-- **Best order:** `roads`, `stage` up to the guard, `city`, `install`. A stopped `install` goes on with the same command without `--again`.
+- **Best order:** `roads`, `stage` up to the guard, `city`, `install`. A stopped `install` goes on with the same command without `--again`; `--until "Real-map"` pauses it for a look in the game before the long map run.
 - **Never run `fresh`** on 08b, 04, 08a, 05 or 08c: their last corrections are only in the settings.
 - **Corrections by hand** go into `analysis/regions/<region>/old-settings/before-curves.json`, are copied over `config/region_settings/<region>.json`, then `roads --again`. Lasting decisions go into `tools/city-rules/by_hand/<region>.py`.
 - **Memory:** one heavy step at a time, no map viewer beside `stage`.

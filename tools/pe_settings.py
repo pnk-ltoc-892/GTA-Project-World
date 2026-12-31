@@ -35,11 +35,12 @@ def settings(root, name):
     return out
 
 
-def traffic_areas(root):
-    """The areas that get traffic points: the finished ones, and of the regions with a file of their own only those that stand in the game."""
+def traffic_areas(root, also=None):
+    """The areas that get traffic points: the finished ones, and of the regions with a file of their own only those that stand in the game.
+    also: a region that is tried before it is installed."""
     root = Path(root)
     done = {r["area"] for r in json.loads((root/"config/paths.json").read_text("utf-8"))["areas"]}
-    return [r for r in settings(root, "paths")["areas"] if r["area"] in done or (root/"analysis/regions"/r["area"]/"installed.json").exists()]
+    return [r for r in settings(root, "paths")["areas"] if r["area"] in done or r["area"] == also or (root/"analysis/regions"/r["area"]/"installed.json").exists()]
 
 
 def save(root, name, entry, value):
