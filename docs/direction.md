@@ -48,6 +48,14 @@ Set by the owner on 2026-12-28.
 - **Where road types meet,** width, surface, height and edges change gradually, as in the examples measured from the game (`config/road_transitions.json`).
 - **No large star-shaped interchanges.** They don't fit the objects around them. Use the compact forms of `tools/pe_interchange.py`, and rebuild the one in Vice City.
 
+## Correct only the affected area
+
+Set by the owner on 2026-12-31, after the whole south was rolled back and installed again for one short piece of road.
+
+- Once any part of a region is in the game, an error or conflict is corrected **only in the affected area**: the tiles, objects and traffic that change go in as a small release on top of what is installed.
+- **No rollback and no full reinstall** of a region to correct something. If a patch really can't do it, say why and ask the owner first.
+- Checks look at the changed area and its surroundings. The check that all installed files are intact always runs.
+
 ## Objects stay away from roads
 
 Set by the owner on 2026-12-28, after objects came through the bridges at the Vice City interchange.

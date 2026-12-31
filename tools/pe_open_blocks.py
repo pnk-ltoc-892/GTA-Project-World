@@ -568,6 +568,8 @@ def lay(planner, kinds, walks=None):
             m, z = book["things"][thing], planner.height(x, y)
             if z is None or not inside(x, y, ring) or rim(ring, x, y) < 1 or built(x, y):
                 continue
+            if (hit := planner.street(x, y)) and hit[1] != "pave":  # an original street can reach into the outline of a block
+                continue
             model = planner.models[str(m["model"])]
             if thing in ("pavilion", "fountain"):  # its foot reaches the lowest ground below it
                 half = model["high"][0]

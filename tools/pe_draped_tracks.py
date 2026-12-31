@@ -174,6 +174,46 @@ def drape(points, z, ground, period):
     return faces, middle
 
 
+def way_round(points, height, wide=90., step=5., easy=.13, most=.42):
+    """A line between the same ends that avoids steep ground, or None. height(x, y): the land there, None where no track can lie.
+    It keeps within some width of the old line; a slope of "easy" costs as much as a detour of the same length again."""
+    from heapq import heappop, heappush
+    from pe_road_net import at, length
+    points = [tuple(p[:2]) for p in points]
+    spine = [at(points, s)[0] for s in range(0, int(length(points)), 10)]+[points[-1]]
+    x0, y0 = points[0][:2]
+    place, known = lambda c: (x0+c[0]*step, y0+c[1]*step), {}
+    def level(c):
+        if c not in known:
+            x, y = place(c)
+            known[c] = height(x, y) if min(hypot(x-p[0], y-p[1]) for p in spine) <= wide else None
+        return known[c]
+    start, end = (0, 0), (round((points[-1][0]-x0)/step), round((points[-1][1]-y0)/step))
+    if level(start) is None or level(end) is None:
+        return None
+    ways = [(a, b) for a in range(-2, 3) for b in range(-2, 3) if (abs(a), abs(b)) in ((0, 1), (1, 0), (1, 1), (1, 2), (2, 1))]
+    cost, back, todo = {start: 0.}, {}, [(0., start)]
+    while todo:
+        guess, c = heappop(todo)
+        if c == end:
+            out = [end]
+            while out[-1] in back:
+                out.append(back[out[-1]])
+            return [tuple(points[0][:2]), *(place(q) for q in out[-2:0:-1]), tuple(points[-1][:2])]
+        for a, b in ways:
+            q = c[0]+a, c[1]+b
+            if (z := level(q)) is None:
+                continue
+            far = hypot(a, b)*step
+            slope = abs(z-known[c])/far
+            across = max((abs(w-z)/step for side in ((-b, a), (b, -a)) if (w := level((q[0]+max(-1, min(1, side[0])), q[1]+max(-1, min(1, side[1]))))) is not None), default=0.)
+            d = cost[c]+far*(1+(slope/easy)**2+(across/(2*easy))**2)
+            if slope <= most and d < cost.get(q, 1e9):
+                cost[q], back[q] = d, c
+                heappush(todo, (d+hypot(end[0]-q[0], end[1]-q[1])*step, q))
+    return None
+
+
 def on_original(points, ground, step=10.):
     """Share of a line that runs over original land."""
     from pe_road_net import spaced
@@ -193,13 +233,27 @@ def led_on(points, z, old_edge, end):
 def lay(job):
     """One track: dict(name, original (share on original land), faces, middle, text, good)."""
     from pe_raised_links import old_edge
-    from pe_road_net import length, simple, smooth
+    from pe_road_net import simple
     n, l, fresh, period = job
     points = [tuple(p) for p in l["points"]]
     ground = Ground(points)
     if fresh and on_original(points, ground) < OWN:
         return dict(name=n, stays=True)
     points = led_on(led_on(simple(points, .5), l["heights"][0], old_edge, 0), l["heights"][-1], old_edge, -1)
+    first = track(n, points, l, ground, period)
+    if first["good"]:
+        return first
+    def land(x, y):
+        rows = ground.heights(x, y)
+        clear = rows and rows[0][1] != "building" and all(hypot(t[0]-x, t[1]-y) > HALF+1 for t in ground.trunks)
+        return rows[0][0] if clear else None
+    other = way_round(points, land)
+    second = other and track(n, other, l, ground, period)
+    return dict(second, text=second["text"]+", led round steep ground") if second and second["good"] else first
+
+
+def track(n, points, l, ground, period):
+    from pe_road_net import length, smooth
     points = smooth(points, 3, 25.)
     points = round_trees([((a[0]+b[0])/2, (a[1]+b[1])/2) for a, b, _ in rows_of(points)], ground.trunks)
     rows, middle = drape(points, l["heights"][0], ground, period)

@@ -64,5 +64,28 @@ class Edges(unittest.TestCase):
         self.assertEqual((planned, there, len(gaps)), (1, 0., 1))
 
 
+class OnOriginalLand(unittest.TestCase):
+    """A plot on the original's own ground is a plate on top of it."""
+    def test_the_plate_never_goes_below_the_land(self):
+        p = Plot(dict(lot(top=3.), over=True))  # planned 1 lower than the land: that can't be dug away
+        self.assertAlmostEqual(p.height(-8., 0., 4.), 4.05)
+        self.assertAlmostEqual(Plot(lot(top=3.)).height(*p.world(0., 8.), 4.), 3.)
+
+    def test_a_higher_house_keeps_its_level(self):
+        p = Plot(dict(lot(top=5.), over=True))
+        self.assertAlmostEqual(p.height(*p.world(0., 8.), 4.), 5.)
+
+    def test_edge_is_closed_down_to_the_land(self):
+        _, edges = edges_of(dict(lot(top=4.), over=True))
+        rows = yard.sealed(edges.values(), LOOK)
+        self.assertTrue(rows)
+        self.assertLess(min(q[2] for f in rows for q in f["p"]), 4.-yard.DEEP+.01)
+
+    def test_layers_on_each_other_count_once_with_the_highest(self):
+        low, middle, high = ([(0, 0, z), (n, 0, z), (0, n, z)] for z, n in ((-1, 20), (0, 10), (1, 5)))
+        found = {t[0][2]: sum(map(yard.flat, parts)) for t, parts in yard.uppermost([middle, high, low])}
+        self.assertEqual({-1: 150., 0: 37.5, 1: 12.5}, {k: round(v, 3) for k, v in found.items()})
+
+
 if __name__ == "__main__":
     unittest.main()

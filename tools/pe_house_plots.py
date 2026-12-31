@@ -15,6 +15,9 @@ FACES = 10  # triangles of one fence piece: two sides, top, two ends
 THICK = {"wall": .3, "hedge": .8, "boards": .12}
 
 
+PLATE = .05  # a plot on the original's own land lies this much above it
+
+
 class Plot:
     def __init__(self, lot):
         self.lot, (self.x, self.y) = lot, lot["front"]
@@ -47,9 +50,12 @@ class Plot:
         return 1-worst
 
     def height(self, x, y, land):
-        """Finished height at a place of the plot, where the terrain has the height `land`."""
+        """Finished height at a place of the plot, where the terrain has the height `land`.
+
+        A plot on the original's own land ("over") is a plate on top of it: that ground stays, so the plate never goes below it."""
         k = self.share(*self.local(x, y))
-        return land+k*(self.top[0]*x+self.top[1]*y+self.top[2]-land)
+        z = land+k*(self.top[0]*x+self.top[1]*y+self.top[2]-land)
+        return max(z, land+PLATE) if self.lot.get("over") else z
 
 
 def grow(plots, free, apart, side=8., back=14.):

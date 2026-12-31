@@ -73,6 +73,7 @@ def terrain_looks(root, area):
 def yards(root, settings, city, roads, plan):
     """(ground pieces to take out of the tiles, yard faces, land by plot): the original ground of every copied lot."""
     from pe_neighbourhood_plan import cities, sources as source_cities, towns_of
+    from pe_original_blocks import borrowed
     from pe_yard_ground import surfaces
     towns = list(towns_of(settings))
     towns += sorted({a["plot_style"].split("/")[0] for a in settings["areas"] if "/" in a.get("plot_style", "")}-{*towns})  # whose paths and lawns are copied
@@ -81,7 +82,8 @@ def yards(root, settings, city, roads, plan):
     sources = {name: (lots, ground) for name, (lots, _, ground) in whole.items()}
     from pe_neighbourhoods import settings as rule_book
     book = rule_book()
-    return surfaces(city, {a["name"]: a for a in settings["areas"]}, sources, list(pieces(roads, plan)), book["plots"], book["fences"], settings.get("water"), terrain_looks(root, roads["area"]), settings.get("sparse", SPARSE))
+    return surfaces(city, {a["name"]: a for a in settings["areas"]}, sources, list(pieces(roads, plan)), book["plots"], book["fences"], settings.get("water"), terrain_looks(root, roads["area"]), settings.get("sparse", SPARSE),
+                    [f["p"] for f in borrowed(settings["area"])["land"]] if city.get("finished") or any(r.get("over") for r in city["lots"]) else ())
 
 
 def yard_models(root, faces, stem, free, size=120.):
@@ -316,7 +318,7 @@ def plots(root, settings, city, street, faces, area):
     rows.append(("houses change their ground: no single layer round all of them", not alike, f"{sum(bool(r.get('ground')) for r in city['lots'])} with a mix {alike[:4]}"))
     roads = {t for c in book["cities"].values() for t in c["road"]}
     used = {f["texture"] for f in faces}
-    strange = used-allowed | used & roads
+    strange = used-allowed | {f["texture"] for f in faces if not f["upright"]} & roads  # a garden wall may look like one of the road surfaces
     rows.append(("the ground uses only surfaces chosen for plots, never road", not strange, f"{len(used)} surfaces {sorted(strange)[:5]}"))
     wrong, pieces_, cut_off = [], 0, []
     for p in mine:

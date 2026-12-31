@@ -272,6 +272,9 @@ def furnish(planner):
             continue
         if not plant and planner.settings.get("original_things"):  # beside a shaped plot the ground can lie lower than the land did
             row = planner.builder.rows[-1]
+            if (hit := planner.street(*foot_of(row))) and hit[1] != "pave":  # its foot ended up past the kerb
+                planner.builder.rows.pop()
+                continue
             z = (planner.street(*foot_of(row)) or shaped(*foot_of(row)) or (None,))[0]
             if z is None or abs(row["at"][2]+size["low"][2]-z) > 1.:
                 planner.builder.rows.pop()

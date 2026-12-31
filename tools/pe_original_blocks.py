@@ -130,25 +130,40 @@ def find(region, build, roads, planned):
         streets_of(world)
         busy |= full
     # Blocks of the plan on the original's own land: nothing of ours lies there, so the original ground gives the heights.
+    from pe_mend_ground import ours
+    from pe_old_roadside import kind_of, own_roads
+    from pe_roadside import FAR, Near
+    kind, town = lambda world, n: kind_of(*world.names[n][:2]), Near(own_roads(region, others=True), 150., 12.)
     land, box = set(), lambda r: (min(p[0] for p in r), min(p[1] for p in r), max(p[0] for p in r), max(p[1] for p in r))
     for q in planned["plots"]:
         flat = [tuple(p[:2]) for p in q["ring"]]
         middle = sum(p[0] for p in flat)/len(flat), sum(p[1] for p in flat)/len(flat)
-        if q.get("standing") or not build["smallest"] < abs(area(flat)) < 60000 or any(inside(*middle, [p[:2] for p in r["ring"]]) or inside(*r["ring"][0][:2], flat) for r in out):
+        if q.get("standing") or q["id"] in build.get("leave_blocks", ()) or not build["smallest"] < abs(area(flat)) < 60000 or any(inside(*middle, [p[:2] for p in r["ring"]]) or inside(*r["ring"][0][:2], flat) for r in out):
             continue
         x0, y0, x1, y1 = box(flat)
         world, bare = World((x0-BESIDE, y0-BESIDE, x1+BESIDE, y1+BESIDE)), 0
         spots = [(i, j, world.at(i+.5, j+.5)) for i in range(floor(x0), floor(x1)+1) for j in range(floor(y0), floor(y1)+1) if inside(i+.5, j+.5, flat)]
-        taken = {(i, j) for i, j, hits in spots if any(world.names[h[2]][1] not in GROUND or look_of(h[1], textures) == "road" for h in hits)}
-        bare = sum(bool(hits) for _, _, hits in spots)
+        taken = {(i, j) for i, j, hits in spots if any(kind(world, h[2]) not in GROUND or look_of(h[1], textures) == "road" for h in hits)}
+        bare, own_land = sum(bool(hits) for _, _, hits in spots), []
+        if spots and bare < .8*len(spots) and all(town(*p) == FAR for p in (middle, *flat)):  # our own finished land carries houses as well, but not beside the streets of a town that is built: those wait for the last pass
+            own_land = [t for t in ours((x0-BESIDE, y0-BESIDE, x1+BESIDE, y1+BESIDE), [build["stem"]]) if max(p[0] for p in t) > x0-BESIDE and min(p[0] for p in t) < x1+BESIDE and max(p[1] for p in t) > y0-BESIDE and min(p[1] for p in t) < y1+BESIDE]
+            have = defaultdict(list)
+            for t in own_land:
+                for i in range(floor(min(p[0] for p in t)/10), floor(max(p[0] for p in t)/10)+1):
+                    for j in range(floor(min(p[1] for p in t)/10), floor(max(p[1] for p in t)/10)+1):
+                        have[i, j].append([p[:2] for p in t])
+            bare = sum(bool(hits) or any(inside(i+.5, j+.5, t) for t in have.get((floor(i/10), floor(j/10)), ())) for i, j, hits in spots)
         if not spots or bare < .8*len(spots) or len(taken) > FULL*len(spots):
             continue  # a hole without ground, or most of it is built already
         out.append(dict(ring=[[round(v, 2) for v in p] for p in flat], by="land"))
         busy |= taken
         streets_of(world, flat)
+        for t in own_land:
+            if (up := (t[1][0]-t[0][0])*(t[2][1]-t[0][1])-(t[1][1]-t[0][1])*(t[2][0]-t[0][0])):
+                land.add(tuple(tuple(round(v, 2) for v in p) for p in (t if up > 0 else (t[0], t[2], t[1]))))
         for cell in world.cells.values():
             for f in cell:
-                if world.names[f[4]][1] in GROUND and (f[1][0]-f[0][0])*(f[2][1]-f[0][1])-(f[1][1]-f[0][1])*(f[2][0]-f[0][0]) > 0:
+                if kind(world, f[4]) in GROUND and (f[1][0]-f[0][0])*(f[2][1]-f[0][1])-(f[1][1]-f[0][1])*(f[2][0]-f[0][0]) > 0:
                     land.add(tuple(tuple(round(v, 2) for v in p) for p in f[:3]))
     return out, dict(faces=[dict(p=list(p), lift=(0, 0, 0), look=look) for p, look in faces.items()], lines=lines, busy=busy, land=[dict(p=list(p), lift=(0, 0, 0), look="ground") for p in land])
 

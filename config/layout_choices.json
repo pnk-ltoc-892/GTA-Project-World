@@ -4982,6 +4982,134 @@
 4478
 ]
 ]
+},
+"10a-redland-south": {
+"TR-FGRMG": [
+"leave out",
+"track",
+"runs over a cliff, no way round",
+[
+5803,
+2581
+]
+],
+"HW-JENK4": [
+"stands",
+"highway",
+"the standing highway runs unbroken 25 to 35 beside the plan's line",
+[
+7943,
+3228
+]
+],
+"OR-V6ZSX": [
+"leave out",
+"road",
+"the original road disappears below a hill 6 deep, with a chasm behind it: NR44, last pass",
+[
+10404,
+-407
+]
+],
+"TR-GNDV4": [
+"leave out",
+"track",
+"no land there: the plan's line runs over the open sea",
+[
+-2510,
+3034
+]
+],
+"TR-H39CC": [
+"leave out",
+"track",
+"no land there: the plan's line runs over the open sea",
+[
+-2032,
+3026
+]
+],
+"TR-MYBVC": [
+"leave out",
+"track",
+"no land there: the plan's line runs over the open sea",
+[
+-1788,
+3089
+]
+],
+"TR-A8Q2V": [
+"leave out",
+"track",
+"runs over a cliff",
+[
+-144,
+3579
+]
+],
+"TR-71YQ6": [
+"leave out",
+"track",
+"only a few steps long on open land one can drive on",
+[
+11871,
+-176
+]
+],
+"TR-NF0PS": [
+"leave out",
+"track",
+"only a few steps long on open land one can drive on",
+[
+13518,
+2665
+]
+],
+"IC-1K61Q": [
+"leave out",
+"ramp",
+"both roads meet 290 further on already",
+[
+10502,
+1751
+]
+],
+"CR-F6ENP": [
+"leave out",
+"street",
+"would need a tunnel 30 below the hill",
+[
+13553,
+3451
+]
+],
+"CR-1NQDA": [
+"leave out",
+"street",
+"would need a tunnel 30 below the hill",
+[
+13584,
+3409
+]
+],
+"OR-24VV6": [
+"leave out",
+"road",
+"70 over water at the edge of Rose City: comes with the rest of Rose City in 10b-rest",
+[
+-1765,
+3847
+]
+],
+"HW-S9T92": [
+"stands",
+"highway",
+"our bridge hw1 is this highway, 40 further south; the plan's line lies on the river bed",
+[
+9553,
+-2557
+]
+]
 }
 }
 }

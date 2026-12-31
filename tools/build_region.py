@@ -45,7 +45,7 @@ def steps(region):
         check=[["objects", tool+"pe_object_clear.py", n["high"], n["roads"]]],
         install=[["original limits", tool+"pe_engine_limits.py", "restore"], ["install roads", tool+"pe_region_install.py", "install", n["roads"]], ["stage city", tool+"pe_region_complete.py", n["city"], "stage"],  # a release builds on what is installed, so the city waits for its roads
                  ["city in package", rules+"nothing_lost.py", region, "package"], ["install city", tool+"pe_region_install.py", "install", n["city"]], ["people", tool+"pe_zones.py", "install", region], ["second trim", tool+"pe_original_trim.py", n["high"], "after", n["city"]], ["install trim", tool+"pe_region_install.py", "install", n["city"]+"-trim", "--if-staged"],
-                 ["road grass", tool+"pe_road_grass.py", n["high"], "--stage"], ["install grass", tool+"pe_region_install.py", "install", n["high"]+"-grass", "--if-staged"], ["make way", tool+"pe_make_way.py", region], ["install way", tool+"pe_region_install.py", "install", region+"-way", "--if-staged"], ["traffic", tool+"pe_paths.py", "install"], ["map data", tool+"pe_region_complete.py", n["city"], "map"], ["Real-map", tool+"pe_real_map.py"], ["map data", tool+"pe_map_build.py"], ["plan lines", rules+"plan_proposal.py"], ["gaps", rules+"gap_survey.py"], ["latest map", tool+"pe_latest_map.py"], ["pause map", tool+"pe_map_install.py", "install"],
+                 ["road grass", tool+"pe_road_grass.py", n["high"], "--stage"], ["install grass", tool+"pe_region_install.py", "install", n["high"]+"-grass", "--if-staged"], ["make way", tool+"pe_make_way.py", region], ["install way", tool+"pe_region_install.py", "install", region+"-way", "--if-staged"], ["traffic", tool+"pe_paths.py", "install"], ["house shapes", tool+"pe_region_complete.py", n["city"], "map"], ["Real-map", tool+"pe_real_map.py"], ["map data", tool+"pe_map_build.py"], ["plan lines", rules+"plan_proposal.py"], ["gaps", rules+"gap_survey.py"], ["latest map", tool+"pe_latest_map.py"], ["pause map", tool+"pe_map_install.py", "install"],
                  ["engine limits", tool+"pe_engine_limits.py", "install"], ["objects", tool+"pe_object_clear.py", n["high"], n["roads"]], ["wetland plants", tool+"pe_wetland_clear.py", n["roads"], n["high"]], ["baseline", tool+"pe_baseline_verify.py"], ["state", rules+"state.py"]])
 
 
@@ -189,6 +189,8 @@ def plots(region):
     save(ROOT, "region_builds", n["city"], build)
     print(sum(map(len, found["built"].values())), "plots given to", len(found["built"]), "areas,", sum(map(len, found["open"].values())), "stay open land")
     add(region)
+    from pe_old_roadside import add as beside_old_roads
+    beside_old_roads(region)  # only where the city's settings have "old_roads"
     build = settings(ROOT, "region_builds")[n["city"]]
     lacking = sorted(c for c in {a["city"] for a in build["areas"]} if not (ROOT/f"analysis/neighbourhoods/{c}.pickle").exists())
     if lacking:
@@ -233,28 +235,33 @@ def needed_before(region, stage):
 
 
 def on_original_land(region):
-    """How many planned houses stand on ground of the original game."""
+    """How many planned houses stand on ground of the original game without the plate they need there (planned before 2026-12-30)."""
     sys.path.insert(0, str(ROOT/"tools"))
     from pe_settings import settings
     file = ROOT/f"analysis/regions/{region}-city/city.json"
     if not file.exists():
         return 0
     build = settings(ROOT, "region_builds").get(names(region)["city"], {})
-    if not any(r.get("by") == "land" for r in build.get("open") or ()):
+    if not any(r.get("by") == "land" or r.get("land") for r in build.get("open") or ()):
         return 0
     city = json.loads(file.read_text("utf-8"))
-    land = {city["closed"]+i for i, r in enumerate(build["open"]) if r.get("by") == "land"}
-    return sum(l["plot"] in land for l in city["lots"])
+    land = {city["closed"]+i for i, r in enumerate(build["open"]) if r.get("by") == "land" or r.get("land")}
+    return sum(l["plot"] in land and not l.get("over") for l in city["lots"])
 
 
-def run(region, stage, again):
+def kept(region, title):
+    """Whether a step of the stage "city" can keep its result: the houses' plan of an earlier run is there."""
+    return title in ("plots", "houses") and (ROOT/f"analysis/regions/{region}-city/city.json").exists()
+
+
+def run(region, stage, again, keep=False):
     folder = ROOT/"analysis/regions"/region
     folder.mkdir(parents=True, exist_ok=True)
     book = folder/"build.json"
     done = json.loads(book.read_text("utf-8")) if book.exists() else {}
     missing = [k for k in needed_before(region, stage) if k not in done]
     if stage in ("stage", "install") and (n := on_original_land(region)):
-        print(f"{stage} not started: {n} houses are planned on the original's own land, and pe_yard_ground.py can shape only our ground so far (docs/remaining-plan.md, tools)")
+        print(f"{stage} not started: {n} houses on the original's own land were planned without a plate under them: run its city step again")
         return False
     if missing:
         print(f"{stage} not started: these steps have not passed since the last change:", ", ".join(missing))
@@ -267,6 +274,10 @@ def run(region, stage, again):
             continue
         for old in outdated(region, stage, title):
             done.pop(old, None)
+        if keep and stage == "city" and kept(region, title):
+            done[key] = round(time.time())
+            print(f"{title}: kept as they were planned; the checks below judge them anew")
+            continue
         book.write_text(json.dumps(done, indent=1), "utf-8")  # a step that fails now must not count as passed from an earlier run
         start = time.time()
         if callable(what):
@@ -295,6 +306,7 @@ def main():
     parser.add_argument("region")
     parser.add_argument("stage", nargs="?", choices=("start", "fresh", "roads", "city", "stage", "check", "install"))
     parser.add_argument("--again", action="store_true")
+    parser.add_argument("--keep-plan", action="store_true", help="city: keep plots and houses, run only the checks again. For a small change of the roads away from all houses")
     args = parser.parse_args()
     plans = json.loads(PLANS.read_text("utf-8"))
     if args.region == "list" or not args.stage:
@@ -309,7 +321,7 @@ def main():
         raise SystemExit(f"{args.region} was removed by the owner and waits in later/. To bring it back: later/tools/later.py back {args.region}")
     if args.stage in ("stage", "install") and not plans.get("approved"):
         raise SystemExit('The plan is not approved yet: config/region_plans.json has no "approved": true. Only the owner decides that.')
-    return run(args.region, args.stage, args.again)
+    return run(args.region, args.stage, args.again, args.keep_plan)
 
 
 if __name__ == "__main__":

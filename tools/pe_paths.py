@@ -538,6 +538,13 @@ def built(original):
     """The archive with all streets of config/paths.json, and what was added."""
     tiles = {t: decode(original[s:s+n]) for t, (_, s, n) in places(original).items()}
     points, links, gone, cuts, ends = {}, [], set(), set(), []
+    ghosts = ROOT/"config/ghost_traffic.json"  # original lines over open land (pe_ghost_traffic.py)
+    if ghosts.exists():
+        rows = json.loads(ghosts.read_text("utf-8"))
+        if any(max(abs(u-v) for u, v in zip(place(tiles[t].nodes[n]), q)) > .01 for t, n, *q in rows):
+            raise ValueError("config/ghost_traffic.json doesn't fit the original paths; run pe_ghost_traffic.py --write again")
+        gone |= {(t, n) for t, n, *_ in rows}
+        cuts |= highway.cut(tiles, gone)
     for rules in traffic_areas(ROOT):
         roads = pickle.loads((ROOT/"analysis/regions"/rules["area"]/"roads.pickle").read_bytes())
         x0, y0, x1, y1 = roads["area"]["box"]
@@ -549,7 +556,7 @@ def built(original):
         steps = lambda a, b: [a-60+k*300 for k in range(int((b-a+120)//300)+1)]+[b+60]
         around = {cell(x, y) for x in steps(x0, x1) for y in steps(y0, y1)}
         old = {(t, n): (*place(raw), n < tiles[t].vehicles) for t in around for n, raw in enumerate(tiles[t].nodes)}
-        old = {k: v for k, v in old.items() if x0-60 < v[0] < x1+60 and y0-60 < v[1] < y1+60}
+        old = {k: v for k, v in old.items() if x0-60 < v[0] < x1+60 and y0-60 < v[1] < y1+60 and k not in gone}
         more, open_ = ({}, []), []
         if "raised" in rules:
             every = {(t, n): (*place(raw), n < tile.vehicles and not raw[24] & 128) for t, tile in tiles.items() for n, raw in enumerate(tile.nodes)}
@@ -560,7 +567,7 @@ def built(original):
             raised = pickle.loads((ROOT/"analysis/regions"/rules["raised"]/"highway.pickle").read_bytes())
             rows = {n: r for n, r in settings(ROOT, "highways")[rules["raised"]]["lines"].items() if not off_road(n)}
             x0, y0, x1, y1 = (f(q[c] for v in raised["lines"].values() for q in v["points"]) for f, c in ((min, 0), (min, 1), (max, 0), (max, 1)))
-            near = {q: v for q, v in every.items() if q not in away and x0-60 < v[0] < x1+60 and y0-60 < v[1] < y1+60 and v[2] < 60}
+            near = {q: v for q, v in every.items() if q not in gone and x0-60 < v[0] < x1+60 and y0-60 < v[1] < y1+60 and v[2] < 60}
             more = highway.network({n: raised["lines"][n] for n in rows}, rows, dict(enumerate(roads["nodes"])), near, open_)
             on_road(more[0], roads["faces"]+[dict(f, lift=(0, 0, 0)) for f in raised["faces"] if not f.get("wall") and not f.get("under") and f["look"] != "bank"])
         p, k = network(roads, rules, old, more, whole=False)

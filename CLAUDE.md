@@ -26,6 +26,7 @@ Current rules:
 - Never change `game/`. Construction goes only into `analysis/phase6_working_game`, through the installer.
 - The goal is the whole map, built quickly, resembling the finished cities. The pause map is a guide: change routes, layouts and city sizes when that makes a place easier to build well.
 - One city at a time: build, install, check in game and correct it before starting the next.
+- Patch, never reinstall (owner, 2026-12-31): once any part of a region is in the game, correct an error or conflict only in the affected area, as a small release on top. No rollback and no full reinstall of a region; if a patch really can't do it, ask the owner first.
 - Reuse first: fit existing blocks, buildings, bridges, tunnels and junctions.
 - Keep objects away from highways, bridges and intersections (`config/object_rules.json`), place them only after the roads are final, and check with `tools/pe_object_clear.py`.
 - The viewer has one view, the latest map: what stands keeps the map's colours, what is still to build is pink. The game's pause map shows the same picture (`tools/pe_latest_map.py`, then `tools/pe_map_install.py install`).
