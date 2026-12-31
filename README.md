@@ -65,17 +65,27 @@ Details: [docs/STATUS.md](docs/STATUS.md).
 
 ## Only play
 
-1. Download Version 1: **link not added yet; ask the owner.**
-2. Unpack it into `root/`, so that `root/gta_sa.exe` exists.
-3. Start `root/gta_sa.exe`.
+You need Windows, about 16 GB of free space (12 GB once the zip is deleted) and Microsoft's [Visual C++ runtime, the x86 version](https://aka.ms/vs/17/release/vc_redist.x86.exe). Most PCs have it already; without it Windows names `VCRUNTIME140.dll` or `MSVCP140.dll` as missing.
 
-About 12 GB of disk space are needed.
+1. Get `project-eagle-v1.zip` from the owner. It isn't on GitHub, because it holds the game.
+2. Unpack it into `root/`, or any other folder with a short path that you may write to (not `Program Files`), so that `gta_sa.exe` lies directly in it.
+3. Start `gta_sa.exe`. It takes about a minute to load; if a notice covers the picture, close it with Space.
+
+- **Saves and settings** are in `Documents\Project Eagle User Files`, not in the game folder. Copy that folder to take them to another PC.
+- **A crash notice when you close the game** (`std.data.dll`) is an old fault of the mod. Nothing is lost.
 
 ## Set up a new machine for development
 
-You need Windows, [Python 3.14](https://www.python.org/downloads/) or later (nothing else to install), Git, and about 35 GB of free space.
+You need what playing needs, and [Python 3.14](https://www.python.org/downloads/) or later (nothing else to install), Git, and about 35 GB of free space.
 
-1. Clone this repository and open PowerShell in its folder.
+1. Clone this repository and open PowerShell in its folder:
+
+   ```powershell
+   git clone https://github.com/pnk-ltoc-892/GTA-Project-World.git
+   cd GTA-Project-World
+   python --version      # 3.14 or later
+   ```
+
 2. Download the two packs from the owner: `project-eagle-v1.zip` (the game) and `project-eagle-work-pack.zip` (working data). Neither is in Git, and neither can be made again from Git alone.
 3. Unpack the game into `root/`:
 
@@ -99,7 +109,9 @@ You need Windows, [Python 3.14](https://www.python.org/downloads/) or later (not
    python -B tools/world_inspector.py serve # the map viewer in the browser
    ```
 
-6. In Claude Code, open this folder. [CLAUDE.md](CLAUDE.md) leads to everything else.
+6. Start the game once: `root/gta_sa.exe`.
+7. Start a branch for your work: `git switch -c fix/<name>`. Never work on `main` ([Git workflow](docs/guides/git-workflow.md)).
+8. In Claude Code, open this folder. [CLAUDE.md](CLAUDE.md) leads to everything else.
 
 The tests need the work pack; without it a few fail. If `python` isn't on your PATH, use its full path. To use a game that lies elsewhere, set the environment variable `PE_GAME` to its folder, or change `config/game.json`.
 
