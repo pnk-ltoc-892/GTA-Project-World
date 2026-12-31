@@ -48,6 +48,9 @@ Set by the owner on 2026-12-28.
 - **Where road types meet,** width, surface, height and edges change gradually, as in the examples measured from the game (`config/road_transitions.json`).
 - **No large star-shaped interchanges.** They don't fit the objects around them. Use the compact forms of `tools/pe_interchange.py`, and rebuild the one in Vice City.
 
+- **No paved road ends in nowhere** (2026-12-31): it joins another road, or loops round; if neither works and it isn't built yet, it leaves the plan. Dirt tracks may end. Original roads are never removed. `tools/city-rules/dead_ends.py` must report 0; ends that are right as they are stand with their reason in `config/dead_ends.json`, and lines left out in `config/dropped_lines.json`. The cities and countryside of the original San Andreas count as complete.
+- **Railways** are out of the current scope (2026-12-31).
+
 ## Correct only the affected area
 
 Set by the owner on 2026-12-31, after the whole south was rolled back and installed again for one short piece of road.
@@ -230,5 +233,7 @@ The owner's rules from 2026-12-27. The full list is in `.claude/skills/world-con
 The owner approved the plan for the whole remaining map (`docs/region-plans/`, and "New map" in the viewer) on 2026-12-28, beginning with the round 0 repairs. `config/region_plans.json` says `"approved": true`. Regions are built in its rounds without a separate yes for each; small details are decided without asking. Basin town and Anywhere City keep these names.
 
 ## Removed regions lie behind the sea (2026-12-30)
+
+**Not now (owner, 2026-12-31):** the sea is left out of the rounds that finish the map. The rule below stays for later.
 
 Water separates the removed regions from the rest of the map. Whatever was built there stays; no road, rail or land leads over. The kept towns must stay on one road network without them.

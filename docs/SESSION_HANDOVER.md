@@ -7,7 +7,22 @@ Written 2026-12-27 for a new session with no memory of the earlier ones. Read [d
 
 **Start here: "Now: Basin town" just below.** The rest of this section was written on 2026-12-30 and brought up to date on 2026-12-31. Older things are in the Git history.
 
-### Now: Basin town is in the game and waits for the owner's look (2026-12-31)
+### Now: finishing the whole map in one run (since 2026-12-31)
+
+The owner approved [finish-plan.md](finish-plan.md): rounds 0 to 8 without a stop, one commit after each round on `region/finish-map`, no push, one report at the end. Railways are out of scope; no paved road may end in nowhere; correct by small releases only.
+
+- **Round 1, roads, is in the game:** `12-connections` (95 joining roads and loops, `config/connections.json`, `tools/city-rules/connect_ends.py`) and `13-missing-roads` (41 roads and tracks of the plan, `missing_roads.py`). `dead_ends.py` reports 0 outside the original San Andreas. Looked at from 25 places in `analysis/regions/tour/12-roads*`.
+- **Never run `connect_ends.py` again for these two regions with single names:** it would overwrite their settings with only those. New roads get a new part in `PARTS`.
+- **Rounds 2 to 5 are in the game:** filled blocks (`14-fill-left` to `18-fill-vice`), airfields and stadiums (`20-large-places`), the last four roads (`21-last-roads`) and closed holes (`19-mended-ground`). Made with `tools/city-rules/fill_blocks.py <part> prepare | plan | install` (`config/fill_parts.json`), `connect_ends.py` and `mend_all.py`. Looked at from 60 places in `analysis/regions/tour/rounds-2-5` and `rounds-2-5b`.
+- **The sea (round 7) is left out** by the owner until the owner brings it up again. Also only noted, not to be corrected without a new word of the owner: plants on the mall roof (NR65), a few buildings with an open side (NR66), a check of all traffic for lines without a road (NR67).
+- **No traffic on the ways onto the airfields:** a road in `config/connections.json` with `"traffic": false` can be driven, but gets no cars.
+- **Two limits of the game stop it, see `tools/pe_engine_limits.py`:** too many collision files (crash while loading; `pe_fewer_collisions.py install` joins them) and too large a cache for streamed models (crash after a long drive; `Memory available`). To change a value: `restore` with the old tool, edit `ROOM`, then `install`.
+- **Approved by the owner on 2026-12-31: the game as it was at the 60-place drive** (commit `f1386b2`; the last release in it is `fewer-collisions-1`, with the traffic of that evening). Two small changes after it (`17-fill-rest-fix1`, 102 zones) were rolled back at the owner's word, and all work was stopped. Start nothing new without the owner.
+- **A trial for later:** fences, plot edges and parked cars of the older towns need `pe_patch.py <town> city grass`, both layers together; `city` alone meets a conflict. The trial with both was stopped before its end, so nothing is known about it.
+- **Still to do, when the owner says so:** round 6 (small faults), round 8 (map run, pause map, viewer, checks, last look, report).
+- **Map run:** `pe_real_map.py`, `pe_map_build.py` (9 minutes), `plan_proposal.py`, `gap_survey.py`, `pe_latest_map.py`, in this order. Amber blocks in the viewer are bare or thin.
+
+### Before: Basin town is in the game and waits for the owner's look (2026-12-31)
 
 Basin town (`07a-basin-town`, 251 buildings, 15 km of new roads) is the last new town. Branch `region/7-basin-town`, committed and pushed on 2026-12-31 with the owner's approval, not merged: that waits for the owner's look in the game. The next step, Right city, starts only when the owner says so.
 

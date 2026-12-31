@@ -4,6 +4,7 @@ The game keeps every object of the text placement files (IPL) in one list for as
 stops while loading, inside CFileLoader::LoadObjectInstance (0x005381A5), with one of our place files as the last file.
 check counts these objects in the working copy against the limit; install writes our limit into the working copy; restore puts the
 original settings back. The original game folder is only read.
+check also counts the collision files of all archives: too many stop the game while loading as well (pe_fewer_collisions.py joins them).
 """
 from argparse import ArgumentParser
 from pathlib import Path
@@ -15,7 +16,10 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 COPY = ROOT/"analysis/phase6_working_game"
 SETTINGS = "fastman92limitAdjuster_GTASA.ini"
-ROOM = {"Buildings": 300000}  # objects of all placement files together; 56 bytes each. The original's 100000 held its own 83000
+ROOM = {"Buildings": 300000,  # objects of all placement files together; 56 bytes each. The original's 100000 held its own 83000
+        "Memory available": 900}  # MB the engine counts for streamed models, a cache. Each counted MB takes about 2.4 MB of the 4 GB the game can
+                                  # ever have, beside 550 MB for the rest: 2048 stopped the game after 34 places (e06d7363, no crash report), 1400 leads there too
+COL_FILES = 2500  # .col files in all archives together. Measured 2026-12-31: 2,528 load, 2,546 stop the game while loading; no setting raises it
 SPARE = 20000  # for the placement files that are only loaded near the player
 
 
@@ -61,6 +65,22 @@ def objects(copy):
     return original, ours
 
 
+def collision_files(copy):
+    """How many .col files the archives hold that the game opens at the start."""
+    count = 0
+    for name in ("data/default.dat", "data/gta.dat"):
+        for line in (copy/name).read_text("latin-1").splitlines():
+            line = line.strip()
+            file = copy/line[4:].strip().replace("\\", "/")
+            if line.upper().startswith("IMG ") and file.is_file():
+                with file.open("rb") as f:
+                    head = f.read(8)
+                    if head[:4] == b"VER2":
+                        table = f.read(32*int.from_bytes(head[4:], "little"))
+                        count += sum(table[i+8:i+32].split(b"\0")[0].lower().endswith(b".col") for i in range(0, len(table)-31, 32))
+    return count
+
+
 def write(data):
     from pe_baseline_verify import update_working_copy_baseline
     if "gta_sa.exe" in subprocess.run(["tasklist"], capture_output=True, text=True).stdout.lower():
@@ -87,7 +107,9 @@ def main():
     (original, ours), most = objects(COPY), limit(current.decode("latin-1"))
     fits = original+ours+SPARE <= most
     print("PASS" if fits else "FAIL", f"{original+ours} objects stay loaded ({original} original, {ours} ours); room for {most}, {SPARE} of it kept free")
-    if not fits and action != "restore":
+    files = collision_files(COPY)
+    print("PASS" if files <= COL_FILES else "FAIL", f"{files} collision files; room for {COL_FILES}"+("" if files <= COL_FILES else ": run pe_fewer_collisions.py install, or the game stops while loading"))
+    if (not fits or files > COL_FILES) and action != "restore":
         raise SystemExit(1)
 
 

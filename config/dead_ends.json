@@ -1,0 +1,1188 @@
+{
+ "about": "Ends of paved roads that are right as they are, for tools/city-rules/dead_ends.py. Decided from pictures on 2026-12-31.",
+ "purpose": [
+  {
+   "at": [
+    5874.1,
+    5319.6
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    6014.5,
+    4846.1
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    6164.6,
+    4573.1
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    6544.0,
+    5006.9
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    6697.0,
+    4775.1
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    6706.9,
+    4657.5
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    11502.8,
+    2754.8
+   ],
+   "why": "goes on as a dirt track or into the quarry"
+  },
+  {
+   "at": [
+    1533.5,
+    5034.2
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    1701.0,
+    4504.8
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    2229.8,
+    4619.9
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    2582.1,
+    4910.4
+   ],
+   "why": "goes on as a dirt track or into the quarry"
+  },
+  {
+   "at": [
+    8677.8,
+    10792.2
+   ],
+   "why": "goes on as a dirt track or into the quarry"
+  },
+  {
+   "at": [
+    8786.8,
+    9625.4
+   ],
+   "why": "goes on as a dirt track or into the quarry"
+  },
+  {
+   "at": [
+    9535.0,
+    9979.2
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    9607.8,
+    9884.4
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    9691.8,
+    9311.0
+   ],
+   "why": "pier, quay or beach"
+  },
+  {
+   "at": [
+    9732.9,
+    9957.5
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    9807.9,
+    10473.2
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    9818.1,
+    8122.5
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    9880.6,
+    10472.2
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    9882.4,
+    8995.0
+   ],
+   "why": "pier, quay or beach"
+  },
+  {
+   "at": [
+    9928.2,
+    8504.6
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    9971.2,
+    8883.9
+   ],
+   "why": "pier, quay or beach"
+  },
+  {
+   "at": [
+    10140.1,
+    9770.4
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    10166.2,
+    9960.2
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    10308.9,
+    9400.9
+   ],
+   "why": "pier, quay or beach"
+  },
+  {
+   "at": [
+    10332.6,
+    8946.4
+   ],
+   "why": "pier, quay or beach"
+  },
+  {
+   "at": [
+    10368.1,
+    8109.0
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    10447.2,
+    8726.0
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    10543.5,
+    9070.0
+   ],
+   "why": "pier, quay or beach"
+  },
+  {
+   "at": [
+    10571.4,
+    9818.2
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    10602.5,
+    9069.9
+   ],
+   "why": "pier, quay or beach"
+  },
+  {
+   "at": [
+    10637.1,
+    9345.9
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    10749.4,
+    9442.9
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    10812.2,
+    9463.4
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    10868.4,
+    10639.2
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    10920.5,
+    8712.4
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    10955.2,
+    10053.6
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    11044.9,
+    9068.2
+   ],
+   "why": "pier, quay or beach"
+  },
+  {
+   "at": [
+    11237.9,
+    10792.6
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    474.2,
+    4611.0
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    1695.6,
+    4386.9
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    3190.2,
+    8314.2
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    3264.5,
+    8656.9
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    9904.4,
+    -6241.4
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    9990.5,
+    -6619.4
+   ],
+   "why": "pier, quay or beach"
+  },
+  {
+   "at": [
+    10059.8,
+    -6598.6
+   ],
+   "why": "pier, quay or beach"
+  },
+  {
+   "at": [
+    10170.5,
+    -6642.2
+   ],
+   "why": "pier, quay or beach"
+  },
+  {
+   "at": [
+    10238.6,
+    -6450.5
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    10307.2,
+    -5385.4
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    10350.5,
+    -5373.1
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    10855.4,
+    -6023.8
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    10916.9,
+    -6065.9
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    11205.9,
+    -6295.9
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    11206.4,
+    -6215.5
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    11280.9,
+    -5533.0
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    11386.1,
+    -5539.2
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    11582.2,
+    -3056.6
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    12034.6,
+    -1301.6
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    12035.6,
+    -3214.8
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    12058.2,
+    -3187.1
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    12059.1,
+    -3221.4
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    12090.5,
+    -3195.1
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    12379.2,
+    -928.8
+   ],
+   "why": "turning circle"
+  },
+  {
+   "at": [
+    12565.0,
+    -2561.4
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    12576.6,
+    -966.4
+   ],
+   "why": "turning circle"
+  },
+  {
+   "at": [
+    12625.5,
+    -3398.8
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    12791.4,
+    -2834.2
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    11299.9,
+    7182.2
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    11767.4,
+    6486.2
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    6581.2,
+    2697.4
+   ],
+   "why": "goes on as a dirt track or into the quarry"
+  },
+  {
+   "at": [
+    5582.9,
+    -480.2
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    6110.0,
+    759.0
+   ],
+   "why": "street mouth of less than 25"
+  },
+  {
+   "at": [
+    6512.6,
+    757.2
+   ],
+   "why": "street mouth of less than 25"
+  },
+  {
+   "at": [
+    6655.9,
+    203.9
+   ],
+   "why": "street mouth of less than 25"
+  },
+  {
+   "at": [
+    6735.5,
+    204.1
+   ],
+   "why": "street mouth of less than 25"
+  },
+  {
+   "at": [
+    6964.0,
+    -817.0
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    7035.5,
+    1462.9
+   ],
+   "why": "goes on as a dirt track or into the quarry"
+  },
+  {
+   "at": [
+    7058.5,
+    -834.8
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    7062.0,
+    -823.0
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    7198.8,
+    -777.6
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    7220.8,
+    -787.9
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    3872.0,
+    -3604.0
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    4321.0,
+    -4897.0
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    4497.0,
+    -4655.0
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    4710.1,
+    -4255.5
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    4714.0,
+    -4474.0
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    11917.9,
+    8749.6
+   ],
+   "why": "a highway end closed by a wall"
+  },
+  {
+   "at": [
+    11947.4,
+    8727.9
+   ],
+   "why": "a highway end closed by a wall"
+  },
+  {
+   "at": [
+    12649.5,
+    7261.9
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    13569.4,
+    8302.2
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    14494.4,
+    8226.4
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    14668.8,
+    6714.5
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    15144.8,
+    7308.6
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    3138.0,
+    -1665.0
+   ],
+   "why": "pier, quay or beach"
+  },
+  {
+   "at": [
+    3733.0,
+    -1313.0
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    -2728.0,
+    8718.6
+   ],
+   "why": "turning circle"
+  },
+  {
+   "at": [
+    -2071.8,
+    9134.9
+   ],
+   "why": "pier, quay or beach"
+  },
+  {
+   "at": [
+    -1019.2,
+    8875.4
+   ],
+   "why": "a highway end closed by a wall"
+  },
+  {
+   "at": [
+    -1006.9,
+    8903.9
+   ],
+   "why": "a highway end closed by a wall"
+  },
+  {
+   "at": [
+    5786.4,
+    -2208.8
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    5829.4,
+    -1029.1
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    6005.9,
+    -1322.0
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    6283.1,
+    -2304.5
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    6665.2,
+    -1228.9
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    6722.0,
+    -1319.4
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    7032.0,
+    -1442.0
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    7071.0,
+    -1224.0
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    7235.2,
+    -1213.0
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    7252.5,
+    -1198.1
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    7612.1,
+    -1692.0
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    7646.1,
+    -1561.8
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    7717.2,
+    -1136.4
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    7775.0,
+    -1941.0
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    7786.0,
+    -929.0
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    7928.9,
+    -1971.5
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    7946.4,
+    -1384.2
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    8077.0,
+    -5882.0
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    8538.0,
+    -1767.0
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    8545.8,
+    -2014.1
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    8563.0,
+    -1778.0
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    8632.1,
+    -1782.9
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    8474.2,
+    7.1
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    6989.0,
+    5643.0
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    8374.1,
+    4828.8
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    9198.5,
+    4283.5
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    13705.0,
+    -3175.9
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    9513.4,
+    1923.4
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    9528.8,
+    -290.4
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    9742.2,
+    3383.8
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    10210.6,
+    2586.9
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    13758.8,
+    710.4
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    13766.2,
+    688.1
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    13863.8,
+    3848.6
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    13901.4,
+    1066.8
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    13907.6,
+    1044.2
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    13920.1,
+    2759.9
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    14139.6,
+    2953.4
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    7650.2,
+    -2386.8
+   ],
+   "why": "an old line of the traffic without a road of its own, or a road that goes on"
+  },
+  {
+   "at": [
+    -2152.1,
+    6378.5
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    -1980.1,
+    7093.5
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    -576.4,
+    8107.5
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    -1831.8,
+    8451.9
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    1469.8,
+    -3875.6
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    12634.9,
+    9148.0
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    12687.4,
+    8950.1
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    12768.6,
+    9959.6
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    15394.9,
+    9699.5
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    15534.9,
+    9385.8
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    15604.9,
+    9422.6
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    15929.6,
+    8670.9
+   ],
+   "why": "private bridge of an island estate, ends below a cliff"
+  },
+  {
+   "at": [
+    15977.9,
+    10042.0
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    15988.5,
+    9917.0
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    16020.6,
+    9843.9
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    10597.2,
+    -10725.8
+   ],
+   "why": "pier, quay or beach"
+  },
+  {
+   "at": [
+    10647.5,
+    -10406.9
+   ],
+   "why": "pier, quay or beach"
+  },
+  {
+   "at": [
+    10793.1,
+    -10406.2
+   ],
+   "why": "pier, quay or beach"
+  },
+  {
+   "at": [
+    13757.5,
+    -9456.5
+   ],
+   "why": "street mouth of less than 25"
+  },
+  {
+   "at": [
+    13852.5,
+    -8860.4
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    13862.5,
+    -9560.0
+   ],
+   "why": "pier, quay or beach"
+  },
+  {
+   "at": [
+    13868.0,
+    -8721.9
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    14219.5,
+    -6906.4
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    14276.5,
+    -7009.9
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    14547.1,
+    -4045.5
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    14581.2,
+    -3838.8
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    15081.0,
+    -7235.8
+   ],
+   "why": "yard, car park or drive of a building"
+  },
+  {
+   "at": [
+    11050.0,
+    -7384.0
+   ],
+   "why": "pier, quay or beach"
+  },
+  {
+   "at": [
+    13836,
+    -9492
+   ],
+   "why": "shore strip too narrow for a loop"
+  },
+  {
+   "at": [
+    7650,
+    -2150
+   ],
+   "why": "an original traffic line below the ground, no road there (NR61)"
+  }
+ ]
+}

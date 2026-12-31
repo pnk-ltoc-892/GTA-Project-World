@@ -68,7 +68,7 @@ def content(path, raw):
     out = {}
     for name, data in tiles_in.members(raw).items():
         if name.endswith(".col"):
-            out.update({(name, n): r for n, r in tiles_in.records(data)})
+            out.update({("*.col", n): r for n, r in tiles_in.records(data)})  # by model, not by file: pe_fewer_collisions.py regroups the files
         else:
             out[name] = data.rstrip(b"\0")
     return out
@@ -88,23 +88,30 @@ def merge(path, old, new, now):
     if not path.endswith(".img"):
         return new, [path]
     rows, fresh = [], tiles_in.members(new)
-    cols = {n for n in {**tiles_in.members(old), **fresh} if n.endswith(".col") and any(k[0] == n for k in differ if not isinstance(k, str))}
-    whole = {k for k in differ if isinstance(k, str)}
+    ours = {k[1]: b.get(k) for k in differ if not isinstance(k, str)}
+    whole, placed = {k for k in differ if isinstance(k, str)}, set()
     current = tiles_in.members(now)
     for name, data in current.items():
-        if name in cols:
-            ours = {k[1]: b.get(k) for k in differ if not isinstance(k, str) and k[0] == name}
+        if name.endswith(".col"):
             have = dict(tiles_in.records(data))
-            have.update({n: r for n, r in ours.items() if r is not None})
-            data = b"".join(r for n, r in have.items() if n not in ours or ours[n] is not None)
-            if not data:
-                continue
+            if have.keys() & ours.keys():
+                data = b"".join(r for n, r in ((n, ours.get(n, r)) for n, r in have.items()) if r is not None)
+                placed |= have.keys() & ours.keys()
+                if not data:
+                    continue
         elif name in whole:
             if name not in fresh:
                 continue
             data = fresh[name]
         rows.append((name, data))
-    rows += [(n, fresh[n]) for n in fresh if n not in current and (n in whole or n in cols)]
+    rows += [(n, fresh[n]) for n in fresh if n not in current and n in whole]
+    more = [r for n, r in ours.items() if r is not None and n not in placed]  # shapes of new models: into the last collision file, or one of their own
+    if more:
+        last = next((i for i in range(len(rows)-1, -1, -1) if rows[i][0].endswith(".col")), None)
+        if last is None:
+            rows.append((next(n for n in fresh if n.endswith(".col")), b"".join(more)))
+        else:
+            rows[last] = rows[last][0], b"".join([*(r for _, r in tiles_in.records(rows[last][1])), *more])
     return img(rows), sorted({k if isinstance(k, str) else k[1] for k in differ})
 
 

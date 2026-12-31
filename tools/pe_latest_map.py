@@ -32,8 +32,9 @@ import pe_map_regions as areas_  # noqa: E402
 import pe_layout_trim as layout  # noqa: E402
 import pe_real_map as real  # noqa: E402
 
-VERSION = 3  # raise when the drawing below changes
+VERSION = 5  # raise when the drawing below changes
 FOLDER, STORE = ROOT/"analysis/latest_map", ROOT/"data/road-network/viewer"
+AMBER, THIN = (255, 170, 40), 8000  # a town block without buildings, or a larger one than this with one or two
 PINK, PALE = (255, 47, 208), (255, 150, 230)  # lines and places; buildings
 KINDS = ("highway", "ramp", "runway", "street", "road", "track", "rail")
 REACH = (9., 8., 13., 7.5, 7.5, 5., 4.5)  # half of the strip in which a line's own pixels lie
@@ -403,6 +404,12 @@ def marks(rows, new, size, job):
                 for u in range(max(0, a), min(size, b)):
                     if (u+v+job["shift"]) % 8 < 3:
                         out[u, v] = PINK
+    for ring in job["bare"]:
+        for v, a, b in ring_spans([ring]):
+            if 0 <= v < size:
+                for u in range(max(0, a), min(size, b)):
+                    if (u-v+job["shift"]) % 8 < 2:
+                        out[u, v] = AMBER
     for ring in job["homes"]:
         for v, a, b in real.spans(ring):
             if 0 <= v < size:
@@ -468,7 +475,7 @@ def draw(job):
     rows = window(i, j)
     here = dict(gone=[(k, move(p), w) for k, p, w in job["gone"]], stand=[(k, move(p)) for k, p in job["stand"]], blocks=[(move(p), c) for p, c in job["blocks"]], houses=[move(p) for p in job["houses"]],
                 bridges=[strip(move(p), 14., size) for p in job["bridges"]], open=job["open"], is_open=lambda u, v: is_open((u+u0+.5)/real.PX-24000, 24000-(v+v0+.5)/real.PX),
-                areas=[[move(r) for r in a] for a in job["areas"]], homes=[move(p) for p in job["homes"]], places=move(job["places"]), build=[(k, w, move(p)) for k, w, p in job["build"]], shift=(u0+v0) % 8)
+                areas=[[move(r) for r in a] for a in job["areas"]], bare=[move(r) for r in job["bare"]], homes=[move(p) for p in job["homes"]], places=move(job["places"]), build=[(k, w, move(p)) for k, w, p in job["build"]], shift=(u0+v0) % 8)
     new = clear(rows, size, here)
     pink = marks(rows, new, size, here)
     raster, number = mapcrop.store()
@@ -524,6 +531,27 @@ def by_region(kind, name, p):
     return out
 
 
+def still_wanted(build, dropped):
+    """The lines still to build: without the railways, a later scope of the owner's (2026-12-31), and without the lines that were looked at and
+    left out for a reason (config/dropped_lines.json). A line is known by its kind and its two ends."""
+    kinds = {k: n for n, k in enumerate(KINDS)}
+    spots = defaultdict(list)
+    for d in dropped:
+        spots[kinds[d["kind"]]].append((d["a"], d["b"]))
+    close = lambda p, q: abs(p[0]-q[0]) < 12 and abs(p[1]-q[1]) < 12
+    def out(kind, p):
+        return kind == kinds["rail"] or any(close(p[0], a) and close(p[-1], b) or close(p[0], b) and close(p[-1], a) for a, b in spots[kind])
+    return [q for q in build if not out(q[0], q[2])]
+
+
+def bare_blocks(survey_, blocks, wanted):
+    """The town blocks that stand bare or nearly so: [shape]. survey_: the rows of gap_survey.py. wanted(x, y): the place stays in the map.
+    A block with our own houses, a park or a reason to stay open is none."""
+    shapes = {b["id"]: b["shape"] for b in blocks}
+    bare = lambda b: not b["buildings"] and not (b["ours"] and b["ours"][0]) or 0 < b["buildings"] < 3 and b["area"] > THIN
+    return [shapes[b["id"]] for b in survey_ if b["id"] in shapes and "on purpose" not in b["plan"] and bare(b) and wanted(*b["at"])]
+
+
 def jobs(pool, report):
     """(one job for each map image with something to change, what the viewer draws, what each region holds)."""
     gone, stand, build = survey()
@@ -538,9 +566,11 @@ def jobs(pool, report):
     here = [q[:3] for s in stand for q in by_region(*s) if q[3] not in later]
     build, cut, dead, _ = layout.trim(here, build, [row_at(r) for r in things["rows"] if r[1] < 2 or r[1] == 2 and areas_.region_at(*row_at(r)) not in closed],
                                       [(r[2], r[3]) for r in things["places"] if r[0] < 2 or areas_.region_at(r[2], r[3]) not in closed], later)
+    left = ROOT/"config/dropped_lines.json"
+    build = still_wanted(build, json.loads(left.read_text("utf-8"))["lines"] if left.exists() else [])
     (FOLDER/"trim.json").parent.mkdir(parents=True, exist_ok=True)
     (FOLDER/"trim.json").write_text(json.dumps(dict(about="Lines of the draft layout by tools/pe_layout_trim.py: [kind, name, points, region]", stay=build, go=cut, later=away, standing_dead_ends=dead)), "utf-8")
-    blank = lambda t: dict(tile=t, gone=[], stand=[], blocks=[], houses=[], bridges=[], areas=[], homes=[], places=[], build=[], open=False)
+    blank = lambda t: dict(tile=t, gone=[], stand=[], blocks=[], houses=[], bridges=[], areas=[], bare=[], homes=[], places=[], build=[], open=False)
     out = {}
     put = lambda key, value: lambda t: out.setdefault(t, blank(t))[key].append(value)
     fine = lambda p: [(round(a, 1), round(b, 1)) for a, b in (flat(*q) for q in p)]
@@ -582,6 +612,13 @@ def jobs(pool, report):
             over(ring, put("blocks", (ring, colour)))
         if rings and areas_.region_at(*[(sum(q[c] for q in ring)/len(ring)) for c in (0, 1)]) not in later:
             over(ring, put("areas", rings))
+    gaps = ROOT/"data/region-plans/gaps.json"
+    bare = bare_blocks(json.loads(gaps.read_text("utf-8")).get("blocks", []), json.loads((ROOT/"data/city-survey/blocks.json").read_text("utf-8")),
+                       lambda x, y: areas_.region_at(x, y) not in closed) if gaps.exists() else []
+    bare = [fine(q) for q in bare]
+    for p in bare:
+        over(p, put("bare", p))
+    report(f"{len(bare)} town blocks bare or thin")
     for t in range(96*96):  # buildings the map draws and the game lacks may lie anywhere in open land
         i, j = t % 96, t//96
         x, y = (i+.5)*500-24000, 24000-(j+.5)*500
@@ -596,7 +633,7 @@ def jobs(pool, report):
     ground_ = [[[[round(c) for c in q] for q in r] for r in a[8]]+[areas_.region_at(*a[7])] for a in marked]
     flat_ = [[k, [round(c) for q in p for c in q], r] for k, _, p, r in build+away]
     inside = areas_.facts(stand, build+away, [((r[4]+r[8])/2, (r[5]+r[9])/2) for r in things["rows"] if r[1] < 2], [((r[0]+r[4])/2, (r[1]+r[5])/2) for r in homes])
-    return out, dict(lines=flat_, homes=homes, places=places, areas=ground_, facts=inside)
+    return out, dict(lines=flat_, homes=homes, places=places, areas=ground_, bare=[[round(c) for q in p for c in q] for p in bare], facts=inside)
 
 
 def base(raster, number, t):
@@ -605,7 +642,7 @@ def base(raster, number, t):
 
 def sources():
     """Everything the picture depends on, in one key."""
-    files = [Path(layout.__file__), Path(areas_.__file__)]+[STORE/f"{n}.json.gz" for n in ("segments", "proposal", "things", "areas", "structures")]+[STORE/"game.json", ROOT/"data/city-survey/blocks.json", ROOT/"config/region_plans.json", areas_.PLACES, areas_.CHOICE]
+    files = [Path(layout.__file__), Path(areas_.__file__)]+[STORE/f"{n}.json.gz" for n in ("segments", "proposal", "things", "areas", "structures")]+[STORE/"game.json", ROOT/"data/city-survey/blocks.json", ROOT/"config/region_plans.json", ROOT/"config/dropped_lines.json", ROOT/"data/region-plans/gaps.json", areas_.PLACES, areas_.CHOICE]
     return sha1("|".join([str(VERSION), real.key(), *(sha1(f.read_bytes()).hexdigest() if f.exists() else "" for f in files)]).encode()).hexdigest()
 
 

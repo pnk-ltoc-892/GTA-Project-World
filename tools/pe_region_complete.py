@@ -86,6 +86,15 @@ def yards(root, settings, city, roads, plan):
                     [f["p"] for f in borrowed(settings["area"])["land"]] if city.get("finished") or any(r.get("over") for r in city["lots"]) else ())
 
 
+def joined_thin(groups):
+    """A square of land with thin strips only has nothing to stand on, and no model can be made of it: a square beside it takes them."""
+    for key in [k for k, rows in groups.items() if all(f.get("part") == "thin" for f in rows)]:
+        near = [(abs(a)+abs(b), (key[0]+a, key[1]+b)) for a in (-1, 0, 1) for b in (-1, 0, 1) if (a or b) and any(f.get("part") != "thin" for f in groups.get((key[0]+a, key[1]+b), ()))]
+        rows = groups.pop(key)
+        if near:
+            groups[min(near)[1]] += rows
+
+
 def yard_models(root, faces, stem, free, size=120.):
     """Near and far models of the yards, one for each square of land, and the texture file they share."""
     from pe_missing_textures import dictionary, textures as natives
@@ -110,6 +119,7 @@ def yard_models(root, faces, stem, free, size=120.):
     groups = defaultdict(list)
     for f in faces:
         groups[floor(sum(p[0] for p in f["p"])/3/size), floor(sum(p[1] for p in f["p"])/3/size)].append(f)
+    joined_thin(groups)
     built = []
     for number, ((i, j), rows) in enumerate(sorted(groups.items())):
         corners = [p for f in rows for p in f["p"]]
@@ -257,7 +267,7 @@ def belongs(root, settings, city, roads, street, ready):
     quads, back = [o for o in city["objects"] if o["quad"]], []
     for r in city["lots"]:
         x, y, c, s = *r["front"], cos(r["out"]), sin(r["out"])
-        meets = any(street(x+c*d, y+s*d) for d in (1, 2, 3, 4))
+        meets = any(street(x+c*d, y+s*d) for d in range(1, 5+round(r.get("back") or 0)))
         house = min((hypot(sum(p[0] for p in o["quad"])/4-x, sum(p[1] for p in o["quad"])/4-y), o["quad"]) for o in quads if o["source"] == r["source"] and o["plot"] == r["plot"])[1]  # a copy of it may stand nearby
         if not meets or house and max((p[0]-x)*c+(p[1]-y)*s for p in house) > 1.5:
             back.append((known(r)["main"]["name"], [round(x), round(y)]))
@@ -431,7 +441,7 @@ def check(root, region, data=None, keep=None):
         rows.append(("no long country road stays empty", *empty_roads(settings, roads["edges"])))
     if "grounds" in city:
         kinds, town = Counter(g["kind"] for g in city["grounds"].values()), len({r["plot"] for r in city["lots"] if r["plot"] < city["closed"] or r["plot"] in city.get("old", ())})
-        rows.append(("a town has a park, a square and a car park", town < 8 or {"park", "square", "car park"} <= set(kinds), f"{town} blocks with houses, {dict(kinds)}"))
+        rows.append(("a town has a park, a square and a car park", town < 8 or not settings.get("open_places", True) or {"park", "square", "car park"} <= set(kinds), f"{town} blocks with houses, {dict(kinds)}"))
     if settings.get("lot_rise"):
         from pe_open_blocks import rise
         level_ = lambda x, y: (land(x, y) or street(x, y) or (None,))[0]
@@ -531,7 +541,17 @@ def stage(root, region):
     extra["r.ipl"] = "\r\n".join(["inst", *own, *map(moved, near), *distant, "end", *parked, ""]).encode("ascii")
     kinds = Counter(r["type"] for r in city["objects"])
     record = dict(title=settings["title"], model_ids=[built[0]["id"], built[-1]["lod_id"]], yards=len(built), objects=dict(kinds), far_versions=len(distant))
-    package = release.stage(root, region, models, extra, record, loaded)
+    lists = {}
+    if settings.get("take"):  # our own trees on land that gets a house now (fill_blocks.py)
+        from pe_make_way import without
+        for path in parent.manifest["coverage"]["regions"]["files"]:
+            if path.endswith(".ipl"):
+                new, gone = without(parent.payloads[path], [r[:3] for r in settings["take"] if r[3] == path])
+                if gone:
+                    lists[path] = new
+                    record.setdefault("taken", []).extend([[q[1], *map(float, q[3:6])] for q in gone])
+        print(len(record.get("taken", ())), "trees of ours give way to houses")
+    package = release.stage(root, region, models, extra, record, loaded, lists=lists)
     cut.wear(root, settings["area"], region, roads["area"], *worn_state(roads, plan), out)
     print("tiles replaced", len(models), "yard models", len(built), "placed", len(near), "with far version", len(distant), "without", dict(lone), package.name[:12])
 

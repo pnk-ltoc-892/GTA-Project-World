@@ -52,6 +52,28 @@ def grouped(cells, reach=1):
     return out
 
 
+def below(z, heights, reach=6.):
+    """The plate's height at a place where ground stands already: a little below it, so that it neither shows nor flickers."""
+    first = [h for h in heights if h-UNDER < z < h+reach]
+    if first:
+        z = max(first)-UNDER
+    for h in sorted(heights, reverse=True):  # further surfaces just there
+        if abs(z-h) < UNDER-1e-6:
+            z = h-UNDER
+    return z
+
+
+def tucked(z, stands, bridge=3.):
+    """Heights with the rim held down: a free corner beside standing ground is no higher than the plate below that ground, or the plate
+    would tilt up through its edge. A corner that lies under ground of its own follows only one far below it (a road under a bridge)."""
+    out = dict(z)
+    for k in z:
+        beside = [stands[q] for a in (-1, 0, 1) for b in (-1, 0, 1) if (a or b) and (q := (k[0]+a, k[1]+b)) in stands and z[k]-7 < stands[q] < z[k]]
+        if beside and (k not in stands or z[k]-min(beside) > bridge):
+            out[k] = min(beside)
+    return out
+
+
 def ring(cells):
     return {(i+a, j+b) for i, j in cells for a in (-1, 0, 1) for b in (-1, 0, 1)}-set(cells)
 
@@ -105,18 +127,19 @@ def faces(hole, z):
 
 # ---- the ground there is ----
 def ours(box, without=()):
-    """Triangles of everything this project has installed near a box, without far copies. without: beginnings of model names to leave out,
+    """Triangles of everything this project has installed near a box, or near each of several, without far copies. without: beginnings of model names to leave out,
     such as those of the region that is being planned again."""
     from pe_road_geometry import render_triangles
     from pe_tile_release import parent_of
     parent = parent_of(ROOT)[1]
+    boxes = [box] if isinstance(box[0], (int, float)) else box
     spots, out = defaultdict(list), []
-    files = parent.manifest["coverage"]["regions"]["files"]
+    files = list(parent.payloads)  # not only those of the regions: the first ground of ours lies in other files, and plates would flicker on it
     for f in files:
         if f.endswith(".ipl"):
             for r in fmt.ipl(parent.payloads[f], lambda *a: None):
                 x, y, _ = r.position
-                if box[0]-300 < x < box[2]+300 and box[1]-300 < y < box[3]+300 and not any(round(v, 3) for v in r.rotation[:3]):
+                if not any(round(v, 3) for v in r.rotation[:3]) and any(b[0]-300 < x < b[2]+300 and b[1]-300 < y < b[3]+300 for b in boxes):
                     spots[r.authored_name.lower()].append(r.position)
     for f in files:
         if f.endswith(".img"):
@@ -131,13 +154,21 @@ def ours(box, without=()):
     return out
 
 
+def locked(world):
+    """Extents of the pieces near a place that no reader opens (locked by their author): the hills south of Rose City, the summit of the snow
+    mountain. They stand finished in the game, so nothing is missing below them."""
+    pids = [pid for pid, name, _ in world.failed]
+    return [index(ROOT).execute("select minx,miny,maxx,maxy from placement_spatial where id=?", (pid,)).fetchone() for pid in pids]
+
+
 def look(job):
     """Empty places of one square of land."""
     from common import World
     from pe_terrain_guard import Field
     x0, y0, x1, y1, own = job
     world, field = World((x0-20, y0-20, x1+20, y1+20)), Field(own)
-    bare = lambda x, y: not field.at(x+.1, y+.1) and not world.at(x+.1, y+.1)
+    shut = locked(world)
+    bare = lambda x, y: not field.at(x+.1, y+.1) and not world.at(x+.1, y+.1) and not any(a <= x <= c and b <= y <= d for a, b, c, d in shut)
     out = []
     for i in range(ceil(x0/FIND), ceil(x1/FIND)):
         for j in range(ceil(y0/FIND), ceil(y1/FIND)):
@@ -184,6 +215,13 @@ def close(job):
         near = [v for d in (-.8, 0, .8) for e in (-.8, 0, .8) if (v := ground(k, d, e)) is not None and abs(v-z) < 1.]
         low[k] = min([z, *near])-UNDER
     z = settle((hole | ring(hole))-low.keys(), low)  # below a bridge or roof the plate runs on
+    stands = {}
+    for k in z:
+        x, y = (k[0]+.5)*STEP, (k[1]+.5)*STEP
+        if heights := [h[0] for h in world.at(x, y)]+field.at(x, y):
+            z[k] = below(z[k], heights)
+            stands[k] = z[k]
+    z = tucked(z, stands)
     names = Counter()
     def ask(x, y):
         for h in world.at(x, y):
@@ -327,9 +365,14 @@ def main(region):
         print("no \"mend\" box in the highway settings of this region: nothing mended")
         return 0
     boxes = [own["box"], *own.get("also", ())]  # "also": single holes elsewhere, in finished regions, closed with this release
-    built = [f for box in boxes for f in ours(box)]
+    built = defaultdict(list)
+    for f in ours(boxes):
+        for i in range(floor(min(p[0] for p in f)/200), floor(max(p[0] for p in f)/200)+1):
+            for j in range(floor(min(p[1] for p in f)/200), floor(max(p[1] for p in f)/200)+1):
+                built[i, j].append(f)
     def near(a, b, c, d):
-        return [f for f in built if max(p[0] for p in f) > a and min(p[0] for p in f) < c and max(p[1] for p in f) > b and min(p[1] for p in f) < d]
+        rows = {f: None for i in range(floor(a/200), floor(c/200)+1) for j in range(floor(b/200), floor(d/200)+1) for f in built.get((i, j), ())}
+        return [f for f in rows if max(p[0] for p in f) > a and min(p[0] for p in f) < c and max(p[1] for p in f) > b and min(p[1] for p in f) < d]
     jobs = [(a, b, c, d, near(a-20, b-20, c+20, d+20)) for box in boxes for a, b, c, d in squares(box)]
     db, plates, left = index(ROOT), [], []
     with Pool(5) as pool:

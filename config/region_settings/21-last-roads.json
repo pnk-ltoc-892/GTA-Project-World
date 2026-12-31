@@ -1,0 +1,330 @@
+{
+ "road_areas": {
+  "21-last-roads": {
+   "title": "Last roads: way into Vice City, airfields: streets",
+   "plan": [],
+   "box": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "add": {},
+   "leads": {},
+   "stem": "lastst",
+   "model_ids": [
+    120860,
+    120869
+   ],
+   "network": "21-last-roads-highways",
+   "looks": {
+    "street": {
+     "texture": "rctarroad",
+     "book": "cheyene",
+     "surface": 1,
+     "period": 6.9
+    },
+    "road": {
+     "texture": "rctarroad",
+     "book": "cheyene",
+     "surface": 1,
+     "period": 6.9
+    }
+   },
+   "light": {
+    "leoredl": [
+     [
+      118,
+      118,
+      118
+     ],
+     [
+      49,
+      49,
+      49
+     ]
+    ],
+    "cheyene": [
+     [
+      160,
+      151,
+      145
+     ],
+     [
+      26,
+      26,
+      26
+     ]
+    ],
+    "sfsroads": [
+     [
+      80,
+      80,
+      78
+     ],
+     [
+      44,
+      36,
+      23
+     ]
+    ],
+    "lanroad": [
+     [
+      142,
+      143,
+      142
+     ],
+     [
+      35,
+      21,
+      8
+     ]
+    ]
+   },
+   "meets": true
+  }
+ },
+ "highways": {
+  "21-last-roads-highways": {
+   "title": "Last roads: way into Vice City, airfields",
+   "lines": {
+    "airport-left": {
+     "profile": "road",
+     "bend": 25,
+     "gentle": true,
+     "grade": 0.13,
+     "from": 10.074,
+     "head": [
+      -0.2587,
+      -0.9659
+     ],
+     "to": 10.287,
+     "tail": [
+      -0.2588,
+      -0.9659
+     ],
+     "points": [
+      [
+       3546.02,
+       -3911.67
+      ],
+      [
+       3532.78,
+       -3961.1
+      ]
+     ]
+    },
+    "airport-right": {
+     "profile": "road",
+     "bend": 25,
+     "gentle": true,
+     "grade": 0.13,
+     "from": 10.141,
+     "head": [
+      0.1376,
+      0.9905
+     ],
+     "to": 20.132,
+     "tail": [
+      -0.9225,
+      0.386
+     ],
+     "points": [
+      [
+       7287.13,
+       -2872.88
+      ],
+      [
+       7291,
+       -2845
+      ],
+      [
+       7291,
+       -2640
+      ],
+      [
+       7284,
+       -2606
+      ],
+      [
+       7263.66,
+       -2597.69
+      ]
+     ]
+    },
+    "airport-right-spur": {
+     "profile": "road",
+     "bend": 25,
+     "gentle": true,
+     "grade": 0.13,
+     "from": 19.37,
+     "head": [
+      1.0,
+      -0.0
+     ],
+     "to": "airport-right",
+     "points": [
+      [
+       7265.4,
+       -2783.0
+      ],
+      [
+       7291,
+       -2783
+      ]
+     ]
+    },
+    "vice-bridge": {
+     "profile": "road",
+     "bend": 25,
+     "gentle": true,
+     "grade": 0.13,
+     "from": 5.944,
+     "head": [
+      -0.0,
+      -1.0
+     ],
+     "to": 7.967,
+     "tail": [
+      0.0,
+      -1.0
+     ],
+     "points": [
+      [
+       14358.5,
+       -5838.6
+      ],
+      [
+       14358.5,
+       -5851.8
+      ]
+     ]
+    }
+   },
+   "looks": {
+    "lane": {
+     "texture": "cos_hiwaymid_256",
+     "book": "cheyene",
+     "surface": 1,
+     "period": 10.5
+    },
+    "median": {
+     "texture": "lncntrysideconcrete",
+     "book": "leoredl",
+     "surface": 1,
+     "period": 8.0
+    },
+    "concrete": {
+     "texture": "lncntrysideconcrete",
+     "book": "leoredl",
+     "surface": 1,
+     "period": 8.0
+    },
+    "bank": {
+     "texture": "soilmud0091_1_350",
+     "book": "leoredl",
+     "surface": 27,
+     "period": 5.0
+    },
+    "road": {
+     "texture": "rctarroad",
+     "book": "cheyene",
+     "surface": 1,
+     "period": 6.9
+    },
+    "road-sf_road5": {
+     "texture": "sf_road5",
+     "book": "sfsroads",
+     "surface": 1,
+     "period": 8.2
+    },
+    "road-cos_hiwaymid_256": {
+     "texture": "cos_hiwaymid_256",
+     "book": "lanroad",
+     "surface": 1,
+     "period": 11.7
+    }
+   },
+   "light": {
+    "leoredl": [
+     [
+      118,
+      118,
+      118
+     ],
+     [
+      49,
+      49,
+      49
+     ]
+    ],
+    "cheyene": [
+     [
+      160,
+      151,
+      145
+     ],
+     [
+      26,
+      26,
+      26
+     ]
+    ],
+    "sfsroads": [
+     [
+      80,
+      80,
+      78
+     ],
+     [
+      44,
+      36,
+      23
+     ]
+    ],
+    "lanroad": [
+     [
+      142,
+      143,
+      142
+     ],
+     [
+      35,
+      21,
+      8
+     ]
+    ]
+   },
+   "trim": {
+    "parts": {}
+   },
+   "interchanges": [],
+   "ground": [],
+   "streets": "21-last-roads",
+   "stem": "lastrd",
+   "model_ids": [
+    129100,
+    129299
+   ]
+  }
+ },
+ "region_builds": {},
+ "paths": {
+  "areas": [
+   {
+    "area": "21-last-roads",
+    "leave": [
+     "airport-left",
+     "airport-right",
+     "airport-right-spur"
+    ],
+    "one_way": {},
+    "joins": {},
+    "raised": "21-last-roads-highways",
+    "unbuilt": [],
+    "ends": true,
+    "anywhere": true
+   }
+  ]
+ }
+}

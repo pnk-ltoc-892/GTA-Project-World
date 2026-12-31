@@ -37,7 +37,7 @@ label{display:inline-flex;align-items:center;gap:6px;margin-right:12px;cursor:po
 </style></head><body>
 <aside><div id="top"><h1>Project Eagle: the map today</h1>
 <input type="search" id="find" placeholder="Find a region or city" aria-label="Find a region or city"><div id="hits"></div>
-<p class="note"><b style="color:#ff2fd0">Pink</b> is still to build. Everything else stands in the game. <b>Zoom in</b> on it to see the design: every house, tree, lamp and fence where it will stand.<br>Click a region and choose <b style="color:var(--keep)">Retain</b> or <b style="color:var(--gone)">Remove</b>. Each click is saved.</p>
+<p class="note"><b style="color:#ff2fd0">Pink</b> is still to build, <b style="color:#ffaa28">amber</b> are town blocks with no buildings or only one or two. Everything else stands in the game. <b>Zoom in</b> on it to see the design: every house, tree, lamp and fence where it will stand.<br>Click a region and choose <b style="color:var(--keep)">Retain</b> or <b style="color:var(--gone)">Remove</b>. Each click is saved.</p>
 <p class="note" id="sum" role="status"></p>
 <div class="row" style="margin:8px 0"><button id="rest">Remove all not marked</button><button id="refresh">Refresh map</button></div>
 <label title="How the map will look when the retained regions are complete, without marks"><input type="checkbox" id="shF">Finished map</label><label><input type="checkbox" id="shP" checked>Still to build</label><label><input type="checkbox" id="shR" checked>Regions</label>
@@ -79,6 +79,7 @@ function sort(){
   for(const[k,c,r]of now.lines)line(at(k<3?"big":k===5?"track":k===6?"rail":"road",r),c);
   for(const h of now.homes)line(at(done(h)?"drawn":"home",h[8]),h.slice(0,8),true);
   for(const a of now.areas){const r=a[a.length-1];for(const l of a.slice(0,-1))line(at("area",r),l.flat(),true)}
+  for(const b of now.bare||[])line(at("bare",0),b,true);
   for(const r of regs){r.path=new Path2D;for(const l of r.rings)line(r.path,l.flat(),true)}
 }
 function world(f){const s=cam.s;cx.save();cx.translate(W/2-cam.x*s,H/2+cam.y*s);cx.scale(s,-s);cx.lineJoin="round";f(cx,1/s);cx.restore();cx.setLineDash([])}
@@ -86,6 +87,7 @@ function marks(){
   const t=Math.max(.42,Math.min(1.9,.42+(cam.s-.02)*4.6)),each=(k,f)=>{for(const r in paths[k]||{})if(!gone(r))f(paths[k][r])};
   world((g,u)=>{
     g.fillStyle=PINK+"40";each("area",p=>g.fill(p,"evenodd"));
+    g.fillStyle="#ffaa28a0";each("bare",p=>g.fill(p));
     g.fillStyle="#ff96e6";each("home",p=>g.fill(p));if(cam.s<NEAR)each("drawn",p=>g.fill(p));
     if(cam.s>.09){g.strokeStyle=PINK;g.lineWidth=u;each("home",p=>g.stroke(p));if(cam.s<NEAR)each("drawn",p=>g.stroke(p))}
     for(const[k,w]of[["track",2],["road",2.8],["rail",2.2],["big",4.6]]){const wide=w*t;g.setLineDash([]);g.strokeStyle="#081520c0";g.lineWidth=(wide+1.6)*u;each(k,p=>g.stroke(p));g.setLineDash(k==="rail"?[5*u,3*u]:[]);g.strokeStyle=PINK;g.lineWidth=wide*u;each(k,p=>g.stroke(p))}

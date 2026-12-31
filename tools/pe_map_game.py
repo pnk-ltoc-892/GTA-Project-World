@@ -52,10 +52,18 @@ def signature(paths):
     return sha1("|".join(f"{p.name}{p.parent.name}{p.stat().st_size}{p.stat().st_mtime_ns}" for p in sorted(paths)).encode()).hexdigest()
 
 
+@lru_cache(None)
+def originals():
+    """{name: (archive, offset, size, dictionary, sort)} of every placed piece of the original, by its first placement.
+    All at once: asking for thousands of names one by one went through the whole index each time and took over nine minutes."""
+    rows = index(ROOT).execute("""select lower(i.name),a.path,a.byte_offset,a.stored_bytes,i.txd,p.category,min(p.id) from placement p join model_binding b on b.id=p.binding_id
+        join ide i on i.id=b.ide_id join asset a on a.id=b.dff_id group by lower(i.name)""")
+    return {n: tuple(r) for n, *r in rows}
+
+
 def original(name):
     """Place in the archives and dictionary of an original piece that a release uses again, such as a bridge. Plants are left out."""
-    row = index(ROOT).execute("""select a.path,a.byte_offset,a.stored_bytes,i.txd,p.category from ide i join model_binding b on b.ide_id=i.id
-        join asset a on a.id=b.dff_id join placement p on p.binding_id=b.id where lower(i.name)=? order by p.id""", (name,)).fetchone()
+    row = originals().get(name)
     return ((row[0], row[1] or 0, row[2]), (row[3] or "").lower()) if row and row[4] != "vegetation" else None
 
 

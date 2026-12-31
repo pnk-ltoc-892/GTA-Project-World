@@ -167,7 +167,7 @@ def network(lines, rows, nodes, old, open_=None):
             elif street[0] < NEAR:  # the street begins on the end of our road
                 join(("car", street[1]))
             elif not carried_on(name, x, y, lines, rows):
-                if open_ is not None and min(hypot(q[0]-x, q[1]-y) for q in old.values() if q[3]) > REACH:
+                if open_ is not None and min((hypot(q[0]-x, q[1]-y) for q in old.values() if q[3]), default=99.) > REACH:
                     out = [tip for c, tip in tips if c.ways == (1, 1) or not leaves(c, tip)]  # cars arrive here
                     into = [tip for c, tip in tips if c.ways == (1, 1) or leaves(c, tip)]
                     open_.append(dict(name=name, end=key, out=out, into=into))

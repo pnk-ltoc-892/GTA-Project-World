@@ -394,6 +394,104 @@ def border(points, links, planned, reach=8., level=1.5):
     return list(more.values()), waiting
 
 
+HOOK, SAME = 40., 6.  # a joining road's end looks this far for the road it lies on; closer than this to a point it takes that point alone
+
+
+class Everywhere:
+    """All driving points and links there are, the game's own and ours: to hook an end onto whatever road it meets."""
+    def __init__(self, tiles, points, links, gone=frozenset()):
+        self.at = {(t, n): place(raw) for t, tile in tiles.items() for n, raw in enumerate(tile.nodes[:tile.vehicles]) if (t, n) not in gone}
+        self.at.update({k: v[:3] for k, v in points.items() if v[3]})
+        self.flow, self.cells, self.near_ = defaultdict(lambda: [0, 0]), defaultdict(set), defaultdict(list)  # flow: lanes that arrive, lanes that leave
+        for t, tile in tiles.items():
+            for n, row in enumerate(tile.links[:tile.vehicles]):
+                for d, m, reference, *_ in row:
+                    a, b = (t, n), (d, m)
+                    if a in self.at and b in self.at and a < b:
+                        lane = tiles[reference >> 16].lanes[reference & 65535]
+                        first = unpack_from("<2H", lane, 4)
+                        self.add(*((a, b) if first == a else (b, a)), lane[11] >> 3 & 7, lane[11] & 7)
+        for a, b, there, back in links:
+            if a in self.at and b in self.at:
+                self.add(a, b, there, back)
+        for k, v in self.at.items():
+            self.near_[floor(v[0]/HOOK), floor(v[1]/HOOK)].append(k)
+
+    def add(self, a, b, there, back):
+        for k, comes, goes in ((a, back, there), (b, there, back)):
+            self.flow[k][0] += comes
+            self.flow[k][1] += goes
+        (x, y, _), (u, v, _) = self.at[a], self.at[b]
+        n = max(1, int(hypot(u-x, v-y)/(HOOK/2)))
+        for i in range(n+1):
+            self.cells[floor((x+(u-x)*i/n)/HOOK), floor((y+(v-y)*i/n)/HOOK)].add((a, b))
+
+    def ways(self, k):
+        """(cars come here, cars can leave from here), for a new link at the end k of a road."""
+        comes, goes = self.flow[k]
+        return (int(bool(comes)), int(bool(goes))) if comes or goes else (1, 1)
+
+    def point(self, xyz, most=8.):
+        """The driving point that stands at a place."""
+        i, j = floor(xyz[0]/HOOK), floor(xyz[1]/HOOK)
+        d, _, k = min(((hypot(self.at[k][0]-xyz[0], self.at[k][1]-xyz[1])+.2*abs(self.at[k][2]-xyz[2]), str(k), k) for a in (-1, 0, 1) for b in (-1, 0, 1) for k in self.near_.get((i+a, j+b), ())), default=(99, "", None))
+        if d > most:
+            raise ValueError(f"No driving point at {xyz}: the nearest is {d:.0f} away")
+        return k
+
+    def road(self, xyz, own):
+        """The points of the road that passes a place, own points left out: one when it is close, else both ends of the link."""
+        i, j, best = floor(xyz[0]/HOOK), floor(xyz[1]/HOOK), None
+        for a, b in {e for u in (-1, 0, 1) for v in (-1, 0, 1) for e in self.cells.get((i+u, j+v), ())}:
+            if a in own or b in own:
+                continue
+            p, q = self.at[a], self.at[b]
+            dx, dy = q[0]-p[0], q[1]-p[1]
+            s = max(0., min(1., ((xyz[0]-p[0])*dx+(xyz[1]-p[1])*dy)/((dx*dx+dy*dy) or 1.)))
+            far = hypot(p[0]+s*dx-xyz[0], p[1]+s*dy-xyz[1])
+            up = abs(p[2]+s*(q[2]-p[2])-xyz[2])
+            if far < HOOK and up < 6 and (best is None or (far+up, str((a, b))) < best[0]):
+                best = (far+up, str((a, b))), a, b, s*hypot(dx, dy), (1-s)*hypot(dx, dy)
+        if not best:
+            return []
+        _, a, b, before, after = best
+        return [a] if before < SAME else [b] if after < SAME else [a, b]
+
+
+def hooked(tiles, points, links, loose, ties, gone=frozenset()):
+    """(new points, new links): the ends of joining roads on the roads they meet, and the ties of config/traffic_ties.json.
+
+    loose: [(key, keys of the same road)]. ties: [{"a", "b", "via"}]. The game's own links stay as they are, so two of its points are
+    tied over a point of ours between them."""
+    every, fresh, more, seen = Everywhere(tiles, points, links, gone), {}, [], {frozenset((a, b)) for a, b, *_ in links}
+    def link(a, b, there, back):
+        if a != b and there+back and frozenset((a, b)) not in seen:
+            seen.add(frozenset((a, b)))
+            more.append((a, b, there, back))
+    for k, own in loose:
+        found = every.road(points[k][:3], own)
+        if not found:
+            print(f"LOOSE  the joining road at {[round(v) for v in points[k][:2]]} finds no traffic to join")
+        for q in found:
+            there = hypot(points[k][0]-every.at[q][0], points[k][1]-every.at[q][1])
+            comes, goes = every.ways(q)
+            link(k, q, goes, comes) if there >= 1 or q in points else link(k, q, 1, 1)
+    for n, tie in enumerate(ties):
+        a, b = every.point(tie["a"]), every.point(tie["b"])
+        p, q = every.at[a], every.at[b]
+        way = [tuple(v) for v in tie.get("via", ()) if min(hypot(v[0]-p[0], v[1]-p[1]), hypot(v[0]-q[0], v[1]-q[1])) > 3]
+        if a == b or hypot(p[0]-q[0], p[1]-q[1]) < 3:
+            continue
+        if not way and a not in points and b not in points:
+            way = [tuple((u+v)/2 for u, v in zip(p, q))]
+        keys = [("tie", "car", n, i) for i in range(len(way))]
+        fresh.update({k: (*v, True, 0) for k, v in zip(keys, way)})
+        there, back = every.ways(a)
+        for u, v in zip([a, *keys], [*keys, b]):
+            link(u, v, there, back)
+    return fresh, more
+
+
 def one_point(points, links, least=1., place_of=lambda k: None):
     """Two regions put a point each on the place where their streets meet, a street begins on a point the game already has, or two corners of one junction fall together.
     A link needs some length: keep one of the two, and always the game's own. place_of(key) gives the place of a point of the game."""
@@ -421,7 +519,7 @@ def one_point(points, links, least=1., place_of=lambda k: None):
 
 def off_road(name):
     """Bridges and ramps of tracks. Tracks have no traffic, so these have none either."""
-    return any(name.lower().startswith(p+"tr-") for p in ("", "link-", "old-", "end-", "stub-"))
+    return name.startswith("track-") or any(name.lower().startswith(p+"tr-") for p in ("", "link-", "old-", "end-", "stub-"))
 
 
 def planned_ends(root, installed):
@@ -538,7 +636,7 @@ def checked(before, after, fresh, where, gone=frozenset(), cuts=frozenset()):
 def built(original, also=None):
     """The archive with all streets of config/paths.json, and what was added."""
     tiles = {t: decode(original[s:s+n]) for t, (_, s, n) in places(original).items()}
-    points, links, gone, cuts, ends = {}, [], set(), set(), []
+    points, links, gone, cuts, ends, loose = {}, [], set(), set(), [], []
     ghosts = ROOT/"config/ghost_traffic.json"  # original lines over open land (pe_ghost_traffic.py)
     if ghosts.exists():
         rows = json.loads(ghosts.read_text("utf-8"))
@@ -566,15 +664,18 @@ def built(original, also=None):
             cuts |= highway.cut(tiles, away)
             old = {k: v for k, v in old.items() if k not in away}
             raised = pickle.loads((ROOT/"analysis/regions"/rules["raised"]/"highway.pickle").read_bytes())
-            rows = {n: r for n, r in settings(ROOT, "highways")[rules["raised"]]["lines"].items() if not off_road(n)}
+            rows = {n: r for n, r in settings(ROOT, "highways")[rules["raised"]]["lines"].items() if not off_road(n) and n not in rules["leave"]}  # "leave": roads one may drive, without traffic, such as the way onto an airfield
             x0, y0, x1, y1 = (f(q[c] for v in raised["lines"].values() for q in v["points"]) for f, c in ((min, 0), (min, 1), (max, 0), (max, 1)))
-            near = {q: v for q, v in every.items() if q not in gone and x0-60 < v[0] < x1+60 and y0-60 < v[1] < y1+60 and v[2] < 60}
+            near = {} if rules.get("anywhere") else {q: v for q, v in every.items() if q not in gone and x0-60 < v[0] < x1+60 and y0-60 < v[1] < y1+60 and v[2] < 60}
             more = highway.network({n: raised["lines"][n] for n in rows}, rows, dict(enumerate(roads["nodes"])), near, open_)
             on_road(more[0], roads["faces"]+[dict(f, lift=(0, 0, 0)) for f in raised["faces"] if not f.get("wall") and not f.get("under") and f["look"] != "bank"])
         p, k = network(roads, rules, old, more, whole=False)
         name = lambda q: (rules["area"], *q) if isinstance(q[0], str) else q
         points.update({name(q): v for q, v in p.items()})
         links += [(name(a), name(b), *lanes) for a, b, *lanes in k]
+        if rules.get("anywhere"):  # joining roads: each end goes onto the road it meets, whoever built that
+            loose += [(name(k), {q for q in points if q[0] == rules["area"] and q[3] == e["name"]}) for e in open_ for k in {*e["out"], *e["into"]}]
+            open_ = []
         ends += [dict(e, area=rules["area"], out=list(map(name, e["out"])), into=list(map(name, e["into"]))) for e in open_]
         print(rules["area"], "groups of walking points", [len(g) for g in groups(p, k)])
     more, alone = highway.meet(ends, points)
@@ -584,6 +685,11 @@ def built(original, also=None):
     print(len(more), "streets go on in the next region,", len(waiting), "wait for a region that isn't built")
     for e in alone:
         print(f"OPEN  {e['name']} of {e['area']} ends in the open until the next region is built; cars turn round there")
+    ties = ROOT/"config/traffic_ties.json"
+    new, more = hooked(tiles, points, links, loose, json.loads(ties.read_text("utf-8"))["ties"] if ties.exists() else [], gone)
+    points.update(new)
+    links += more
+    print(len(loose), "ends of joining roads and", len(new), "points of ties:", len(more), "links")
     for island in stuck(points, links, waiting | {k for e in alone for k in (*e["out"], *e["into"])}):
         print(f"ISLAND  {len(island)} driving points around {[round(v) for v in points[island[0]][:2]]} wait for a neighbouring region")
     points, links = one_point(points, links, place_of=lambda k: place(tiles[k[0]].nodes[k[1]]))
