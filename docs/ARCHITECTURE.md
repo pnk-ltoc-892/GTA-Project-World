@@ -1,6 +1,6 @@
 # Architecture
 
-How the game loads its world, and how our tools add to it. Details of formats and engine: [engine/](engine/GAME_ARCHITECTURE.md).
+How the game loads its world, and how our tools add to it. Details of formats and engine: [engine/](engine/game-architecture.md).
 
 ## The game
 
@@ -46,7 +46,7 @@ flowchart LR
 5. **Install.** A package lists its files, their checksums and the release it builds on. The installer refuses when the game isn't in the expected state, and can undo the newest release.
 6. **Traffic, pause map, screen map** and other single files are changed by tools of their own, each with `install` and `restore`.
 
-Terrain came before all this, by region: [terrain_toolkit.md](terrain_toolkit.md).
+Terrain came before all this, by region: [terrain-toolkit.md](guides/terrain-toolkit.md).
 
 ## Where the truth is
 

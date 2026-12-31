@@ -10,12 +10,13 @@ A GTA San Andreas mod world, completed with our own Python tools. Version 1 (V1)
 
 Read these when the task needs them:
 
-- [docs/direction.md](docs/direction.md): the owner's rules for building. They win over every other document but this one
-- [docs/build-procedure.md](docs/build-procedure.md): build a region, step by step, and look at it in the game (short form: skill `build-region`)
+- [docs/rules/direction.md](docs/rules/direction.md): the owner's rules for building. They win over every other document but this one
+- [docs/guides/build-procedure.md](docs/guides/build-procedure.md): build a region, step by step, and look at it in the game (short form: skill `build-region`)
+- [docs/FINDINGS.md](docs/FINDINGS.md): what the surveys and plans up to V1 found, and what each of the next objectives needs
 - [docs/LEARNINGS.md](docs/LEARNINGS.md): what works and what doesn't. Read the topic before a region or a new tool
-- [docs/terrain_toolkit.md](docs/terrain_toolkit.md) for ground and water; [docs/terrain_for_routes.md](docs/terrain_for_routes.md) and the skill `world-connectivity` for roads, rails and bridges
+- [docs/guides/terrain-toolkit.md](docs/guides/terrain-toolkit.md) for ground and water; [docs/guides/terrain-for-routes.md](docs/guides/terrain-for-routes.md) and the skill `world-connectivity` for roads, rails and bridges
 - [KNOWN_ISSUES.md](KNOWN_ISSUES.md): faults by place. [later/](later/README.md): the regions taken out of V1
-- [docs/git-workflow.md](docs/git-workflow.md): branches and commits
+- [docs/guides/git-workflow.md](docs/guides/git-workflow.md): branches and commits
 
 ## Folders
 
@@ -72,7 +73,7 @@ $python = 'C:\msys64\ucrt64\bin\python.exe'
 
 ## After a change of the game
 
-1. `pe_engine_limits.py check` and `pe_baseline_verify.py`, then look at the place in the game ([how](docs/build-procedure.md#looking-in-game)).
+1. `pe_engine_limits.py check` and `pe_baseline_verify.py`, then look at the place in the game ([how](docs/guides/build-procedure.md#looking-in-game)).
 2. Update the maps when roads or towns changed: `pe_map_build.py`, `pe_latest_map.py`, then `pe_map_install.py install`.
 3. Update `docs/STATUS.md`, `KNOWN_ISSUES.md` and `docs/LEARNINGS.md`.
 4. When the owner approves it as the new version: `pe_v1.py record` and `pe_v1.py pack <folder>`.

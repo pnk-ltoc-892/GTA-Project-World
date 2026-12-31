@@ -115,7 +115,7 @@ def main():
                         per_km[f"{g}/{kind}"][c] = r["per_km"]
     table = {k: dict(cities=len(v), low=min(v.values()), middle=mid(list(v.values())), high=max(v.values()), by_city=v) for k, v in per_km.items() if len(v) >= 2}
     models = {c: {kind: [m for m, _ in Counter({m: n for g in objects[c]["streets"].values() for m, n in g["things"].get(kind, {}).get("models", ())}).most_common(4)] for kind in {k for g in objects[c]["streets"].values() for k in g["things"]}} for c in CITIES}
-    out = dict(about="Measured from the original game by tools/city-rules. Units are game units. Read docs/city-rules.md first.", ranges=rules, shares=shares(), objects_per_km=table, object_models=models, junctions=junction["all"],
+    out = dict(about="Measured from the original game by tools/city-rules. Units are game units. Read docs/rules/city-rules.md first.", ranges=rules, shares=shares(), objects_per_km=table, object_models=models, junctions=junction["all"],
                junctions_by_city={c: junction[c] for c in junction if c != "all"}, next_door=load("lots.json")["next_door"], city_form={c: {k: v[k] for k in ("street_km_per_km2", "streets_on_main_grid", "grade", "rings", "mix")} for c, v in load("form.json").items() if c != "slopes"}, slopes=load("form.json")["slopes"])
     names = ("under 0.3 ha", "0.3 to 0.6 ha", "0.6 to 1.2 ha", "1.2 to 2.5 ha", "2.5 to 5 ha", "over 5 ha")
     out["filling_by_block_size"] = {}

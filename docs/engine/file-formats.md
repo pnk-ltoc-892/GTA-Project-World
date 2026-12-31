@@ -21,7 +21,7 @@ The scan lists both loose paths and IMG member paths. Archive member identity is
 
 ## Inventory outputs
 
-- [file_inventory.json](../../analysis/file_inventory.json) contains every loose file path, byte count and modification time, ordered map directives and resolutions, per-archive counts and anomalies, text section counts, and executable hashes.
-- [map_asset_inventory.csv](../../analysis/map_asset_inventory.csv) contains 95,814 rows. It includes 1,639 relevant loose files and all 94,175 IMG members, including script and animation resources, plus signatures and placement metadata where inspected. Blank fields mean unavailable or inapplicable. File and member counts represent occurrences and can include reused names.
+- file_inventory.json (made by `tools/audit_game_inventory.py`) contains every loose file path, byte count and modification time, ordered map directives and resolutions, per-archive counts and anomalies, text section counts, and executable hashes.
+- map_asset_inventory.csv (made by `tools/audit_game_inventory.py`) contains 95,814 rows. It includes 1,639 relevant loose files and all 94,175 IMG members, including script and animation resources, plus signatures and placement metadata where inspected. Blank fields mean unavailable or inapplicable. File and member counts represent occurrences and can include reused names.
 - [audit_game_inventory.py](../../tools/audit_game_inventory.py) is the read-only, standard-library scanner that builds both files. The code uses read-only game handles and verifies the before/after file listing. To print a fresh summary without writing inventories, use `python -B tools/audit_game_inventory.py --no-write` from the workspace with Python 3.12 or later. This workstation's interpreter is `C:/msys64/ucrt64/bin/python.exe`.
 

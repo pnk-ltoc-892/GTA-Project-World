@@ -9,8 +9,8 @@ The plan for every remaining region exists. Building is running commands, settli
 
 ## Before
 1. `config/region_plans.json` must say `"approved": true`. Only the owner decides that. Without it only `start`, `roads` and `city` run, and nothing reaches the game.
-2. Read the region's page in `docs/region-plans/`, and in `docs/LEARNINGS.md` the table "Planning and building whole regions".
-3. One branch per region ([docs/git-workflow.md](../../../docs/git-workflow.md)). Commit only when the owner asks.
+2. Read the region's page in `docs/state/region-plans/`, and in `docs/LEARNINGS.md` the table "Planning and building whole regions".
+3. One branch per region ([docs/guides/git-workflow.md](../../../docs/guides/git-workflow.md)). Commit only when the owner asks.
 
 ## Commands
 `$python -B tools/build_region.py <region> <stage>`; `list` shows rounds and progress.
@@ -54,10 +54,10 @@ A step that makes something stops the stage when it fails. Checks all run and re
 - **`game/` is never changed.** It is normally empty; `tools/pe_original.py fill` puts the original there before building, `empty` takes it away.
 
 ## Changing a plan
-Edit `config/region_plans.json` (styles as shares, `prefer`, `setting`, `roads.always`, `roads.never`), then follow "Plan again" in `docs/build-procedure.md`. It takes about three minutes for the whole map. Run `tools/pe_latest_map.py` and look at the pink in the viewer. Build only regions the owner retained (`python tools/pe_map_regions.py list`).
+Edit `config/region_plans.json` (styles as shares, `prefer`, `setting`, `roads.always`, `roads.never`), then follow "Plan again" in `docs/guides/build-procedure.md`. It takes about three minutes for the whole map. Run `tools/pe_latest_map.py` and look at the pink in the viewer. Build only regions the owner retained (`python tools/pe_map_regions.py list`).
 
 ## Still missing
-Tools that the plans need and nobody has made: rail layer, tunnels, zones, copying whole sites such as airports. Order and reasons: `docs/build-procedure.md`, "Tools to make first".
+Tools that the plans need and nobody has made: rail layer, tunnels, zones, copying whole sites such as airports. Order and reasons: `docs/guides/build-procedure.md`, "Tools to make first".
 
 ## Ground round the houses
 `city` gives every house its own mix of concrete, pathway, gravel, lawn and terrain (`tools/pe_yard_mix.py`, `config/yard_mixes.json`); cities are mostly concrete. Its check has three lines for it: the grounds change, nothing grows out of concrete, only chosen surfaces. To change the look, edit the table, not single houses; an area can say `"ground": "country"`, `"city"` or `"style"`. Before installing, look from above with `tools/pe_plan_page.py <region>-city`.
@@ -68,4 +68,4 @@ Tools that the plans need and nobody has made: rail layer, tunnels, zones, copyi
 3. Look at every picture: joints of highways and ramps close up (round corners, no holes, no blunt ramp ends), stripes across lanes, brown yards in meadows, the same ground round many houses, paths that end nowhere, trees in concrete, houses that float, trees in the lanes, ends in the air. Correct the tool, not the place, then install again.
 
 ## After
-Real-map, `tools/city-rules/state.py`, `docs/regions.md`, `docs/LEARNINGS.md`, `KNOWN_ISSUES.md`, `docs/STATUS.md`. Then one test in game by the owner.
+Real-map, `tools/city-rules/state.py`, `docs/state/regions.md`, `docs/LEARNINGS.md`, `KNOWN_ISSUES.md`, `docs/STATUS.md`. Then one test in game by the owner.

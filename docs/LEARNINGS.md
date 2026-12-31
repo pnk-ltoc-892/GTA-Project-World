@@ -9,9 +9,9 @@ The owner asked on 2026-12-27 to keep this while building region by region, so e
 - **After a region:** fill in its row under "Region by region", merge entries that say the same, and correct entries that proved wrong.
 - **An entry** says what was done, what happened and why, and where it was seen. Mark it "seen in game", "measured" or "guess". Failures count as much as successes.
 - **If a lesson is a fixed rule,** also put it where it is applied: the tool's check, its settings, or the `world-connectivity` skill.
-- **Not here:** faults at one place go to [KNOWN_ISSUES.md](../KNOWN_ISSUES.md), the state of the work to [STATUS.md](STATUS.md), and the owner's rules to [direction.md](direction.md).
+- **Not here:** faults at one place go to [KNOWN_ISSUES.md](../KNOWN_ISSUES.md), the state of the work to [STATUS.md](STATUS.md), and the owner's rules to [direction.md](rules/direction.md).
 
-Lessons about ground and water are at the end, under "Terrain and water", and in [terrain_toolkit.md](terrain_toolkit.md).
+Lessons about ground and water are at the end, under "Terrain and water", and in [terrain-toolkit.md](guides/terrain-toolkit.md).
 
 ## Region by region
 
@@ -302,7 +302,7 @@ Not proven yet: more than one lane each way, and signals. In tiles that already 
 | Ending a raised road where the original road is level along its length, and a short street on the pavement of the streets it joins | Ending on a road that climbs 16 to 25%, or in the middle of its lanes: ledges of .4 to 1.4 | Anywhere City, 2026-12-30 |
 | Holding both ends of a short piece (`leads` in `pe_road_cut.py`, names ending in " a" and " b") | The second end was dropped without a word | Anywhere City, 2026-12-30 |
 | `pe_paths.py dry-run` before an install (20 s): it finds road ends the traffic can't use | Finding it out in the middle of the install: corners are rounded to 1/128, so very short links ended 4 mm past their own faces | Anywhere City, 2026-12-30 |
-| A finished city goes into `config/region_status.json`; `pe_region_map.py` writes `docs/regions.md` from it | Adding the row to `docs/regions.md` by hand: the next run drops it | Anywhere City, 2026-12-30 |
+| A finished city goes into `config/region_status.json`; `pe_region_map.py` writes `docs/state/regions.md` from it | Adding the row to `docs/state/regions.md` by hand: the next run drops it | Anywhere City, 2026-12-30 |
 | Looking in the game under highway decks beside our parks | Trusting "places without ground: 0": a deck overhead counts as ground, so a hole of 1,400 m2 below one passed every check | Anywhere City, 2026-12-30 |
 | Houses on finished ground, the original's or ours, as thin plates on top of it (`over` in `pe_yard_ground.py`): the ground stays, so no tile has to be made again | Shaping only the ground of the region being built: whole blocks and all original country roads stayed empty | South, 2026-12-30 |
 | Asking the model survey what an "other" model is before calling a place groundless | Trusting the kinds of `World` alone: deserts whose sand is "other" had 12 places for stops instead of 80 | South, 2026-12-30 |
@@ -338,7 +338,7 @@ Not proven yet: more than one lane each way, and signals. In tiles that already 
 
 ## Terrain and water
 
-From building the ground of the whole map, 2026-12-25 to 27. How to use the tools: [terrain_toolkit.md](terrain_toolkit.md).
+From building the ground of the whole map, 2026-12-25 to 27. How to use the tools: [terrain-toolkit.md](guides/terrain-toolkit.md).
 
 What the water taught:
 - **The pause map shows blue where the game has no water.** Before this, the sea along the whole east coast and several rivers had no surface at all. `tools/pe_sea_floor.py report` measures it.

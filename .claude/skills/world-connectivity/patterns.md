@@ -1,6 +1,6 @@
 # Pattern library
 
-Locations are x, y in the original game. All figures are measured [M] unless marked [I]. Pictures: `docs/road-progress/examples/`.
+Locations are x, y in the original game. All figures are measured [M] unless marked [I]. Pictures: `data/road-network/pictures/examples/`.
 
 ## City streets
 | Pattern | Measurements | Real places |

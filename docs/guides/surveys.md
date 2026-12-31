@@ -1,78 +1,24 @@
-# City survey
+# The surveys
 
-A catalogue of what the finished cities are made of, and a map of every block still to fill. Covers the whole map. Los Santos and Central city were done first; the rest followed on 2026-12-27.
+Two surveys measured the original game: its buildings and places (`tools/city-survey/`) and its roads and rails (`tools/road-survey/`). What they found is in [FINDINGS.md](../FINDINGS.md). They only read; both need the original in `game/` (`tools/pe_original.py fill`). Results are in `data/`, which comes with the work pack.
 
-It reads the original game's index and the pause map. It never writes to the game.
+## Roads and rails
 
-## Findings and status, 2026-12-27
+The rules drawn from it are the skill `world-connectivity` (`.claude/skills/`); each is marked as measured or inferred. Tested on 50 unseen places: 86% of its predictions were right in the last round. It is good at road type, surface, width and kerbs, weak at the back edge of pavements and the exact slope of a bank, and has thin evidence for bridges, rail and tracks.
 
-The whole map is covered. Nothing is installed in the game, and the survey is not committed to Git.
+```powershell
+& $python -B tools/road-survey/check.py    # checks data and skill, about 30 seconds
+```
 
-- **Coverage:** the blocks come from x -5000 to 18600 and y -12000 to 15200. The map draws no buildings outside that box (checked). The catalogue reads every full-detail outdoor object of the original game: 114,992 objects in 24 areas. Interiors and distant versions are left out.
-- **Catalogue:** 34,386 models, 4,334 of them buildings. 197 models could not be read; they are placed 288 times and are missing from it.
-- **Still to fill:** 624 blocks with drawn buildings, 313 blocks with nothing drawn, 23 partly built, and 220 groups of buildings on open land. That is 2,693 drawn buildings, of which 2,630 have a suggested building.
-- **Left out on purpose:** about 1,700 unbuilt shapes drawn on open land, nearly all outside the named unfinished cities and on the original game's own ground, where the game was built differently from the drawing. They are in `loose.json`. Also 79 finished blocks that look unlike the map.
-- **What a finished city is made of,** by built land over ten cities: downtown 29%, homes 23%, mixed 16%, shops 13%, industrial 9%, apartments 6%, public 5%.
+## Buildings and places
 
-| Place | Empty, buildings drawn | Empty, nothing drawn | Partly built | Groups on open land | Buildings to place | Hectares | Essential buildings needed |
-|---|---|---|---|---|---|---|---|
-| Central city | 149 | 5 | 3 | 21 | 656 | 242 | 80 |
-| West city | 65 | 3 | 0 | 10 | 144 | 100 | 40 |
-| Half-built city (south-east) | 98 | 1 | 5 | 17 | 733 | 100 | 52 |
-| Left city (south) | 98 | 68 | 0 | 5 | 281 | 97 | 37 |
-| Jackalope city | 14 | 63 | 1 | 8 | 51 | 80 | 41 |
-| Right city and suburb (south) | 0 | 100 | 0 | 2 | 4 | 68 | 31 |
-| Argal town | 27 | 2 | 0 | 4 | 73 | 44 | 20 |
-| Vice City | 15 | 3 | 0 | 6 | 69 | 39 | - |
-| Los Santos extension | 34 | 5 | 0 | 2 | 101 | 22 | 5 |
-| Vice City north-west gap | 18 | 0 | 0 | 7 | 76 | 21 | 4 |
-| Redland 07 | 12 | 1 | 0 | 1 | 27 | 20 | - |
-| Redland 06 | 12 | 5 | 0 | 1 | 25 | 18 | - |
-| Basin town | 0 | 15 | 0 | 0 | 0 | 13 | 15 |
-| Redland 03 | 17 | 8 | 0 | 17 | 69 | 12 | - |
-| North-east port | 6 | 11 | 2 | 0 | 16 | 12 | 12 |
-| Lake town | 12 | 1 | 0 | 1 | 24 | 11 | 4 |
-| Highway town | 2 | 4 | 0 | 4 | 9 | 9 | 4 |
-| High town | 1 | 4 | 0 | 3 | 8 | 9 | 4 |
-| Redland 05 | 5 | 3 | 3 | 15 | 37 | 8 | - |
-| Cheyenne/Frostwater | 7 | 0 | 0 | 3 | 18 | 8 | - |
-| Redland 02 | 6 | 0 | 0 | 62 | 122 | 7 | - |
-| Bullworth | 0 | 0 | 1 | 2 | 5 | 5 | - |
-| East island towns | 10 | 0 | 0 | 4 | 46 | 5 | 4 |
-| Carcer City | 3 | 0 | 0 | 2 | 7 | 4 | - |
-| San Fierro | 1 | 0 | 3 | 0 | 7 | 4 | - |
-| South-west town | 0 | 7 | 0 | 0 | 0 | 3 | 4 |
-| SA countryside | 1 | 0 | 2 | 2 | 7 | 3 | - |
-| Rose City | 2 | 0 | 0 | 0 | 3 | 2 | - |
-| Los Santos | 1 | 0 | 1 | 0 | 10 | 2 | - |
-| Liberty City | 0 | 0 | 1 | 0 | 2 | 2 | - |
-| Upstate Liberty | 1 | 0 | 0 | 5 | 8 | 2 | - |
-| Las Venturas | 1 | 0 | 0 | 0 | 1 | 2 | - |
-| Redland 04 | 0 | 1 | 0 | 2 | 2 | 1 | - |
-| Cape town | 4 | 0 | 0 | 2 | 18 | 1 | 4 |
-| Cottonmouth | 0 | 0 | 1 | 4 | 13 | 1 | - |
-| Tip town | 0 | 2 | 0 | 0 | 0 | 1 | 4 |
-| Independence | 1 | 0 | 0 | 0 | 1 | 0 | - |
-| Other land | 0 | 1 | 0 | 1 | 1 | 0 | - |
-| Rose City countryside | 1 | 0 | 0 | 0 | 2 | 0 | - |
-| Jackalope | 0 | 0 | 0 | 1 | 1 | 0 | - |
-| Upstate east shore | 0 | 0 | 0 | 6 | 16 | 0 | 15 |
+### See it
 
-A dash means essential buildings were not worked out: that is only done for the named unfinished places.
-
-### Not done yet
-
-1. The owner's corrections to district types (button "Colour by district type" on the page).
-2. A full layout for a first place: exact positions, directions and objects. The owner chose the Los Santos extension on 2026-12-27, as region 1 of [region-plan.md](region-plan.md). Its streets were built that day by the road pilot, so rerun from `blocks.py` first.
-3. Positions on blocks with nothing drawn. Seven of these have no example buildings either.
-4. A look by eye at each building before it is placed. Only samples were checked outside Los Santos.
-5. Fire stations and fuel stations are under-counted in finished cities, because few have a telling name.
-
-## See it
+A catalogue of what the finished cities are made of, and of every block on the pause map. The counts of what is still to fill are from 2026-12-27, before the towns were built.
 
 Open `data/city-survey/index.html` in a browser. It holds game art, so it stays on this computer and out of Git. The map background uses the picture tiles in `data/road-network/viewer/tiles`, which the map viewer makes.
 
-## Run
+### Run
 
 Run in this order. Each step uses the ones before it.
 
@@ -93,7 +39,7 @@ $python = 'C:\msys64\ucrt64\bin\python.exe'
 - After roads change, rerun from `blocks.py`. After changing how shapes are read, or when the pause map is corrected or restored, raise `VERSION` in `blocks.py`. Version 2 uses the corrected map installed on 2026-12-27.
 - Names and boxes of unfinished cities are in `config/city_survey.json` under `fill_areas`.
 
-## Files in data/city-survey
+### Files in data/city-survey
 
 | File | Holds |
 |---|---|
@@ -106,7 +52,7 @@ $python = 'C:\msys64\ucrt64\bin\python.exe'
 | `plan.json` | District shares and essential buildings of finished cities, needs of each place, suggested buildings and objects |
 | `recipes.json` | What each district type is made of, over all finished cities |
 
-## Block states
+### Block states
 
 | State | Meaning |
 |---|---|
@@ -117,7 +63,7 @@ $python = 'C:\msys64\ucrt64\bin\python.exe'
 | finished, unlike the map | Original development that does not match the drawing; leave it |
 | no buildings drawn, nothing to build | Parks, fields, verges and open land |
 
-## How the plan is made
+### How the plan is made
 
 - **Essential buildings** are recognised from a hand-checked list (`services` in `config/city_survey.json`), telling model names, and the original game's entrance markers. Pieces closer than 160 units count as one.
 - **Counts are low.** Most buildings have no telling name, and entrance markers exist only in Los Santos, San Fierro and Las Venturas. The low rate counts all cities, the high one only those where the building was found.
@@ -126,7 +72,7 @@ $python = 'C:\msys64\ucrt64\bin\python.exe'
 - **Blocks with nothing drawn** get a number of buildings and a mix from finished blocks of the same type. Their positions are not planned yet.
 - **Objects for a block** are the commonest loose objects on finished blocks of its type, as an average count.
 
-## What to know
+### What to know
 
 - **Look at each building before using it.** Types come from names, textures and shape. In a sample of 120 closed buildings outside Los Santos, about 15 were something else, mostly bridges, signs, canopies and tanks. Los Santos was checked by eye.
 - **`gap`** is near 0 for a building closed on all sides. Only those under 0.15 are offered for drawn shapes; the others have an open or shared side.

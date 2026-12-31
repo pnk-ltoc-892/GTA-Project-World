@@ -1,4 +1,4 @@
-"""Divide the missing routes into building stages. Writes stages.json and docs/road-progress/stage_map.png."""
+"""Divide the missing routes into building stages. Writes stages.json and data/road-network/pictures/stage_map.png."""
 from collections import Counter, defaultdict
 from math import dist, floor
 import json
@@ -109,7 +109,7 @@ def main():
                             for a in range(s):
                                 for c in range(s):
                                     put(u-wide//2+s+4*s*k+b*s+a, v-4*s+s+q*s+c, STAGES[n][2])
-    png(ROOT/"docs/road-progress/stage_map.png", [bytes(r) for r in img])
+    png(ROOT/"data/road-network/pictures/stage_map.png", [bytes(r) for r in img])
 
 
 if __name__ == "__main__":

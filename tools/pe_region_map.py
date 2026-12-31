@@ -1,7 +1,7 @@
 """Mark every region worked on: a numbered map and a matching list.
 
 Reads config/region_status.json, config/regions.json and the region plans. Writes the map to
-analysis/regions/region_map.png (it shows the game's map, so it stays local) and docs/regions.md.
+analysis/regions/region_map.png (it shows the game's map, so it stays local) and docs/state/regions.md.
 """
 from pathlib import Path
 import json
@@ -101,7 +101,7 @@ def main(root, scale=16):
             "Written by `tools/pe_region_map.py` from `config/region_status.json`. Edit that file and run the tool; don't edit this one.", "",
             *rows(status, regions, areas), "",
             "The numbered map is `analysis/regions/region_map.png` on the owner's PC. Marks: "+", ".join(f"{m} = {t.lower()}" for t, _, m in STATUS.values())+".", ""]
-    (root/"docs/regions.md").write_text("\n".join(text), encoding="utf-8", newline="\n")
+    (root/"docs/state/regions.md").write_text("\n".join(text), encoding="utf-8", newline="\n")
     print("\n".join(text[4:-3]))
     print(picture)
 

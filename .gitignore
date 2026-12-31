@@ -2,7 +2,8 @@
 # pictures (artifacts/), downloads and logs. The repository is public.
 *
 !/.gitignore
-!/AGENTS.MD
+!/.gitattributes
+!/AGENTS.md
 !/CLAUDE.md
 !/README.md
 !/KNOWN_ISSUES.md

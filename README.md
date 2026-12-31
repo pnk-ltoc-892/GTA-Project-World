@@ -2,16 +2,62 @@
 
 **Python tools that finish an unfinished open world:** a Grand Theft Auto: San Andreas mod whose map joins Los Santos, Liberty City, Vice City and more on one landmass. The mod's pause map shows a complete world, but much of the land between the cities was never built. These tools build it from the game's own parts.
 
-**Version 1 is finished and playable** (31 December 2026). What it holds and what comes next is in [docs/STATUS.md](docs/STATUS.md).
+![Version 1](https://img.shields.io/badge/version-1.0-brightgreen) ![Python 3.14+](https://img.shields.io/badge/python-3.14%2B-blue) ![Dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen)
 
-This repository holds our tools, settings, tests and notes. It holds no game files.
+**Version 1 is finished and playable** (31 December 2026). This repository holds our tools, settings, tests and notes. It holds no game files.
+
+## What Version 1 contains
+
+Everything here was added to the original mod in December 2026.
+
+| Part | Built up to Version 1 |
+|---|---|
+| **Ground and water** | The land between the cities: 302 km² of mapped land with hills, farmland, desert, swamp and snow, and swimmable sea, rivers and lakes |
+| **Towns** | About 3,170 plots with buildings, in 11 new or extended places and on bare blocks elsewhere |
+| **Roads** | New streets, country roads, highways, crossings and bridges. No paved road outside the original San Andreas ends in nowhere |
+| **Large places** | Airfields for Right city, Left city and Half-built city, stadiums, shopping malls, a railway station, parks and car parks |
+| **Countryside** | Fuel stops, places to eat, farms, hamlets and beach stops along the long roads |
+| **Life** | Traffic and walkers on the new streets, people who fit their neighbourhood, plants, lamps and street objects |
+| **Repairs** | More than 350 holes in the ground closed, invisible original models drawn again, a crash while loading and one on long drives cured |
+| **Maps and look** | Corrected pause map, rectangular map on the screen, own title, loading and menu pictures |
+
+**New or extended places:** Los Santos extension, Vice City's island town, Southern towns, Right city, Argal town, Left city with Lake town, Jackalope city, Half-built city, Anywhere City, Redland south and Basin town.
+
+How much of the pause map's network stands, original and new together:
+
+| Highways | Country roads | City streets | Off-road tracks | Railways | Runways |
+|---|---|---|---|---|---|
+| 86% | 76% | 84% | 63% | 38% | 64% |
+
+**Not in Version 1:** nine regions in the north (among them Central city and West city) have their ground but are mostly unbuilt, there are no new railways or trains, and the GPS draws no routes on new roads. Small faults are listed in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+
+### How it came about
+
+| When | What |
+|---|---|
+| 2 to 24 December | Reading the game's files, the world index and the map viewer; first trials with ground, a road and a building |
+| 25 to 27 December | Ground and water for the whole map |
+| 27 and 28 December | Survey of all original roads and cities; first complete region, the Los Santos extension; Vice City |
+| 28 to 31 December | The other towns, one after another, each checked in the game |
+| 31 December | Bare blocks, dead ends, airfields and holes; a drive to 60 places without a crash; approved as Version 1 |
+
+### What comes next
+
+1. Repair the known faults and those found while playing.
+2. Build the nine removed regions.
+3. Complete the railways.
+4. Open the game to new cities with everything a region needs.
+
+Details: [docs/STATUS.md](docs/STATUS.md).
 
 ## The folders
 
 | Folder | What it is | In Git |
 |---|---|---|
 | `root/` | The game you play and that the tools change: Version 1. It can be swapped for a newer version | Only its README |
-| `tools/`, `config/`, `tests/`, `docs/`, `later/` | Our work | Yes |
+| `tools/`, `config/`, `tests/` | The programs, their settings and tests | Yes |
+| `docs/` | What we know: status and findings, `guides/`, `rules/`, `state/`, `engine/` | Yes |
+| `later/` | Everything for the regions taken out of Version 1 | Yes |
 | `analysis/`, `data/` | Working data of the tools, from the work pack | No |
 | `game/` | The unmodified original, only while a tool needs it. Usually empty | Only its README |
 | `artifacts/` | Pictures, such as the final pause map | No |
@@ -36,7 +82,7 @@ You need Windows, [Python 3.14](https://www.python.org/downloads/) or later (not
    tar -xf C:\path\to\project-eagle-v1.zip -C root
    ```
 
-4. Unpack the working data, check everything and make the world index (about 10 minutes):
+4. Unpack the working data, check everything and make the world index (about 5 minutes):
 
    ```powershell
    python -B tools/pe_setup.py C:\path\to\project-eagle-work-pack.zip --index
@@ -54,7 +100,7 @@ You need Windows, [Python 3.14](https://www.python.org/downloads/) or later (not
 
 6. In Claude Code, open this folder. [CLAUDE.md](CLAUDE.md) leads to everything else.
 
-If `python` isn't on your PATH, use its full path. To use a game that lies elsewhere, set the environment variable `PE_GAME` to its folder, or change `config/game.json`.
+The tests need the work pack; without it a few fail. If `python` isn't on your PATH, use its full path. To use a game that lies elsewhere, set the environment variable `PE_GAME` to its folder, or change `config/game.json`.
 
 ## Change the game safely
 
@@ -70,7 +116,9 @@ If `python` isn't on your PATH, use its full path. To use a game that lies elsew
 | [docs/STATUS.md](docs/STATUS.md) | What is done, what is missing, the next steps |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How the game loads the world and how our tools add to it |
 | [docs/FILES.md](docs/FILES.md) | Which file or tool is for what |
-| [docs/LEARNINGS.md](docs/LEARNINGS.md) | What worked and what failed |
+| [docs/FINDINGS.md](docs/FINDINGS.md) | What we found out up to Version 1, and what the next steps need |
+| [docs/rules/direction.md](docs/rules/direction.md), [docs/guides/build-procedure.md](docs/guides/build-procedure.md) | The rules for building, and how to build a region |
+| [docs/LEARNINGS.md](docs/LEARNINGS.md) | What worked and what failed, in detail |
 | [KNOWN_ISSUES.md](KNOWN_ISSUES.md) | Faults, by place |
 
 ## Legal

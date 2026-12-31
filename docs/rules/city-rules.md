@@ -2,7 +2,7 @@
 
 Measured on 2026-12-28 in every finished city, town and countryside of the original game: 4,495 building plots, 1,176 blocks, 125,802 road cross-sections, all street objects and all traffic points. The figures for scripts are in `config/city_rules.json`; this page is for reading. Distances are in game units, and "usual" is the middle value, with the range that holds 9 in 10 cases of a typical city in brackets.
 
-How to use the rules when building: [build-procedure.md](build-procedure.md). Roads, rails, bridges and junctions have their own rules in the `world-connectivity` skill.
+How to use the rules when building: [build-procedure.md](../guides/build-procedure.md). Roads, rails, bridges and junctions have their own rules in the `world-connectivity` skill.
 
 ## The one rule that matters most
 

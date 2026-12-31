@@ -92,7 +92,7 @@ Set by the owner on 2026-12-28, after objects came through the bridges at the Vi
 
 ## Tracking regions
 
-- Keep every region that is worked on marked, so it is easy to track later. When a region is proposed, built, installed or approved, update `config/region_status.json` and run `tools/pe_region_map.py`. It redraws the map and [regions.md](regions.md).
+- Keep every region that is worked on marked, so it is easy to track later. When a region is proposed, built, installed or approved, update `config/region_status.json` and run `tools/pe_region_map.py`. It redraws the map and [regions.md](../state/regions.md).
 
 ## Method: tools first
 
@@ -104,7 +104,7 @@ Set by the owner on 2026-12-28, after objects came through the bridges at the Vi
 
 ## Reuse first, and the Real-map
 
-Set by the owner on 2026-12-27 as the ground plan for all further work. Details are in [region-plan.md](region-plan.md).
+Set by the owner on 2026-12-27 as the ground plan for all further work. Details are in [FINDINGS.md](../FINDINGS.md).
 
 - Rely heavily on the parts the game already uses: whole city blocks, buildings, bridges, tunnels, interchanges and junctions. Fit them in new combinations instead of building our own.
 - The map viewer has one view, the latest state of the world (the owner, 2026-12-30). What stands keeps the map's own colours, what is still to build is pink, and what the game lacks is not drawn as if it stood. The game's pause map shows the same picture.
@@ -145,7 +145,7 @@ The table is `config/yard_mixes.json`, the tool `tools/pe_yard_mix.py`. An area 
 
 ## Whole regions, end to end
 
-Set by the owner on 2026-12-27. It replaces the order below for everything after terrain. The plan is [region-plan.md](region-plan.md).
+Set by the owner on 2026-12-27. It replaces the order below for everything after terrain. The plan is [FINDINGS.md](../FINDINGS.md).
 
 - Build each region complete: roads, city plan, buildings, objects, traffic and pedestrians.
 - **One city at a time** (owner, 2026-12-29), so that a mistake is found and corrected before it reaches the next city. A city is built, installed, looked at in game by the agent and corrected before any work on the next one starts, its roads included. What was learned goes into the tools and `docs/LEARNINGS.md` first. This replaces preparing the regions of a round side by side.
@@ -155,29 +155,29 @@ Set by the owner on 2026-12-27. It replaces the order below for everything after
 - **Life along long roads** (owner, 2026-12-29). Along highways and country roads stand small stops as in the San Andreas countryside: fuel station, small shop or diner, small farms. The original has a fuel station about every 900 units, in the countryside as well.
 - **Many countryside communities** (owner, 2026-12-29). From Argal town on, every few stretches of new country road get a small community: a fuel station with a shop or diner, places to eat with a grocery, a hamlet, a small farm, or a stop at the beach where the sea is near. They stand about 450 units apart, fuel stations at least 900. **Those at the border of a region that is already developed come first**, so that its empty edge fills up as well. They are a main part of every further region, not an extra. `build_region.py <region> city` places them on its own (`tools/pe_roadside.py`, kinds and distances in `config/roadside_communities.json`), and its check fails when a community is empty or more than a quarter of the country roads lies far from any place.
 - **A road is laid together with its surroundings** (owner, 2026-12-29). From Argal town on, no highway or country road is finished as a bare surface: with it come lamps, wire poles, road signs, billboards and fences in the amounts measured beside the original's roads (`data/city-rules/roadside.json`), stops and small farms as above, rest places with a view where the land offers one, and traffic. All of it keeps the distances of `config/object_rules.json`, and it is placed only after the roads are final.
-- **Activity areas in the finished regions come in the last pass** (owner, 2026-12-29). The list is in [region-plan.md](region-plan.md), "Last pass". Until then the approved regions stay as they are.
+- **Activity areas in the finished regions come in the last pass** (owner, 2026-12-29). The list is in [FINDINGS.md](../FINDINGS.md#for-repairs-objective-1). Until then the approved regions stay as they are.
 - **Neighbours belong together** (owner, 2026-12-29, confirmed): houses of one kind stand together, copied from one real neighbourhood, so that it reads as a community. Never at random.
 - **Accurate the first time** (owner, 2026-12-29): learn from the faults of the last regions, build to the rules, and find faults before installing, not by building again. `tools/pe_look.py` is the gate.
 - **Bends and curves come from finished original roads** (owner, 2026-12-29); the layout may change so that they fit. `tools/pe_curves.py` does this at the start of every region's roads.
 - **Highways stay clear of trees and plants, with some distance** (owner, 2026-12-29), above all at intersections. This includes plants we set earlier: `tools/pe_wetland_clear.py`.
-- **No thin lines at plot edges** (owner, 2026-12-30): where the ground of a house joins the ground beside it, nothing may show through, not even a hairline of sky. Holds from the next city on (Half-built city); the towns built before are mended at the very end (NR22 in [KNOWN_ISSUES.md](../KNOWN_ISSUES.md)).
+- **No thin lines at plot edges** (owner, 2026-12-30): where the ground of a house joins the ground beside it, nothing may show through, not even a hairline of sky. Holds from the next city on (Half-built city); the towns built before are mended at the very end (NR22 in [KNOWN_ISSUES.md](../../KNOWN_ISSUES.md)).
 - Roads come first. Railways are laid as the map shows, but no trains run yet; that is later scope. They are laid in one last round for the whole map (owner, 2026-12-28).
 - Traffic and pedestrians are added in every region, not at the end.
 - The owner checks each finished region once in game, quickly. Don't ask for in-game checks of parts.
-- Note down what works and what doesn't while building, in [LEARNINGS.md](LEARNINGS.md), and use it for the next region.
+- Note down what works and what doesn't while building, in [LEARNINGS.md](../LEARNINGS.md), and use it for the next region.
 
 ## Testing
 
 **Plan and build together, test once** (owner, 2026-12-28): a region is planned and built in one go and tested in game once, at the end. No waiting for a yes to the plan page and no early game tests; every layer is checked by script instead. This overrides older text that asks for them. Since 2026-12-29 the test comes at the end of each city, not of a round.
 
-- The agent can check in game itself: launch the game, teleport to a location and inspect. Codex did this here, so look for its scripts or notes first, including `AGENTS.MD`.
+- The agent can check in game itself: launch the game, teleport to a location and inspect. Codex did this here, so look for its scripts or notes first, including `AGENTS.md`.
 - Don't spend time or tokens verifying every small change. Build a major region, then test it in one pass and fix the issues together.
 
 ## Small issues and finishing regions
 
 Set by the owner on 2026-12-26.
 
-- **Where new work meets existing development:** don't spend effort on small issues. Record them in [KNOWN_ISSUES.md](../KNOWN_ISSUES.md) with their place and what they touch, and move on. They are fixed together once the whole map is built, when everything around them is in place.
+- **Where new work meets existing development:** don't spend effort on small issues. Record them in [KNOWN_ISSUES.md](../../KNOWN_ISSUES.md) with their place and what they touch, and move on. They are fixed together once the whole map is built, when everything around them is in place.
 - **Where we build the terrain ourselves:** finish essentially everything before calling the region done. That means no missing land or water, no cut edges left inside the region, rivers and coasts connected, and no large holes, pools or cliffs that the map doesn't show.
 - **Small** means a short crack, a narrow slot, or a hole or step at a wall, building, road or cliff that already existed. Something is not small if it blocks a main route, breaks a river or coast, can be fallen through in open ground, stops the game from running, or is plainly visible from far away. Fix those straight away.
 - Try a small issue once at most, as part of a rebuild that is happening anyway. Never rebuild or reinstall a region only for small issues.
@@ -230,7 +230,7 @@ The owner's rules from 2026-12-27. The full list is in `.claude/skills/world-con
 
 ## Approval
 
-The owner approved the plan for the whole remaining map (`docs/region-plans/`, and "New map" in the viewer) on 2026-12-28, beginning with the round 0 repairs. `config/region_plans.json` says `"approved": true`. Regions are built in its rounds without a separate yes for each; small details are decided without asking. Basin town and Anywhere City keep these names.
+The owner approved the plan for the whole remaining map (`docs/state/region-plans/`, and "New map" in the viewer) on 2026-12-28, beginning with the round 0 repairs. `config/region_plans.json` says `"approved": true`. Regions are built in its rounds without a separate yes for each; small details are decided without asking. Basin town and Anywhere City keep these names.
 
 ## Removed regions lie behind the sea (2026-12-30)
 

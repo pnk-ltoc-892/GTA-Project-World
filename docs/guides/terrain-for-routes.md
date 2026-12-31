@@ -1,6 +1,6 @@
 # Roads, rails, bridges and tunnels on our terrain
 
-What building the terrain taught us, and what it means for connecting every city and region. Written 2026-12-27. Read it with the `world-connectivity` skill (`.claude/skills`), which says how the *original* game builds routes, and [road-survey.md](road-survey.md). This file covers *our* ground. To change ground or water, see [terrain_toolkit.md](terrain_toolkit.md).
+What building the terrain taught us, and what it means for connecting every city and region. Written 2026-12-27. Read it with the `world-connectivity` skill (`.claude/skills`), which says how the *original* game builds routes, and [surveys.md](surveys.md). This file covers *our* ground. To change ground or water, see [terrain-toolkit.md](terrain-toolkit.md).
 
 **[M]** is measured, **[R]** is our recommendation and not tried yet.
 
@@ -127,21 +127,11 @@ How to land them on our ground [R]:
 | Model size | | 250 from its centre in every direction, because of the collision format |
 | Draw distance of a solid model | | 299. Use a separate distant copy beyond that |
 
-- Free model numbers are listed in the [architecture](ARCHITECTURE.md#limits). Reusing an original road or bridge model needs no new number, only a placement. That is the cheapest way to build.
+- Free model numbers are listed in the [architecture](../ARCHITECTURE.md#limits). Reusing an original road or bridge model needs no new number, only a placement. That is the cheapest way to build.
 - 7,371 of the 19,376 flat ground cells made before the south pilot cover road-coloured pixels (issue WM1).
 
-## One tool is missing
+## How it is done now
 
-Terrain releases are stacked, and only the newest can be rolled back. There is **no tool yet that cuts a road's strip out of a terrain tile in the middle of the stack** [M]. Rolling back twenty releases for each road is not practical. The first engineering job of the road step should be a release that replaces single terrain tiles (same number and name, new shape and collision) on top of what is installed. Prove it on one short road before planning whole regions.
-
-## Order of work [R]
-
-1. Survey the missing roads and rails (step 3 in [road-survey.md](road-survey.md); needs the owner's go-ahead). Start from `config/route_crossings.json` for bridges.
-2. Build the tile-replacing release and prove it on one short road with one junction.
-3. Pilot one complete piece in game: two towns, a road, a bridge and the ground cut to its edge.
-4. Main network: rail lines, then highways, then the bridges and tunnels between regions. This fixes the heights everything else joins.
-5. Region by region: country roads, then city streets at town level, then tracks.
-6. After each region: `pe_region_check.py`, a drive or ride in game, `pe_run_tests.py`, and an update of the notes.
-7. Traffic, train paths and GPS last, when surfaces no longer move. Rail outside San Andreas has no train path today.
+The tools that were missing when this was written exist: `tools/pe_road_cut.py` cuts roads into installed ground, `tools/pe_tile_release.py` swaps single tiles, and `tools/pe_terrain_guard.py` proves that the ground beside them is unchanged. Railways still have no tool ([FINDINGS.md](../FINDINGS.md#for-the-railways-objective-3)). Order of work: [build-procedure.md](build-procedure.md).
 
 A route is finished when it can be driven or ridden from end to end without a gap, a step above 0.05, flicker or water on the road, and both ends join an existing or finished route.

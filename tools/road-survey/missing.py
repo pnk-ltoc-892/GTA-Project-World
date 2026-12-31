@@ -1,4 +1,4 @@
-"""Which mapped routes exist and which are missing. Writes missing_routes.json and docs/road-progress/survey_map.png."""
+"""Which mapped routes exist and which are missing. Writes missing_routes.json and data/road-network/pictures/survey_map.png."""
 from collections import Counter, defaultdict
 from math import dist, floor, hypot
 import pickle
@@ -234,7 +234,7 @@ def draw(out, box=(-5000, -10000, 18500, 15500), scale=SCALE):
                 for b in range(0, t+1):
                     if 0 <= u+a < w and 0 <= v+b < h:
                         img[v+b][3*(u+a):3*(u+a)+3] = bytes(c)
-    png(ROOT/"docs/road-progress"/out, [bytes(q) for q in img])
+    png(ROOT/"data/road-network/pictures"/out, [bytes(q) for q in img])
 
 
 def main():

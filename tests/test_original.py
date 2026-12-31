@@ -2,6 +2,7 @@ from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import json
+import os
 import sys
 import unittest
 
@@ -71,6 +72,19 @@ class OriginalTests(unittest.TestCase):
         self.assertFalse(same_game(self.root, "game"))
         (self.root/"config/game.json").write_text(json.dumps({"game": (self.root/"elsewhere").as_posix()}))
         self.assertEqual(game(self.root), self.root/"elsewhere")
+        self.assertEqual("root", recorded(self.root, self.root/"elsewhere"))
+        self.assertTrue(same_game(self.root, "root"))
+
+    def test_the_environment_moves_the_game_of_this_project_only(self):
+        before = os.environ.get("PE_GAME")
+        os.environ["PE_GAME"] = "C:/elsewhere"
+        try:
+            self.assertEqual(game(self.root), self.root/"root")
+            self.assertEqual(game(Path(__file__).resolve().parents[1]), Path("C:/elsewhere"))
+        finally:
+            del os.environ["PE_GAME"]
+            if before is not None:
+                os.environ["PE_GAME"] = before
 
 
 if __name__ == "__main__":

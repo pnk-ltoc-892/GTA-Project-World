@@ -11,18 +11,18 @@ What was built on top of the original mod:
 - **Ground and water** for the whole map: 302 km² of land without holes that matter.
 - **Towns:** Los Santos extension, Vice City's island town, Southern towns, Right city, Argal town, Left city with Lake town, Jackalope city, Half-built city, Anywhere City, Basin town, and buildings on bare blocks elsewhere. With services, parks, stops, traffic and walkers.
 - **Roads:** no paved road outside the original San Andreas ends in nowhere. All kept towns hang on one network, Vice City included.
-- **Airfields and stadiums**, a corrected pause map that shows what is really built, a rectangular map on the screen, own title and loading pictures.
+- **Airfields and stadiums**, a corrected pause map (see the gap below), a rectangular map on the screen, own title and loading pictures.
 
 | Kind | Stands | On the pause map | Done |
 |---|---|---|---|
 | Highways | 433 km | 505 km | 86% |
-| Country roads | 692 km | 912 km | 76% |
-| City streets | 597 km | 709 km | 84% |
-| Off-road tracks | 380 km | 617 km | 62% |
+| Country roads | 695 km | 914 km | 76% |
+| City streets | 598 km | 710 km | 84% |
+| Off-road tracks | 386 km | 617 km | 63% |
 | Railways | 70 km | 184 km | 38% |
 | Runways | 34 km | 54 km | 64% |
 
-By place: [whole-map-state.md](whole-map-state.md). Nearly all missing highways, roads and streets lie in the nine removed regions or were left out for a reason (`config/dropped_lines.json`).
+These numbers were counted before the last map run, so the roads added on 2026-12-31 may be missing in them. By place: [whole-map-state.md](state/whole-map-state.md). Nearly all missing highways, roads and streets lie in the nine removed regions or were left out for a reason (`config/dropped_lines.json`).
 
 ### How sure we are
 
@@ -32,6 +32,8 @@ By place: [whole-map-state.md](whole-map-state.md). Nearly all missing highways,
 
 ## What comes next
 
+What earlier work found out for each of these: [FINDINGS.md](FINDINGS.md#what-the-next-work-needs).
+
 Set by the owner on 2027-01-01, in this order. Each one starts only when the owner says so, on its own branch.
 
 ### 1. Repair what is known, and what play brings up
@@ -40,7 +42,7 @@ Set by the owner on 2027-01-01, in this order. Each one starts only when the own
 - **Tool:** `tools/pe_patch.py`, small releases only.
 - **Good first ones:** NR65 (plants on original roofs), NR69 (eight trees in the air), NR49 (a gap beside a street in Basin town), NR66 (open building sides), NR67 (traffic lines without a road).
 - **Still untried:** fences, plot edges and parked cars for the older towns need `pe_patch.py <town> city grass`, both layers together. A trial was stopped before its end, so its result is unknown.
-- Activity places missing in the oldest towns: [region-plan.md](region-plan.md#last-pass-activity-areas-in-the-finished-regions) and [remaining-plan.md](remaining-plan.md#6-missing-in-finished-places); much of it has been built since those lists were made.
+- Activity places missing in the oldest towns, and other unverified places: [FINDINGS.md](FINDINGS.md#for-repairs-objective-1).
 
 ### 2. Bring back the removed regions
 
@@ -58,12 +60,13 @@ The sea that was to separate them was planned and then left out, so V1 has the o
 
 New cities that aren't on the pause map, with their roads into the network and everything a region needs.
 
-- **What exists:** the rules measured from the finished cities ([city-rules.md](city-rules.md)), the planner that lays out blocks and streets (`tools/city-rules/plan_layout.py`, `plan_region.py`), and the whole chain from plan to installed town (`tools/build_region.py`).
+- **What exists:** the rules measured from the finished cities ([city-rules.md](rules/city-rules.md)), the planner that lays out blocks and streets (`tools/city-rules/plan_layout.py`, `plan_region.py`), and the whole chain from plan to installed town (`tools/build_region.py`).
 - **What is missing:** a way to start from an empty place instead of from the pause map's lines. Then the pause map must be redrawn from the plan (`pe_latest_map.py` already draws what is built).
 - **Room in the engine:** about 100,000 more objects, 730 more collision files. Model numbers are the scarcest: see [ARCHITECTURE.md](ARCHITECTURE.md#limits).
 
 ## Gaps to know about
 
+- **The pause map and the viewer are a little behind the game.** The map run after the last building rounds was not done when work stopped on 2026-12-31. It takes about 11 minutes: `pe_real_map.py`, `pe_map_build.py`, `city-rules/plan_proposal.py`, `city-rules/gap_survey.py`, `pe_latest_map.py`, then `pe_map_install.py install` with the game closed. The tools say "The latest map is out of date" until then.
 - **GPS** shows no routes on new roads. Its file `data/pecore_gps_graph.pegg` is only understood at its head.
 - **The survey of the original cities** (`analysis/neighbourhoods`, 1 GB) can't be made again exactly: a trial gave 1 of 65 plots and about 3% of ground pieces different, because its inputs were improved later. That is why it is in the work pack. A new survey works, but gives slightly other towns.
 - **Rebuilding everything from Git alone** has never been tried and most likely fails: plans and packages in `analysis/` are inputs of later steps. Keep the work pack.
@@ -72,4 +75,4 @@ New cities that aren't on the pause map, with their roads into the network and e
 
 ## Recommended next task
 
-Play Version 1 and collect faults with their positions. Then one repair round on `fix/v1-play-findings`, starting with NR65, NR69 and NR49.
+Play Version 1 and collect faults with their positions. Then one repair round on `fix/v1-play-findings`, starting with NR65, NR69 and NR49, and the map run at its end.

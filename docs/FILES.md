@@ -9,14 +9,14 @@ What each folder and tool is for. The lists of tools come from the first sentenc
 | Set up a clone; is everything here? | `pe_setup.py` |
 | Compare the game with Version 1, make a new version or its download | `pe_v1.py` |
 | Correct something small in a finished place | `pe_patch.py`; one object: `--remove name,x,y` |
-| Build a region | `build_region.py`, [build-procedure.md](build-procedure.md) |
+| Build a region | `build_region.py`, [build-procedure.md](guides/build-procedure.md) |
 | Look at a place in the game | `pe_game_tour.py`, `pe_region_views.py`, `game-check/` |
 | Measure and draw a place before installing | `pe_look.py`, `pe_preview.py` |
 | Install or undo a release | `pe_region_install.py` |
-| Ground and water | [terrain_toolkit.md](terrain_toolkit.md) |
+| Ground and water | [terrain-toolkit.md](guides/terrain-toolkit.md) |
 | Traffic and walkers | `pe_paths.py`, `pe_ghost_traffic.py` |
 | Pause map | `pe_map_build.py`, `pe_latest_map.py`, `pe_map_install.py`, `pe_pause_map_image.py` |
-| Map viewer | `world_inspector.py serve`, [map-viewer.md](map-viewer.md) |
+| Map viewer | `world_inspector.py serve`, [map-viewer.md](guides/map-viewer.md) |
 | The game stops or crashes | `pe_engine_limits.py`, `pe_fewer_collisions.py`, [ARCHITECTURE.md](ARCHITECTURE.md#limits) |
 | An old release, or a file of the original | `pe_history.py`, `pe_original.py` |
 
@@ -25,12 +25,18 @@ What each folder and tool is for. The lists of tools come from the first sentenc
 | Folder | Holds |
 |---|---|
 | `config/` | All settings, see below |
-| `docs/` | This documentation. `engine/`: file formats and engine. `region-plans/`: one page for each region, written by a tool |
+| `docs/` | Where things stand and what we know: STATUS, ARCHITECTURE, FILES, FINDINGS, LEARNINGS |
+| `docs/guides/` | How to do it: build a region, terrain, routes, map viewer, surveys, Git |
+| `docs/rules/` | What holds: the owner's rules, and the rules measured from finished cities |
+| `docs/state/` | Written by tools: regions worked on, state of the whole map, plans of unfinished regions |
+| `docs/engine/` | The game's file formats, loading and limits, as found in the original |
 | `later/` | The nine regions taken out of V1: plans, settings, tools |
 | `tests/` | Tests, run with `tools/pe_run_tests.py` |
 | `.claude/skills/` | `build-region` and `world-connectivity`, for Claude Code |
 | `analysis/` | `active_construction_receipt.json` and `working_copy_sha256_baseline.json` (what is installed), `project_eagle_world.sqlite` (index of the original), `regions/` (plans and working data of each region), `neighbourhoods/` (survey of the original cities), `history/` (older releases), `paths/`, `latest_map/`, `real_map/`, `map_correction/` (traffic and maps) |
 | `data/` | Measured data and caches: `road-network/` (map lines, viewer), `city-survey/`, `city-rules/`, `region-plans/`, `design/` |
+
+Left from the first trials, small, and still opened by some tools: `analysis/phase9c_construction_batch` (parent of the first release), `construction_backlog.json`, `construction_inventory.json`, `regional_terrain_ledger.geojson`, `urban_cm03_trial`. Not needed by anything: `phase9b_offline_batch`, `prototype_anne_argal`, `road_anne_argal`, `terrain_anne_argal`, `urban_cottonmouth`; they are in `history/` and only remain because Windows locks them.
 
 ## Settings in `config/`
 
@@ -40,7 +46,7 @@ What each folder and tool is for. The lists of tools come from the first sentenc
 | `original_files.json`, `v1_files.json` | Size and checksum of the original's files, and of what Version 1 changes |
 | `region_plans.json`, `region_settings/` | The regions, their rounds, and the full settings of each |
 | `before_curves/` | Settings of seven regions before their first run: start from these after changing a road tool |
-| `region_status.json` | Every place worked on and its state (makes [regions.md](regions.md)) |
+| `region_status.json` | Every place worked on and its state (makes [regions.md](state/regions.md)) |
 | `region_choice.json`, `map_regions.json`, `layout_choices.json`, `map_names.json` | Kept and removed regions, their borders, choices and names |
 | `regions.json`, `recipes/`, `heights/`, `inner_gaps*.json`, `missing_textures.json`, `blank_textures.json` | Terrain, water, and repairs of the original |
 | `road_areas.json`, `highways.json`, `connections.json`, `road_types.json`, `road_transitions.json`, `road_hierarchy.json`, `route_crossings.json`, `dead_ends.json`, `dropped_lines.json` | Roads: areas, types, joints, ends, and planned lines left out with the reason |
@@ -254,9 +260,9 @@ What each folder and tool is for. The lists of tools come from the first sentenc
 | `people.py` | Who walks and drives where: the kind of every named zone, how busy it is through the day, which people and cars it gets |
 | `plan_blocks.py` | Decide what every unfinished block becomes and which buildings stand in it, by the measured rules |
 | `plan_choice.py` | Choose which missing roads to build and which to drop: plan_choice.py (after plan_routes.py) |
-| `plan_docs.py` | Write docs/region-plans/<region>.md and its README from the region plans: plan_docs.py Every figure comes from the plan files |
+| `plan_docs.py` | Write docs/state/region-plans/<region>.md and its README from the region plans: plan_docs.py Every figure comes from the plan files |
 | `plan_heights.py` | Ground heights of our finished terrain inside every unfinished block: plan_heights.py [part of parts] Writes data/region-plans/cache/heights-<part>.pickle |
-| `plan_layout.py` | The safest layout for the regions still to build: plan_layout.py Writes config/layout_choices.json, data/region-plans/layout.json and docs/region-plans/layout.md plan_layout.py apply ... |
+| `plan_layout.py` | The safest layout for the regions still to build: plan_layout.py Writes config/layout_choices.json, data/region-plans/layout.json and docs/state/region-plans/layout.md plan_layout.py apply ... |
 | `plan_life.py` | What a plan needs besides roads and buildings: yard styles, road surfaces with their light, zones with their people, open blocks by kind, whole special places to copy, and the signs and ... |
 | `plan_page.py` | A map page of all region plans: plan_page.py Writes data/region-plans/index.html and one small data file per region |
 | `plan_proposal.py` | The whole plan in one file for the map viewer's pink marks: plan_proposal.py Writes data/road-network/viewer/proposal.json.gz |
@@ -274,7 +280,7 @@ What each folder and tool is for. The lists of tools come from the first sentenc
 | `split_region.py` | Take a part of a region out as a region of its own, so that it can be built earlier: split_region.py <region> <new region> <part> <title> |
 | `standing_roads.py` | Which missing roads of the plans really stand, a little beside the planned line: standing_roads.py [region ...] |
 | `standing_streets.py` | Planned streets that lie on a road which already stands, original or from an earlier phase: standing_streets.py [--write] <region ...> |
-| `state.py` | What is done, partly done and missing on the whole map: state.py Writes data/region-plans/state.json and docs/whole-map-state.md |
+| `state.py` | What is done, partly done and missing on the whole map: state.py Writes data/region-plans/state.json and docs/state/whole-map-state.md |
 | `streets.py` | The street frame every measurement uses: which street a place belongs to, how far from its kerb and from the next junction, and what kind of street it is |
 | `swatches.py` | A picture of the chosen surfaces of every city, to check them by eye: swatches.py [city ...] |
 | `textures.py` | Which textures are roadway and which are pavement in each finished city, read from where traffic and walkers go: textures.py |

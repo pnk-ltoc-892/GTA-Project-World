@@ -149,7 +149,7 @@ def check(region):
         land, xs, ys = Ground(ring), [p[0] for p in ring], [p[1] for p in ring]
         spots = [(x, y) for i in range(12) for j in range(12) if inside(x := min(xs)+(max(xs)-min(xs))*(i+.5)/12, y := min(ys)+(max(ys)-min(ys))*(j+.5)/12, ring)]
         own = sum(any(h[1] == "own" for h in land.heights(x, y)) for x, y in spots)
-        return "no streets close round it: open land" if own >= .5*len(spots) else "the original's own land: houses there need tool 11 of docs/remaining-plan.md"
+        return "no streets close round it: open land" if own >= .5*len(spots) else "the original's own land: houses there need a thin plate (land in pe_yard_ground.py)"
     rows = defaultdict(list)
     half = read(REGIONS/region/"half-built.json", {})
     chosen = read(ROOT/"config/layout_choices.json", {}).get("regions", {}).get(region, {})  # what was decided since the layout was worked out

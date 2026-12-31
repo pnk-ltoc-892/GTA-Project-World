@@ -1,6 +1,6 @@
 # Layout decisions for the regions still to build
 
-Written by `tools/city-rules/plan_layout.py`; run it again instead of editing this page. What it is for: [remaining-plan.md](../remaining-plan.md).
+Written by `tools/city-rules/plan_layout.py`; run it again instead of editing this page. What it is for: [FINDINGS.md](../../FINDINGS.md).
 
 Paved roads that are not highways: 75% of the missing ones are built (before 78%); off-road tracks 45% (before 62%); together 63% (before 72%). All highways stay. No place loses a way out.
 

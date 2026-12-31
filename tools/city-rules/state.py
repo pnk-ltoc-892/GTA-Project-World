@@ -1,4 +1,4 @@
-"""What is done, partly done and missing on the whole map: state.py   Writes data/region-plans/state.json and docs/whole-map-state.md.
+"""What is done, partly done and missing on the whole map: state.py   Writes data/region-plans/state.json and docs/state/whole-map-state.md.
 
 Reads what gap_survey.py found in the game, compared with the plan (not with the pause map: roads that the plan leaves out don't
 count as missing). Run gap_survey.py first, both after every region.
@@ -11,13 +11,13 @@ from base import ROOT, survey
 import plan_routes as R
 
 KINDS = ("highway", "road", "street", "track", "rail", "runway")
-DOCS = ROOT/"docs"
+DOCS = ROOT/"docs/state"
 
 
 def link(plan):
-    """The page of a region's plan; those of removed regions lie in later/."""
-    folder = "../later/plans" if plan and (ROOT/f"later/plans/{plan}.md").exists() else "region-plans"
-    return f"[{plan}]({folder}/{plan}.md)" if plan else ""
+    """The page of a region's plan; those of removed regions lie in later/, those of built ones are only named."""
+    folder = next((f for f in ("region-plans", "../../later/plans") if plan and (DOCS/f/f"{plan}.md").exists()), None)
+    return f"[{plan}]({folder}/{plan}.md)" if folder else plan or ""
 
 
 def lines(found):

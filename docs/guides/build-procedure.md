@@ -2,7 +2,7 @@
 
 **Before the first step:** `tools/pe_original.py fill`, because building compares with the original game (11 GB). When done: `tools/pe_original.py empty`.
 
-Written on 2026-12-28 from the survey of the original cities ([city-rules.md](city-rules.md)), the plans of all remaining regions ([region-plans/](region-plans/README.md)) and what went wrong in regions 1 and 3 ([LEARNINGS.md](LEARNINGS.md)). The owner's rules in [direction.md](direction.md) come first where they differ.
+Written on 2026-12-28 from the survey of the original cities ([city-rules.md](../rules/city-rules.md)), the plans of all remaining regions ([region-plans/](../state/region-plans/README.md)) and what went wrong in regions 1 and 3 ([LEARNINGS.md](../LEARNINGS.md)). The owner's rules in [direction.md](../rules/direction.md) come first where they differ.
 
 ## What makes it fast
 
@@ -77,7 +77,7 @@ Written on 2026-12-28 from the survey of the original cities ([city-rules.md](ci
 
 | # | Step | With | Gate: go on only when |
 |---:|---|---|---|
-| 0 | Read the region's page in [region-plans/](region-plans/README.md) and its topics in [LEARNINGS.md](LEARNINGS.md). | | the plan is approved |
+| 0 | Read the region's page in [region-plans/](../state/region-plans/README.md) and its topics in [LEARNINGS.md](../LEARNINGS.md). | | the plan is approved |
 | 1 | Settle the page's list "Settle before building": lines too steep, empty blocks, buildings not placed. Every building model has been looked at already; `config/not_buildings.json` lists those that are none | `plan_region.py <region>`, `data/city-survey/<city>` pictures | the list is empty or each point is accepted |
 | 2 | Plan again and check | `check_plan.py <region>` | no hard faults; rules kept near 96% |
 | 3 | Write the drafts and the region's own settings file | `build_region.py <region> start` | |
@@ -143,7 +143,7 @@ They were built before these rules. With tool 3 above, one release for each adds
 
 ## Plan again
 
-After a change to `config/region_plans.json`, a rule or a tool, from the project root (`$python` as in [CLAUDE.md](../CLAUDE.md)):
+After a change to `config/region_plans.json`, a rule or a tool, from the project root (`$python` as in [CLAUDE.md](../../CLAUDE.md)):
 
 ```powershell
 & $python -B tools/city-rules/plan_routes.py      # all lines with heights, 20 s; only if lines or limits changed
@@ -154,12 +154,12 @@ After a change to `config/region_plans.json`, a rule or a tool, from the project
 & $python -B tools/city-rules/check_plan.py       # hard faults, and anything a plan forgot to say
 & $python -B tools/city-rules/plan_proposal.py    # the plan as lines for the viewer, and each region's effort
 & $python -B tools/city-rules/gap_survey.py       # what the game lacks, whole map, 15 s; corrects the viewer's marks
-& $python -B tools/city-rules/plan_layout.py      # the safest layout for what is still to build, 8 s: docs/region-plans/layout.md
+& $python -B tools/city-rules/plan_layout.py      # the safest layout for what is still to build, 8 s: docs/state/region-plans/layout.md
 & $python -B tools/city-rules/gap_survey.py lines # the viewer shows the layout
-& $python -B tools/city-rules/state.py            # docs/whole-map-state.md
+& $python -B tools/city-rules/state.py            # docs/state/whole-map-state.md
 & $python -B tools/pe_design.py                   # the design in the viewer and as lists, after each `city`
 & $python -B tools/pe_latest_map.py               # the map of the viewer and of the pause menu, up to 90 s
-& $python -B tools/city-rules/plan_docs.py        # the pages in docs/region-plans
+& $python -B tools/city-rules/plan_docs.py        # the pages in docs/state/region-plans
 & $python -B tools/city-rules/plan_page.py        # the map page
 & $python -B tools/city-rules/plan_to_build.py    # drafts for the build tools
 ```

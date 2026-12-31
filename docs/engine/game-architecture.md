@@ -36,5 +36,5 @@ The manifest and region tables overlap in purpose. An IMG packages resources, an
 
 `game/S&S/maps/lc/comn.ipl:46–47` places ID 21556 `arc_bridge` with LOD index 45 and ID 21629 `lod_bridge`. `game/S&S/Cdimages/liberty/comNtop.ide:8,81` associates these with `comjetty` and `comlod1`. `game/S&S/Cdimages/liberty/GAME_LC.IMG` contains `arc_bridge.dff` at byte 2,838,528, `LOD_bridge.dff` at 114,249,728, `comjetty.txd` at 29,741,056, and `comlod1.txd` at 39,225,344. Collider membership, traffic links and traversability remain open. This is a suitable fixture for the next implementation milestone.
 
-The changelog documents content and changes to particular cities, but world coverage, asset counts and radar imagery do not establish completion. A future city classification needs separate evidence for geometry, collision, connectivity and gameplay. See [map loading](MAP_LOADING_PIPELINE.md) and [known limitations](../ARCHITECTURE.md#limits).
+The changelog documents content and changes to particular cities, but world coverage, asset counts and radar imagery do not establish completion. A future city classification needs separate evidence for geometry, collision, connectivity and gameplay. See [map loading](map-loading.md) and [known limitations](../ARCHITECTURE.md#limits).
 

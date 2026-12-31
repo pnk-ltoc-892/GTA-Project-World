@@ -1,4 +1,4 @@
-"""Shaded top views and cross-sections of places: draw.py name x,y,size ... Writes docs/road-progress/examples/<name>.png."""
+"""Shaded top views and cross-sections of places: draw.py name x,y,size ... Writes data/road-network/pictures/examples/<name>.png."""
 from math import floor
 from multiprocessing import Pool
 import sys
@@ -8,7 +8,7 @@ from common import ROOT, World, cached, network
 from pe_simple_png import png
 
 COLOR = dict(road=(70, 70, 76), track=(176, 126, 70), rail=(20, 20, 20), walk=(200, 196, 186), natural=(108, 150, 84), shadow=(84, 104, 84), hard=(170, 160, 150), other=(150, 140, 176))
-OUT = ROOT/"docs/road-progress/examples"
+OUT = ROOT/"data/road-network/pictures/examples"
 N = 330
 
 

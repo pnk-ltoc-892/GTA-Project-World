@@ -1,6 +1,6 @@
 # Terrain toolkit
 
-How to survey, build, repair and undo terrain, and what each tool is for. Written 2026-12-26, when terrain for the whole map was finished. Where things stand is in [STATUS.md](STATUS.md); the owner's rules are in [direction.md](direction.md).
+How to survey, build, repair and undo terrain, and what each tool is for. Written 2026-12-26, when terrain for the whole map was finished. Where things stand is in [STATUS.md](../STATUS.md); the owner's rules are in [direction.md](../rules/direction.md).
 
 Run everything from the project root with `$python = 'C:\msys64\ucrt64\bin\python.exe'` and `& $python -B <tool>`. The game must be closed to install or undo.
 
@@ -150,7 +150,7 @@ Run from the project root. Set `$python = 'C:\msys64\ucrt64\bin\python.exe'` and
 6. **Find holes:** `tools/pe_region_holes.py <region> x,y,size ...` draws them in red and lists separate waters, which shows broken rivers.
 7. **Install:** close the game, then `tools/pe_region_install.py install <region>` (terrain, then water, each verified). Undo with `rollback`.
 8. **See it in game once:** see below. Fix what matters in one go; put small things in the issues file.
-9. **Finish:** update the tracker, `config/fly_checkpoints.json` (then `tools/pe_fly_mod.py install`), `KNOWN_ISSUES.md`, [STATUS.md](STATUS.md) and [LEARNINGS.md](LEARNINGS.md). Rerun the survey and the tests.
+9. **Finish:** update the tracker, `config/fly_checkpoints.json` (then `tools/pe_fly_mod.py install`), `KNOWN_ISSUES.md`, [STATUS.md](../STATUS.md) and [LEARNINGS.md](../LEARNINGS.md). Rerun the survey and the tests.
 
 Settings in `config/regions.json` for a hill region:
 

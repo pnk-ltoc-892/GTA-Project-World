@@ -2,7 +2,7 @@
 
 > Written in December 2026 from the original game, whose files stood in `game/` then. Now they are in `root/`; the originals of changed files are in `root/pe_originals/`.
 
-The figures below distinguish installed configuration and archived data from achievable runtime capacity. The next runtime experiments require a recorded working-copy baseline (executable/plugin/config hashes, load route, save/profile isolation, hardware and settings). Compare the same route and reload sequence with and without the single controlled change. Stay below configured ceilings. Stop on crash, load error, missing collision, budget regression or unexplained state change and restore the baseline. [Engine extensions](ENGINE_EXTENSIONS.md) · [Map loading pipeline](MAP_LOADING_PIPELINE.md)
+The figures below distinguish installed configuration and archived data from achievable runtime capacity. The next runtime experiments require a recorded working-copy baseline (executable/plugin/config hashes, load route, save/profile isolation, hardware and settings). Compare the same route and reload sequence with and without the single controlled change. Stay below configured ceilings. Stop on crash, load error, missing collision, budget regression or unexplained state change and restore the baseline. [Engine extensions](extensions.md) · [Map loading pipeline](map-loading.md)
 
 | Resource | Installed evidence | Unknown and qualification experiment |
 | --- | --- | --- |
