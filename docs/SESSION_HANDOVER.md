@@ -7,7 +7,16 @@ Written 2026-12-27 for a new session with no memory of the earlier ones. Read [d
 
 **Start here: "Now: Basin town" just below.** The rest of this section was written on 2026-12-30 and brought up to date on 2026-12-31. Older things are in the Git history.
 
-### Now: Basin town is in the game and waits for the owner's look (2026-12-31)
+### Now: finishing the whole map in one run (since 2026-12-31)
+
+The owner approved [finish-plan.md](finish-plan.md): rounds 0 to 8 without a stop, one commit after each round on `region/finish-map`, no push, one report at the end. Railways are out of scope; no paved road may end in nowhere; correct by small releases only.
+
+- **Round 1, roads, is in the game:** `12-connections` (95 joining roads and loops, `config/connections.json`, `tools/city-rules/connect_ends.py`) and `13-missing-roads` (41 roads and tracks of the plan, `missing_roads.py`). `dead_ends.py` reports 0 outside the original San Andreas. Looked at from 25 places in `analysis/regions/tour/12-roads*`.
+- **Never run `connect_ends.py` again for these two regions with single names:** it would overwrite their settings with only those. New roads get a new part in `PARTS`.
+- **Rounds 2 to 4 use one tool:** `tools/city-rules/fill_blocks.py <part> prepare | plan | install` with `config/fill_parts.json`. It fills bare blocks on the ground as it lies in the game, without planning a town again.
+- **Map run:** `pe_real_map.py`, `pe_map_build.py` (9 minutes), `plan_proposal.py`, `gap_survey.py`, `pe_latest_map.py`, in this order. Amber blocks in the viewer are bare or thin.
+
+### Before: Basin town is in the game and waits for the owner's look (2026-12-31)
 
 Basin town (`07a-basin-town`, 251 buildings, 15 km of new roads) is the last new town. Branch `region/7-basin-town`, committed and pushed on 2026-12-31 with the owner's approval, not merged: that waits for the owner's look in the game. The next step, Right city, starts only when the owner says so.
 

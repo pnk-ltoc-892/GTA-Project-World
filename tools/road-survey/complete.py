@@ -26,8 +26,8 @@ EVERY, REACH, VERSION = 25, 40, 4
 
 class Installed(World):
     """Original geometry plus the project's own releases."""
-    def __init__(self, box, extras):
-        super().__init__(box)
+    def __init__(self, box, extras, **more):
+        super().__init__(box, **more)
         x, y, u, v = box
         for n, (name, pos, quat, path, off, size, _) in enumerate(extras):
             faces = game.model(path, off, size)

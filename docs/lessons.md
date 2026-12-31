@@ -45,6 +45,10 @@ Terrain and water lessons from before this file are in [SESSION_HANDOVER.md](SES
 | Trace from the corrected map picture | The old picture: 20 to 130 units off in some areas | Seen in game |
 | Keep the map lines an area was built from (`lines.json`) | Reading them again from the viewer: names change once a road is built | Pilot |
 | The original bridge `cs_roadbridge04` for spans of about 80 | | Two of three driven in game |
+| Lay short joining roads over the ground as raised "road" lines (`tools/city-rules/connect_ends.py`): no tile is cut, 95 roads solve in 80 s and go in as one release in 2:30 min | Cutting every short road into the ground with `roads`: hours for the same number | Joining roads, 2026-12-31 |
+| Look at both ends of every proposed road from above before building (`72` x 72 around each end): about half of the proposals were wrong | Trusting "both ends lie near a road": lines through guard rails, loops and yards, or beside a standing road | Missing roads, 2026-12-31 |
+| Decide first which planned roads lead somewhere, and cut off the rest again and again (`missing_roads.py choose`) | Building every pink line: 51 paved ones would have ended in nowhere | 2026-12-31 |
+| Ask the world index for all names in one query (`originals` in `pe_map_game.py`): 1 s | One query per name: more than 9 minutes, and four processes at once looked as if they had died | 2026-12-31 |
 
 Not proven yet: steep hills, cuts into original ground, long or curved bridges, tunnels, interchanges, rails.
 

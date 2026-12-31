@@ -1,0 +1,8 @@
+{
+ "about": "Town blocks that stand bare, or nearly so, filled by tools/city-rules/fill_blocks.py: houses, services and parks laid on the finished ground as one release for each part. 'places' are the map's names (gap_survey.py). 'services_of': the towns whose services are still missing. 'own': a town that uses only its own buildings. 'leave': block ids left open, with the reason.",
+ "14-fill-left": {"title": "Left city and Lake town, bare blocks", "places": ["Left city (south)", "Lake town"], "seed": 8101, "stem": "fillleft", "model_ids": [142930, 143429], "leave": {}},
+ "15-fill-right": {"title": "Right city and the Southern towns, services and bare blocks", "places": ["Right city and suburb (south)", "South-west town", "Tip town"], "services_of": ["08b-right-city", "08c-southern-towns"], "seed": 8102, "stem": "fillrigh", "model_ids": [143430, 143929], "leave": {}},
+ "16-fill-desert": {"title": "Jackalope city and Half-built city, bare blocks", "places": ["Jackalope city", "Half-built city (south-east)"], "seed": 8103, "stem": "filldese", "model_ids": [143930, 144429], "leave": {}},
+ "17-fill-rest": {"title": "Smaller towns, bare blocks", "places": ["Redland 02", "Redland 03", "Redland 05", "Redland 06", "Redland 07", "Cheyenne/Frostwater", "Los Santos extension", "East island towns", "Anywhere City", "Argal town", "Basin town", "Rose City", "Rose City countryside", "Independence", "Cottonmouth", "Carcer City"], "seed": 8104, "stem": "fillrest", "model_ids": [144430, 144999], "leave": {}},
+ "18-fill-vice": {"title": "Vice City, bare blocks", "places": ["Vice City", "Vice City north-west gap"], "own": "vice-city", "seed": 8105, "stem": "fillvice", "model_ids": [145000, 145399], "leave": {}}
+}

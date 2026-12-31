@@ -11,7 +11,7 @@ import pe_latest_map as latest  # noqa: E402
 import pe_map_regions as regions  # noqa: E402
 
 GRASS, ROAD, HOUSE = (57, 105, 43), (0, 0, 0), (255, 255, 255)
-JOB = dict(gone=[], stand=[], blocks=[], houses=[], bridges=[], open=True, is_open=lambda u, v: True, areas=[], homes=[], places=[], build=[], shift=0)
+JOB = dict(gone=[], stand=[], blocks=[], houses=[], bridges=[], open=True, is_open=lambda u, v: True, areas=[], bare=[], homes=[], places=[], build=[], shift=0)
 
 
 def field(size=80):
@@ -23,6 +23,12 @@ class Lines(unittest.TestCase):
         line = [(0, 0), (400, 0)]
         self.assertEqual(len(latest.lacks(line, lambda x, *_: 190 < x < 215)), 1)
         self.assertEqual(latest.lacks(line, lambda x, *_: not 190 < x < 215), [])  # and a small hole is none
+
+    def test_a_block_with_a_park_or_enough_houses_is_not_bare(self):
+        row = lambda i, n, area=2000, ours=None, plan="": dict(id=i, at=[0, 0], buildings=n, area=area, ours=ours, plan=plan)
+        rows = [row("a", 0), row("b", 0, ours=[True, "x"]), row("c", 0, plan="open on purpose"), row("d", 2), row("e", 2, 9000), row("f", 5, 9000), row("g", 0, ours=[False, "x"])]
+        blocks = [dict(id=c, shape=c) for c in "abcdefg"]
+        self.assertEqual(latest.bare_blocks(rows, blocks, lambda x, y: True), ["a", "e", "g"])
 
     def test_a_half_built_line_is_cut_where_the_road_ends(self):
         line = [(0, 0), (400, 0)]

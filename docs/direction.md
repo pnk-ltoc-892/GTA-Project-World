@@ -48,6 +48,9 @@ Set by the owner on 2026-12-28.
 - **Where road types meet,** width, surface, height and edges change gradually, as in the examples measured from the game (`config/road_transitions.json`).
 - **No large star-shaped interchanges.** They don't fit the objects around them. Use the compact forms of `tools/pe_interchange.py`, and rebuild the one in Vice City.
 
+- **No paved road ends in nowhere** (2026-12-31): it joins another road, or loops round; if neither works and it isn't built yet, it leaves the plan. Dirt tracks may end. Original roads are never removed. `tools/city-rules/dead_ends.py` must report 0; ends that are right as they are stand with their reason in `config/dead_ends.json`, and lines left out in `config/dropped_lines.json`. The cities and countryside of the original San Andreas count as complete.
+- **Railways** are out of the current scope (2026-12-31).
+
 ## Correct only the affected area
 
 Set by the owner on 2026-12-31, after the whole south was rolled back and installed again for one short piece of road.

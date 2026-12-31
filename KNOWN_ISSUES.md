@@ -280,6 +280,16 @@ Found on 2026-12-28 by `tools/pe_object_clear.py` in both finished regions, by t
 | NR49 | Basin town, about 1840 to 1935, 5662 to 5700 (street CR-SKJY4, west of highway `hw51`) | **Gap in the ground on both sides of the street**, seen in the game 2026-12-31: one sees the sky through it, and may fall in. The original grass piece `cyegrass088` was lowered (0.97, then 1.8 more by the second trim) and came away from our own ground along its border. The owner left it for the last pass the same day | Raise CR-SKJY4 to 20.85 between x 1786 and 1925, so nothing has to be lowered; make `shared` in `pe_original_trim.py` hold corners shared with our own ground too; then a patch of roads, city and the trim (`pe_patch.py` has no layer for the trim yet). About half an hour | roads | Open |
 | NR50 | Basin town, 3215, 5116 to 3289, 5124 (OR-GCHBX) | The country road stops on both sides of an original dirt strip, with about 20 of level meadow to it on each side | Join both ends across the strip | roads | Open |
 | NR51 | Basin town: east part of TR-DJ7XQ; OR-GEMN1 (mountain road at height about 225); about 20 country roads and streets of plan 07 in map regions 7, 16, 17 and 18 | Not built. The first leads to open land; the last belong to no region's settings | With the regions they lie in | roads | Open |
+| NR52 | 12060, -3180 (`vclhighway01` at 18.4, `argls_road6` at 25.8) | The original highway runs into a hillside; the two pieces differ by 7.4 in height. Both carriageways are linked just before it, so cars turn round | Ground and road together | roads | Open |
+| NR53 | 8077, -5882 | A road ends 4 below the side barrier of the highway above it | Leave, or a ramp | roads | Open |
+| NR54 | 15930, 8671 | A private bridge of the original ends below a cliff | Original; leave | - | Open |
+| NR55 | 13862, -9560 and 13836, -9492 | Two street ends on an island shore; the strip is too narrow for a loop | Leave, or widen the shore | final | Open |
+| NR56 | -2072, 9135 | A broken-off original bridge | Original; leave | - | Open |
+| NR57 | 8678, 10792; 8787, 9625; 12036 to 12059, -3215 to -3221 at height -10 | Tunnels the original began: roads that end in black | Tunnels are a later scope | - | Open |
+| NR58 | 6014, 4846 | A street stub | Join or take off | roads | Open |
+| NR59 | Redland 03 | Original traffic lines over the sea without a road | With `pe_ghost_traffic.py` | roads | Open |
+| NR60 | 9553, 6371; 9677, 6485; 9585, -3964; 9542, -3642; 12540, 963; -906, 6234 | Original groups of trees reach over the new roads `paved-199`, `track-536`, `track-571` and `track-292`; originals are never taken out by a tool | Look at each; trim the group | objects | Open |
+| NR61 | 7650, -2150 to 7605, -1929 at height 1 | An original traffic line runs about 12 below our ground, with no road | With `pe_ghost_traffic.py` | roads | Open |
 
 ## Whole map
 
