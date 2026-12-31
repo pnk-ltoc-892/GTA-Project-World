@@ -5,11 +5,28 @@ Written 2026-12-27 for a new session with no memory of the earlier ones. Read [d
 
 ## Now: the smaller world, ready to build
 
-**Start here: "Now: Basin town" just below.** The rest of this section was written on 2026-12-30 and brought up to date on 2026-12-31. Older things are in the Git history.
+**Start here: "Now: the game is approved, nothing is running" just below.** The rest of this section was written on 2026-12-30 and brought up to date on 2026-12-31. Older things are in the Git history.
 
-### Now: finishing the whole map in one run (since 2026-12-31)
+### Now: the game is approved, nothing is running (end of 2026-12-31)
 
-The owner approved [finish-plan.md](finish-plan.md): rounds 0 to 8 without a stop, one commit after each round on `region/finish-map`, no push, one report at the end. Railways are out of scope; no paved road may end in nowhere; correct by small releases only.
+World building stands still, approved as it was at the 60-place drive. **Start nothing new in the world until the owner asks.** After that the owner asked only for changes to the look of the game; they are in the working copy, and the owner tested and approved them:
+
+| What | State | Tool |
+|---|---|---|
+| Map on the screen | A rectangle with a thin dark edge, 1.5 times as wide as the round one, everything on it half as large. Clock, money, bars and weapon stay in their original places | `tools/pe_hud.py install`, `restore`. `install full` is a whole GTA 5 layout; the owner saw it and went back to the original for all but the map |
+| Artwork and name | The owner's second set of pictures: logo in the first window, title, 8 pictures on 14 loading screens, 3 behind the menu; the name is "GTA Project" where it can be. The folder "Project Eagle User Files" keeps its name, as saved games lie in it | `tools/pe_artwork.py install [zip]`, `restore`. The zip is in `public/`, outside Git |
+| Start videos | Both play, as in the original. The first wish to skip them was taken back | none needed |
+| Changelog window at the start | Off: `PatchLogScreen = false` in `PECore.ini` | by hand; the file before it is in `analysis/settings-before/` |
+| Script on the key B | Off: `CLEO/WreckBalling.cs` is renamed to `WreckBalling.cs.off` | by hand; rename it to bring it back |
+
+- **These changes aren't in Git:** they are game files. After a new working copy, run both tools and repeat the two changes made by hand.
+- **Not looked at in pictures:** the new map while driving, and the route line to a destination on it. The owner played with it and found it good.
+
+**What the owner may ask for next:** the map run (viewer and pause map, about 11 minutes); the small faults of round 6, with those only noted (NR65 to NR69); fences, plot edges and parked cars of the older towns; the sea. Details are in the next section.
+
+### Before: finishing the whole map in one run (2026-12-31)
+
+The owner approved [finish-plan.md](finish-plan.md): rounds 0 to 8 without a stop, one commit after each round on `region/finish-map`, no push, one report at the end. It was committed later that day and merged into `main`. Railways are out of scope; no paved road may end in nowhere; correct by small releases only.
 
 - **Round 1, roads, is in the game:** `12-connections` (95 joining roads and loops, `config/connections.json`, `tools/city-rules/connect_ends.py`) and `13-missing-roads` (41 roads and tracks of the plan, `missing_roads.py`). `dead_ends.py` reports 0 outside the original San Andreas. Looked at from 25 places in `analysis/regions/tour/12-roads*`.
 - **Never run `connect_ends.py` again for these two regions with single names:** it would overwrite their settings with only those. New roads get a new part in `PARTS`.
