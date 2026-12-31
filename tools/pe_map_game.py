@@ -20,8 +20,9 @@ sys.path.insert(0, str(ROOT/"tools/road-survey"))
 import pe_world_formats as fmt  # noqa: E402
 from pe_region_surfaces import index  # noqa: E402
 from pe_texture_color import averages  # noqa: E402
+from pe_where import game as game_folder  # noqa: E402
 
-TARGET = ROOT/"analysis/phase6_working_game"
+TARGET = game_folder(ROOT)
 STORE = ROOT/"data/road-network/viewer"
 SIZE, PX = 500, 128
 VERSION = 3  # raise when the drawing below changes

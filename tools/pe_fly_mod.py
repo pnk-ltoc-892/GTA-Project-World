@@ -11,6 +11,8 @@ from struct import pack
 import json
 
 from pe_prototype_patch import atomic_write, digest, walk_file
+from pe_original import original_file
+from pe_where import game as game_folder
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = "CLEO/ff.cs"
@@ -80,7 +82,7 @@ class Script:
 
 def commands(root):
     found = {}
-    for extension in json.loads((root/"game/CLEO/.config/sa.json").read_text("utf-8"))["extensions"]:
+    for extension in json.loads(original_file(root, "CLEO/.config/sa.json").read_text("utf-8"))["extensions"]:
         for c in extension["commands"]:
             found.setdefault(c["name"], int(c["id"], 16))
     return found
@@ -297,9 +299,9 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("action", nargs="?", default="dry-run", choices=("dry-run", "install", "restore"))
     action = parser.parse_args().action
-    target = walk_file(ROOT/"analysis/phase6_working_game", SCRIPT)
+    target = walk_file(game_folder(ROOT), SCRIPT)
     receipt = ROOT/"analysis/fly_mod_receipt.json"
-    original = walk_file(ROOT/"game", SCRIPT).read_bytes()
+    original = original_file(ROOT, SCRIPT).read_bytes()
     new = build(commands(ROOT), json.loads((ROOT/"config/fly_checkpoints.json").read_text("utf-8")))
     current = target.read_bytes()
     ours = json.loads(receipt.read_text())["installed"] if receipt.exists() else None

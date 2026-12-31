@@ -24,6 +24,7 @@ from pe_region_surfaces import Bins, exposed_edges, finished_faces, index, upwar
 from pe_region_terrain import PauseMap, Region, load, smoothstep, wall_below
 from pe_texture_color import fades_badly, levels
 from pe_world_build import digest, encoded, file_hash
+from pe_where import game as game_folder
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME, CELL, STEP = environ.get("PE_GAPS", "inner-gaps"), 62.5, 12.5  # PE_GAPS=inner-gaps-2 works on the second set; a new set also needs an entry in config/regions.json
@@ -721,7 +722,7 @@ def stage():
                   model_ids=[min(taken), max(taken)], removed=dict(removed), plan=file_hash(LIST))
     coverage = dict(previous, previous=parent.checksum, parent_receipt=pointer["receipt"], batch="region-"+revision[:12], interiors=layer,
                     regions=dict(files=grown, built={**previous.get("regions", {}).get("built", {}), NAME: record}))
-    package = stage_release(ROOT, FOLDER/"release"/revision[:12], analysis/"phase6_working_game", revision, coverage, encoded(baseline), before, files)
+    package = stage_release(ROOT, FOLDER/"release"/revision[:12], game_folder(analysis.parent), revision, coverage, encoded(baseline), before, files)
     write(FOLDER/"staged.json", encoded(dict(package=package.relative_to(ROOT).as_posix(), manifest=package.name, parent=parent.checksum, **record)))
     print(json.dumps(record))
 

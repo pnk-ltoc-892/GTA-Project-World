@@ -12,9 +12,11 @@ import json
 import os
 import re
 import subprocess
+from pe_original import original_file
+from pe_where import game as game_folder
 
 ROOT = Path(__file__).resolve().parents[1]
-COPY = ROOT/"analysis/phase6_working_game"
+COPY = game_folder(ROOT)
 SETTINGS = "fastman92limitAdjuster_GTASA.ini"
 ROOM = {"Buildings": 300000,  # objects of all placement files together; 56 bytes each. The original's 100000 held its own 83000
         "Memory available": 900}  # MB the engine counts for streamed models, a cache. Each counted MB takes about 2.4 MB of the 4 GB the game can
@@ -97,7 +99,7 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("action", nargs="?", default="check", choices=("check", "install", "restore"))
     action = parser.parse_args().action
-    source, current = (ROOT/"game"/SETTINGS).read_bytes(), (COPY/SETTINGS).read_bytes()
+    source, current = original_file(ROOT, SETTINGS).read_bytes(), (COPY/SETTINGS).read_bytes()
     wanted = raised(source.decode("latin-1")).encode("latin-1")
     if action != "check":
         if current not in (source, wanted):

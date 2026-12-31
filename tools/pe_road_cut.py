@@ -24,6 +24,7 @@ from pe_road_mesh import KERB, LOOKS, meshed, q, use
 from pe_road_net import BRIDGES, at, plan as road_plan, raised_ends, raised_widths, spaced
 from pe_terrain_join import fit_terrain
 from pe_settings import settings  # noqa: E402
+from pe_where import game as game_folder  # noqa: E402
 
 BANK, REACH = 4., 40.  # width of a bank for each unit of height, and the most it may take
 LIGHT = {"lae2roadscoast": ((126, 125, 122, 255), (31, 21, 10, 255)), "cunteroads2": ((120, 120, 114, 255), (26, 22, 16, 255))}  # close to the original roads' own
@@ -699,7 +700,7 @@ def rebuilt_part(root, part, result, where):
 def free_numbers(root, low, high):
     db = index(root)
     used = {r[0] for t in ("ide", "placement") for r in db.execute(f"select distinct model_id from {t} where model_id between ? and ?", (low, high))}
-    for path in (root/"analysis/phase6_working_game/data").glob("pe*/*.ide"):
+    for path in (game_folder(root)/"data").glob("pe*/*.ide"):
         used |= {r[2] for r in fmt.ide(path.read_bytes(), lambda *a: None)}
     return (i for i in range(low, high+1) if i not in used)
 

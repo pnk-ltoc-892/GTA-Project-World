@@ -9,8 +9,8 @@ The plan for every remaining region exists. Building is running commands, settli
 
 ## Before
 1. `config/region_plans.json` must say `"approved": true`. Only the owner decides that. Without it only `start`, `roads` and `city` run, and nothing reaches the game.
-2. Read the region's page in `docs/region-plans/`, and in `docs/lessons.md` the table "Planning and building whole regions".
-3. One branch per region ([docs/git-workflow.md](../../../docs/git-workflow.md)). Commit only when the owner asks.
+2. Read the region's page in `docs/state/region-plans/`, and in `docs/LEARNINGS.md` the table "Planning and building whole regions".
+3. One branch per region ([docs/guides/git-workflow.md](../../../docs/guides/git-workflow.md)). Commit only when the owner asks.
 
 ## Commands
 `$python -B tools/build_region.py <region> <stage>`; `list` shows rounds and progress.
@@ -27,7 +27,7 @@ The plan for every remaining region exists. Building is running commands, settli
 | check | objects against roads and bridges | no |
 | install | only when roads, city and stage have passed since the last change: installs roads, writes and installs the city, then traffic, maps, state | no, game closed |
 
-A step that makes something stops the stage when it fails. Checks all run and report together; put everything they name right, then run the stage once more. **Look at the pictures in `analysis/regions/<region>/look/` after `roads` and after `city`, before staging.** Before the first `roads`, copy the settings file to `analysis/regions/<region>/old-settings/before-curves.json` and start from it when a tool has changed. Logs: `analysis/regions/<region>/build-*.log`.
+A step that makes something stops the stage when it fails. Checks all run and report together; put everything they name right, then run the stage once more. **Look at the pictures in `analysis/regions/<region>/look/` after `roads` and after `city`, before staging.** Before the first `roads`, copy the settings file to `config/before_curves/<region>.json` and start from it when a tool has changed. Logs: `analysis/regions/<region>/build-*.log`.
 
 ## When it stops
 | Message | Do |
@@ -36,7 +36,7 @@ A step that makes something stops the stage when it fails. Checks all run and re
 | FAIL a over b: under 5.5 free | Raise the upper line with `"over": [[[x, y], height]]`, or join them with `"from"`/`"to": "<line>"` if they meet |
 | LEFT an end that meets nothing | Look at it from above. Join it by hand with a `link-` line in the highway settings, drop the road, or accept it as a viewpoint |
 | "not started: these steps have not passed" | Run the stages it names again. Never go around it |
-| Few buildings in a block | Uneven ground, a small block, or too few lots to copy. See "second" and "merge_blocks" in `docs/lessons.md` |
+| Few buildings in a block | Uneven ground, a small block, or too few lots to copy. See "second" and "merge_blocks" in `docs/LEARNINGS.md` |
 | the ground moves N at (x, y) ... beside ROAD | Find the road's height against the ground there. Hills: `"slopes"` in the area (street .15, road .13) or `"grade"` on that road; a cliff: leave the track out, or move the road's points in the by-hand file |
 | a step of N between road and ground | Usually a thin ground piece; `turned` in `pe_road_cut.py` removes them. If one stays, move the road a little |
 | LOOSE a raised road's end | It meets nothing, or a street 0.35 higher or lower. Give it a street to the junction, lead it to the original road named, or list it under `"open"` in the highway settings with the reason, only where a later region goes on |
@@ -51,13 +51,13 @@ A step that makes something stops the stage when it fails. Checks all run and re
 - **Transitions:** `"transitions": true` in the road area gives width changes, level landings and one street where the map draws two.
 - **Never judge by "no overlap, not steep" alone.** Compare the heights with the plan: `typical_move` should be under 1.
 - **After changing a shared tool,** rebuild the finished areas in memory and compare them face by face with `analysis/regions/<area>/roads.pickle`.
-- **`game/` is never changed.**
+- **`game/` is never changed.** It is normally empty; `tools/pe_original.py fill` puts the original there before building, `empty` takes it away.
 
 ## Changing a plan
-Edit `config/region_plans.json` (styles as shares, `prefer`, `setting`, `roads.always`, `roads.never`), then follow "Plan again" in `docs/build-procedure.md`. It takes about three minutes for the whole map. Run `tools/pe_latest_map.py` and look at the pink in the viewer. Build only regions the owner retained (`python tools/pe_map_regions.py list`).
+Edit `config/region_plans.json` (styles as shares, `prefer`, `setting`, `roads.always`, `roads.never`), then follow "Plan again" in `docs/guides/build-procedure.md`. It takes about three minutes for the whole map. Run `tools/pe_latest_map.py` and look at the pink in the viewer. Build only regions the owner retained (`python tools/pe_map_regions.py list`).
 
 ## Still missing
-Tools that the plans need and nobody has made: rail layer, tunnels, zones, copying whole sites such as airports. Order and reasons: `docs/build-procedure.md`, "Tools to make first".
+Tools that the plans need and nobody has made: rail layer, tunnels, zones, copying whole sites such as airports. Order and reasons: `docs/guides/build-procedure.md`, "Tools to make first".
 
 ## Ground round the houses
 `city` gives every house its own mix of concrete, pathway, gravel, lawn and terrain (`tools/pe_yard_mix.py`, `config/yard_mixes.json`); cities are mostly concrete. Its check has three lines for it: the grounds change, nothing grows out of concrete, only chosen surfaces. To change the look, edit the table, not single houses; an area can say `"ground": "country"`, `"city"` or `"style"`. Before installing, look from above with `tools/pe_plan_page.py <region>-city`.
@@ -68,4 +68,4 @@ Tools that the plans need and nobody has made: rail layer, tunnels, zones, copyi
 3. Look at every picture: joints of highways and ramps close up (round corners, no holes, no blunt ramp ends), stripes across lanes, brown yards in meadows, the same ground round many houses, paths that end nowhere, trees in concrete, houses that float, trees in the lanes, ends in the air. Correct the tool, not the place, then install again.
 
 ## After
-Real-map, `tools/city-rules/state.py`, `docs/regions.md`, `docs/lessons.md`, `KNOWN_ISSUES.md`, `docs/SESSION_HANDOVER.md`. Then one test in game by the owner.
+Real-map, `tools/city-rules/state.py`, `docs/state/regions.md`, `docs/LEARNINGS.md`, `KNOWN_ISSUES.md`, `docs/STATUS.md`. Then one test in game by the owner.

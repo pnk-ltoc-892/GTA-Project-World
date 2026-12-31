@@ -14,6 +14,8 @@ from pe_region_terrain import region_config
 from pe_road_approach import active_package
 from pe_stock_junction_release import publish
 from pe_world_build import digest, encoded, load
+from pe_original import original_file
+from pe_where import game as game_folder
 HALF, LIST_LIMIT, CORNER_LIMIT = 24000, 9999, 15200  # half the water map, and "Water quads and triangles list" and "Water vertices" in the limit adjuster settings
 
 
@@ -173,7 +175,7 @@ def tidy(root):
     analysis, name = root/"analysis", "water-tidy"
     pointer = load(analysis/"active_construction_receipt.json")
     parent = active_package(root, analysis/"phase9c_construction_batch", pointer["manifest_sha256"])
-    before, stock = (analysis/"phase6_working_game/data/water.dat").read_bytes(), (root/"game/data/water.dat").read_bytes()
+    before, stock = (game_folder(analysis.parent)/"data/water.dat").read_bytes(), original_file(root, "data/water.dat").read_bytes()
     if before.splitlines()[:len(stock.splitlines())] != stock.splitlines():
         raise ValueError("The original water is no longer the start of the file")
     added = rectangles(before)[len(rectangles(stock)):]
@@ -202,7 +204,7 @@ def stage(root, name):
     boxes = region_config(root, name)[0]["water"]
     pointer = load(analysis/"active_construction_receipt.json")
     parent = active_package(root, analysis/"phase9c_construction_batch", pointer["manifest_sha256"])
-    before = (analysis/"phase6_working_game/data/water.dat").read_bytes()
+    before = (game_folder(analysis.parent)/"data/water.dat").read_bytes()
     after = extended(before, boxes)
     if (used := list_entries(rectangles(after))) > LIST_LIMIT:
         print(f"Water list needs {used} entries and holds {LIST_LIMIT}: run this tool with water-tidy before playing")

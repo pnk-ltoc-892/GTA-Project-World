@@ -20,6 +20,7 @@ from pe_region_terrain import LAYERS, kept as in_boxes, region_config
 from pe_road_approach import active_package
 from pe_texture_color import averages
 from pe_world_build import digest, encoded, file_hash, load
+from pe_where import game as game_folder
 
 REACH = 250  # collision vertices must stay within 256 units of the model origin
 DAY, NIGHT = {"west": 100, "south": 102}, {"west": 35}
@@ -202,7 +203,7 @@ def models(root, name, plan, region, recipe, stem=None, taken=()):
     used = {r[0] for t in ("ide", "placement") for r in index(root).execute(f"select distinct model_id from {t}")}
     low, high = region["model_ids"]
     taken = set(taken)
-    for path in (root/"analysis/phase6_working_game/data").glob("pe*/*.ide"):
+    for path in (game_folder(root)/"data").glob("pe*/*.ide"):
         taken |= {r[2] for r in fmt.ide(path.read_bytes(), lambda *a: None)}
     free = (i for i in range(low, high+1) if i not in used and i not in taken)
     result = []
@@ -301,7 +302,7 @@ def stage(root, name):
     grown_plants = None
     if region.get("wetland"):
         from pe_wetland import planted
-        taken = {r[2] for path in (root/"analysis/phase6_working_game/data").glob("pe*/*.ide") for r in fmt.ide(path.read_bytes(), lambda *a: None)}
+        taken = {r[2] for path in (game_folder(root)/"data").glob("pe*/*.ide") for r in fmt.ide(path.read_bytes(), lambda *a: None)}
         taken |= {m[n] for m in built for n in ("id", "lod_id")}
         extra, grown_plants = planted(root, name, plan, region, taken, collision)
         revision = digest(encoded([revision, digest(b"".join(extra[k] for k in sorted(extra)))]))
@@ -327,7 +328,7 @@ def stage(root, name):
     done = {**previous.get("regions", {}).get("built", {}), name: record}
     coverage = dict(previous, previous=parent.checksum, parent_receipt=pointer["receipt"], batch="region-"+revision[:12],
                     interiors=layer, regions=dict(files=grown, built=done))
-    package = stage_release(root, folder/"release"/revision[:12], analysis/"phase6_working_game", revision, coverage, encoded(baseline), before, files)
+    package = stage_release(root, folder/"release"/revision[:12], game_folder(analysis.parent), revision, coverage, encoded(baseline), before, files)
     write(folder/"staged.json", encoded(dict(package=package.relative_to(root).as_posix(), manifest=package.name, parent=parent.checksum, **record)))
     print(json.dumps(dict(record, matched_neighbours=matched, archive_mb=round(len(new["r.img"])/2**20, 1), files=len(files))))
     return package

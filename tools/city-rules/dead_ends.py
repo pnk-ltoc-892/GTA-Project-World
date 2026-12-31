@@ -13,6 +13,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT/"tools"), str(ROOT/"tools/road-survey"), str(ROOT/"tools/city-rules")]
+from pe_where import game as game_folder
 OUT, KNOWN = ROOT/"data/region-plans/dead-ends.json", ROOT/"config/dead_ends.json"
 NEAR, REACH, CELL = 16., 260., 60.  # another road this close is met; how far to look for one to join
 UNUSED = -200.  # traffic lines without a road were moved down here (pe_ghost_traffic.py)
@@ -103,7 +104,7 @@ def main():
     import pe_map_regions as regions
     from gap_survey import place
     from pe_map_build import Mask
-    common.PATHS = ROOT/"analysis/phase6_working_game/S&S/Cdimages/default/paths.img"
+    common.PATHS = game_folder(ROOT)/"S&S/Cdimages/default/paths.img"
     nodes, links = common._network()
     gone, mask = {int(k) for k, v in regions.choice().items() if v == "remove"}, Mask()
     keep = lambda x, y: (r := regions.region_at(x, y)) is not None and r not in gone

@@ -12,9 +12,11 @@ import os
 import re
 import subprocess
 import sys
+from pe_original import original_file
+from pe_where import game as game_folder
 
 ROOT = Path(__file__).resolve().parents[1]
-GAME, COPY = ROOT/"game", ROOT/"analysis/phase6_working_game"
+COPY = game_folder(ROOT)
 SCRIPT, CORE = "hud.lua", "PECore.ini"
 WIDE, HIGH, LEFT, BOTTOM = 135., 90., 40., 28.  # the map
 RANGE = 3.  # what the wide map shows across, in widths of the round one; it is 1.5 times as wide, so all is drawn half as large
@@ -218,8 +220,8 @@ def main(action, full=False):
     if "gta_sa.exe" in subprocess.run(["tasklist"], capture_output=True, text=True).stdout.lower():
         raise SystemExit("Close the game first")
     read = lambda folder, name: (folder/name).read_bytes().decode("latin-1")
-    script, settings = read(GAME, SCRIPT), read(COPY, CORE)
-    files = {SCRIPT: changed(script, full), CORE: framed(settings)} if action == "install" else {SCRIPT: script, CORE: original(settings, read(GAME, CORE))}
+    script, settings = original_file(ROOT, SCRIPT).read_bytes(), read(COPY, CORE)
+    files = {SCRIPT: changed(script, full), CORE: framed(settings)} if action == "install" else {SCRIPT: script, CORE: original(settings, original_file(ROOT, CORE).read_bytes())}
     for name, text in files.items():
         (COPY/(name+".new")).write_bytes(text.encode("latin-1"))
     for name in files:

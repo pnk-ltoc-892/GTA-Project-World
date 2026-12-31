@@ -330,6 +330,8 @@ def main():
         raise SystemExit(f"{args.region} was removed by the owner and waits in later/. To bring it back: later/tools/later.py back {args.region}")
     if args.stage in ("stage", "install") and not plans.get("approved"):
         raise SystemExit('The plan is not approved yet: config/region_plans.json has no "approved": true. Only the owner decides that.')
+    from pe_original import whole
+    whole(ROOT)
     return run(args.region, args.stage, args.again, args.keep_plan, args.until)
 
 

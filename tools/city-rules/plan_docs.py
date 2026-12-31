@@ -1,4 +1,4 @@
-"""Write docs/region-plans/<region>.md and its README from the region plans: plan_docs.py  Every figure comes from the plan files."""
+"""Write docs/state/region-plans/<region>.md and its README from the region plans: plan_docs.py  Every figure comes from the plan files."""
 from collections import Counter, defaultdict
 import gzip
 import json
@@ -7,7 +7,7 @@ from base import NAMES, ROOT
 from plan_life import PEOPLE_OF
 from plan_to_build import read, traffic
 
-DOCS = ROOT/"docs/region-plans"
+DOCS = ROOT/"docs/state/region-plans"
 WHY = {"owner": "your rule", "half": "the finished part of the same place", "near": "our choice", "ours": "our best match"}
 CITY = {p: NAMES[c] for c, p in PEOPLE_OF.items()}
 STANDS = {"highway": "Highways", "ramp": "Ramps", "street": "City streets", "road": "Country roads", "track": "Off-road tracks", "rail": "Railways", "runway": "Airport runways"}
@@ -176,15 +176,15 @@ def main():
         page_ = (ROOT/"later/plans" if spec["id"] in later else DOCS)/f"{spec['id']}.md"  # removed by the owner: kept for later
         if not r["built"] or not page_.exists():  # a finished region keeps the page it was built from
             page_.write_text(text, "utf-8", newline="\n")
-        rows.append((r["wave"], f"[{plan['title']}]({'../../later/plans/' if spec['id'] in later else ''}{spec['id']}.md)", "; ".join(dict.fromkeys(v["like"] for v in r["places"])) if len(r["places"]) < 6 else "each place its own finished part", r["effort"], f"{r['others_kept'][0]:.0f} of {r['others_kept'][1]:.0f}", f"{s['km']:.0f}", len(plan["plots"]), len(plan["lots"]), f"{s['passed']} of {s['of']}", s["steep"], "; ".join(n.split(" (")[0] for n in s["need"]) or "none"))
+        rows.append((r["wave"], f"[{plan['title']}]({'../../../later/plans/' if spec['id'] in later else ''}{spec['id']}.md)", "; ".join(dict.fromkeys(v["like"] for v in r["places"])) if len(r["places"]) < 6 else "each place its own finished part", r["effort"], f"{r['others_kept'][0]:.0f} of {r['others_kept'][1]:.0f}", f"{s['km']:.0f}", len(plan["plots"]), len(plan["lots"]), f"{s['passed']} of {s['of']}", s["steep"], "; ".join(n.split(" (")[0] for n in s["need"]) or "none"))
         all_need.append(s)
-    out = ["# Region plans", "", "One plan for each region that is left, made on paper before any building, from the rules in [city-rules.md](../city-rules.md). How to build from them: [build-procedure.md](../build-procedure.md).", "",
+    out = ["# Region plans", "", "One plan for each region that is left, made on paper before any building, from the rules in [city-rules.md](../../rules/city-rules.md). How to build from them: [build-procedure.md](../../guides/build-procedure.md).", "",
            "Made by `tools/city-rules/plan_docs.py`. **Approved by the owner on 2026-12-28.** What is built so far: [regions.md](../regions.md). The same plan on the map: the pink marks in the map viewer.", "", "Regions of one round can be planned and prepared side by side; installing is done one at a time.", ""]
     rows.sort(key=lambda v: v[0])
     out += tidy(table(["Round#", "Region", "Resembles", "Effort", "Other roads kept, km", "km to build#", "Blocks#", "Buildings#", "Rules kept", "Too steep#", "Tools to make first"], rows))
     out += ["", f"**Together:** {sum(s['km'] for s in all_need):,.0f} km of roads and rails, {sum(int(r[6]) for r in rows):,} blocks, {sum(int(r[7]) for r in rows):,} buildings. Rules kept: {sum(s['passed'] for s in all_need):,} of {sum(s['of'] for s in all_need):,}. Real districts of the original keep 96% under the same check.", "",
             "- **Map of all plans:** `data/region-plans/index.html` (open it in a browser).", "- **Everything planned, piece by piece:** `data/region-plans/<region>.json.gz`.", "- **Drafts for the build tools:** `data/region-plans/build/<region>.json`.", "- **Settings:** `config/region_plans.json` says which places, lines and styles belong to each region.", "",
-            "To make them again after a change: see [build-procedure.md](../build-procedure.md), \"Plan again\"."]
+            "To make them again after a change: see [build-procedure.md](../../guides/build-procedure.md), \"Plan again\"."]
     (DOCS/"README.md").write_text("\n".join(out)+"\n", "utf-8", newline="\n")
     for r in rows:
         print(*r, sep=" | ")

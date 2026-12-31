@@ -24,6 +24,8 @@ from pe_world_build_export import archive_batch, model_name, pack_model, stable_
 from pe_world_build_geometry import Spatial, Survey, extent, mesh_chunks, road_rows
 from pe_world_index import open_index
 from pe_world_radar import RadarGrid, sample
+from pe_history import need
+from pe_where import game as game_folder, same_game
 
 
 def installed_models(target, package, road_texture, include_interiors=True):
@@ -277,7 +279,7 @@ def active_package(workspace,parent,checksum):
         receipt_path = analysis/load(pointer)["receipt"]
     receipt = load(receipt_path)
     if (receipt["action"]!="apply" or receipt["manifest_sha256"]!=checksum or
-        Path(receipt["target"]).resolve()!=(analysis/"phase6_working_game").resolve()):
+        not same_game(workspace,receipt["target"])):
         raise ValueError("Approach needs the exact active parent release")
     package = verified_package(receipt_path.parent/"trial_packages"/checksum)
     if package.checksum!=checksum:
@@ -303,10 +305,10 @@ def road_release(workspace,package):
         if package.checksum in seen:
             raise ValueError("Cycle in terrain release history")
         seen.add(package.checksum)
-        receipt_path = walk_file(workspace/"analysis",cover["parent_receipt"])
+        receipt_path = need(walk_file(workspace/"analysis",cover["parent_receipt"]))
         receipt = load(receipt_path)
         if (receipt["action"]!="apply" or receipt["manifest_sha256"]!=cover["previous"]
-            or Path(receipt["target"]).resolve()!=(workspace/"analysis/phase6_working_game").resolve()):
+            or not same_game(workspace,receipt["target"])):
             raise ValueError("Incorrect parent of terrain-only installation")
         prior = verified_package(receipt_path.parent/"trial_packages"/receipt["manifest_sha256"])
         def road_files(p):
@@ -329,7 +331,7 @@ def build(workspace, parent, probe_file, output, stop_node=None, junction=None, 
     if (probe["graph_sha256"]!=inventory["graph_sha256"] or
         probe["index_sha256"]!=file_hash(analysis/"project_eagle_world.sqlite")):
         raise ValueError("Approach evidence is stale")
-    target = analysis/"phase6_working_game"
+    target = game_folder(analysis.parent)
     current = load(analysis/"active_construction_receipt.json")
     if junction and incoming:
         raise ValueError("Choose one installed socket source")

@@ -1,4 +1,4 @@
-"""Our own title, loading and menu pictures and the name "GTA Project" in the working copy: pe_artwork.py install [zip] | restore
+"""Our own title, loading and menu pictures and the name "GTA Project" in the working copy: pe_artwork.py install <zip> | restore
 
 The zip holds the folders Startup (one square logo, may be missing), First_Load or Title (one picture), Menu and Loading, each with a
 number before its name; all but the logo are 16:9. They go into the loading screens
@@ -17,9 +17,11 @@ import os
 import subprocess
 import sys
 import zipfile
+from pe_original import original_file
+from pe_where import game as game_folder
 
 ROOT = Path(__file__).resolve().parents[1]
-GAME, COPY = ROOT/"game", ROOT/"analysis/phase6_working_game"
+COPY = game_folder(ROOT)
 KINDS = dict(startup="logo", first_load="title", title="title", menu="menu", loading="loading")
 SCREENS, MENU, CORE = "models/txd/LOADSCS.txd", "models/fronten2.txd", "PECore.asi"
 VIDEOS = ("movies/Logo.mpg", "movies/GTAtitles.mpg")
@@ -226,12 +228,12 @@ def install(source):
         subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", f"{folder}/scale.ps1", f"{folder}/list.txt"], check=True)
         with Pool(min(6, len(jobs))) as pool:
             made = dict(pool.imap_unordered(stored, jobs))
-        core = (GAME/CORE).read_bytes()  # the logo as large as the room in the plugin allows, or else the title
+        core = original_file(ROOT, CORE).read_bytes()  # the logo as large as the room in the plugin allows, or else the title
         choice = [Path(folder, f"first{n}.png").read_bytes() for _ in logo for n in range(640, 256, -32)]+[Path(folder, "first.jpg").read_bytes()]
         first = next(v for v in choice if len(v) <= room(core)[1])
     screens = {"title_pc_us": (1920, 1080, made["title"]), **{f"loadsc{n}": (1920, 1080, made["load", (n-1) % len(loading+menu)]) for n in range(1, 15)}}
     backs = {**{f"back{n}": (512, 512, made["menu", (n-2) % len(menu)]) for n in range(2, 8)}, "back8": (512, 256, made["wide"])}
-    read = lambda name: (GAME/name).read_bytes()
+    read = lambda name: original_file(ROOT, name).read_bytes()
     files = {SCREENS: exchanged(read(SCREENS), screens), MENU: exchanged(read(MENU), backs), **{n: renamed(read(n), v) for n, v in NAMES.items()}}
     files[CORE] = opened(files[CORE], first)
     put(files)
@@ -240,14 +242,14 @@ def install(source):
 
 
 def restore():
-    put({name: (GAME/name).read_bytes() for name in (SCREENS, MENU, *NAMES)})
+    put({name: original_file(ROOT, name).read_bytes() for name in (SCREENS, MENU, *NAMES)})
     videos_back()
     print("the original pictures, names and videos are back")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2 or sys.argv[1] not in ("install", "restore"):
+    if len(sys.argv) < 2 or sys.argv[1] not in ("install", "restore") or (sys.argv[1] == "install") != (len(sys.argv) == 3):
         raise SystemExit(__doc__)
     if "gta_sa.exe" in subprocess.run(["tasklist"], capture_output=True, text=True).stdout.lower():
         raise SystemExit("Close the game first")
-    install(sys.argv[2] if len(sys.argv) > 2 else ROOT/"public/GTA_Project_Character_Free.zip") if sys.argv[1] == "install" else restore()
+    install(sys.argv[2]) if sys.argv[1] == "install" else restore()

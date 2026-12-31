@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT/"tools"), str(ROOT/"tools/city-survey")]
 import pe_road_cut as cut  # noqa: E402
 import pe_tile_release as release  # noqa: E402
+from pe_original import original_file  # noqa: E402
 from pe_prototype_formats import img  # noqa: E402
 from pe_plots import apart, samples  # noqa: E402
 from pe_region_surfaces import index  # noqa: E402
@@ -609,7 +610,7 @@ def unmapped(root, area, raised, ours, keep=(), reach=130.):
     import pe_paths as paths
     from pe_real_map import COLOURS, PX, paint
     rules = next(r for r in saved(root, "paths")["areas"] if r["area"] == area)
-    data = (root/"game"/paths.ARCHIVE).read_bytes()
+    data = original_file(root, paths.ARCHIVE).read_bytes()
     xs, ys = zip(*(p[:2] for v in raised.values() for p in v["points"]))
     real = defaultdict(list)
     for t, (_, start, size) in paths.places(data).items():

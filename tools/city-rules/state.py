@@ -1,4 +1,4 @@
-"""What is done, partly done and missing on the whole map: state.py   Writes data/region-plans/state.json and docs/whole-map-state.md.
+"""What is done, partly done and missing on the whole map: state.py   Writes data/region-plans/state.json and docs/state/whole-map-state.md.
 
 Reads what gap_survey.py found in the game, compared with the plan (not with the pause map: roads that the plan leaves out don't
 count as missing). Run gap_survey.py first, both after every region.
@@ -11,7 +11,13 @@ from base import ROOT, survey
 import plan_routes as R
 
 KINDS = ("highway", "road", "street", "track", "rail", "runway")
-DOCS = ROOT/"docs"
+DOCS = ROOT/"docs/state"
+
+
+def link(plan):
+    """The page of a region's plan; those of removed regions lie in later/, those of built ones are only named."""
+    folder = next((f for f in ("region-plans", "../../later/plans") if plan and (DOCS/f/f"{plan}.md").exists()), None)
+    return f"[{plan}]({folder}/{plan}.md)" if folder else plan or ""
 
 
 def lines(found):
@@ -56,7 +62,7 @@ def main():
     for r in sorted(rows, key=lambda r: (order[r["state"]], r["roads"])):
         b = r["blocks"]
         full = sum(b.values())-b.get("no buildings drawn", 0)
-        text.append(f"| {r['place']} | {r['state']} | {r['roads']:.0%} | {cell(r, 'highway')} | {cell(r, 'street')} | {cell(r, 'road')} | {cell(r, 'track')} | {cell(r, 'rail')} | {f'{round(r['built_blocks']*full)} of {full}' if full else ''} | {f'[{r['plan']}](region-plans/{r['plan']}.md)' if r['plan'] else ''} |")
+        text.append(f"| {r['place']} | {r['state']} | {r['roads']:.0%} | {cell(r, 'highway')} | {cell(r, 'street')} | {cell(r, 'road')} | {cell(r, 'track')} | {cell(r, 'rail')} | {f'{round(r['built_blocks']*full)} of {full}' if full else ''} | {link(r['plan'])} |")
     (DOCS/"whole-map-state.md").write_text("\n".join(text)+"\n", "utf-8", newline="\n")
     print("\n".join(text[6:]))
     print("open edges and other unfinished places on built roads:", sum(edges.values()))

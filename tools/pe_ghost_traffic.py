@@ -102,7 +102,8 @@ def find():
     import pe_paths as paths
     from pe_map_build import Mask
     from pe_map_regions import region_at
-    raw = (ROOT/"game"/paths.ARCHIVE).read_bytes()
+    from pe_original import original_file
+    raw = original_file(ROOT, paths.ARCHIVE).read_bytes()
     tiles = {t: paths.decode(raw[s:s+n]) for t, (_, s, n) in paths.places(raw).items()}
     points = {(t, n): paths.place(node) for t, tile in tiles.items() for n, node in enumerate(tile.nodes[:tile.vehicles]) if not node[24] & 128}
     links = {k: [tuple(q[:2]) for q in tiles[k[0]].links[k[1]] if tuple(q[:2]) in points] for k in points}

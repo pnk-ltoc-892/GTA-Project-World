@@ -24,10 +24,11 @@ import time
 
 from base import ROOT
 sys.path[:0] = [str(ROOT/"tools"), str(ROOT/"tools/road-survey"), str(ROOT/"tools/city-survey")]
+from pe_where import game as game_folder
 
 VIEW, OUT = ROOT/"data/road-network/viewer", ROOT/"data/region-plans"
 KINDS = ("highway", "ramp", "runway", "street", "road", "track", "rail")
-TARGET = ROOT/"analysis/phase6_working_game"
+TARGET = game_folder(ROOT)
 
 
 def read(name):

@@ -1,126 +1,127 @@
-# GTA Project World
+# Project Eagle
 
-**Tools for finishing an unfinished open world: a Grand Theft Auto: San Andreas mod map that joins Los Santos, Liberty City, Vice City and more on one landmass.**
+**Python tools that finish an unfinished open world:** a Grand Theft Auto: San Andreas mod whose map joins Los Santos, Liberty City, Vice City and more on one landmass. The mod's pause map shows a complete world, but much of the land between the cities was never built. These tools build it from the game's own parts.
 
-![Status: in progress](https://img.shields.io/badge/status-in%20progress-orange)
-![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)
-![Dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen)
+![Version 1](https://img.shields.io/badge/version-1.0-brightgreen) ![Python 3.14+](https://img.shields.io/badge/python-3.14%2B-blue) ![Dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen)
 
-Project Eagle is a large San Andreas mod. Its pause-menu map shows a complete world, with terrain, coastlines, highways and railways between the cities. In the playable game, much of the land between those cities was never built.
+**Version 1 is finished and playable** (31 December 2026). This repository holds our tools, settings, tests and notes. It holds no game files.
 
-This repository holds the Python tools, tests and engineering notes we use to build that missing world. The pause-menu map is the target, and the aim is a world you can cross from end to end.
+## What Version 1 contains
 
-> [!NOTE]
-> This is work in progress, not a playable release. No game files are included.
+Everything here was added to the original mod in December 2026.
 
-## Where things stand
-
-*As of 25 December 2026.*
-
-| Area | Built so far | Still to do |
-|---|---|---|
-| **Terrain** | 72.8 million square units of solid ground across 17 regions and unzoned land | Add hills and valleys, close the gaps, settle the coastlines |
-| **Roads** | About 3,000 units of new road and 11 junction repairs | Every other missing road on the map, plus bridges |
-| **Railways** | Survey of the existing track | Missing track, crossings and working trains |
-| **World objects** | One test building | Buildings, trees, footpaths and props |
-| **Traffic and navigation** | Survey of the existing paths | AI traffic, pedestrians and GPS on new roads |
-
-The full world frame is 48,000 × 48,000 game units. The [context document](docs/context.md) breaks progress down by region and separates what is verified from what is estimated.
-
-## How it works
-
-The tools read the game's own data, compare it with the map, and generate only what is missing. Each change is packaged so it can be checked and undone.
-
-```mermaid
-flowchart LR
-    A[Original game<br/>read-only] --> B[World index]
-    M[Pause-menu map] --> C[Find what is missing]
-    B --> C
-    C --> D[Generate terrain<br/>and roads]
-    D --> E[Validate geometry<br/>and collision]
-    E --> F[Install to a<br/>working copy]
-    F --> G[Check in game]
-    G -.->|fix and repeat| C
-```
-
-- **Existing assets first.** New areas reuse the game's own textures, materials and models wherever they fit.
-- **The original stays untouched.** Everything is installed to a separate working copy.
-- **Repeatable results.** The same inputs produce the same output, and packages are identified by their checksums.
-- **Existing cities are preserved.** Bullworth stays off the road network on purpose.
-
-## What's in the toolkit
-
-| Tool | What it does |
+| Part | Built up to Version 1 |
 |---|---|
-| **World Inspector** | Desktop map viewer for terrain, objects, roads, water and zones |
-| **World index** | Reads the game's archives, models, collision, placements and paths into SQLite |
-| **Map decoder** | Turns the 9,216 pause-map tiles into world coordinates |
-| **Asset library** | Searchable catalogue of 67,256 asset profiles for reuse |
-| **Terrain and road generators** | Build ground, roads and junction repairs with matching collision |
-| **Installer** | Applies packages to the working copy, with dry-run and rollback |
+| **Ground and water** | The land between the cities: 302 km² of mapped land with hills, farmland, desert, swamp and snow, and swimmable sea, rivers and lakes |
+| **Towns** | About 3,170 plots with buildings, in 11 new or extended places and on bare blocks elsewhere |
+| **Roads** | New streets, country roads, highways, crossings and bridges. No paved road outside the original San Andreas ends in nowhere |
+| **Large places** | Airfields for Right city, Left city and Half-built city, stadiums, shopping malls, a railway station, parks and car parks |
+| **Countryside** | Fuel stops, places to eat, farms, hamlets and beach stops along the long roads |
+| **Life** | Traffic and walkers on the new streets, people who fit their neighbourhood, plants, lamps and street objects |
+| **Repairs** | More than 350 holes in the ground closed, invisible original models drawn again, a crash while loading and one on long drives cured |
+| **Maps and look** | Corrected pause map, rectangular map on the screen, own title, loading and menu pictures |
 
-## Getting started
+**New or extended places:** Los Santos extension, Vice City's island town, Southern towns, Right city, Argal town, Left city with Lake town, Jackalope city, Half-built city, Anywhere City, Redland south and Basin town.
 
-You need:
-- Python 3.12 or later, with Tk 8.6 and SQLite R*Tree support. There are no packages to install.
-- Your own copy of the game with Project Eagle installed, placed in `game/`.
+How much of the pause map's network stands, original and new together:
 
-The tools are developed on Windows. In PowerShell, from the repository root:
+| Highways | Country roads | City streets | Off-road tracks | Railways | Runways |
+|---|---|---|---|---|---|
+| 86% | 76% | 84% | 63% | 38% | 64% |
 
-```powershell
-# Build the world index from your game files (about 334 MB)
-python -B tools/world_inspector.py build
+**Not in Version 1:** nine regions in the north (among them Central city and West city) have their ground but are mostly unbuilt, there are no new railways or trains, and the GPS draws no routes on new roads. Small faults are listed in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
-# Open the map viewer
-python -B tools/world_inspector.py view
+### How it came about
 
-# List every command
-python -B tools/world_inspector.py --help
+| When | What |
+|---|---|
+| 2 to 24 December | Reading the game's files, the world index and the map viewer; first trials with ground, a road and a building |
+| 25 to 27 December | Ground and water for the whole map |
+| 27 and 28 December | Survey of all original roads and cities; first complete region, the Los Santos extension; Vice City |
+| 28 to 31 December | The other towns, one after another, each checked in the game |
+| 31 December | Bare blocks, dead ends, airfields and holes; a drive to 60 places without a crash; approved as Version 1 |
 
-# Run the tests
-python -B -m unittest discover -s tests
-```
+### What comes next
 
-Some tests need locally generated data, so a fresh clone won't run all of them. On the development machine, 99 of 101 pass. The other two are blocked by a file-permission problem that is first on the roadmap.
+1. Repair the known faults and those found while playing.
+2. Build the nine removed regions.
+3. Complete the railways.
+4. Open the game to new cities with everything a region needs.
 
-## Repository layout
+Details: [docs/STATUS.md](docs/STATUS.md).
 
-```text
-tools/     Python tools and generators
-tests/     Automated tests
-config/    Settings for the generators
-docs/      Findings, guides and design decisions
-plans/     Plans for each phase
-game/      Your game installation (not in Git)
-analysis/  Generated data and the working copy (not in Git)
-```
+## The folders
 
-## Roadmap
+| Folder | What it is | In Git |
+|---|---|---|
+| `root/` | The game you play and that the tools change: Version 1. It can be swapped for a newer version | Only its README |
+| `tools/`, `config/`, `tests/` | The programs, their settings and tests | Yes |
+| `docs/` | What we know: status and findings, `guides/`, `rules/`, `state/`, `engine/` | Yes |
+| `later/` | Everything for the regions taken out of Version 1 | Yes |
+| `analysis/`, `data/` | Working data of the tools, from the work pack | No |
+| `archive/` | The two packs of Version 1 (game and working data) and old notes, on the owner's PC | No |
+| `game/` | The unmodified original, only while a tool needs it. Usually empty | Only its README |
+| `artifacts/` | Pictures, such as the final pause map | No |
 
-- [ ] Make the build safe to change and roll back
-- [ ] Build one reference map of land, water, roads, rails and cities
-- [ ] Settle the coastlines and unclear areas
-- [ ] Design routes and heights for roads, rails and bridges
-- [ ] Finish the terrain, with relief that varies by region
-- [ ] Build the roads, bridges and rails
-- [ ] Add buildings, trees and footpaths
-- [ ] Add traffic, pedestrians, GPS and trains
-- [ ] Review the whole map, coast to coast
+## Only play
 
-The [full roadmap](docs/roadmap.md) explains how each step is verified.
+1. Download Version 1: **link not added yet; ask the owner.**
+2. Unpack it into `root/`, so that `root/gta_sa.exe` exists.
+3. Start `root/gta_sa.exe`.
 
-## Documentation
+About 12 GB of disk space are needed.
 
-- [Project context](docs/context.md): current state, region by region
-- [World Inspector guide](docs/WORLD_INSPECTOR.md): using the map viewer
-- [Game architecture](docs/GAME_ARCHITECTURE.md) and [map loading](docs/MAP_LOADING_PIPELINE.md): how the game builds its world
-- [Terrain](docs/TERRAIN_GENERATION.md) and [road](docs/ROAD_CONSTRUCTION.md) generation
-- [Design decisions](docs/DECISIONS.md) and [test results](TEST_RESULTS.md)
+## Set up a new machine for development
 
-Some documents link to files in `analysis/`. Those links work only on a machine with the generated data.
+You need Windows, [Python 3.14](https://www.python.org/downloads/) or later (nothing else to install), Git, and about 35 GB of free space.
+
+1. Clone this repository and open PowerShell in its folder.
+2. Download the two packs from the owner: `project-eagle-v1.zip` (the game) and `project-eagle-work-pack.zip` (working data). Neither is in Git, and neither can be made again from Git alone.
+3. Unpack the game into `root/`:
+
+   ```powershell
+   tar -xf C:\path\to\project-eagle-v1.zip -C root
+   ```
+
+4. Unpack the working data, check everything and make the world index (about 5 minutes):
+
+   ```powershell
+   python -B tools/pe_setup.py C:\path\to\project-eagle-work-pack.zip --index
+   ```
+
+   It ends with `Ready`, or names what is missing. It never changes the game in `root/`.
+5. Check:
+
+   ```powershell
+   python -B tools/pe_v1.py check           # does root/ equal Version 1?
+   python -B tools/pe_baseline_verify.py    # are our installed files whole?
+   python -B tools/pe_run_tests.py          # all tests, about 20 seconds
+   python -B tools/world_inspector.py serve # the map viewer in the browser
+   ```
+
+6. In Claude Code, open this folder. [CLAUDE.md](CLAUDE.md) leads to everything else.
+
+The tests need the work pack; without it a few fail. If `python` isn't on your PATH, use its full path. To use a game that lies elsewhere, set the environment variable `PE_GAME` to its folder, or change `config/game.json`.
+
+## Change the game safely
+
+- **Look first.** The building tools have a dry run or a plan step. Nothing is written into `root/` before `install`.
+- **Every install keeps the old state.** Changed original files are saved in `root/pe_originals/`, and older releases in `analysis/history/`.
+- **Is something broken?** `pe_v1.py check` names every file that differs from Version 1. Take those files from the Version 1 zip.
+- **A new version:** after a change that is to stay, run `pe_v1.py record`, then `pe_v1.py pack archive/<version>`, which makes both zips in a new folder.
+
+## Documents
+
+| Read | For |
+|---|---|
+| [docs/STATUS.md](docs/STATUS.md) | What is done, what is missing, the next steps |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How the game loads the world and how our tools add to it |
+| [docs/FILES.md](docs/FILES.md) | Which file or tool is for what |
+| [docs/FINDINGS.md](docs/FINDINGS.md) | What we found out up to Version 1, and what the next steps need |
+| [docs/rules/direction.md](docs/rules/direction.md), [docs/guides/build-procedure.md](docs/guides/build-procedure.md) | The rules for building, and how to build a region |
+| [docs/LEARNINGS.md](docs/LEARNINGS.md) | What worked and what failed, in detail |
+| [KNOWN_ISSUES.md](KNOWN_ISSUES.md) | Faults, by place |
 
 ## Legal
 
-This is an unofficial fan project. It is not affiliated with or endorsed by Rockstar Games or Take-Two Interactive. Grand Theft Auto and related names are trademarks of their owners. You need your own legal copy of the game.
-
-No license has been chosen for this repository yet.
+An unofficial fan project, not affiliated with or endorsed by Rockstar Games or Take-Two Interactive. Grand Theft Auto and related names are trademarks of their owners. You need your own legal copy of the game. No licence has been chosen for this repository yet.

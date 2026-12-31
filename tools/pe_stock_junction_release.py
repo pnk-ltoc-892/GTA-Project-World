@@ -14,6 +14,7 @@ from pe_world_formats import img_directory
 from pe_road_geometry import render_triangles
 from pe_prototype_formats import img
 from pe_world_build_export import instances
+from pe_where import game as game_folder
 
 
 def change_finish(root,parent,node,texture):
@@ -198,7 +199,7 @@ def publish(root,parent,pointer,directory,revision,reports,resources,removed,kin
         raise ValueError('Installation changed during staging')
     cover=dict(previous,previous=parent.checksum,parent_receipt=pointer['receipt'],batch=kind+'-'+revision[:12],
                interiors=dict(layer,files=paths),**updates)
-    return stage_release(root,directory/'cumulative',analysis/'phase6_working_game',revision,cover,encoded(baseline),before,files,
+    return stage_release(root,directory/'cumulative',game_folder(analysis.parent),revision,cover,encoded(baseline),before,files,
                          water[0] if water else None)
 
 

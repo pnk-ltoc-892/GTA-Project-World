@@ -20,8 +20,10 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT/"tools"), str(ROOT/"tools/road-survey"), str(ROOT/"tools/city-rules")]
+import pe_history
 import pe_tile_release as tiles_in
 import pe_world_formats as fmt
+from pe_original import whole
 from pe_prototype_formats import img
 from pe_prototype_patch import verified_package
 from pe_world_build import digest
@@ -41,7 +43,8 @@ def release_name(region, layer):
 
 def kept(checksum):
     """A state of the game that is still kept beside its release."""
-    for path in (ROOT/"analysis/regions").glob(f"*/release/*/cumulative/trial_packages/{checksum}"):
+    path = pe_history.package(checksum, ROOT)
+    if path:
         return verified_package(path)
     raise SystemExit(f"The state {checksum[:12]} is no longer kept: this layer can't be compared")
 
@@ -274,4 +277,5 @@ if __name__ == "__main__":
     if set(args.layers)-set(ORDER) or not args.layers and not args.remove:
         parser.error("name layers (roads, city, grass) or objects to remove")
     spots = [(n, float(x), float(y)) for n, x, y in (v.split(",") for v in args.remove)]
+    whole(ROOT)
     raise SystemExit(install(args.region, args.layers, spots) if args.install or args.stage else main(args.region, args.layers, False, spots))

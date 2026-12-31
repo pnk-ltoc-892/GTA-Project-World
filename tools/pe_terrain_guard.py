@@ -14,6 +14,7 @@ import json
 import pickle
 
 import pe_world_formats as fmt
+from pe_history import need, package as history_package
 from pe_road_geometry import col_triangles, render_triangles
 from pe_settings import settings  # noqa: E402
 
@@ -198,12 +199,9 @@ def check(root, area_name, package=None):
     area = settings(root, "road_areas")[area_name]
     folder = root/"analysis/regions"/area_name
     staged = json.loads((folder/"staged.json").read_text())
-    package = Path(package) if package else root/staged["package"]
+    package = Path(package) if package else need(root/staged["package"], root)
     manifest = json.loads((package/"manifest.json").read_text())
-    parent = None
-    for path in (root/"analysis").rglob(f"trial_packages/{staged['parent']}"):
-        parent = path
-        break
+    parent = history_package(staged["parent"], root)
     before = json.loads((parent/"manifest.json").read_text())
     tiles = manifest["coverage"]["regions"]["built"][area_name]["replaced_tiles"]
     read = lambda base: lambda p: (base/"payload"/p).read_bytes()

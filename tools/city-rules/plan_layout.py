@@ -1,4 +1,4 @@
-"""The safest layout for the regions still to build: plan_layout.py              Writes config/layout_choices.json, data/region-plans/layout.json and docs/region-plans/layout.md
+"""The safest layout for the regions still to build: plan_layout.py              Writes config/layout_choices.json, data/region-plans/layout.json and docs/state/region-plans/layout.md
                                                     plan_layout.py apply <region>  takes the left-out roads from the region's settings (a step of "fresh")
 
 Owner, 2026-12-30: layouts and road links may change so that later cities go in with the fewest mistakes. The approved plan is only
@@ -276,10 +276,10 @@ def main():
 
 
 def page(d, rows, gaps, land, risk, count):
-    """docs/region-plans/layout.md: every decision, by region and round."""
+    """docs/state/region-plans/layout.md: every decision, by region and round."""
     a, b = d["share"]
     text = ["# Layout decisions for the regions still to build", "",
-            "Written by `tools/city-rules/plan_layout.py`; run it again instead of editing this page. What it is for: [remaining-plan.md](../remaining-plan.md).", "",
+            "Written by `tools/city-rules/plan_layout.py`; run it again instead of editing this page. What it is for: [FINDINGS.md](../../FINDINGS.md).", "",
             f"Paved roads that are not highways: {b['paved']:.0%} of the missing ones are built (before {a['paved']:.0%}); off-road tracks {b['tracks']:.0%} (before {a['tracks']:.0%}); together {b['together']:.0%} (before {a['together']:.0%}). All highways stay. No place loses a way out.", "",
             "| Region | Build | Finish a half-built road | Settle first | Left out | There already | Beside a road that is there | Look in the game first | Bridges | Tunnels | Too steep |", "|---|---|---|---|---|---|---|---|---|---|---|"]
     for k in sorted(count):
@@ -304,7 +304,7 @@ def page(d, rows, gaps, land, risk, count):
             holes = sorted(((g[0], i, g[1], g[2]) for i in mine for g in gaps.get(i, ())), reverse=True)
             if holes:
                 text += ["", f"**Missing pieces of half-built roads** ({len(holes)}, {sum(h[0] for h in holes)} units in all; length, road, place): "+"; ".join(f"{n} {i} ({x}, {y})" for n, i, x, y in holes[:30])+(f"; and {len(holes)-30} shorter ones" if len(holes) > 30 else "")+"."]
-    (ROOT/"docs/region-plans/layout.md").write_text("\n".join(text)+"\n", "utf-8", newline="\n")
+    (ROOT/"docs/state/region-plans/layout.md").write_text("\n".join(text)+"\n", "utf-8", newline="\n")
 
 
 def apply(name):

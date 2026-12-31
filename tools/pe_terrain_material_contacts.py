@@ -20,6 +20,7 @@ from pe_urban_field import local_placements
 from pe_world_build import encoded, file_hash, load
 from pe_world_index import open_index
 from pe_world_radar import RadarGrid, sample
+from pe_where import game as game_folder
 
 
 def transform_uv(face, uv):
@@ -178,7 +179,7 @@ def survey(root):
     def invalid(*args):
         raise ValueError(args)
     for entry in package.manifest['files']:
-        path = root/'analysis/phase6_working_game'/entry['path']
+        path = game_folder(root)/entry['path']
         if entry['path'] not in layer['files']:
             continue
         if file_hash(path)!=entry['after']:

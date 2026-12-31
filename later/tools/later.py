@@ -22,7 +22,7 @@ OWN = {"06-central-city", "09a-west-city", "09b-northern-towns"}  # 07 also hold
 
 def places(region):
     """[(where it lies when built, where it waits)]"""
-    out = [(ROOT/f"docs/region-plans/{region}.md", ROOT/f"later/plans/{region}.md"), (ROOT/f"config/region_settings/{region}.json", ROOT/f"later/settings/{region}.json"), (ROOT/f"tools/city-rules/by_hand/{region}.py", ROOT/f"later/tools/by_hand/{region}.py")]
+    out = [(ROOT/f"docs/state/region-plans/{region}.md", ROOT/f"later/plans/{region}.md"), (ROOT/f"config/region_settings/{region}.json", ROOT/f"later/settings/{region}.json"), (ROOT/f"tools/city-rules/by_hand/{region}.py", ROOT/f"later/tools/by_hand/{region}.py")]
     if region == "09a-west-city":
         out.append((ROOT/"tools/city-rules/by_hand/north-hw1.json", ROOT/"later/tools/by_hand/north-hw1.json"))
     return out
@@ -85,10 +85,10 @@ def write():
                 put(*blocks[q["blocks"][0]], "places", q["place"])
     out = ["# Regions kept for later", "", "The owner removed these regions on 2026-12-30 to finish a smaller world first. **Only the area was cut, not what the world needs.** All rules hold for them as for every other region, and nothing of them was deleted: the terrain and everything built there stays in the game.", "",
            "Made by `later/tools/later.py write` from the region plans. The regions and their numbers are those of the map viewer.", "", "## Rules that hold here too", "",
-           "Read them when a region comes back: [direction.md](../docs/direction.md), [city-rules.md](../docs/city-rules.md), [build-procedure.md](../docs/build-procedure.md), [lessons.md](../docs/lessons.md). In short:", "",
+           "Read them when a region comes back: [direction.md](../docs/rules/direction.md), [city-rules.md](../docs/rules/city-rules.md), [build-procedure.md](../docs/guides/build-procedure.md), [LEARNINGS.md](../docs/LEARNINGS.md). In short:", "",
            "- Highways connected; joints, bends and compact interchanges copied from real ones; stripes along the road; trucks fit below every bridge.", "- No plants or objects on or close to highways, bridges and intersections (`config/object_rules.json`).", "- Houses by neighbourhood, facing their road, with mixed ground around them, and no gaps at plot edges.",
            "- Complete cities: parks, malls, parking, fuel, food, activity areas in proportion to their size.", "- Countryside: fuel, grocery, food, beach stops and farms every few road segments, first at the borders of finished regions.", "- Traffic and walkers everywhere. Bullworth gets no road link; the islands west of West city are off-road only.", "",
-           "## Bring a region back", "", "1. Mark it as Retain in the map viewer.", "2. `later/tools/later.py back <plan>` for the plans 06, 09a and 09b. Plan 07 is still in place, because Basin town is kept and belongs to it.", "3. The sea lies between it and the rest: plan a bridge, or move the channel (`EDGE` in `tools/pe_map_regions.py`, `tools/pe_sea_border.py`).", "4. Take its highways out of `LEFT` in `tools/pe_layout_trim.py`, and the region out of `NORTH` or `QUIET` in `tools/pe_map_regions.py`.", "5. Give it a round (`wave`) in `config/region_plans.json`, then run `pe_map_build.py` and go on with [build-procedure.md](../docs/build-procedure.md).", ""]
+           "## Bring a region back", "", "1. Mark it as Retain in the map viewer.", "2. `later/tools/later.py back <plan>` for the plans 06, 09a and 09b. Plan 07 is still in place, because Basin town is kept and belongs to it.", "3. The sea lies between it and the rest: plan a bridge, or move the channel (`EDGE` in `tools/pe_map_regions.py`, `tools/pe_sea_border.py`).", "4. Take its highways out of `LEFT` in `tools/pe_layout_trim.py`, and the region out of `NORTH` or `QUIET` in `tools/pe_map_regions.py`.", "5. Give it a round (`wave`) in `config/region_plans.json`, then run `pe_map_build.py` and go on with [build-procedure.md](../docs/guides/build-procedure.md).", ""]
     names = {r["id"]: r for r in areas.regions()}
     away = Counter()
     for kind, _, p, n in trim["later"]:
@@ -99,7 +99,7 @@ def write():
     tell = lambda q: ", ".join(f"{k} {v}" if v > 1 else k for k, v in Counter(q).most_common())
     for n in sorted(areas.NORTH):
         h, r = held[n], names[n]
-        out += [f"## {n}. {r['name']}", "", f"{r['look'].capitalize()}, {r['km2']} km² of land, middle at {r['at'][0]}, {r['at'][1]}. Plans: "+", ".join(f"[{p}]({'plans' if p in OWN else '../docs/region-plans'}/{p}.md)" for p in PLANS[n])+".", ""]
+        out += [f"## {n}. {r['name']}", "", f"{r['look'].capitalize()}, {r['km2']} km² of land, middle at {r['at'][0]}, {r['at'][1]}. Plans: "+", ".join(f"[{p}]({'plans' if p in OWN else '../docs/state/region-plans'}/{p}.md)" for p in PLANS[n])+".", ""]
         for place in dict.fromkeys(h["places"]):
             if place in spec:
                 out.append(f"- **{place}** resembles {spec[place]['resembles']}.")

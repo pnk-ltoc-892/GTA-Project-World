@@ -30,19 +30,19 @@ class Display(unittest.TestCase):
             opened = len(re.findall(r"\b(?:function|if|for|do)\b", code))-len(re.findall(r"\bfor\b", code))
             self.assertEqual(opened, len(re.findall(r"\bend\b", code)), name)
 
-    @unittest.skipUnless((hud.GAME/hud.SCRIPT).exists(), "needs the game's files")
+    @unittest.skipUnless((hud.COPY/hud.SCRIPT).exists(), "needs the game's files")
     def test_the_original_script_takes_every_change(self):
-        original = (hud.GAME/hud.SCRIPT).read_bytes().decode("latin-1")
+        original = hud.original_file(hud.ROOT, hud.SCRIPT).read_bytes().decode("latin-1")
         for full in (False, True):
             text = hud.changed(original, full)
             self.assertEqual(text.count("\n"), text.count("\r\n"))
             self.assertEqual(text.count("radarFree = false"), 2)
             self.assertEqual("DrawFlatBar" in text, full)
 
-    @unittest.skipUnless((hud.GAME/hud.SCRIPT).exists(), "needs the game's files")
+    @unittest.skipUnless((hud.COPY/hud.SCRIPT).exists(), "needs the game's files")
     def test_the_map_alone_leaves_the_rest_of_the_display(self):
-        original = (hud.GAME/hud.SCRIPT).read_bytes().decode("latin-1").replace("\r\n", "\n")
-        ours = hud.changed((hud.GAME/hud.SCRIPT).read_bytes().decode("latin-1")).replace("\r\n", "\n")
+        original = hud.original_file(hud.ROOT, hud.SCRIPT).read_bytes().decode("latin-1").replace("\r\n", "\n")
+        ours = hud.changed(hud.original_file(hud.ROOT, hud.SCRIPT).read_bytes().decode("latin-1")).replace("\r\n", "\n")
         for head in hud.WHOLE:
             if head not in hud.MAP:
                 (a, b), (c, d) = hud.function(original, head), hud.function(ours, head)

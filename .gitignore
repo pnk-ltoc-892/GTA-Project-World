@@ -1,17 +1,18 @@
-# Opt in to project-owned source, documentation, and configuration.
-# This excludes game/, analysis/, staging outputs, and unknown root directories.
+# Everything stays out unless it is named here: the game (root/, game/), working data (analysis/, data/),
+# pictures (artifacts/), downloads and logs. The repository is public.
 *
 !/.gitignore
-!/AGENTS.MD
+!/.gitattributes
+!/AGENTS.md
 !/CLAUDE.md
 !/README.md
-!/MASTER_PLAN.md
-!/PROGRESS.md
-!/ARCHITECTURE.md
-!/DECISIONS.md
 !/KNOWN_ISSUES.md
-!/CHANGELOG.md
-!/TEST_RESULTS.md
+
+# The game folders: only the note that says what goes there.
+!/root/
+!/root/README.md
+!/game/
+!/game/README.md
 
 !/tools/
 !/tools/**/
@@ -23,17 +24,10 @@
 !/docs/
 !/docs/**/
 !/docs/**/*.md
-!/plans/
-!/plans/**/
-!/plans/**/*.md
 
 !/config/
 !/config/**/
-!/config/**/*.toml
 !/config/**/*.json
-!/manifests/
-!/manifests/**/
-!/manifests/**/*.json
 
 # The regions kept for later: their plans, settings and tools.
 !/later/
@@ -49,10 +43,9 @@
 !/.claude/skills/**/*.md
 !/.claude/skills/**/*.json
 
-# Keep local environments and caches excluded even inside a source directory.
+# Out even inside the folders above.
 __pycache__/
 .venv/
 venv/
-.pytest_cache/
-.mypy_cache/
-node_modules/
+/docs/road-progress/
+*.local.json

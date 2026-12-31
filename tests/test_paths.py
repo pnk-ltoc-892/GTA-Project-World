@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/"tools"))
 import pe_paths as paths  # noqa: E402
 
-GAME = ROOT/"game"/paths.ARCHIVE
+GAME = paths.game_folder(ROOT)/paths.ARCHIVE
 
 
 def archive(tiles):
@@ -73,7 +73,7 @@ class Paths(unittest.TestCase):
 
     @unittest.skipUnless(GAME.exists(), "needs the game")
     def test_every_original_tile_reads_back_exactly(self):
-        data = GAME.read_bytes()
+        data = paths.original_file(ROOT, paths.ARCHIVE).read_bytes()
         for t, (_, start, size) in paths.places(data).items():
             raw = paths.encode(paths.decode(data[start:start+size]))
             self.assertEqual(raw+bytes(size-len(raw)), data[start:start+size], t)

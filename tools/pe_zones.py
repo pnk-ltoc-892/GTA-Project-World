@@ -17,7 +17,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT/"tools"), str(ROOT/"tools/road-survey"), str(ROOT/"tools/city-rules")]
-GAME, SCRIPT, REGIONS = ROOT/"analysis/phase6_working_game", "CLEO/PE_zones.cs", ROOT/"analysis/regions"
+from pe_where import game as game_folder
+GAME, SCRIPT, REGIONS = game_folder(ROOT), "CLEO/PE_zones.cs", ROOT/"analysis/regions"
 KIND, RACE, WAIT, END = 0x0767, 0x0874, 0x0001, 0x0A93
 
 

@@ -8,6 +8,7 @@ import json
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import re
+from pe_where import game as game_folder, recorded
 
 
 BASELINE_REL = Path("analysis/working_copy_sha256_baseline.json")
@@ -93,7 +94,7 @@ def update_working_copy_baseline(
     ordered = [existing[k] for k in sorted(existing)]
     updated = {
         "generated_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
-        "working_game_root": str(target_root),
+        "working_game_root": recorded(workspace, target_root),
         "active_manifest_sha256": manifest_sha256,
         "total_receipt_files": len(ordered),
         "hashed_files": len(ordered),
@@ -111,6 +112,6 @@ if __name__ == "__main__":
     parser.add_argument("--target", type=Path, default=None)
     args = parser.parse_args()
     ws = args.workspace.resolve()
-    tgt = (args.target or (ws / "analysis/phase6_working_game")).resolve()
+    tgt = (args.target or (game_folder(ws))).resolve()
     result = verify_working_copy_baseline(ws, tgt)
     print(json.dumps(result, indent=2))

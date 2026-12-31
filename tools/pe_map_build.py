@@ -4,7 +4,7 @@ pe_map_build.py          bring everything up to date (only changed inputs are pr
 pe_map_build.py --all    trace the pause map and compare it with the game again from the start
 
 Intended lines come from the pause-map tiles, built lines from the game's traffic paths, train paths and drawn
-surfaces. Reads game files only; writes to data/road-network. Terms are explained in docs/map-viewer.md.
+surfaces. Reads game files only; writes to data/road-network. Terms are explained in docs/guides/map-viewer.md.
 """
 from collections import Counter, defaultdict
 from hashlib import sha1

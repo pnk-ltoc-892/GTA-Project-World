@@ -6,7 +6,7 @@ Made by `later/tools/later.py write` from the region plans. The regions and thei
 
 ## Rules that hold here too
 
-Read them when a region comes back: [direction.md](../docs/direction.md), [city-rules.md](../docs/city-rules.md), [build-procedure.md](../docs/build-procedure.md), [lessons.md](../docs/lessons.md). In short:
+Read them when a region comes back: [direction.md](../docs/rules/direction.md), [city-rules.md](../docs/rules/city-rules.md), [build-procedure.md](../docs/guides/build-procedure.md), [LEARNINGS.md](../docs/LEARNINGS.md). In short:
 
 - Highways connected; joints, bends and compact interchanges copied from real ones; stripes along the road; trucks fit below every bridge.
 - No plants or objects on or close to highways, bridges and intersections (`config/object_rules.json`).
@@ -21,7 +21,7 @@ Read them when a region comes back: [direction.md](../docs/direction.md), [city-
 2. `later/tools/later.py back <plan>` for the plans 06, 09a and 09b. Plan 07 is still in place, because Basin town is kept and belongs to it.
 3. The sea lies between it and the rest: plan a bridge, or move the channel (`EDGE` in `tools/pe_map_regions.py`, `tools/pe_sea_border.py`).
 4. Take its highways out of `LEFT` in `tools/pe_layout_trim.py`, and the region out of `NORTH` or `QUIET` in `tools/pe_map_regions.py`.
-5. Give it a round (`wave`) in `config/region_plans.json`, then run `pe_map_build.py` and go on with [build-procedure.md](../docs/build-procedure.md).
+5. Give it a round (`wave`) in `config/region_plans.json`, then run `pe_map_build.py` and go on with [build-procedure.md](../docs/guides/build-procedure.md).
 
 ## At a glance
 
@@ -41,7 +41,7 @@ Highways drawn as two lines count twice.
 
 ## 1. North-east tip
 
-Forest and grassland, 3.5 km² of land, middle at 17025, 13628. Plans: [07-basin-port-shore](../docs/region-plans/07-basin-port-shore.md).
+Forest and grassland, 3.5 km² of land, middle at 17025, 13628. Plans: [07-basin-port-shore](../docs/state/region-plans/07-basin-port-shore.md).
 
 - **North-east port** resembles the San Fierro port: Easter Basin docks and Doherty, with the ships' basin copied as one piece.
 - **Blocks:** 6. **Buildings:** 8: apartments 3, shop 3, garage or fuel 2.
@@ -93,7 +93,7 @@ Forest and grassland, 7.9 km² of land, middle at 7220, 11764. Plans: [06-centra
 
 ## 9. Bullworth and the hills beside it
 
-Forest and grassland, 5.4 km² of land, middle at 13405, 11763. Plans: [07-basin-port-shore](../docs/region-plans/07-basin-port-shore.md), [06-central-city](plans/06-central-city.md).
+Forest and grassland, 5.4 km² of land, middle at 13405, 11763. Plans: [07-basin-port-shore](../docs/state/region-plans/07-basin-port-shore.md), [06-central-city](plans/06-central-city.md).
 
 - **Interchanges, to be made compact:** 14453, 11295: 11 pieces, 2 curved ramps, about 180 across, 0% built.
 - **Bridges:** 15, 1.5 km. **Tunnels:** 1, 0.1 km, before the layout rules shorten them.
@@ -101,7 +101,7 @@ Forest and grassland, 5.4 km² of land, middle at 13405, 11763. Plans: [07-basin
 
 ## 10. North-east port
 
-Forest and grassland, 5.1 km² of land, middle at 16325, 11697. Plans: [07-basin-port-shore](../docs/region-plans/07-basin-port-shore.md).
+Forest and grassland, 5.1 km² of land, middle at 16325, 11697. Plans: [07-basin-port-shore](../docs/state/region-plans/07-basin-port-shore.md).
 
 - **North-east port** resembles the San Fierro port: Easter Basin docks and Doherty, with the ships' basin copied as one piece.
 - **Blocks:** 13. **Buildings:** 32: shop 9, garage or fuel 5, mid-height building 4, apartments 4, public 3, high-rise 3, house 3, low building.
@@ -125,7 +125,7 @@ Forest and grassland, 7.5 km² of land, middle at 5318, 9410. Plans: [06-central
 
 ## 15. Bay peninsula
 
-Forest and grassland, 5.3 km² of land, middle at 7617, 7607. Plans: [06-central-city](plans/06-central-city.md), [07-basin-port-shore](../docs/region-plans/07-basin-port-shore.md).
+Forest and grassland, 5.3 km² of land, middle at 7617, 7607. Plans: [06-central-city](plans/06-central-city.md), [07-basin-port-shore](../docs/state/region-plans/07-basin-port-shore.md).
 
 - **Central city** resembles an even mix of Los Santos, Las Venturas, San Fierro and Carcer City, one city to a district.
 - **Blocks:** 1. **Buildings:** 2: apartments, house.

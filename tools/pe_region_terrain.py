@@ -18,6 +18,7 @@ from pe_region_surfaces import Bins, exposed_edges, finished_faces, index, upwar
 from pe_road_geometry import inside
 from pe_simple_png import Canvas
 from pe_world_radar import RadarGrid, sample
+from pe_where import game as game_folder
 
 LAYERS = ("south", "east", "west", "farm", "hay", "crop", "scrub", "forest", "track", "rock", "sand")  # drawn in this order
 Q = 128  # collision vertices are stored in 1/128 units
@@ -119,7 +120,7 @@ def installed_extras(root, box, keep=(), regions=False):
     """
     from pe_road_geometry import render_triangles
     from pe_world_formats import img_directory, ipl
-    target = root/"analysis/phase6_working_game"
+    target = game_folder(root)
     current = load(root/"analysis/active_construction_receipt.json")
     package = (root/"analysis"/current["receipt"]).parent/"trial_packages"/current["manifest_sha256"]
     manifest = load(package/"manifest.json")
