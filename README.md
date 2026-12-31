@@ -59,6 +59,7 @@ Details: [docs/STATUS.md](docs/STATUS.md).
 | `docs/` | What we know: status and findings, `guides/`, `rules/`, `state/`, `engine/` | Yes |
 | `later/` | Everything for the regions taken out of Version 1 | Yes |
 | `analysis/`, `data/` | Working data of the tools, from the work pack | No |
+| `archive/` | The two packs of Version 1 (game and working data) and old notes, on the owner's PC | No |
 | `game/` | The unmodified original, only while a tool needs it. Usually empty | Only its README |
 | `artifacts/` | Pictures, such as the final pause map | No |
 
@@ -107,7 +108,7 @@ The tests need the work pack; without it a few fail. If `python` isn't on your P
 - **Look first.** The building tools have a dry run or a plan step. Nothing is written into `root/` before `install`.
 - **Every install keeps the old state.** Changed original files are saved in `root/pe_originals/`, and older releases in `analysis/history/`.
 - **Is something broken?** `pe_v1.py check` names every file that differs from Version 1. Take those files from the Version 1 zip.
-- **A new version:** after a change that is to stay, run `pe_v1.py record`, then `pe_v1.py pack <folder>`, which makes both zips anew.
+- **A new version:** after a change that is to stay, run `pe_v1.py record`, then `pe_v1.py pack archive/<version>`, which makes both zips in a new folder.
 
 ## Documents
 
