@@ -302,8 +302,11 @@ class Planner:
         if number >= self.closed:  # an outline drawn by hand: it may overlap the pavement, so look for that from inside
             step = lambda d: (front[0]+cos(out)*d/2, front[1]+sin(out)*d/2)
             front = next((step(d) for d in range(-16, 20) if self.street(*step(d+3))), front)
+        kerb = front
+        if rule.get("back"):  # a wide building beside a street that bends a little
+            front = front[0]-cos(out)*rule["back"], front[1]-sin(out)*rule["back"]
         off = self.unlike(rule, source, front, out)
-        if self.barred(source, number, front) in self.banned or (source, number) in self.banned or off is None or off > self.most or not self.fronts(front, out):
+        if self.barred(source, number, front) in self.banned or (source, number) in self.banned or off is None or off > self.most or not self.fronts(kerb, out):
             return False
         asked, turn = front, out-lot["out"]
         shift = (lot["span"][0]+lot["span"][1])/2
@@ -330,7 +333,7 @@ class Planner:
             seat = self.seat(rule, lot, [h for h, _ in keep], go, base)
             if seat and self.settings.get("lot_rise"):  # no house up a slope or down in a hollow
                 from pe_open_blocks import rise
-                far = rise(Plot(dict(front=front, out=out, pad=pad, top=seat[1])), self.height, self.street)
+                far = rise(Plot(dict(front=front, back=rule.get("back", 0), out=out, pad=pad, top=seat[1])), self.height, self.street)
                 seat = seat if far is not None and far <= self.settings["lot_rise"] else None
             if seat:
                 break
@@ -344,7 +347,7 @@ class Planner:
         rows = [placed(h) for h, _ in keep]
         boxes = [[min(p[0] for p in r), max(p[0] for p in r), min(p[1] for p in r), max(p[1] for p in r)] for r in rows]
         self.lots.append(dict(unlike=off, source=source, city=rule["city"], area=rule["name"], plot=number, turn=turn, front=front, out=out, go=go, house=house, pad=pad, top=seat[1],
-                              boxes=boxes, door=self.door(lot, shift), asked=asked, **({"over": True} if number in self.on_land else {})))
+                              boxes=boxes, door=self.door(lot, shift), asked=asked, **({"over": True} if number in self.on_land else {}), **({"back": rule["back"]} if rule.get("back") else {})))
         return True
 
     def fronts(self, front, out):
@@ -498,7 +501,8 @@ class Planner:
         ground matches too.
         """
         lots, places, _ = self.cities[rule["city"]]
-        good = {k: v for k, v in lots.items() if usable(v, rule, places, self.road)}
+        refuse = tuple(self.settings.get("refuse", ()))  # beginnings of names, such as buildings that show a bare back to the street
+        good = {k: v for k, v in lots.items() if usable(v, rule, places, self.road) and not (refuse and str(v["main"].get("name") or places[k]["name"]).lower().startswith(refuse))}
         for run in chains(self.plots[number], self.street):
             s, end, last = 0., (len(run)-1)*STEP, None
             while s < end-8:
@@ -556,7 +560,7 @@ class Planner:
                 runs = sorted(chains(self.plots[number], self.street), key=len, reverse=True)
                 hit = next(((city, i) for city, model in choice if (city in own) == home for i, v in self.cities[city][0].items()
                             if v["main"]["model"] == model and v["slope"] < 4 and usable(v, dict(districts=[v["main"]["district"]]), self.cities[city][1], self.road)
-                            and any((place := spot(run, s, v["span"][1]-v["span"][0])) and self.stand(dict(rule_of[number], city=city, repeat=3, whole=True), number, i, *place) for run in runs for s in range(0, len(run)*2, 4))), None)
+                            and any((place := spot(run, s, v["span"][1]-v["span"][0])) and self.stand(dict(rule_of[number], city=city, repeat=3, whole=True, **(dict(back=6.) if k in self.alone and number in self.on_land else {})), number, i, *place) for run in runs for s in range(0, len(run)*2, 4))), None)
                 if hit:
                     self.services[k] = dict(service=service, lot=(*hit, number), at=[round(v) for v in self.lots[-1]["front"][:2]], name=self.cities[hit[0]][1][hit[1]]["name"])
                     break
@@ -828,7 +832,7 @@ class Planner:
         keep = ("unlike", "source", "city", "area", "plot", "turn", "front", "out", "house", "boxes", "pad", "top", "rect", "lawn", "ground", "path", "drive", "fence", "door")
         return dict(region=None, closed=self.closed, old=sorted(self.old), finished=sorted(self.on_land), plots=[[[round(v, 2) for v in p] for p in r] for r in self.plots], kinds=[kinds[n] for n in range(len(self.plots))], notes=notes,
                     between=concrete, grounds=grounds,
-                    lots=[{k: r[k] for k in (*keep, *(("over",) if "over" in r else ()))} for r in self.lots], lacking=self.lacking, objects=self.builder.rows,
+                    lots=[{k: r[k] for k in (*keep, *(k for k in ("over", "back") if k in r))} for r in self.lots], lacking=self.lacking, objects=self.builder.rows,
                     services=list(self.services.values()), missing=[w[0] for k, w in enumerate(self.wanted) if k not in self.services])
 
     def pairs(self, mine, rule):

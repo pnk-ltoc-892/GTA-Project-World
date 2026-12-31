@@ -63,7 +63,7 @@ class Standing:
     def road(self, x, y, z, level=LEVEL, kinds=("road",)):
         """(height, texture) of the road surface near a height, or None."""
         near = [r for r in self.at(round(x, 2), round(y, 2)) if abs(r[0]-z) < level]
-        rows = [r for r in near if r[2] in kinds] or [r for r in near if "concrete" in r[1]]  # some roads of the original are plain concrete
+        rows = [r for r in near if r[2] in kinds] or [r for r in near if "concrete" in r[1] or "runway" in r[1]]  # some roads of the original are plain concrete, and a road may lead onto an airfield
         return min(rows, key=lambda r: abs(r[0]-z))[:2] if rows else None
 
     def floor(self, x, y, z):
@@ -215,7 +215,7 @@ def landing(standing, before, end, kinds=("road",)):
     for d in (0, 3, 6, 9, 12, 15, 18, 21, 24):
         for turn in (0, .5, -.5, 1., -1., 1.6, -1.6) if d else (0,):
             q = x+(u*cos(turn)-v*sin(turn))*d, y+(u*sin(turn)+v*cos(turn))*d
-            rows = [r for r in standing.at(round(q[0], 1), round(q[1], 1)) if r[2] in kinds and abs(r[0]-level) < 6]
+            rows = [r for r in standing.at(round(q[0], 1), round(q[1], 1)) if (r[2] in kinds or "runway" in r[1]) and abs(r[0]-level) < 6]
             if not rows:
                 continue
             z, into = min(rows, key=lambda r: abs(r[0]-level))[0], unit(before, q)
@@ -321,7 +321,8 @@ def groups_of(rows):
 
 WORK = {}
 PARTS = {"12-connections": dict(rows="joins", title="Joining roads", stem="join", numbers=[140600, 142599], streets=[120900, 120949]),
-         "13-missing-roads": dict(rows="planned", title="Missing roads", stem="miss", numbers=[142600, 142929], streets=[120950, 120999])}
+         "13-missing-roads": dict(rows="planned", title="Missing roads", stem="miss", numbers=[142600, 142929], streets=[120950, 120999]),
+         "21-last-roads": dict(rows="last", title="Last roads: way into Vice City, airfields", stem="last", numbers=[129100, 129299], streets=[120860, 120869])}
 
 
 def ready():
@@ -385,6 +386,8 @@ def stage(region):
     from pe_make_way import MOST, unwanted, without
     from pe_settings import settings
     found = json.loads((ROOT/f"analysis/regions/{region}-highways/object_clear.json").read_text("utf-8"))["found"]
+    onto = {n for r in json.loads(PLAN.read_text("utf-8"))[PARTS[region]["rows"]] for n in r.get("onto", ())}  # the bridge a road leads onto touches it, as it should
+    found = [f for f in found if f["ours"] or f["name"] not in onto]
     todo = unwanted(found)+[f for f in found if f["ours"] and f["touch"] and f["kind"] in ("lamp", "pole", "sign")]
     if sum(f["kind"] == "building" for f in todo) > MOST or any(f["touch"] and f["kind"] == "building" and not f["ours"] for f in found):
         raise SystemExit("Buildings stand in the way: move the road")
@@ -447,7 +450,7 @@ def main(region, only=()):
     kept = {n: l for n, l in lines.items() if n in solved}
     net = dict(title=PARTS[region]["title"], lines=kept, looks=looks_, light=known_light(looks_), trim=dict(parts={}), interchanges=[], ground=[], streets=region, stem=PARTS[region]["stem"]+"rd", model_ids=PARTS[region]["numbers"])
     area = dict(title=PARTS[region]["title"]+": streets", plan=[], box=[0, 0, 1, 1], add={}, leads={}, stem=PARTS[region]["stem"]+"st", model_ids=PARTS[region]["streets"], network=f"{region}-highways", looks={"street": PLAIN, "road": PLAIN}, light=known_light(looks_), meets=True)
-    (ROOT/f"config/region_settings/{region}.json").write_text(json.dumps(dict(road_areas={region: area}, highways={f"{region}-highways": net}, region_builds={}, paths=dict(areas=[dict(area=region, leave=[], one_way={}, joins={}, raised=f"{region}-highways", unbuilt=[], ends=True, anywhere=True)])), indent=1)+"\n", "utf-8", newline="\n")
+    (ROOT/f"config/region_settings/{region}.json").write_text(json.dumps(dict(road_areas={region: area}, highways={f"{region}-highways": net}, region_builds={}, paths=dict(areas=[dict(area=region, leave=sorted(r["name"] for r in json.loads(PLAN.read_text("utf-8"))[PARTS[region]["rows"]] if r.get("traffic") is False), one_way={}, joins={}, raised=f"{region}-highways", unbuilt=[], ends=True, anywhere=True)])), indent=1)+"\n", "utf-8", newline="\n")
     (folder/f"{region}-highways/highway.pickle").write_bytes(pickle.dumps(dict(area=net, faces=faces, lines=solved), 4))
     (folder/f"{region}-highways/trim.pickle").write_bytes(pickle.dumps([], 4))
     (folder/region/"roads.pickle").write_bytes(pickle.dumps(dict(area=area, new=dict(points=[], weights=[]), changed={}, faces=[], moved=[], rim=[], bridges=[], edges={}, nodes=[]), 4))

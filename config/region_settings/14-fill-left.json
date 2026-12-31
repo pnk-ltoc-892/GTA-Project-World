@@ -180,6 +180,7 @@
     143429
    ],
    "original_things": false,
+   "open_places": false,
    "lot_rise": 3.0,
    "essential": [],
    "areas": [
@@ -239,6 +240,76 @@
         "ESPN",
         "GARC",
         "PARA"
+       ]
+      },
+      {
+       "city": "sa-countryside",
+       "districts": [
+        "BLUEB",
+        "MONT",
+        "ANGPI",
+        "ELQUE",
+        "MUL",
+        "RED"
+       ],
+       "uses": [
+        "house",
+        "small building"
+       ]
+      },
+      {
+       "city": "los-santos",
+       "districts": [
+        "East Beach",
+        "Playa del Seville",
+        "Temple",
+        "Mulholland",
+        "Idlewood",
+        "East Los Santos",
+        "Verona Beach"
+       ],
+       "uses": [
+        "apartments",
+        "house"
+       ]
+      },
+      {
+       "city": "san-fierro",
+       "districts": [
+        "SFDWT",
+        "FINA",
+        "CALT",
+        "BAYV",
+        "JUNIHI",
+        "WESTP",
+        "PARA"
+       ],
+       "uses": [
+        "high-rise",
+        "office",
+        "hotel",
+        "mid-height building",
+        "shop",
+        "public"
+       ]
+      },
+      {
+       "city": "los-santos",
+       "districts": [
+        "Market",
+        "Verona Beach",
+        "Rodeo",
+        "Mulholland",
+        "Willowfield"
+       ],
+       "uses": [
+        "shop",
+        "mid-height building",
+        "office",
+        "garage or fuel",
+        "apartments",
+        "hotel",
+        "low building"
        ]
       }
      ],
@@ -303,6 +374,80 @@
        "city": "san-fierro",
        "districts": [
         "OCEAF"
+       ]
+      },
+      {
+       "city": "sa-countryside",
+       "districts": [
+        "DILLI",
+        "PALO",
+        "BLUAC",
+        "BLUEB",
+        "ANGPI"
+       ],
+       "uses": [
+        "shop",
+        "mid-height building",
+        "office",
+        "garage or fuel",
+        "apartments",
+        "hotel",
+        "low building"
+       ]
+      },
+      {
+       "city": "los-santos",
+       "districts": [
+        "East Beach",
+        "Playa del Seville",
+        "Temple",
+        "Mulholland",
+        "Idlewood",
+        "East Los Santos",
+        "Verona Beach"
+       ],
+       "uses": [
+        "apartments",
+        "house"
+       ]
+      },
+      {
+       "city": "los-santos",
+       "districts": [
+        "Market",
+        "Verona Beach",
+        "Rodeo",
+        "Mulholland",
+        "Willowfield"
+       ],
+       "uses": [
+        "shop",
+        "mid-height building",
+        "office",
+        "garage or fuel",
+        "apartments",
+        "hotel",
+        "low building"
+       ]
+      },
+      {
+       "city": "san-fierro",
+       "districts": [
+        "SFDWT",
+        "FINA",
+        "CALT",
+        "BAYV",
+        "JUNIHI",
+        "WESTP",
+        "PARA"
+       ],
+       "uses": [
+        "high-rise",
+        "office",
+        "hotel",
+        "mid-height building",
+        "shop",
+        "public"
        ]
       }
      ],
@@ -384,6 +529,77 @@
         "OVS",
         "CAM",
         "CALI"
+       ]
+      },
+      {
+       "city": "los-santos",
+       "districts": [
+        "East Beach",
+        "Playa del Seville",
+        "Temple",
+        "Mulholland",
+        "Idlewood",
+        "East Los Santos",
+        "Verona Beach"
+       ],
+       "uses": [
+        "apartments",
+        "house"
+       ]
+      },
+      {
+       "city": "san-fierro",
+       "districts": [
+        "GARC",
+        "DOH"
+       ],
+       "uses": [
+        "shop",
+        "mid-height building",
+        "office",
+        "garage or fuel",
+        "apartments",
+        "hotel",
+        "low building"
+       ]
+      },
+      {
+       "city": "san-fierro",
+       "districts": [
+        "GARC",
+        "DOH",
+        "WESTP",
+        "SFDWT",
+        "JUNIHI"
+       ],
+       "uses": [
+        "shop",
+        "mid-height building",
+        "office",
+        "garage or fuel",
+        "apartments",
+        "hotel",
+        "low building"
+       ]
+      },
+      {
+       "city": "san-fierro",
+       "districts": [
+        "SFDWT",
+        "FINA",
+        "CALT",
+        "THEA",
+        "BAYV",
+        "JUNIHI",
+        "WESTP"
+       ],
+       "uses": [
+        "high-rise",
+        "office",
+        "hotel",
+        "mid-height building",
+        "shop",
+        "public"
        ]
       }
      ],
@@ -467,6 +683,69 @@
         "DRAG",
         "BINT",
         "STAR"
+       ]
+      },
+      {
+       "city": "los-santos",
+       "districts": [
+        "Las Colinas",
+        "Jefferson"
+       ],
+       "uses": [
+        "house",
+        "small building"
+       ]
+      },
+      {
+       "city": "san-fierro",
+       "districts": [
+        "SFDWT",
+        "FINA"
+       ],
+       "uses": [
+        "high-rise",
+        "office",
+        "hotel",
+        "mid-height building",
+        "shop",
+        "public"
+       ]
+      },
+      {
+       "city": "san-fierro",
+       "districts": [
+        "FINA",
+        "SFDWT",
+        "CALT",
+        "THEA",
+        "BAYV",
+        "JUNIHI",
+        "WESTP",
+        "DOH"
+       ],
+       "uses": [
+        "high-rise",
+        "office",
+        "hotel",
+        "mid-height building",
+        "shop",
+        "public"
+       ]
+      },
+      {
+       "city": "los-santos",
+       "districts": [
+        "East Beach",
+        "Playa del Seville",
+        "Temple",
+        "Mulholland",
+        "Idlewood",
+        "East Los Santos",
+        "Verona Beach"
+       ],
+       "uses": [
+        "apartments",
+        "house"
        ]
       }
      ],
@@ -556,6 +835,83 @@
         "STAR",
         "LDM"
        ]
+      },
+      {
+       "city": "san-fierro",
+       "districts": [
+        "SFDWT",
+        "FINA",
+        "CALT",
+        "BAYV",
+        "JUNIHI",
+        "WESTP",
+        "PARA"
+       ],
+       "uses": [
+        "high-rise",
+        "office",
+        "hotel",
+        "mid-height building",
+        "shop",
+        "public"
+       ]
+      },
+      {
+       "city": "san-fierro",
+       "districts": [
+        "GARC",
+        "DOH"
+       ],
+       "uses": [
+        "shop",
+        "mid-height building",
+        "office",
+        "garage or fuel",
+        "apartments",
+        "hotel",
+        "low building"
+       ]
+      },
+      {
+       "city": "san-fierro",
+       "districts": [
+        "FINA",
+        "SFDWT",
+        "CALT",
+        "THEA",
+        "BAYV",
+        "JUNIHI",
+        "WESTP",
+        "DOH"
+       ],
+       "uses": [
+        "high-rise",
+        "office",
+        "hotel",
+        "mid-height building",
+        "shop",
+        "public"
+       ]
+      },
+      {
+       "city": "san-fierro",
+       "districts": [
+        "SFDWT",
+        "FINA",
+        "CALT",
+        "THEA",
+        "BAYV",
+        "JUNIHI",
+        "WESTP"
+       ],
+       "uses": [
+        "high-rise",
+        "office",
+        "hotel",
+        "mid-height building",
+        "shop",
+        "public"
+       ]
       }
      ],
      "name": "fill: Left city (south) apartments 14",
@@ -616,6 +972,40 @@
        "city": "las-venturas",
        "districts": [
         "PRP"
+       ]
+      },
+      {
+       "city": "san-fierro",
+       "districts": [
+        "GARC",
+        "DOH",
+        "WESTP",
+        "SFDWT",
+        "JUNIHI"
+       ],
+       "uses": [
+        "shop",
+        "mid-height building",
+        "office",
+        "garage or fuel",
+        "apartments",
+        "hotel",
+        "low building"
+       ]
+      },
+      {
+       "city": "san-fierro",
+       "districts": [
+        "SFDWT",
+        "FINA"
+       ],
+       "uses": [
+        "high-rise",
+        "office",
+        "hotel",
+        "mid-height building",
+        "shop",
+        "public"
        ]
       }
      ],
@@ -696,6 +1086,81 @@
         "CAM",
         "CALI"
        ]
+      },
+      {
+       "city": "los-santos",
+       "districts": [
+        "East Beach",
+        "Playa del Seville",
+        "Temple",
+        "Mulholland",
+        "Idlewood",
+        "East Los Santos",
+        "Verona Beach"
+       ],
+       "uses": [
+        "apartments",
+        "house"
+       ]
+      },
+      {
+       "city": "los-santos",
+       "districts": [
+        "Market",
+        "Verona Beach",
+        "Rodeo",
+        "Mulholland",
+        "Willowfield"
+       ],
+       "uses": [
+        "shop",
+        "mid-height building",
+        "office",
+        "garage or fuel",
+        "apartments",
+        "hotel",
+        "low building"
+       ]
+      },
+      {
+       "city": "san-fierro",
+       "districts": [
+        "SFDWT",
+        "FINA",
+        "CALT",
+        "THEA",
+        "BAYV",
+        "JUNIHI",
+        "WESTP"
+       ],
+       "uses": [
+        "high-rise",
+        "office",
+        "hotel",
+        "mid-height building",
+        "shop",
+        "public"
+       ]
+      },
+      {
+       "city": "san-fierro",
+       "districts": [
+        "SFDWT",
+        "FINA",
+        "CALT",
+        "BAYV",
+        "JUNIHI",
+        "WESTP",
+        "PARA"
+       ],
+       "uses": [
+        "high-rise",
+        "office",
+        "hotel",
+        "mid-height building",
+        "shop",
+        "public"
+       ]
       }
      ],
      "name": "fill: Left city (south) downtown 11",
@@ -703,12 +1168,12 @@
       23,
       26,
       30,
+      33,
       34,
-      35,
+      36,
       38,
-      40,
-      41,
-      42
+      39,
+      40
      ],
      "blocks": [
       "B455_-405",
@@ -785,6 +1250,78 @@
         "CAM",
         "CALI"
        ]
+      },
+      {
+       "city": "san-fierro",
+       "districts": [
+        "FINA",
+        "SFDWT",
+        "CALT",
+        "THEA",
+        "BAYV",
+        "JUNIHI",
+        "WESTP",
+        "DOH"
+       ],
+       "uses": [
+        "high-rise",
+        "office",
+        "hotel",
+        "mid-height building",
+        "shop",
+        "public"
+       ]
+      },
+      {
+       "city": "san-fierro",
+       "districts": [
+        "GARC",
+        "DOH"
+       ],
+       "uses": [
+        "shop",
+        "mid-height building",
+        "office",
+        "garage or fuel",
+        "apartments",
+        "hotel",
+        "low building"
+       ]
+      },
+      {
+       "city": "los-santos",
+       "districts": [
+        "Market"
+       ],
+       "uses": [
+        "shop",
+        "mid-height building",
+        "office",
+        "garage or fuel",
+        "apartments",
+        "hotel",
+        "low building"
+       ]
+      },
+      {
+       "city": "san-fierro",
+       "districts": [
+        "SFDWT",
+        "FINA",
+        "CALT",
+        "BAYV",
+        "JUNIHI",
+        "WESTP",
+        "PARA"
+       ],
+       "uses": [
+        "high-rise",
+        "office",
+        "hotel",
+        "mid-height building",
+        "shop",
+        "public"
+       ]
       }
      ],
      "name": "fill: Left city (south) downtown 8",
@@ -794,9 +1331,9 @@
       29,
       31,
       32,
-      36,
-      43,
-      45
+      35,
+      41,
+      43
      ],
      "blocks": [
       "B391_-405",
@@ -876,6 +1413,43 @@
         "STAR",
         "CAM"
        ]
+      },
+      {
+       "city": "los-santos",
+       "districts": [
+        "East Beach",
+        "Playa del Seville",
+        "Temple",
+        "Mulholland",
+        "Idlewood",
+        "East Los Santos",
+        "Verona Beach"
+       ],
+       "uses": [
+        "apartments",
+        "house"
+       ]
+      },
+      {
+       "city": "san-fierro",
+       "districts": [
+        "FINA",
+        "SFDWT",
+        "CALT",
+        "THEA",
+        "BAYV",
+        "JUNIHI",
+        "WESTP",
+        "DOH"
+       ],
+       "uses": [
+        "high-rise",
+        "office",
+        "hotel",
+        "mid-height building",
+        "shop",
+        "public"
+       ]
       }
      ],
      "name": "fill: Left city (south) shops 12",
@@ -941,18 +1515,84 @@
         "HGP",
         "LOT"
        ]
+      },
+      {
+       "city": "san-fierro",
+       "districts": [
+        "SFDWT",
+        "FINA",
+        "CALT",
+        "THEA",
+        "BAYV",
+        "JUNIHI",
+        "WESTP"
+       ],
+       "uses": [
+        "high-rise",
+        "office",
+        "hotel",
+        "mid-height building",
+        "shop",
+        "public"
+       ]
+      },
+      {
+       "city": "san-fierro",
+       "districts": [
+        "FINA",
+        "SFDWT",
+        "CALT",
+        "THEA",
+        "BAYV",
+        "JUNIHI",
+        "WESTP",
+        "DOH"
+       ],
+       "uses": [
+        "high-rise",
+        "office",
+        "hotel",
+        "mid-height building",
+        "shop",
+        "public"
+       ]
+      },
+      {
+       "city": "los-santos",
+       "districts": [
+        "Market",
+        "Verona Beach",
+        "Rodeo",
+        "Mulholland",
+        "Willowfield"
+       ],
+       "uses": [
+        "shop",
+        "mid-height building",
+        "office",
+        "garage or fuel",
+        "apartments",
+        "hotel",
+        "low building"
+       ]
+      },
+      {
+       "city": "san-fierro",
+       "districts": [
+        "OCEAF"
+       ],
+       "uses": [
+        "house",
+        "small building"
+       ]
       }
      ],
      "name": "fill: Left city (south) shops 4",
      "plots": [
-      33,
       37,
-      39,
-      44
+      42
      ],
      "blocks": [
-      "B349_-430",
-      "B356_-440",
       "B362_-442",
       "B363_-453"
      ]
@@ -3771,35 +4411,6 @@
     {
      "ring": [
       [
-       3464.8,
-       -4293.0
-      ],
-      [
-       3466.8,
-       -4281.2
-      ],
-      [
-       3513.7,
-       -4281.2
-      ],
-      [
-       3515.6,
-       -4308.6
-      ],
-      [
-       3507.8,
-       -4314.5
-      ],
-      [
-       3468.8,
-       -4314.5
-      ]
-     ],
-     "by": "land"
-    },
-    {
-     "ring": [
-      [
        4349.83,
        -4315.52
       ],
@@ -4032,399 +4643,6 @@
       [
        4078.1,
        -4377.0
-      ]
-     ],
-     "by": "land"
-    },
-    {
-     "ring": [
-      [
-       3349.6,
-       -4388.7
-      ],
-      [
-       3373.0,
-       -4294.9
-      ],
-      [
-       3377.0,
-       -4293.0
-      ],
-      [
-       3380.9,
-       -4263.7
-      ],
-      [
-       3384.8,
-       -4263.7
-      ],
-      [
-       3388.7,
-       -4248.0
-      ],
-      [
-       3386.7,
-       -4238.3
-      ],
-      [
-       3375.0,
-       -4236.3
-      ],
-      [
-       3375.0,
-       -4226.6
-      ],
-      [
-       3582.0,
-       -4228.5
-      ],
-      [
-       3611.3,
-       -4234.4
-      ],
-      [
-       3625.0,
-       -4242.2
-      ],
-      [
-       3793.0,
-       -4412.1
-      ],
-      [
-       3793.0,
-       -4423.8
-      ],
-      [
-       3802.7,
-       -4433.6
-      ],
-      [
-       3767.6,
-       -4406.2
-      ],
-      [
-       3640.6,
-       -4277.3
-      ],
-      [
-       3605.5,
-       -4271.5
-      ],
-      [
-       3511.7,
-       -4269.5
-      ],
-      [
-       3464.8,
-       -4271.5
-      ],
-      [
-       3457.0,
-       -4275.4
-      ],
-      [
-       3457.0,
-       -4373.0
-      ],
-      [
-       3482.4,
-       -4388.7
-      ],
-      [
-       3490.2,
-       -4388.7
-      ],
-      [
-       3492.2,
-       -4378.9
-      ],
-      [
-       3466.8,
-       -4367.2
-      ],
-      [
-       3466.8,
-       -4326.2
-      ],
-      [
-       3470.7,
-       -4322.3
-      ],
-      [
-       3523.4,
-       -4322.3
-      ],
-      [
-       3523.4,
-       -4283.2
-      ],
-      [
-       3529.3,
-       -4279.3
-      ],
-      [
-       3617.2,
-       -4281.2
-      ],
-      [
-       3642.6,
-       -4291.0
-      ],
-      [
-       3646.5,
-       -4300.8
-      ],
-      [
-       3658.2,
-       -4306.6
-      ],
-      [
-       3656.2,
-       -4316.4
-      ],
-      [
-       3646.5,
-       -4326.2
-      ],
-      [
-       3640.6,
-       -4326.2
-      ],
-      [
-       3634.8,
-       -4337.9
-      ],
-      [
-       3609.4,
-       -4363.3
-      ],
-      [
-       3603.5,
-       -4363.3
-      ],
-      [
-       3595.7,
-       -4377.0
-      ],
-      [
-       3570.3,
-       -4400.4
-      ],
-      [
-       3570.3,
-       -4414.1
-      ],
-      [
-       3578.1,
-       -4418.0
-      ],
-      [
-       3578.1,
-       -4423.8
-      ],
-      [
-       3623.0,
-       -4462.9
-      ],
-      [
-       3621.1,
-       -4472.7
-      ],
-      [
-       3609.4,
-       -4480.5
-      ],
-      [
-       3605.5,
-       -4492.2
-      ],
-      [
-       3599.6,
-       -4494.1
-      ],
-      [
-       3597.7,
-       -4503.9
-      ],
-      [
-       3587.9,
-       -4513.7
-      ],
-      [
-       3584.0,
-       -4543.0
-      ],
-      [
-       3591.8,
-       -4566.4
-      ],
-      [
-       3597.7,
-       -4568.4
-      ],
-      [
-       3607.4,
-       -4589.8
-      ],
-      [
-       3628.9,
-       -4611.3
-      ],
-      [
-       3628.9,
-       -4619.1
-      ],
-      [
-       3636.7,
-       -4623.0
-      ],
-      [
-       3636.7,
-       -4628.9
-      ],
-      [
-       3642.6,
-       -4630.9
-      ],
-      [
-       3642.6,
-       -4636.7
-      ],
-      [
-       3648.4,
-       -4638.7
-      ],
-      [
-       3654.3,
-       -4654.3
-      ],
-      [
-       3662.1,
-       -4660.2
-      ],
-      [
-       3656.2,
-       -4669.9
-      ],
-      [
-       3646.5,
-       -4669.9
-      ],
-      [
-       3627.0,
-       -4650.4
-      ],
-      [
-       3627.0,
-       -4642.6
-      ],
-      [
-       3613.3,
-       -4634.8
-      ],
-      [
-       3613.3,
-       -4627.0
-      ],
-      [
-       3609.4,
-       -4628.9
-      ],
-      [
-       3601.6,
-       -4617.2
-      ],
-      [
-       3601.6,
-       -4607.4
-      ],
-      [
-       3597.7,
-       -4609.4
-      ],
-      [
-       3587.9,
-       -4601.6
-      ],
-      [
-       3574.2,
-       -4576.2
-      ],
-      [
-       3576.2,
-       -4572.3
-      ],
-      [
-       3572.3,
-       -4574.2
-      ],
-      [
-       3568.4,
-       -4568.4
-      ],
-      [
-       3570.3,
-       -4564.5
-      ],
-      [
-       3566.4,
-       -4566.4
-      ],
-      [
-       3541.0,
-       -4541.0
-      ],
-      [
-       3515.6,
-       -4529.3
-      ],
-      [
-       3500.0,
-       -4527.3
-      ],
-      [
-       3498.0,
-       -4517.6
-      ],
-      [
-       3488.3,
-       -4507.8
-      ],
-      [
-       3449.2,
-       -4492.2
-      ],
-      [
-       3453.1,
-       -4484.4
-      ],
-      [
-       3468.8,
-       -4484.4
-      ],
-      [
-       3474.6,
-       -4474.6
-      ],
-      [
-       3472.7,
-       -4462.9
-      ],
-      [
-       3414.1,
-       -4433.6
-      ],
-      [
-       3386.7,
-       -4414.1
-      ],
-      [
-       3369.1,
-       -4408.2
-      ],
-      [
-       3351.6,
-       -4396.5
       ]
      ],
      "by": "land"
@@ -4869,6 +5087,638 @@
      ],
      "by": "land"
     }
+   ],
+   "take": [
+    [
+     "aw_streettree3",
+     3339.5,
+     -3886.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_bevhiltree",
+     3349.5,
+     -3905.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_bevhiltree",
+     3348.5,
+     -3890.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_bevhiltree",
+     4119.5,
+     -4046.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_bevhiltree",
+     3884.5,
+     -3975.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "aw_streettree1",
+     3827.5,
+     -3919.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_bevhiltree",
+     4156.5,
+     -4038.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "veg_bevtree3",
+     4168.5,
+     -3977.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "aw_streettree1",
+     3893.5,
+     -3972.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_bevhiltree",
+     4135.5,
+     -4043.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_bevhiltree",
+     4171.5,
+     -3986.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_bevhiltree",
+     3870.5,
+     -3947.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_bevhiltree",
+     3732.5,
+     -3861.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_bevhiltree",
+     4113.5,
+     -4038.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_bevhiltree",
+     3878.5,
+     -3965.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_bevhiltree",
+     3911.5,
+     -3985.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_bevhiltree",
+     3840.5,
+     -3893.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "aw_streettree3",
+     3824.5,
+     -3907.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "aw_streettree3",
+     3816.5,
+     -3899.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_bevhiltree",
+     3813.5,
+     -3908.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "veg_bevtree3",
+     3924.5,
+     -3986.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_bevhiltree",
+     3903.5,
+     -3976.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_bevhiltree",
+     4085.5,
+     -4024.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "veg_bevtree3",
+     3886.5,
+     -3959.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "veg_bevtree3",
+     4095.5,
+     -4032.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_bevhiltree",
+     4151.5,
+     -4054.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_bevhiltree",
+     3871.5,
+     -3956.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "aw_streettree3",
+     3931.5,
+     -3998.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_bevhiltree",
+     4168.5,
+     -3966.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_bevhiltree",
+     4148.5,
+     -4044.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_bevhiltree",
+     3900.5,
+     -3985.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "veg_bevtree3",
+     3905.5,
+     -3899.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_bevhiltree",
+     4102.5,
+     -4040.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_bevhiltree",
+     3859.5,
+     -3953.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "tree_hipoly06",
+     3845.5,
+     -3881.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "veg_bevtree3",
+     3839.5,
+     -3913.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "aw_streettree1",
+     4083.5,
+     -4035.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "tree_hipoly06",
+     3902.5,
+     -3909.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_bevhiltree",
+     3936.5,
+     -3986.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_bevhiltree",
+     3741.5,
+     -3863.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_bevhiltree",
+     4173.5,
+     -4669.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "tree_hipoly06",
+     4165.5,
+     -4692.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "veg_bevtree3",
+     4209.5,
+     -4712.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "veg_bevtree3",
+     4204.5,
+     -4692.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_bevhiltree",
+     4194.5,
+     -4691.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "tree_hipoly06",
+     4178.5,
+     -4680.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_bevhiltree",
+     4205.5,
+     -4655.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_bevhiltree",
+     4214.5,
+     -4691.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "veg_bevtree3",
+     4164.5,
+     -4701.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "aw_streettree3",
+     4162.5,
+     -4673.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "veg_bevtree3",
+     4199.5,
+     -4670.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_bevhiltree",
+     4163.5,
+     -4663.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_bevhiltree",
+     4190.5,
+     -4704.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "veg_bevtree3",
+     4200.5,
+     -4683.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "Elmsparse_hism",
+     5492.5,
+     -3263.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "Elmdead_hi",
+     5491.5,
+     -3275.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "Elmsparse_hism",
+     5500.5,
+     -3270.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "Elmtreegrn_hism",
+     5529.5,
+     -3284.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "Elmsparse_hism",
+     5521.5,
+     -3267.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "Elmsparse_hism",
+     5536.5,
+     -3265.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "Elmsparse_hism",
+     5512.5,
+     -3265.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "Cedar1_hi",
+     5504.5,
+     -3257.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "Elmsparse_hism",
+     5527.5,
+     -3157.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "Elmsparse_hism",
+     5540.5,
+     -3187.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "Elmsparse_hism",
+     5518.5,
+     -3164.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "Elmsparse_hism",
+     5524.5,
+     -3182.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "Elmsparse_hism",
+     5516.5,
+     -3198.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "Elmdead_hi",
+     5538.5,
+     -3151.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "Elmtreegrn_hism",
+     5541.5,
+     -3160.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "Elmdead_hi",
+     5524.5,
+     -3211.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "Pinebg_hism",
+     5529.5,
+     -3171.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "Elmdead_hi",
+     5540.5,
+     -3172.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "Elmdead_hi",
+     5527.5,
+     -3195.5,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "VgsN_nitree_r01",
+     4270.79,
+     -3704.19,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "aw_streettree1",
+     4261.87,
+     -3908.14,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_bevhiltree",
+     4279.56,
+     -3912.73,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "veg_bevtree3",
+     4296.43,
+     -3917.18,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "aw_streettree1",
+     3518.78,
+     -3891.3,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "aw_streettree1",
+     3557.97,
+     -3900.18,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "new_bushsm",
+     3536.03,
+     -3891.96,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sjmpalmbigpv",
+     4181.14,
+     -4652.46,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "veg_palm04",
+     4199.92,
+     -4652.08,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "new_bushsm",
+     4157.74,
+     -4655.17,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_bush_large_1",
+     4301.01,
+     -4100.26,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "new_bushsm",
+     5522.95,
+     -3257.64,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "veg_bevtree3",
+     3931.44,
+     -4050.94,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_bevhiltree",
+     3932.95,
+     -4045.18,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sjmpalmbigpv",
+     4383.55,
+     -4397.74,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "aw_streettree1",
+     3415.32,
+     -3814.32,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "veg_palm02",
+     4205.46,
+     -4718.16,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "kb_planter+bush",
+     4191.8,
+     -4717.56,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sjmpalmbigpv",
+     4274.17,
+     -4497.65,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_veg_tree6",
+     4269.23,
+     -4496.21,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "new_bushsm",
+     4264.9,
+     -4495.87,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "vgs_palm04",
+     4436.04,
+     -4136.06,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "new_bushsm",
+     4396.9,
+     -4125.02,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_bush_large_1",
+     5541.29,
+     -3205.77,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "vgs_palm04",
+     4174.16,
+     -3963.28,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_bevhiltree",
+     3905.19,
+     -4070.52,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "veg_bevtree3",
+     3864.18,
+     -3963.43,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "veg_bevtree3",
+     3883.31,
+     -3979.0,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_veg_tree6",
+     4127.55,
+     -4052.1,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "tree_hipoly04",
+     4146.84,
+     -4056.78,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "sm_bevhiltree",
+     3898.37,
+     -3988.73,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ],
+    [
+     "veg_bevtree3",
+     3930.41,
+     -4003.63,
+     "data/pew_d784b83e8cfe/place00071.ipl"
+    ]
    ]
   }
  },

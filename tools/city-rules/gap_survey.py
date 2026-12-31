@@ -128,7 +128,9 @@ def proved(hole):
     a, b, c, d = hole["box"]
     spots = hole.pop("spots")
     world = World((a-5, b-5, c+5, d+5))
-    open_ = [q for q in spots if not world.at(*q)]
+    from pe_mend_ground import locked
+    shut = locked(world)
+    open_ = [q for q in spots if not world.at(*q) and not any(a <= q[0] <= c and b <= q[1] <= d for a, b, c, d in shut)]
     return dict(hole, size=round(hole["size"]*len(open_)/len(spots)), at=[round(v) for v in (open_ or spots)[len(open_ or spots)//2]]) if len(open_) > .3*len(spots) else None
 
 

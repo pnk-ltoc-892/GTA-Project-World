@@ -2987,5 +2987,11 @@
    ],
    "why": "a short cut beside a standing road or track"
   }
- ]
+ ],
+"last": [
+{"name": "vice-bridge", "kind": "paved", "points": [[14358.5, -5834], [14358.5, -5858]], "onto": ["vcleo-connect022"]},
+{"name": "airport-left", "traffic": false, "kind": "paved", "points": [[3547, -3908], [3532, -3964]]},
+{"name": "airport-right", "traffic": false, "kind": "paved", "points": [[7286, -2881], [7291, -2845], [7291, -2640], [7284, -2606], [7262, -2597]]},
+{"name": "airport-right-spur", "traffic": false, "kind": "paved", "points": [[7262, -2783], [7291, -2783]], "to": "airport-right"}
+]
 }

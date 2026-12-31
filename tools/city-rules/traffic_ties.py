@@ -140,7 +140,10 @@ def main(write):
     print(len(rows), "ends outside San Andreas;", sum(map(bool, got)), "can be tied,", len(ties), "ties;", sum(r["met"] and not g for r, g in zip(rows, got)), "ends beside another road can't")
     (ROOT/"data/region-plans/ties-look.json").write_text(json.dumps([dict(r, near=len(r["near"]), own=len(r["own"]), tie=g) for r, g in zip(rows, got)]), "utf-8")
     if write:
-        body = ",\n".join(json.dumps(t) for t in ties.values())
+        ends = lambda t: frozenset((tuple(t["a"]), tuple(t["b"])))
+        kept = json.loads(OUT.read_text("utf-8"))["ties"] if OUT.exists() else []  # roads tied before no longer end, so they are not found again
+        have = {ends(t) for t in kept}
+        body = ",\n".join(json.dumps(t) for t in [*kept, *(t for t in ties.values() if ends(t) not in have)])
         OUT.write_text('{"about": "Places where a road goes on but its traffic ended (tools/city-rules/traffic_ties.py); tools/pe_paths.py links them.",\n"ties": [\n'+body+"\n]}\n", "utf-8", newline="\n")
     return 0
 

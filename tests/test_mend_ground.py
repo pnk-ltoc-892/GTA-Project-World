@@ -31,6 +31,20 @@ class Plates(unittest.TestCase):
         rim = {(i, 0): 5.+.2*i for i in range(10)} | {(i, 4): 30. for i in range(4)}
         self.assertEqual(set(mend.usual(rim)), {(i, 0) for i in range(10)})
 
+    def test_plate_stays_below_standing_ground(self):
+        self.assertAlmostEqual(mend.below(15.9, [13.9]), 13.9-mend.UNDER)  # a road below: the plate goes under it
+        self.assertAlmostEqual(mend.below(10., [10.]), 10.-mend.UNDER)     # the same height would flicker
+        self.assertEqual(mend.below(10., [18.]), 10.)                      # a bridge above changes nothing
+        self.assertEqual(mend.below(30., [5.]), 30.)                       # nor does ground far below, at the foot of a cliff
+        self.assertEqual(mend.below(10., []), 10.)
+
+    def test_rim_does_not_tilt_through_the_road(self):
+        z = {(0, 0): 7.4, (1, 0): 9.4, (2, 0): 9.6}
+        self.assertEqual(mend.tucked(z, {(0, 0): 7.4}), {(0, 0): 7.4, (1, 0): 7.4, (2, 0): 9.6})  # only the corner beside the road goes down
+        slope = {(0, 0): 7.4, (1, 0): 8.4}
+        self.assertEqual(mend.tucked(slope, dict(slope)), slope)                                    # under a slope nothing moves
+        self.assertEqual(mend.tucked({(0, 0): 13.8, (1, 0): 20.2}, {(0, 0): 13.8, (1, 0): 20.2})[1, 0], 13.8)  # below a bridge beside a road
+
     def test_plate_covers_the_hole(self):
         hole = {(0, 0)}
         z = {k: 1. for k in mend.ring(hole) | hole}

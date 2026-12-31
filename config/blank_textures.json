@@ -1,23 +1,10 @@
 {
  "about": "Stand-ins for textures that original models ask for and their own texture file lacks (tools/pe_mend_ground.py). By texture file. A name that was only cut off after 31 letters needs no entry. A stand-in may not be longer than the room the model has for the name; the tool says so.",
- "argalcode": {
-  "forestfloorbranchother": "rcforestysoil2",
-  "ce_ground01.rne": "pr_dirttrail",
-  "bow_abattoir_conc2": "bow_abattoir_conc",
-  "desgregrasdns": "rcgrass2a",
-  "rcgrafasne": "rcgrass",
-  "rcdeadgr12ssne": "rcdeadgrass"
- },
+ "argalcode": {"forestfloorbranchother": "rcforestysoil2", "ce_ground01.rne": "pr_dirttrail", "bow_abattoir_conc2": "bow_abattoir_conc", "desgregrasdns": "rcgrass2a", "rcgrafasne": "rcgrass", "rcdeadgr12ssne": "rcdeadgrass"},
  "redland": {"pr_crops": "sw_crops"},
- "peachkt": {
-  "car_ship_sfse_steel256128": "steel256128",
-  "dustytar_64hv": "plaintarmac1",
-  "y1ellow": "block",
-  "yellowclad": "cladding",
-  "dt_copper": "metal1_128",
-  "dt_worldmap1": "marble1",
-  "dt_sandstone6": "marble1",
-  "shutter2_64hv": "shutter64v"
- },
- "goldenflare": {"metalbare0071_1_l": "metalbare0071_3_l"}
+ "peachkt": {"car_ship_sfse_steel256128": "steel256128", "dustytar_64hv": "plaintarmac1", "y1ellow": "block", "yellowclad": "cladding", "dt_copper": "metal1_128", "dt_worldmap1": "marble1", "dt_sandstone6": "marble1", "shutter2_64hv": "shutter64v"},
+ "goldenflare": {"metalbare0071_1_l": "metalbare0071_3_l"},
+ "cordilleras": {"phx_hiway": "phx_middle", "asfalt_small": "plot0"},
+ "cordillera": {"cw2_weeroad1": "dirttrack", "des_dirtgravel": "des_dirt1", "concretewall1_256": "conc_wall2_128h", "newall9-1": "des_brick1", "metal1_128": "metal3_128", "drvin_metal": "metal5"},
+ "jackalope": {"ws_airportwin2": "airportwind01", "newall16white": "wall_1", "newall_harling_sless": "simplewall256", "industdoor9white": "garage", "ws_breezeblocks": "block2", "wallgreyred128": "brwall_128", "ws_trainstationwin1": "airportwind01", "ws_airportdoors1": "at_win", "municipaltx6": "municipaltx5", "metalwheel1_128": "metal3_128", "railgird32bit": "metalox64", "ws_crossbeam1": "metalox64", "aascaff_yellow": "yellow"}
 }

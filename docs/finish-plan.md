@@ -8,7 +8,7 @@ Basin town is built, on the map and pushed (`1f979dd`). The map looks more finis
 - **Railways are out of scope.** Focus: complete terrain, road connections and objects on the whole map.
 - **No paved (black) road may end in nowhere:** it joins another road or loops round. **Dirt tracks may end.**
 - **Quick patches, no long installs.** What was approved stays; the way of building is right.
-- The sea round the removed regions is built last. Commit after each finished round, no push. Merge only after the owner's look.
+- The sea round the removed regions is **not** part of these rounds (owner, later the same day); it waits. Commit after each finished round, no push. Merge only after the owner's look.
 
 ## What is left (kept regions)
 
@@ -58,7 +58,7 @@ Roads come first everywhere, as houses and objects may only follow when the road
 | 4 | **Smaller gaps** | Redland 03, 06, 07, Los Santos extension, Argal town, Anywhere City, East island towns, Vice City (own parts only), 11 houses in Carcer City | 1–1.5 |
 | 5 | **Airports, stadiums, beaches, farm** | `airfield` in `tools/pe_open_blocks.py`; large buildings copied from the measured originals (`data/city-rules/special.json`). Their sites are kept free from round 0 on | 1–1.5 |
 | 6 | **Terrain and small faults** | NR49, holes, blank road textures (NR20), low passage (NR12), fences and thin lines at plots (NR22, NR24), place names, parked cars, lamps (NR25, NR26, NR29) | 1–2 |
-| 7 | **Sea** | Roads at the shore end by joining each other, ground lowered, beaches or banks, water, no traffic over it. First one stretch as a trial | 1.5–2.5 |
+| 7 | **Sea** | **Left out of these rounds (owner, 2026-12-31).** The course is worked out (`tools/pe_sea_border.py`); it waits as later work | - |
 | 8 | **Finish** | Long map run, pause map, viewer, all checks, tour through the game, records | 1 |
 
 **Together about 11 to 17 hours of my working time.** Roads and towns (rounds 0 to 4) are done after 6.5 to 9.5 of them. An estimate from the measured run times below, with one round of corrections per place; waiting for a usage limit comes on top. The sea is the least certain, as no tool has cut one yet.

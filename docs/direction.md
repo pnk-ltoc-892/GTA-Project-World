@@ -234,4 +234,6 @@ The owner approved the plan for the whole remaining map (`docs/region-plans/`, a
 
 ## Removed regions lie behind the sea (2026-12-30)
 
+**Not now (owner, 2026-12-31):** the sea is left out of the rounds that finish the map. The rule below stays for later.
+
 Water separates the removed regions from the rest of the map. Whatever was built there stays; no road, rail or land leads over. The kept towns must stay on one road network without them.

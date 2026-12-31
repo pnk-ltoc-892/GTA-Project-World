@@ -120,7 +120,8 @@ def rise(plot, height, street):
     """How far the ground below a house, and the level it stands on, lie above or below the street in front of it; None without a street."""
     from math import cos, sin
     (x, y), out = plot.lot["front"][:2], plot.lot["out"]
-    here = next((s[0] for d in range(1, 7) if (s := street(x+cos(out)*d, y+sin(out)*d))), None)
+    far = round(plot.lot.get("back") or 0)  # it stands back from the kerb so much
+    here = next((s[0] for d in range(1, 7+far) if (s := street(x+cos(out)*d, y+sin(out)*d))), None)
     if here is None:
         return None
     u0, u1, v0, v1 = plot.pad

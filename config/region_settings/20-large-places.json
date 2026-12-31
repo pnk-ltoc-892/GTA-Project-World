@@ -1,0 +1,1271 @@
+{
+ "road_areas": {
+  "20-large-places": {
+   "title": "Airfields and stadiums: streets",
+   "plan": [],
+   "box": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "add": {},
+   "leads": {},
+   "stem": "filllard",
+   "model_ids": [
+    120887,
+    120888
+   ],
+   "looks": {
+    "street": {
+     "texture": "rctarroad",
+     "book": "cheyene",
+     "surface": 1,
+     "period": 6.9
+    },
+    "road": {
+     "texture": "rctarroad",
+     "book": "cheyene",
+     "surface": 1,
+     "period": 6.9
+    }
+   },
+   "light": {
+    "leoredl": [
+     [
+      118,
+      118,
+      118
+     ],
+     [
+      49,
+      49,
+      49
+     ]
+    ],
+    "redland": [
+     [
+      148,
+      153,
+      163
+     ],
+     [
+      1,
+      2,
+      3
+     ]
+    ],
+    "vgwestground": [
+     [
+      141,
+      141,
+      141
+     ],
+     [
+      69,
+      40,
+      14
+     ]
+    ],
+    "rosecity": [
+     [
+      150,
+      140,
+      135
+     ],
+     [
+      57,
+      53,
+      39
+     ]
+    ],
+    "cheyene": [
+     [
+      160,
+      151,
+      145
+     ],
+     [
+      26,
+      26,
+      26
+     ]
+    ],
+    "sfsroads": [
+     [
+      80,
+      80,
+      78
+     ],
+     [
+      44,
+      36,
+      23
+     ]
+    ],
+    "freeways_sfse": [
+     [
+      100,
+      100,
+      99
+     ],
+     [
+      70,
+      59,
+      30
+     ]
+    ],
+    "law2_roadsb": [
+     [
+      121,
+      122,
+      119
+     ],
+     [
+      30,
+      23,
+      11
+     ]
+    ],
+    "lanroad": [
+     [
+      142,
+      143,
+      142
+     ],
+     [
+      35,
+      21,
+      8
+     ]
+    ],
+    "ce_ground01": [
+     [
+      117,
+      117,
+      115
+     ],
+     [
+      19,
+      22,
+      24
+     ]
+    ]
+   },
+   "meets": true
+  }
+ },
+ "highways": {},
+ "region_builds": {
+  "20-large-places-city": {
+   "title": "Airfields and stadiums",
+   "area": "20-large-places",
+   "clear": [
+    "los-santos-coast",
+    "05-jackalope-city",
+    "07-basin-port-shore",
+    "07a-basin-town",
+    "08a-left-city",
+    "08b-right-city",
+    "08c-southern-towns",
+    "10-redland-and-leftovers",
+    "10b-rest",
+    "11-anywhere-city",
+    "05-jackalope-city-highways",
+    "07-basin-port-shore-highways",
+    "07a-basin-town-highways",
+    "08a-left-city-highways",
+    "08b-right-city-highways",
+    "08c-southern-towns-highways",
+    "10-redland-and-leftovers-highways",
+    "10b-rest-highways",
+    "11-anywhere-city-highways",
+    "12-connections-highways",
+    "13-missing-roads-highways"
+   ],
+   "place": "Airfields and stadiums",
+   "seed": 8107,
+   "street_things": true,
+   "lowest": 2.2,
+   "map_file": "20-large-places.json",
+   "smallest": 420,
+   "apart": 130,
+   "stem": "filllarg",
+   "model_ids": [
+    128600,
+    129099
+   ],
+   "original_things": false,
+   "open_places": false,
+   "refuse": [
+    "wilshire1_law",
+    "wilshire6_law"
+   ],
+   "lot_rise": 3.0,
+   "airfields": [
+    [
+     6960,
+     -2555
+    ],
+    [
+     6960,
+     -2745
+    ],
+    [
+     3700,
+     -4090
+    ],
+    [
+     1520,
+     9440
+    ]
+   ],
+   "bare": [
+    [
+     6960,
+     -2555
+    ],
+    [
+     6960,
+     -2745
+    ],
+    [
+     3700,
+     -4090
+    ],
+    [
+     1520,
+     9440
+    ]
+   ],
+   "wall_height": 2.2,
+   "essential": [
+    {
+     "service": "stadium or arena",
+     "at": [
+      4510,
+      -5170
+     ],
+     "model": null,
+     "name": "stadium or arena",
+     "alone": true
+    }
+   ],
+   "areas": [
+    {
+     "city": "san-fierro",
+     "districts": [
+      "OCEAF",
+      "DOH",
+      "GARC",
+      "CALT",
+      "WESTP",
+      "SFDWT"
+     ],
+     "uses": [
+      "house",
+      "small building"
+     ],
+     "like": "homes of OCEAF, DOH",
+     "paved": false,
+     "pavement": [
+      "sf_pave6"
+     ],
+     "yard_seen": [
+      "desgreengrass",
+      "concretenewb256",
+      "sf_pave6"
+     ],
+     "lamp": [
+      "lamppost3",
+      "streetlamp1"
+     ],
+     "plants": [
+      "sm_bevhiltree",
+      "sm_veg_tree4",
+      "aw_streettree3",
+      "sm_veg_tree7vbig",
+      "elmsparse_hi"
+     ],
+     "plot_style": "san-fierro/OCEAF",
+     "wall": "concretenewb256",
+     "second": [
+      {
+       "city": "los-santos",
+       "districts": [
+        "Las Colinas",
+        "Richman",
+        "Jefferson",
+        "El Corona",
+        "Glen Park",
+        "Los Flores",
+        "Ganton",
+        "Marina"
+       ]
+      },
+      {
+       "city": "las-venturas",
+       "districts": [
+        "LVA",
+        "PRP",
+        "RSW"
+       ]
+      },
+      {
+       "city": "los-santos",
+       "districts": [
+        "Commerce",
+        "Verdant Bluffs",
+        "Downtown",
+        "Market",
+        "Vinewood"
+       ],
+       "uses": [
+        "high-rise",
+        "office",
+        "hotel",
+        "mid-height building",
+        "shop",
+        "public"
+       ]
+      },
+      {
+       "city": "los-santos",
+       "districts": [
+        "Temple",
+        "Playa del Seville",
+        "East Beach"
+       ],
+       "uses": [
+        "apartments",
+        "house"
+       ]
+      },
+      {
+       "city": "carcer-city",
+       "districts": [],
+       "uses": []
+      },
+      {
+       "city": "redland-06",
+       "districts": [],
+       "uses": []
+      },
+      {
+       "city": "carcer-city",
+       "districts": [],
+       "uses": []
+      },
+      {
+       "city": "redland-06",
+       "districts": [],
+       "uses": []
+      }
+     ],
+     "name": "fill: Right city and suburb (south) homes 2",
+     "plots": [
+      0,
+      1
+     ],
+     "blocks": [
+      "airfield right north",
+      "airfield right south"
+     ]
+    },
+    {
+     "city": "san-fierro",
+     "districts": [
+      "GARC",
+      "DOH",
+      "WESTP",
+      "SFDWT",
+      "JUNIHI"
+     ],
+     "uses": [
+      "shop",
+      "mid-height building",
+      "office",
+      "garage or fuel",
+      "apartments",
+      "hotel",
+      "low building"
+     ],
+     "like": "shops of GARC",
+     "paved": true,
+     "pavement": [
+      "sf_pave6"
+     ],
+     "yard_seen": [
+      "was_scrpyd_floor_hangar",
+      "sf_pave6",
+      "ws_carparkmanky1"
+     ],
+     "lamp": [
+      "lamppost3"
+     ],
+     "plants": [
+      "sm_des_bush1",
+      "aw_streettree3",
+      "cedar2_hi",
+      "aw_streettree1"
+     ],
+     "plot_style": "san-fierro/shops",
+     "wall": "concretenewb256",
+     "second": [
+      {
+       "city": "los-santos",
+       "districts": [
+        "Verona Beach",
+        "Mulholland",
+        "Market",
+        "Temple"
+       ]
+      },
+      {
+       "city": "las-venturas",
+       "districts": [
+        "PILL",
+        "PINK",
+        "LST",
+        "HGP",
+        "LOT",
+        "DRAG",
+        "BINT",
+        "STAR"
+       ]
+      },
+      {
+       "city": "san-fierro",
+       "districts": [
+        "FINA",
+        "SFDWT",
+        "CALT",
+        "THEA",
+        "BAYV",
+        "JUNIHI",
+        "WESTP",
+        "DOH"
+       ],
+       "uses": [
+        "high-rise",
+        "office",
+        "hotel",
+        "mid-height building",
+        "shop",
+        "public"
+       ]
+      },
+      {
+       "city": "san-fierro",
+       "districts": [
+        "SFDWT",
+        "FINA"
+       ],
+       "uses": [
+        "high-rise",
+        "office",
+        "hotel",
+        "mid-height building",
+        "shop",
+        "public"
+       ]
+      },
+      {
+       "city": "carcer-city",
+       "districts": [],
+       "uses": []
+      },
+      {
+       "city": "redland-06",
+       "districts": [],
+       "uses": []
+      }
+     ],
+     "name": "fill: Left city (south) shops 1",
+     "plots": [
+      2
+     ],
+     "blocks": [
+      "airfield left"
+     ]
+    },
+    {
+     "city": "rose-city",
+     "districts": [
+      "RCSH //Sunny Hill",
+      "ROSE01"
+     ],
+     "uses": [
+      "house",
+      "small building"
+     ],
+     "like": "homes of RCSH //Sunny Hill",
+     "paved": false,
+     "pavement": [
+      "rcbrokersidewalk2"
+     ],
+     "yard_seen": [
+      "rcbrokersidewalk2",
+      "rcconcrete3",
+      "rcbrokersidewalk"
+     ],
+     "lamp": [
+      "lamppost3",
+      "vegaslampost"
+     ],
+     "plants": [
+      "sm_veg_tree4",
+      "pinetree02",
+      "veg_bevtree3",
+      "veg_bevtree1",
+      "veg_treea1"
+     ],
+     "plot_style": "rose-city/homes",
+     "wall": "rcbrokersidewalk",
+     "second": [
+      {
+       "city": "los-santos",
+       "districts": [
+        "Jefferson",
+        "Las Colinas",
+        "Los Flores",
+        "Richman"
+       ]
+      },
+      {
+       "city": "san-fierro",
+       "districts": [
+        "OCEAF"
+       ]
+      },
+      {
+       "city": "carcer-city",
+       "districts": [],
+       "uses": []
+      },
+      {
+       "city": "redland-06",
+       "districts": [],
+       "uses": []
+      }
+     ],
+     "name": "fill: Basin town homes 3",
+     "plots": [
+      3
+     ],
+     "blocks": [
+      "airfield mountain"
+     ]
+    },
+    {
+     "city": "san-fierro",
+     "districts": [
+      "OCEAF"
+     ],
+     "uses": [
+      "house",
+      "small building"
+     ],
+     "like": "homes of OCEAF",
+     "paved": false,
+     "pavement": [
+      "sf_pave6"
+     ],
+     "yard_seen": [
+      "desgreengrass",
+      "concretenewb256",
+      "sf_pave6"
+     ],
+     "lamp": [
+      "lamppost3",
+      "streetlamp1"
+     ],
+     "plants": [
+      "sm_bevhiltree",
+      "sm_veg_tree4",
+      "aw_streettree3",
+      "sm_veg_tree7vbig",
+      "elmsparse_hi"
+     ],
+     "plot_style": "san-fierro/OCEAF",
+     "wall": "concretenewb256",
+     "second": [
+      {
+       "city": "los-santos",
+       "districts": [
+        "Las Colinas"
+       ]
+      },
+      {
+       "city": "las-venturas",
+       "districts": [
+        "PRP"
+       ]
+      },
+      {
+       "city": "los-santos",
+       "districts": [
+        "Market",
+        "Verona Beach",
+        "Rodeo",
+        "Mulholland",
+        "Willowfield"
+       ],
+       "uses": [
+        "shop",
+        "mid-height building",
+        "office",
+        "garage or fuel",
+        "apartments",
+        "hotel",
+        "low building"
+       ]
+      },
+      {
+       "city": "los-santos",
+       "districts": [
+        "Ocean Docks",
+        "Willowfield",
+        "Vinewood"
+       ],
+       "uses": [
+        "industrial",
+        "large low building",
+        "low building",
+        "garage or fuel"
+       ]
+      }
+     ],
+     "name": "fill: Left city (south) homes 15",
+     "plots": [
+      4
+     ],
+     "blocks": [
+      "stadium left"
+     ]
+    },
+    {
+     "city": "los-santos",
+     "districts": [
+      "Market",
+      "Verona Beach",
+      "Rodeo"
+     ],
+     "uses": [
+      "shop",
+      "mid-height building",
+      "office",
+      "garage or fuel",
+      "apartments",
+      "hotel",
+      "low building"
+     ],
+     "like": "shops of Market",
+     "paved": true,
+     "pavement": [
+      "dockpave_256"
+     ],
+     "yard_seen": [
+      "dockpave_256",
+      "newpavement",
+      "greyground256"
+     ],
+     "lamp": [
+      "lamppost1",
+      "lampost_coast"
+     ],
+     "plants": [
+      "veg_palm04",
+      "aw_streettree1",
+      "sjmpalmbigpv",
+      "veg_palmkb3",
+      "sm_bevhiltreepv"
+     ],
+     "plot_style": "Market",
+     "wall": null,
+     "second": [
+      {
+       "city": "san-fierro",
+       "districts": [
+        "ESPN",
+        "CHINA",
+        "GARC",
+        "THEA",
+        "DOH"
+       ]
+      },
+      {
+       "city": "las-venturas",
+       "districts": [
+        "DRAG",
+        "PINK",
+        "LST",
+        "HGP",
+        "LOT",
+        "BINT",
+        "STAR",
+        "CAM"
+       ]
+      },
+      {
+       "city": "los-santos",
+       "districts": [
+        "Commerce",
+        "Verdant Bluffs",
+        "Downtown",
+        "Market",
+        "Vinewood"
+       ],
+       "uses": [
+        "high-rise",
+        "office",
+        "hotel",
+        "mid-height building",
+        "shop",
+        "public"
+       ]
+      },
+      {
+       "city": "los-santos",
+       "districts": [
+        "Temple",
+        "Playa del Seville",
+        "East Beach"
+       ],
+       "uses": [
+        "apartments",
+        "house"
+       ]
+      }
+     ],
+     "name": "fill: Right city and suburb (south) shops 3",
+     "plots": [
+      5
+     ],
+     "blocks": [
+      "park right"
+     ]
+    }
+   ],
+   "open": [
+    {
+     "ring": [
+      [
+       6640.0,
+       -2464.0
+      ],
+      [
+       7280.0,
+       -2464.0
+      ],
+      [
+       7280.0,
+       -2650.0
+      ],
+      [
+       6640.0,
+       -2650.0
+      ]
+     ],
+     "by": "land"
+    },
+    {
+     "ring": [
+      [
+       6640.0,
+       -2652.0
+      ],
+      [
+       7280.0,
+       -2652.0
+      ],
+      [
+       7280.0,
+       -2836.0
+      ],
+      [
+       6640.0,
+       -2836.0
+      ]
+     ],
+     "by": "land"
+    },
+    {
+     "ring": [
+      [
+       3245.0,
+       -4056.0
+      ],
+      [
+       3245.0,
+       -3993.0
+      ],
+      [
+       3329.0,
+       -3973.0
+      ],
+      [
+       3482.0,
+       -3966.0
+      ],
+      [
+       3565.0,
+       -3945.0
+      ],
+      [
+       3645.0,
+       -4007.0
+      ],
+      [
+       3656.0,
+       -4053.0
+      ],
+      [
+       3726.0,
+       -4053.0
+      ],
+      [
+       3850.0,
+       -4007.0
+      ],
+      [
+       3833.0,
+       -4205.0
+      ]
+     ],
+     "by": "land"
+    },
+    {
+     "ring": [
+      [
+       1270.0,
+       9590.0
+      ],
+      [
+       1370.0,
+       9560.0
+      ],
+      [
+       1470.0,
+       9500.0
+      ],
+      [
+       1560.0,
+       9470.0
+      ],
+      [
+       1700.0,
+       9440.0
+      ],
+      [
+       1735.0,
+       9400.0
+      ],
+      [
+       1735.0,
+       9345.0
+      ],
+      [
+       1660.0,
+       9365.0
+      ],
+      [
+       1560.0,
+       9385.0
+      ],
+      [
+       1440.0,
+       9420.0
+      ],
+      [
+       1330.0,
+       9475.0
+      ],
+      [
+       1270.0,
+       9530.0
+      ]
+     ],
+     "by": "land"
+    },
+    {
+     "ring": [
+      [
+       4400.0,
+       -5030.0
+      ],
+      [
+       4531.0,
+       -4984.0
+      ],
+      [
+       4579.0,
+       -5057.0
+      ],
+      [
+       4609.0,
+       -5144.0
+      ],
+      [
+       4605.3,
+       -5181.8
+      ],
+      [
+       4573.3,
+       -5192.8
+      ],
+      [
+       4523.3,
+       -5215.3
+      ],
+      [
+       4475.3,
+       -5239.8
+      ],
+      [
+       4425.3,
+       -5262.8
+      ],
+      [
+       4401.3,
+       -5274.8
+      ]
+     ],
+     "by": "land"
+    },
+    {
+     "ring": [
+      [
+       7913.0,
+       -2620.5
+      ],
+      [
+       7888.0,
+       -2716.0
+      ],
+      [
+       7851.0,
+       -2740.0
+      ],
+      [
+       7807.0,
+       -2716.0
+      ],
+      [
+       7770.0,
+       -2716.0
+      ],
+      [
+       7727.0,
+       -2705.0
+      ],
+      [
+       7684.0,
+       -2620.5
+      ]
+     ],
+     "by": "land"
+    }
+   ],
+   "take": [
+    [
+     "veg_palm04",
+     4470.5,
+     -5229.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "sjmpalmbigpv",
+     4436.5,
+     -5213.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "veg_palm04",
+     4448.5,
+     -5194.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "veg_palm04",
+     4428.5,
+     -5218.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "veg_palm04",
+     4482.5,
+     -5209.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "veg_palm04",
+     4445.5,
+     -5185.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "sjmpalmbigpv",
+     4510.5,
+     -5170.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "veg_palm04",
+     4455.5,
+     -5222.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "vgs_palm03",
+     4468.5,
+     -5173.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "veg_palm04",
+     4442.5,
+     -5234.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "sjmpalmbigpv",
+     4528.5,
+     -5196.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "veg_palm04",
+     4461.5,
+     -5159.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "veg_palm04",
+     4471.5,
+     -5193.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "aw_streettree1",
+     4424.5,
+     -5228.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "vgs_palm03",
+     4482.5,
+     -5195.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "veg_palm04",
+     4435.5,
+     -5199.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "aw_streettree1",
+     4426.5,
+     -5202.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "aw_streettree1",
+     4444.5,
+     -5218.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "veg_palm04",
+     4475.5,
+     -5203.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "veg_palm04",
+     4429.5,
+     -5190.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "veg_palm04",
+     4502.5,
+     -5139.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "veg_palm04",
+     4436.5,
+     -5223.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "aw_streettree1",
+     4413.5,
+     -5174.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "sm_bevhiltree",
+     4523.5,
+     -5181.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "aw_streettree1",
+     4489.5,
+     -5168.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "veg_palm04",
+     4477.5,
+     -5165.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "vgs_palm03",
+     4497.5,
+     -5153.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "veg_palm04",
+     4503.5,
+     -5196.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "veg_palm04",
+     4453.5,
+     -5171.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "aw_streettree1",
+     4420.5,
+     -5181.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "aw_streettree1",
+     4515.5,
+     -5190.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "veg_palm04",
+     4481.5,
+     -5145.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "veg_palm04",
+     4509.5,
+     -5204.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "veg_palm04",
+     4433.5,
+     -5246.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "veg_palm04",
+     4463.5,
+     -5147.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "veg_palm04",
+     4473.5,
+     -5156.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "aw_streettree1",
+     4502.5,
+     -5181.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "veg_palm04",
+     4482.5,
+     -5174.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "aw_streettree1",
+     4427.5,
+     -5172.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "veg_palm04",
+     4490.5,
+     -5179.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "sm_bevhiltree",
+     4462.5,
+     -5204.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "veg_palm04",
+     4453.5,
+     -5236.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "veg_palm04",
+     4440.5,
+     -5164.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "veg_palm04",
+     4498.5,
+     -5172.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "aw_streettree1",
+     4485.5,
+     -5135.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "veg_palm04",
+     4463.5,
+     -5183.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "aw_streettree1",
+     4444.5,
+     -5176.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "veg_palm04",
+     4434.5,
+     -5178.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ],
+    [
+     "veg_palm04",
+     4491.5,
+     -5143.5,
+     "data/pew_94667feecaf3/place00071.ipl"
+    ]
+   ]
+  }
+ },
+ "paths": {
+  "areas": []
+ }
+}

@@ -583,5 +583,14 @@
 {"kind": "track", "a": [11256, -388], "b": [11309, -382], "long": 54, "why": "leads to nothing", "late": true},
 {"kind": "track", "a": [12030, 1384], "b": [12022, 1415], "long": 32, "why": "leads to nothing", "late": true},
 {"kind": "highway", "a": [9356, 7017], "b": [9293, 7217], "long": 210, "why": "leads to nothing", "late": true},
-{"kind": "track", "a": [10533, -1946], "b": [10571, -1922], "long": 49, "why": "a road runs there already", "late": true}
+{"kind": "track", "a": [10533, -1946], "b": [10571, -1922], "long": 49, "why": "a road runs there already", "late": true},
+{"kind": "runway", "a": [3798, -4179], "b": [3798, -4179], "long": 0, "why": "the airfield is built with the part 20-large-places", "late": true},
+{"kind": "runway", "a": [6517, -2767], "b": [6517, -2767], "long": 0, "why": "the airfield is built with the part 20-large-places", "late": true},
+{"kind": "runway", "a": [6517, -2464], "b": [6517, -2464], "long": 0, "why": "the airfield is built with the part 20-large-places", "late": true},
+{"kind": "runway", "a": [7011, 4894], "b": [7246, 4611], "long": 0, "why": "the original's own airport stands there", "late": true},
+{"kind": "runway", "a": [7246, 4611], "b": [7364, 4534], "long": 0, "why": "the original's own airport stands there", "late": true},
+{"kind": "runway", "a": [7032, 4917], "b": [7242, 4753], "long": 0, "why": "the original's own airport stands there", "late": true},
+{"kind": "runway", "a": [7242, 4753], "b": [7390, 4562], "long": 0, "why": "the original's own airport stands there", "late": true},
+{"kind": "runway", "a": [11759, -2784], "b": [11759, -2784], "long": 0, "why": "the airfield stands a little further north (NR40)", "late": true},
+{"kind": "runway", "a": [14419, -3593], "b": [14419, -3593], "long": 0, "why": "the airfield stands: built with the south of Redland", "late": true}
 ]}
