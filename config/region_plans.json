@@ -833,7 +833,7 @@
  "parts": [{"id": "10a-redland-south", "title": "Redland south and leftovers", "of": "10-redland-and-leftovers", "wave": 4, "edge": 4200},
   {"id": "07a-basin-town", "title": "Basin town", "of": "07-basin-port-shore", "wave": 5, "part": "in:21"},
   {"id": "10b-rest", "title": "The rest of the middle and north", "of": "10-redland-and-leftovers", "wave": 6, "part": "north:4200"}],
- "built_regions": ["08c-southern-towns", "08b-right-city", "04-argal-town", "08a-left-city", "05-jackalope-city", "02-half-built-city", "11-anywhere-city", "10a-redland-south"], "built_already": [
+ "built_regions": ["08c-southern-towns", "08b-right-city", "04-argal-town", "08a-left-city", "05-jackalope-city", "02-half-built-city", "11-anywhere-city", "10a-redland-south", "07a-basin-town"], "built_already": [
   "Los Santos extension",
   "Vice City north-west gap",
   "Vice City",

@@ -3,7 +3,7 @@ import sys
 import unittest
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]/"tools")]
-from pe_original_blocks import borrowed, even, look_of, loops
+from pe_original_blocks import borrowed, covered, even, look_of, loops
 
 
 class OriginalBlocks(unittest.TestCase):
@@ -18,6 +18,13 @@ class OriginalBlocks(unittest.TestCase):
 
     def test_original_pavement_and_roadway(self):
         self.assertEqual(["road", "road", "pave"], [look_of(t, {"dt_x"}) for t in ("pchroaddark1", "DT_x", "image")])
+
+    def test_a_block_between_our_own_streets_is_not_handed_out_twice(self):
+        square = lambda x, y, s: [(x, y), (x+s, y), (x+s, y+s), (x, y+s)]
+        self.assertEqual(1., covered(square(10, 10, 50), [square(0, 0, 100)]))
+        self.assertEqual(0., covered(square(200, 0, 50), [square(0, 0, 100)]))
+        self.assertAlmostEqual(.5, covered(square(75, 0, 50), [square(0, 0, 100)]), delta=.1)
+        self.assertEqual(0., covered(square(0, 0, 50), []))
 
     def test_other_regions_have_no_original_streets(self):
         self.assertEqual([], borrowed("no-such-region")["faces"])

@@ -24,7 +24,7 @@ Terrain is finished everywhere. Kilometres are standing / planned in all (what t
 | North-east port | partial | 34% | 3 / 4 | 15 / 28 | 3 / 20 | 1 / 10 | 0 / 2 | 50 of 67 | [07-basin-port-shore](region-plans/07-basin-port-shore.md) |
 | Upstate Liberty | partial | 49% | 2 / 6 | 14 / 14 | 10 / 26 | 10 / 21 | 0 / 4 | 59 of 60 | [10-redland-and-leftovers](region-plans/10-redland-and-leftovers.md) |
 | Redland 05 | partial | 52% | 10 / 15 | 3 / 5 | 32 / 55 | 17 / 43 | 2 / 5 | 40 of 43 | [10-redland-and-leftovers](region-plans/10-redland-and-leftovers.md) |
-| Basin town | partial | 55% | 8 / 9 | 9 / 23 | 3 / 5 | 5 / 6 | 0 / 1 | 44 of 59 | [07-basin-port-shore](region-plans/07-basin-port-shore.md) |
+| Basin town | partial | 55% | 8 / 9 | 9 / 23 | 3 / 5 | 5 / 6 | 0 / 1 | 59 of 59 | [07-basin-port-shore](region-plans/07-basin-port-shore.md) |
 | South-west town | partial | 58% | 2 / 2 | 2 / 2 |  |  | 0 / 2 | 10 of 11 | [08c-southern-towns](region-plans/08c-southern-towns.md) |
 | Lake town | partial | 60% |  | 2 / 2 | 3 / 3 | 0 / 2 | 0 / 2 | 6 of 7 | [08a-left-city](region-plans/08a-left-city.md) |
 | Unzoned | partial | 63% | 4 / 4 |  | 20 / 31 | 15 / 27 |  |  |  |

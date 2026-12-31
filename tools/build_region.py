@@ -254,7 +254,15 @@ def kept(region, title):
     return title in ("plots", "houses") and (ROOT/f"analysis/regions/{region}-city/city.json").exists()
 
 
-def run(region, stage, again, keep=False):
+def up_to(rows, last):
+    """The steps of a stage up to and with the one named last; all of them without a name."""
+    names = [r[0] for r in rows]
+    if last and last not in names:
+        raise SystemExit(f"No step {last!r} here; the steps are: {', '.join(names)}")
+    return rows[:names.index(last)+1] if last else rows
+
+
+def run(region, stage, again, keep=False, until=None):
     folder = ROOT/"analysis/regions"/region
     folder.mkdir(parents=True, exist_ok=True)
     book = folder/"build.json"
@@ -266,8 +274,8 @@ def run(region, stage, again, keep=False):
     if missing:
         print(f"{stage} not started: these steps have not passed since the last change:", ", ".join(missing))
         return 1
-    failed = []
-    for title, what, *args in steps(region)[stage]:
+    failed, rows = [], up_to(steps(region)[stage], until)
+    for title, what, *args in rows:
         key = f"{stage}: {title}"
         if key in done and not again:
             print(f"{title}: done before")
@@ -305,6 +313,7 @@ def main():
     parser = ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("region")
     parser.add_argument("stage", nargs="?", choices=("start", "fresh", "roads", "city", "stage", "check", "install"))
+    parser.add_argument("--until", metavar="STEP", help="pause after this step; the same command without it goes on from there")
     parser.add_argument("--again", action="store_true")
     parser.add_argument("--keep-plan", action="store_true", help="city: keep plots and houses, run only the checks again. For a small change of the roads away from all houses")
     args = parser.parse_args()
@@ -321,7 +330,7 @@ def main():
         raise SystemExit(f"{args.region} was removed by the owner and waits in later/. To bring it back: later/tools/later.py back {args.region}")
     if args.stage in ("stage", "install") and not plans.get("approved"):
         raise SystemExit('The plan is not approved yet: config/region_plans.json has no "approved": true. Only the owner decides that.')
-    return run(args.region, args.stage, args.again, args.keep_plan)
+    return run(args.region, args.stage, args.again, args.keep_plan, args.until)
 
 
 if __name__ == "__main__":

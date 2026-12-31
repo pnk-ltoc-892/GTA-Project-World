@@ -1,6 +1,7 @@
 """Add traffic and pedestrian points for our own streets to the working copy's paths.img, or take them out again.
 
-pe_paths.py [dry-run | install | restore]
+pe_paths.py [dry-run [region] | install | restore]
+dry-run with a region tries its traffic before it stands in the game; without, only installed regions count.
 The road areas are listed in config/paths.json. The archive is always built from the original in game/, which is only
 read, so restore gives back exactly the original bytes. The game must be closed.
 
@@ -534,7 +535,7 @@ def checked(before, after, fresh, where, gone=frozenset(), cuts=frozenset()):
     return dict(**(dict(out_of_use=len(gone)) if gone else {}), points=len(added), driving=sum(nodes[a][1] for a in added), links=sum(len(links[a]) for a in added), tiles_changed=len(old)-len(same))
 
 
-def built(original):
+def built(original, also=None):
     """The archive with all streets of config/paths.json, and what was added."""
     tiles = {t: decode(original[s:s+n]) for t, (_, s, n) in places(original).items()}
     points, links, gone, cuts, ends = {}, [], set(), set(), []
@@ -545,7 +546,7 @@ def built(original):
             raise ValueError("config/ghost_traffic.json doesn't fit the original paths; run pe_ghost_traffic.py --write again")
         gone |= {(t, n) for t, n, *_ in rows}
         cuts |= highway.cut(tiles, gone)
-    for rules in traffic_areas(ROOT):
+    for rules in traffic_areas(ROOT, also):
         roads = pickle.loads((ROOT/"analysis/regions"/rules["area"]/"roads.pickle").read_bytes())
         x0, y0, x1, y1 = roads["area"]["box"]
         if x1-x0 < 2:  # a region made from its plan: its roads say how large it is
@@ -578,7 +579,7 @@ def built(original):
         print(rules["area"], "groups of walking points", [len(g) for g in groups(p, k)])
     more, alone = highway.meet(ends, points)
     links += more
-    more, waiting = border(points, links, planned_ends(ROOT, {r["area"] for r in traffic_areas(ROOT)}))
+    more, waiting = border(points, links, planned_ends(ROOT, {r["area"] for r in traffic_areas(ROOT, also)}))
     links += more
     print(len(more), "streets go on in the next region,", len(waiting), "wait for a region that isn't built")
     for e in alone:
@@ -605,7 +606,13 @@ def main():
     from pe_prototype_patch import walk_file
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("action", nargs="?", default="dry-run", choices=("dry-run", "install", "restore"))
-    action = parser.parse_args().action
+    parser.add_argument("region", nargs="?")
+    args = parser.parse_args()
+    action, also = args.action, args.region
+    if also and action != "dry-run":
+        parser.error("a region can only be named for a dry-run")
+    if also and also not in {r["area"] for r in traffic_areas(ROOT, also)}:
+        parser.error(f"no traffic settings for {also}")
     if "gta_sa.exe" in subprocess.run(["tasklist"], capture_output=True, text=True).stdout.lower():
         raise SystemExit("Close the game first")
     copy, folder = ROOT/"analysis/phase6_working_game", ROOT/"analysis/paths"
@@ -617,8 +624,8 @@ def main():
     wanted, counts = original, {}
     folder.mkdir(parents=True, exist_ok=True)
     if action != "restore":
-        wanted, counts, points = built(original)
-        (folder/"points.json").write_text(json.dumps(points), "utf-8")
+        wanted, counts, points = built(original, also)
+        (folder/("trial.json" if also else "points.json")).write_text(json.dumps(points), "utf-8")
     if action != "dry-run":
         if action == "install":
             receipt.write_text(json.dumps(dict(archive=ARCHIVE, original=digest(original), installed=digest(wanted), **counts)))

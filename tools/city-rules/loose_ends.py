@@ -44,15 +44,35 @@ def loose(lines, streets, original, neighbours=()):
     return found
 
 
+def dropped(lines, add, streets, reach=3.):
+    """[(line, end, (x, y), distance to the nearest street)]: ends whose own connecting piece (end-..., stub-...) stands in the settings, but
+    was left out when the roads were cut, so that a gap stays. add: the planned roads; streets: [(x, y, z)] as they were cut."""
+    out = []
+    for name, line in lines.items():
+        for key, end in (("from", 0), ("to", -1)):
+            if any(f"{kind}-{name}-{key}" in add for kind in ("end", "stub")):
+                x, y = line["points"][end][:2]
+                far = min((hypot(q[0]-x, q[1]-y) for q in streets), default=99.)
+                if far > reach:
+                    out.append((name, key, (round(x, 1), round(y, 1)), round(far, 1)))
+    return out
+
+
+def whole_of(name):
+    """The plan a part was taken out of, or None. Its settings still hold copies of the part's own lines, which are no neighbours."""
+    return next((r["of"] for r in json.loads((ROOT/"config/region_plans.json").read_text("utf-8")).get("parts", ()) if r["id"] == name), None)
+
+
 def region(name):
     lines = pickle.loads((ROOT/f"analysis/regions/{name}-highways/highway.pickle").read_bytes())["lines"]
     roads = pickle.loads((ROOT/f"analysis/regions/{name}/roads.pickle").read_bytes())
     streets = [(*p, z) for e in roads["edges"].values() for s, z in zip(e["s"], e["z"]) for p in [at(e["points"], s)]]
+    own, apart = list(streets), {name, whole_of(name)}
     standing = json.loads((ROOT/"config/road_areas.json").read_text("utf-8"))
     for file in (ROOT/"analysis/regions").glob("*/roads.pickle"):  # streets of other regions, where they stand or are built already
-        if file.parent.name != name and (file.parent.name in standing or (ROOT/f"config/region_settings/{file.parent.name}.json").exists()):
+        if file.parent.name not in apart and (file.parent.name in standing or (ROOT/f"config/region_settings/{file.parent.name}.json").exists()):
             streets += [(*p, z) for e in pickle.loads(file.read_bytes())["edges"].values() for s, z in ((e["s"][0], e["z"][0]), (e["s"][-1], e["z"][-1])) for p in [at(e["points"], s)]]
-    neighbours = [q for f in (ROOT/"config/region_settings").glob("*.json") if f.stem != name
+    neighbours = [q for f in (ROOT/"config/region_settings").glob("*.json") if f.stem not in apart
                   for net in json.loads(f.read_text("utf-8")).get("highways", {}).values() for l in net["lines"].values() for q in (l["points"][0], l["points"][-1])]
     kinds, worlds = ends.roads(), {}
 
@@ -62,8 +82,12 @@ def region(name):
             worlds[cell] = World((cell[0]*200-5, cell[1]*200-5, cell[0]*200+205, cell[1]*200+205))
         w = worlds[cell]
         return [t[0] for t in w.at(x, y) if str(w.names.get(t[1], t[1])).lower() in kinds]+earlier_roads.heights(x, y)
-    settings = json.loads((ROOT/f"config/region_settings/{name}.json").read_text("utf-8"))["highways"][name+"-highways"]
-    return [r for r in loose(lines, streets, original, neighbours) if f"{r[0]} {r[1]}" not in settings.get("open", {})]
+    whole = json.loads((ROOT/f"config/region_settings/{name}.json").read_text("utf-8"))
+    settings = whole["highways"][name+"-highways"]
+    found = loose(lines, streets, original, neighbours)
+    known = {r[:2] for r in found}
+    found += [(n, key, (*p, round(lines[n]["points"][0 if key == "from" else -1][2], 1)), None, (far, 0), None) for n, key, p, far in dropped(lines, whole["road_areas"][name]["add"], own) if (n, key) not in known]
+    return [r for r in found if f"{r[0]} {r[1]}" not in settings.get("open", {})]
 
 
 def at(points, s):

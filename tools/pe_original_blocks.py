@@ -18,6 +18,7 @@ sys.path[:0] = [str(ROOT/"tools"), str(ROOT/"tools/road-survey"), str(ROOT/"tool
 BESIDE = 26.  # original streets are read this far around a block
 GROUND = ("terrain", "road", "building with ground")  # kinds of original models that carry the ground of a town
 FULL = .5  # a block with more of its land under original things is no empty block
+TWICE = .3  # a planned block with more of its land inside a block of our own new streets is that block
 RIM = .35  # share of a block's edge that has to lie along original ground; the others are blocks of our own streets
 WORDS = ("road", "freeway", "hiway", "crosswalk", "lines", "tar", "asphalt")  # in the name of a roadway's texture
 
@@ -80,12 +81,21 @@ def look_of(texture, roads):
     return "road" if t in roads or any(w in t for w in WORDS) else "pave"
 
 
+def covered(flat, own, parts=16):
+    """Share of an outline's land that lies inside one of our own blocks. own: [[(x, y), ...]]"""
+    from pe_neighbourhood_plan import inside
+    x0, y0, x1, y1 = min(p[0] for p in flat), min(p[1] for p in flat), max(p[0] for p in flat), max(p[1] for p in flat)
+    near = [r for r in own if min(p[0] for p in r) < x1 and max(p[0] for p in r) > x0 and min(p[1] for p in r) < y1 and max(p[1] for p in r) > y0]
+    spots = [q for i in range(parts) for j in range(parts) if inside(*(q := (x0+(x1-x0)*(i+.5)/parts, y0+(y1-y0)*(j+.5)/parts)), flat)]
+    return sum(any(inside(*q, r) for r in near) for q in spots)/len(spots) if spots else 0.
+
+
 def find(region, build, roads, planned):
     """(outlines, dict(faces, lines, busy)). planned: the plan of the region, with the streets of the original map."""
     from common import World
     from pe_neighbourhoods import settings as rule_book
     from pe_neighbourhood_plan import inside
-    from pe_plots import area
+    from pe_plots import area, rings
     from pe_region_complete import pieces
     from pe_road_cut import ground_parts, joined
     lines = [[tuple(p[:2]) for p in s["points"]] for s in planned["streets"] if s["built"]]
@@ -134,11 +144,12 @@ def find(region, build, roads, planned):
     from pe_old_roadside import kind_of, own_roads
     from pe_roadside import FAR, Near
     kind, town = lambda world, n: kind_of(*world.names[n][:2]), Near(own_roads(region, others=True), 150., 12.)
+    closed = [[tuple(p[:2]) for p in r] for r in rings(roads["rim"]) if area(r) < -build["smallest"]]
     land, box = set(), lambda r: (min(p[0] for p in r), min(p[1] for p in r), max(p[0] for p in r), max(p[1] for p in r))
     for q in planned["plots"]:
         flat = [tuple(p[:2]) for p in q["ring"]]
         middle = sum(p[0] for p in flat)/len(flat), sum(p[1] for p in flat)/len(flat)
-        if q.get("standing") or q["id"] in build.get("leave_blocks", ()) or not build["smallest"] < abs(area(flat)) < 60000 or any(inside(*middle, [p[:2] for p in r["ring"]]) or inside(*r["ring"][0][:2], flat) for r in out):
+        if q.get("standing") or q["id"] in build.get("leave_blocks", ()) or not build["smallest"] < abs(area(flat)) < 60000 or any(inside(*middle, [p[:2] for p in r["ring"]]) or inside(*r["ring"][0][:2], flat) for r in out) or covered(flat, closed) > TWICE:
             continue
         x0, y0, x1, y1 = box(flat)
         world, bare = World((x0-BESIDE, y0-BESIDE, x1+BESIDE, y1+BESIDE)), 0

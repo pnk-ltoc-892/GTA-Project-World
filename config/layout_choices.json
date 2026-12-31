@@ -5110,6 +5110,17 @@
 -2557
 ]
 ]
+},
+"07a-basin-town": {
+"IC-F7TGX": [
+"leave out",
+"ramp",
+"the original's own ramp stands there, west of the drawn line",
+[
+1745,
+5010
+]
+]
 }
 }
 }

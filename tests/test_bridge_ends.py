@@ -66,5 +66,18 @@ class Held(unittest.TestCase):
             self.assertEqual(left, len(net.edges))
 
 
+class Dropped(unittest.TestCase):
+    def test_a_connection_that_was_left_out_is_reported(self):
+        lines = {"hw1": dict(points=[(0, 0, 5), (100, 0, 5)]), "hw2": dict(points=[(0, 50, 5), (100, 50, 5)])}
+        planned = {"end-hw1-to": {}, "stub-hw2-from": {}}
+        self.assertEqual([("hw1", "to", (100, 0), 20.)], loose_ends.dropped(lines, planned, [(120, 0, 5), (0, 50, 5)]))
+        self.assertEqual([], loose_ends.dropped(lines, planned, [(100, 1, 5), (0, 50, 5)]))
+        self.assertEqual([], loose_ends.dropped(lines, {}, []))
+
+    def test_a_part_knows_the_plan_it_was_taken_from(self):
+        self.assertEqual("07-basin-port-shore", loose_ends.whole_of("07a-basin-town"))
+        self.assertIsNone(loose_ends.whole_of("04-argal-town"))
+
+
 if __name__ == "__main__":
     unittest.main()

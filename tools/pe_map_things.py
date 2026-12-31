@@ -196,11 +196,21 @@ def lacking(rows, plan, done, roadside=(), city=None, drawn=lambda x, y: False, 
         rows.place(MISSING, *s["at"], s["type"], f"{s.get('why', '')}; {title}".strip("; "), (s.get("copy") or {}).get("half"))
 
 
-def beyond(plan, edge):
-    """The rest of a plan whose southern part, up to edge, is built: that part has a plan of its own."""
-    north = lambda p: p[1] >= edge
-    return dict(plan, lots=[v for v in plan["lots"] if north(v["front"])], objects=[o for o in plan["objects"] if o["y"] >= edge],
-                open_blocks=[b for b in plan["open_blocks"] if north(b["at"])], sites=[s for s in plan["sites"] if north(s["at"])])
+def within(part):
+    """(x, y) -> whether a place belongs to a part of a plan: all south of its "edge", or its map regions ("part": "in:21")."""
+    if "edge" in part:
+        return lambda x, y: y < part["edge"]
+    if str(ROOT/"tools/city-rules") not in sys.path:
+        sys.path.append(str(ROOT/"tools/city-rules"))
+    import split_region
+    return split_region.part(part["part"])
+
+
+def beyond(plan, built):
+    """The rest of a plan of which a part is built, which has a plan of its own. built(x, y): whether a place lies in that part."""
+    left = lambda p: not built(*p[:2])
+    return dict(plan, lots=[v for v in plan["lots"] if left(v["front"])], objects=[o for o in plan["objects"] if left((o["x"], o["y"]))],
+                open_blocks=[b for b in plan["open_blocks"] if left(b["at"])], sites=[s for s in plan["sites"] if left(s["at"])])
 
 
 def collect():
@@ -222,8 +232,8 @@ def collect():
             continue  # its things are in the plan of the whole region too
         plan = json.loads(gzip.open(path).read())
         for part in parts.values():
-            if part["of"] == plan["id"] and part["id"] in built and "edge" in part:
-                plan = beyond(plan, part["edge"])
+            if part["of"] == plan["id"] and part["id"] in built:
+                plan = beyond(plan, within(part))
         saved = ROOT/f"config/region_settings/{plan['id']}.json"
         builds = json.loads(saved.read_text("utf-8")).get("region_builds", {}) if saved.exists() else {}
         stands = ROOT/f"analysis/regions/{plan['id']}-city/city.json"
