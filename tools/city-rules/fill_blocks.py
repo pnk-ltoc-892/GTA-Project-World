@@ -17,6 +17,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT/"tools"), str(ROOT/"tools/road-survey"), str(ROOT/"tools/city-survey"), str(ROOT/"tools/city-rules")]
+from pe_where import game as game_folder
 BOOK = ROOT/"config/fill_parts.json"
 BESIDE, NEAR = 26., 7.  # streets are read this far round a block; a pavement lies this close to its roadway
 FULL, SOLID = .75, .8  # more of a block than this taken: nothing to fill; less than this with ground: a hole
@@ -230,7 +231,7 @@ def services(part):
 def street_lines(rings):
     """The middle lines of the traffic beside the blocks, as the game has them now."""
     import common
-    common.PATHS = ROOT/"analysis/phase6_working_game/S&S/Cdimages/default/paths.img"
+    common.PATHS = game_folder(ROOT)/"S&S/Cdimages/default/paths.img"
     nodes, links = common._network()
     near = {(floor(x/60)+i, floor(y/60)+j) for r in rings for x, y in r for i in (-1, 0, 1) for j in (-1, 0, 1)}
     on = {n for n, v in nodes.items() if v[0] == "car" and v[3] > -50 and (floor(v[1]/60), floor(v[2]/60)) in near}
@@ -421,7 +422,7 @@ def tidy(name):
             for row in fmt.ipl(path.read_bytes(), lambda *a: None):
                 x, y = row.position[:2]
                 if (row.authored_name or "").lower() in plants() and any(inside(x+a, y+b, p) for p in cells.get((floor(x/50), floor(y/50)), ()) for a in (-2, 0, 2) for b in (-2, 0, 2)):
-                    take.append([row.authored_name, round(x, 2), round(y, 2), path.relative_to(ROOT/"analysis/phase6_working_game").as_posix()])
+                    take.append([row.authored_name, round(x, 2), round(y, 2), path.relative_to(game_folder(ROOT)).as_posix()])
     build = settings(ROOT, "region_builds")[name+"-city"]
     build["take"] = take
     save(ROOT, "region_builds", name+"-city", build)

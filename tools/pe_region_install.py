@@ -11,8 +11,10 @@ import shutil
 import subprocess
 import sys
 
+from pe_where import game as game_folder
+
 ROOT = Path(__file__).resolve().parents[1]
-TARGET = "analysis/phase6_working_game"
+TARGET = str(game_folder(ROOT))
 
 
 def run(*args):

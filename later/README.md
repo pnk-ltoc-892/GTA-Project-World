@@ -6,7 +6,7 @@ Made by `later/tools/later.py write` from the region plans. The regions and thei
 
 ## Rules that hold here too
 
-Read them when a region comes back: [direction.md](../docs/direction.md), [city-rules.md](../docs/city-rules.md), [build-procedure.md](../docs/build-procedure.md), [lessons.md](../docs/lessons.md). In short:
+Read them when a region comes back: [direction.md](../docs/direction.md), [city-rules.md](../docs/city-rules.md), [build-procedure.md](../docs/build-procedure.md), [LEARNINGS.md](../docs/LEARNINGS.md). In short:
 
 - Highways connected; joints, bends and compact interchanges copied from real ones; stripes along the road; trucks fit below every bridge.
 - No plants or objects on or close to highways, bridges and intersections (`config/object_rules.json`).

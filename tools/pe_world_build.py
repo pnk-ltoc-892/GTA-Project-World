@@ -8,6 +8,7 @@ from pathlib import Path
 import sqlite3
 
 from pe_asset_registry import catalogue_path, inspect_profile, open_registry
+from pe_where import game as game_folder
 from pe_prototype_formats import raster_names
 from pe_road_geometry import col_triangles, render_triangles
 from pe_urban import InstalledAssets
@@ -159,7 +160,7 @@ def compile_plan(path):
 def stage_directory(workspace, requested):
     root = (workspace/"analysis").resolve()
     dest = requested.resolve()
-    if not dest.is_relative_to(root) or dest==root or "phase6_working_game" in dest.parts:
+    if not dest.is_relative_to(root) or dest==root or dest.is_relative_to(game_folder(root).resolve()):
         raise ValueError("World state and exports must reside in a dedicated analysis directory")
     # Never allow a destination inside or directly wrapping a game copy.
     for folder in (dest,*dest.parents):

@@ -31,6 +31,8 @@ import pe_highway_paths as highway
 from pe_road_net import SIDE, at, length
 from pe_world_formats import SECTOR, fla4, img_directory
 from pe_settings import settings, traffic_areas  # noqa: E402
+from pe_original import original_file
+from pe_where import game as game_folder  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = "S&S/Cdimages/default/paths.img"
@@ -721,9 +723,9 @@ def main():
         parser.error(f"no traffic settings for {also}")
     if "gta_sa.exe" in subprocess.run(["tasklist"], capture_output=True, text=True).stdout.lower():
         raise SystemExit("Close the game first")
-    copy, folder = ROOT/"analysis/phase6_working_game", ROOT/"analysis/paths"
+    copy, folder = game_folder(ROOT), ROOT/"analysis/paths"
     target, receipt = walk_file(copy, ARCHIVE), folder/"receipt.json"
-    original, current = walk_file(ROOT/"game", ARCHIVE).read_bytes(), target.read_bytes()
+    original, current = original_file(ROOT, ARCHIVE).read_bytes(), target.read_bytes()
     ours = json.loads(receipt.read_text())["installed"] if receipt.exists() else None
     if digest(current) not in (digest(original), ours):
         raise SystemExit("The installed paths are neither the original nor a build of this tool; nothing changed")

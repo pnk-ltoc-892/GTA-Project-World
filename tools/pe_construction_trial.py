@@ -11,6 +11,7 @@ from pe_prototype_patch import execute, verified_package, walk_file
 from pe_world_build import digest, encoded, file_hash, load, stage_directory
 from pe_world_build_export import registration
 from pe_world_formats import img_directory
+from pe_where import game as game_folder, recorded
 
 
 def prepare(workspace, target):
@@ -120,7 +121,7 @@ def refresh_baseline(workspace,target,package,manifest_sha256,baseline_path=None
 def observe(workspace,package,target,started):
     """Archive the live run's own loader lines after the game initializes."""
     target = target.resolve()
-    if target!=(workspace/"analysis/phase6_working_game").resolve():
+    if target!=(game_folder(workspace)).resolve():
         raise ValueError("Runtime observations require the designated disposable copy")
     start = datetime.fromisoformat(started)
     if start.tzinfo is None:
@@ -183,7 +184,7 @@ if __name__=="__main__":
         print(json.dumps(observe(workspace,args.package,args.target,args.started_at),indent=2))
     else:
         analysis = workspace/"analysis"
-        designated = args.target.resolve()==(analysis/"phase6_working_game").resolve()
+        designated = args.target.resolve()==(game_folder(analysis.parent)).resolve()
         restore = None
         if args.action=="rollback" and designated:
             coverage = verified_package(args.package).manifest["coverage"]
@@ -191,17 +192,17 @@ if __name__=="__main__":
                 relative = coverage.get("parent_receipt","phase9c_construction_batch/installation_receipt.json")
                 previous = load(walk_file(analysis,relative))
                 if (previous["action"]!="apply" or previous["manifest_sha256"]!=coverage["previous"]
-                    or Path(previous["target"]).resolve()!=args.target.resolve()):
+                    or (workspace/previous["target"]).resolve()!=args.target.resolve()):
                     raise ValueError("Expected a matching installed-parent receipt before rollback")
                 restore = dict(action="apply",manifest_sha256=coverage["previous"],receipt=relative)
         result = execute(args.package,args.target,workspace/"game",args.action,args.approval,
                          approved_target=args.approved_target,construction=True)
-        if args.action in ("apply","rollback") and args.target.resolve()==(workspace/"analysis/phase6_working_game").resolve():
+        if args.action in ("apply","rollback") and args.target.resolve()==(game_folder(workspace)).resolve():
             from pe_construction_batch import merge_receipt
             analysis = workspace/"analysis"
             coverage = verified_package(args.package).manifest["coverage"]
             receipt = dict(**result,inventory_sha256=coverage["inventory_sha256"],batch=coverage["batch"],
-                           target=str(args.target.resolve()))
+                           target=recorded(workspace,args.target))
             if coverage["kind"]=="cumulative-construction-batch":
                 path = args.package.resolve().parent.parent/"installation_receipt.json"
                 write(path,encoded(dict(**receipt,coverage=coverage)))

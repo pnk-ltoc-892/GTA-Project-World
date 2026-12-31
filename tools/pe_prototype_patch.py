@@ -11,6 +11,8 @@ import re
 
 from pe_world_formats import img_directory
 from pe_world_index import redirected
+from pe_where import game as game_folder
+from pe_history import need
 
 FILES = {"data/gta.dat",*(f"data/pe_phase6/corridor.{suffix}"
                          for suffix in ("img","ide","ipl"))}
@@ -82,7 +84,7 @@ def package_layout(manifest):
 
 
 def verified_package(path):
-    directory = Path(path).absolute()
+    directory = need(Path(path).absolute())  # an older release comes back from analysis/history
     if not directory.is_dir() or redirected(directory):
         raise ValueError("expected regular package directory")
     path = directory.resolve()
@@ -285,7 +287,7 @@ def execute(stage_path,target,original,action="dry-run",approval=None,*,terrain=
             raise ValueError("existing prototype files do not belong to this transaction")
         if action=="apply":
             ws_root = Path(original).resolve().parent
-            if construction and root == (ws_root / "analysis/phase6_working_game").resolve():
+            if construction and root == (game_folder(ws_root)).resolve():
                 baseline_file = ws_root / "analysis/working_copy_sha256_baseline.json"
                 if baseline_file.is_file():
                     from pe_baseline_verify import verify_working_copy_baseline

@@ -16,6 +16,7 @@ import sys
 
 from base import ROOT, inside
 sys.path[:0] = [str(ROOT/"tools"), str(ROOT/"tools/road-survey")]
+from pe_history import need  # noqa: E402
 TWIN = 45.  # the same for a highway: the map draws its two carriageways, one of ours lies between them
 NEAR, MOST, STANDS = 30., .5, .6  # a road counts as built where one of ours runs this close along half of it; share that has to stand
 REGIONS = ROOT/"analysis/regions"
@@ -214,7 +215,7 @@ def absent(objects, spots):
 def package(region):
     folder = REGIONS/f"{region}-city"
     city, staged = json.loads((folder/"city.json").read_text("utf-8")), json.loads((folder/"staged.json").read_text("utf-8"))
-    spots = placed(l for f in (ROOT/staged["package"]).rglob("*.ipl") if (b := f.read_bytes())[:4] != b"bnry" for l in b.decode("latin-1").splitlines())
+    spots = placed(l for f in need(ROOT/staged["package"], ROOT).rglob("*.ipl") if (b := f.read_bytes())[:4] != b"bnry" for l in b.decode("latin-1").splitlines())
     gone = absent(city["objects"], spots)
     print(len(city["objects"]), "houses and objects planned, lost:", len(gone))
     for o in gone[:12]:

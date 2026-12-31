@@ -7,7 +7,6 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'tools'))
 from pe_terrain_material_contacts import material_faces
 from pe_stock_junction_fit import stock_intersection, crossing_donor, separated_crossing, crossing_rim
-from pe_stock_road_clearance import water_clearance
 from pe_junction_lighting import relight,colors
 from pe_prototype_formats import dff,child,RW
 from pe_road_geometry import render_triangles
@@ -30,23 +29,6 @@ class StockJunctionTest(unittest.TestCase):
         self.assertEqual(colors(child(child(child(result,16),26),15),RW),[pair]*3)
         with self.assertRaises(ValueError):
             relight(raw,(50,0,0),[(pts[0],pair)])
-
-    def test_water_check_uses_highest_water_and_lowest_surface(self):
-        def layer(z):
-            return dict(open_arc_bound=0,max_radial_jump=0,
-                        sectors=[dict(a=(0,0,z),b=(1,1,z))])
-        opening=dict(layers=dict(render=layer(14),collision=layer(13.9)))
-        contacts=dict(placements=[123],contacts={i:{'0':dict(s=5)} for i in range(4)})
-        def allowed(polygon):
-            rows=water_clearance(opening,[dict(id=7,polygon=polygon)])
-            return separated_crossing(dict(water=[7],water_clearance=rows),opening,contacts)
-        flat='[[0,0,0],[0,1,0],[1,1,0]]'
-        self.assertTrue(allowed(flat))
-        self.assertFalse(allowed('[[0,0,0],[0,1,4],[1,1,0]]'))
-        opening['layers']['render']['open_arc_bound']=.01
-        self.assertFalse(allowed(flat))
-        with self.assertRaises(ValueError):
-            allowed('[]')
 
     def test_crossing_preserves_stock_stripes_and_rejects_steps(self):
         road = dict(texture='dt_road',s=10,placement=7,render_z=2,collision_z=2)

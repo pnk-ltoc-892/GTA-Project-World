@@ -9,9 +9,11 @@ import json
 import pickle
 
 import pe_world_formats as fmt
+from pe_history import need
 from pe_region_surfaces import Bins, finished_faces, index, upward
 from pe_region_terrain import installed_extras, region_config, standing_walls, wall_below, without_decks
 from pe_road_geometry import col_triangles, render_triangles
+from pe_where import game as game_folder
 
 LIMITS = dict(img=512)
 
@@ -158,7 +160,7 @@ def check(root, name):
     region, recipe = region_config(root, name)
     folder = root/"analysis/regions"/name
     staged = json.loads((folder/"staged.json").read_text())
-    package = root/staged["package"]
+    package = need(root/staged["package"], root)
     manifest = json.loads((package/"manifest.json").read_text())
     with (folder/"plan.pickle").open("rb") as handle:
         plan = pickle.load(handle)
@@ -179,13 +181,13 @@ def check(root, name):
     live = json.loads((root/"analysis"/current["receipt"]).read_text())["files"]
     count = lambda ps: sum(1 for p in ps for t in p.read_text("ascii").splitlines() if t.count(",") == 10)
     added = count(texts)
-    installed = count(root/"analysis/phase6_working_game"/p for p in live if p.endswith(".ipl"))
+    installed = count(game_folder(root)/p for p in live if p.endswith(".ipl"))
     registry = (package/"payload/data/gta.dat").read_text("latin1").splitlines()
     imgs = sum(t.strip().upper().startswith("IMG ") for t in registry)
     rule("engine limits", added <= installed+500 and imgs < LIMITS["img"] and len(texts) < 1000, f"{added} project placements, {installed} installed now, {imgs} of {LIMITS['img']} archives")
     from pe_water_release import LIST_LIMIT, list_entries, rectangles
     water = package/"payload/data/water.dat"
-    present = rectangles((water if water.exists() else root/"analysis/phase6_working_game/data/water.dat").read_bytes())
+    present = rectangles((water if water.exists() else game_folder(root)/"data/water.dat").read_bytes())
     waiting = [q for q in region.get("water", ()) if not any(q[0] < c and a < q[2] and q[1] < d and b < q[3] for a, b, c, d in present)]
     used = list_entries(present+waiting)
     rule("water list has room", used <= LIST_LIMIT, f"{used} of {LIST_LIMIT} entries; above the limit the game draws spikes or a black screen, so run pe_water_release.py water-tidy")

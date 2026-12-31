@@ -6,6 +6,7 @@ The teleporter settings are put back when the tour ends.
 from argparse import ArgumentParser
 from ctypes import Structure, WINFUNCTYPE, byref, c_long, create_string_buffer, create_unicode_buffer, sizeof, windll
 from ctypes.wintypes import BOOL, DWORD, HWND, LPARAM
+from hashlib import sha256
 from pathlib import Path
 from struct import pack
 from time import sleep, time
@@ -14,9 +15,10 @@ import re
 import subprocess
 
 from pe_simple_png import png
+from pe_where import game as game_folder
 
 ROOT = Path(__file__).resolve().parents[1]
-GAME = ROOT/"analysis/phase6_working_game"
+GAME = game_folder(ROOT)
 user, kernel, gdi = windll.user32, windll.kernel32, windll.gdi32
 for call in (user.GetDC, user.GetDlgItem, user.GetForegroundWindow, gdi.CreateCompatibleDC, gdi.CreateCompatibleBitmap, gdi.SelectObject):
     call.restype = HWND
@@ -134,8 +136,9 @@ class Teleporter:
     path = GAME/"CLEO/MapTeleporter.ini"
 
     def __enter__(self):
-        self.original = (ROOT/"game/CLEO/MapTeleporter.ini").read_bytes()
-        if self.path.read_bytes() != self.original:
+        self.original = self.path.read_bytes()
+        known = json.loads((ROOT/"config/original_files.json").read_text("utf-8"))["CLEO/MapTeleporter.ini"][1]
+        if sha256(self.original).hexdigest() != known:
             raise SystemExit("The teleporter settings were changed by someone else; not touching them")
         return self
 

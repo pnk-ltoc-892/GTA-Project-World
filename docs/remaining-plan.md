@@ -1,5 +1,7 @@
 # Plan for the rest of the map
 
+> **Carried out: this plan led to Version 1.** Kept for its rules, reasons and lists. The state today is in [STATUS.md](STATUS.md).
+
 **Approved by the owner on 2026-12-30, with the order "tools first, then Half-built city".** The owner cut the world down to the regions kept in the map viewer. Only the area is smaller: every rule in [direction.md](direction.md) for roads, joints, bends, cities, activity areas and countryside stops holds as before. What the removed regions still need is in [later/README.md](../later/README.md).
 
 ## 0. The draft layout

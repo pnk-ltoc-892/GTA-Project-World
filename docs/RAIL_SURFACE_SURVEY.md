@@ -1,9 +1,0 @@
-# Rail surfaces and mixed stock assets
-
-Run `python -B tools/pe_rail_inventory.py` from the workspace. The command reads the stock index, asset registry and ten local track files and writes a derived survey under `analysis/phase9c_block_ground/<active manifest>/rail-inventory.json`. Rerun after a source change. The survey leaves game and index data untouched.
-
-The [first inventory](../analysis/phase9c_block_ground/5d9c87bce11cdcb50ec88d8fbbe29571c848372657391aee947ca5becbe46513/rail-inventory.json) found 591 exterior non-LOD placements with projected draws matching eight selected texture names. Of these, 125 carry the road category. Placement 97962 had no qualifying projected draw and remains unresolved. Unknown textures and unregistered assets may contain additional railway geometry.
-
-Of 144,294 projected triangles, 139,385 had collision within 0.2 units of the centroid height and 29,322 had a surveyed path segment within five horizontal and three vertical units of the centroid. These are independent screening counts. A nearby segment does not establish active train movement. Read the recorded triangles before assigning a route. Preserve the rest of each mixed model. The junction fitter now rejects rail-textured contacts pending a dedicated crossing survey.
-
-At Jackalope State Arena the [in-game endpoint](../analysis/phase9c_block_ground/3a4f04d6888d5504de7c8c84d24e83888ddedf828fb74461948f4354b9835ae6/85400/bank-c7ffeb277d84/cumulative/runtime/bank-track-contact.json) matched a `ws_traintrax1` face on placement 85402. The four neighboring placements 85374, 85376, 85400 and 85402 have 260 matching draws with a vertex inside X 6172–6318 and Y 334–368. None matched a nearby path segment in the ten files. Check engine registration and additional path sources before proposing any railway logic. Keep train operation and both end connections unverified until observed.

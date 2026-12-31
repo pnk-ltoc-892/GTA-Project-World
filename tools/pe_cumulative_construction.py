@@ -16,6 +16,7 @@ from pe_urban_geometry import intersect_convex
 from pe_world_build import WorldBuild, digest, encoded, file_hash, load, stage_directory
 from pe_world_build_export import archive_batch, archive_size, instances, model_name, pack_model, registration, stable_ids
 from pe_world_build_geometry import Spatial, extent
+from pe_where import game as game_folder
 
 
 def validate_surface(groups,expected):
@@ -159,7 +160,7 @@ def supersede(before,prior,files):
 
 
 def build(root,parent,approach):
-    target = root/"analysis/phase6_working_game"
+    target = game_folder(root)
     plan = load(parent/"plan.json")
     materials = {j["kind"]:j["material"] for j in plan["jobs"]}
     report = load(approach/"fit_report.json")

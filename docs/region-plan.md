@@ -1,6 +1,8 @@
 # Region plan: build the world one complete region at a time
 
-**First approved by the owner on 2026-12-27.** The goal, order and styles were changed on 2026-12-28; [direction.md](direction.md) comes first where they differ. The state of the work and the in-game lessons are in [SESSION_HANDOVER.md](SESSION_HANDOVER.md).
+> **Carried out: this plan led to Version 1.** Kept for its rules, reasons and lists. The state today is in [STATUS.md](STATUS.md).
+
+**First approved by the owner on 2026-12-27.** The goal, order and styles were changed on 2026-12-28; [direction.md](direction.md) comes first where they differ. The state of the work and the in-game lessons are in [STATUS.md](STATUS.md).
 
 ## Ground plan: reuse first
 
@@ -30,7 +32,7 @@ Set by the owner on 2026-12-27, after the plan below was approved. **Where the t
 
 - **May change:** the course of a road between its ends, the form of a junction or interchange, the place of a bridge, block sizes, and which buildings stand where.
 - **Must stay:** links between regions, finished cities and original roads, approved coasts and water, and Bullworth without a road link.
-- **How to decide:** try the drawn layout with existing parts once. If it needs new models or long work by hand, take the nearest layout that existing parts can make, and note the change in the region's row in [lessons.md](lessons.md).
+- **How to decide:** try the drawn layout with existing parts once. If it needs new models or long work by hand, take the nearest layout that existing parts can make, and note the change in the region's row in [LEARNINGS.md](LEARNINGS.md).
 
 ### The Real-map
 
@@ -136,14 +138,14 @@ Settings go in `config/region_builds.json`; hand corrections to buildings go the
 
 ## How each region is built
 
-1. **Plan.** Read [lessons.md](lessons.md). Rerun the survey from `blocks.py`, because roads have changed. Make the layout and look at a picture of every suggested building; replace wrong ones. About 1 in 8 were wrong in a sample outside Los Santos.
+1. **Plan.** Read [LEARNINGS.md](LEARNINGS.md). Rerun the survey from `blocks.py`, because roads have changed. Make the layout and look at a picture of every suggested building; replace wrong ones. About 1 in 8 were wrong in a sample outside Los Santos.
 2. **Show.** The Real-map, roads, rails, blocks and buildings appear in the map viewer as a layer. The owner may comment, but I don't wait.
 3. **Build** in order: roads, rails, block ground, buildings, objects, paths.
 4. **Check** by script (below), then preview pictures.
-5. **Install** in the working copy as releases that can be undone.
+5. **Install** in `root/` as releases that can be undone.
 6. **Quick look by me** in game: one start, a few set places, one drive and the frame rate. Then I close the game.
 7. **Owner checks** with a short list of places to visit. Fixes go in together, once.
-8. **Record** what worked and what didn't in `docs/lessons.md` (also during every step above), and the state in `docs/regions.md`, `docs/SESSION_HANDOVER.md` and `KNOWN_ISSUES.md`.
+8. **Record** what worked and what didn't in `docs/LEARNINGS.md` (also during every step above), and the state in `docs/regions.md`, `docs/STATUS.md` and `KNOWN_ISSUES.md`.
 
 ## Region 1: Los Santos extension
 
@@ -169,11 +171,11 @@ In game: no crash, frame rate compared with the pilot's 80 to 110 and with finis
 - **Traffic paths** are the largest unknown: nobody here has added points before. That's why one street comes first.
 - **Frame rate** in dense blocks. If it falls well below finished Los Santos, I thin small objects first.
 - **Wrong buildings:** types come from names and shape, so each is looked at before use.
-- **Original ground:** regions 2 to 7 touch it far more than the pilot. Changed copies go only in the working copy; `game/` is never touched.
+- **Original ground:** regions 2 to 7 touch it far more than the pilot. Changed copies go only in `root/`; `game/` is never touched.
 
 ## First steps
 
-1. Done on 2026-12-27: the rules and region order are recorded in `docs/direction.md`, `docs/roadmap.md` and `docs/road-plan.md`.
+1. Done on 2026-12-27: the rules and region order are recorded in `docs/direction.md`, `docs/road-plan.md`.
 2. Test traffic paths on one pilot street.
 3. Build the layout, ground and object tools, then region 1 complete.
 4. Report with pictures and a list of places to visit, and wait for the owner's check before region 2.

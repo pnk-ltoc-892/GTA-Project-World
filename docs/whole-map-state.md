@@ -15,11 +15,11 @@ Terrain is finished everywhere. Kilometres are standing / planned in all (what t
 
 | Place | State | Roads, tracks and rails | Highway | Street | Road | Track | Rail | Blocks with buildings | Plan |
 |---|---|---|---|---|---|---|---|---|---|
-| Cape town | missing | 0% |  |  | 0 / 4 |  |  | 1 of 5 | [09b-northern-towns](region-plans/09b-northern-towns.md) |
-| High town | missing | 0% |  | 0 / 1 | 0 / 3 |  |  | 0 of 5 | [09b-northern-towns](region-plans/09b-northern-towns.md) |
-| Highway town | missing | 0% |  | 0 / 1 | 0 / 1 | 0 / 1 |  | 0 of 5 | [09b-northern-towns](region-plans/09b-northern-towns.md) |
-| West city | partial | 6% | 2 / 9 | 0 / 24 | 0 / 15 | 1 / 7 |  | 25 of 83 | [09a-west-city](region-plans/09a-west-city.md) |
-| Central city | partial | 14% | 2 / 15 | 13 / 55 | 3 / 34 | 1 / 11 | 0 / 18 | 66 of 214 | [06-central-city](region-plans/06-central-city.md) |
+| Cape town | missing | 0% |  |  | 0 / 4 |  |  | 1 of 5 | [09b-northern-towns](../later/plans/09b-northern-towns.md) |
+| High town | missing | 0% |  | 0 / 1 | 0 / 3 |  |  | 0 of 5 | [09b-northern-towns](../later/plans/09b-northern-towns.md) |
+| Highway town | missing | 0% |  | 0 / 1 | 0 / 1 | 0 / 1 |  | 0 of 5 | [09b-northern-towns](../later/plans/09b-northern-towns.md) |
+| West city | partial | 6% | 2 / 9 | 0 / 24 | 0 / 15 | 1 / 7 |  | 25 of 83 | [09a-west-city](../later/plans/09a-west-city.md) |
+| Central city | partial | 14% | 2 / 15 | 13 / 55 | 3 / 34 | 1 / 11 | 0 / 18 | 66 of 214 | [06-central-city](../later/plans/06-central-city.md) |
 | Redland 02 | partial | 22% | 3 / 12 | 1 / 2 | 12 / 53 | 10 / 36 | 0 / 9 | 21 of 26 | [10-redland-and-leftovers](region-plans/10-redland-and-leftovers.md) |
 | North-east port | partial | 34% | 3 / 4 | 15 / 28 | 3 / 20 | 1 / 10 | 0 / 2 | 50 of 67 | [07-basin-port-shore](region-plans/07-basin-port-shore.md) |
 | Upstate Liberty | partial | 49% | 2 / 6 | 14 / 14 | 10 / 26 | 10 / 21 | 0 / 4 | 59 of 60 | [10-redland-and-leftovers](region-plans/10-redland-and-leftovers.md) |

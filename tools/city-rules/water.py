@@ -4,6 +4,7 @@ from functools import lru_cache
 from math import floor
 
 from base import ROOT
+from pe_where import game as game_folder
 
 CELL = 100
 
@@ -11,7 +12,7 @@ CELL = 100
 @lru_cache(1)
 def table():
     cells = defaultdict(list)
-    for line in (ROOT/"analysis/phase6_working_game/data/water.dat").read_text("ascii", "replace").splitlines()[1:]:
+    for line in (game_folder(ROOT)/"data/water.dat").read_text("ascii", "replace").splitlines()[1:]:
         v = line.split()
         if len(v) not in (22, 29):  # three or four corners of seven numbers, and the kind
             continue

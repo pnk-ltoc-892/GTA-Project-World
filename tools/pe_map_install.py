@@ -20,6 +20,8 @@ from pe_baseline_verify import update_working_copy_baseline
 from pe_prototype_patch import walk_file
 from pe_world_formats import img_directory
 from pe_world_radar import radar_texture
+from pe_original import original_file
+from pe_where import game as game_folder
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = "S&S/Cdimages/default/radar.img"
@@ -92,9 +94,9 @@ def main():
     action = args.action
     if "gta_sa.exe" in subprocess.run(["tasklist"], capture_output=True, text=True).stdout.lower():
         raise SystemExit("Close the game first")
-    copy = ROOT/"analysis/phase6_working_game"
+    copy = game_folder(ROOT)
     target, receipt = walk_file(copy, ARCHIVE), ROOT/"analysis/map_correction/receipt.json"
-    original, current = walk_file(ROOT/"game", ARCHIVE).read_bytes(), target.read_bytes()
+    original, current = original_file(ROOT, ARCHIVE).read_bytes(), target.read_bytes()
     known = json.loads(receipt.read_text()) if receipt.exists() else {}
     ours = known.get("installed")
     if digest(current) not in (digest(original), ours):

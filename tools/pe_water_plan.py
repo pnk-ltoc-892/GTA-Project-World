@@ -12,6 +12,7 @@ import json
 from pe_region_surfaces import Bins, finished_faces, upward
 from pe_region_terrain import PauseMap, in_channel, load
 from pe_water_release import rectangles
+from pe_where import game as game_folder
 
 CELL = 20
 
@@ -101,7 +102,7 @@ def plan(root, name):
     shore = {(i+a, j+b) for i, j in joined for a in (-1, 0, 1) for b in (-1, 0, 1)} & cells
     needed = shore-(pits-joined)
     # Water already in the file, except what this region added before.
-    present = rectangles((root/"analysis/phase6_working_game/data/water.dat").read_bytes())
+    present = rectangles((game_folder(root)/"data/water.dat").read_bytes())
     mine = {tuple(b) for b in regions[name].get("water", ())}
     present = [b for b in present if tuple(b) not in mine]
     near = [b for b in present if b[0] < hull[2] and b[2] > hull[0] and b[1] < hull[3] and b[3] > hull[1]]

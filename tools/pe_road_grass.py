@@ -15,10 +15,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT/"tools"), str(ROOT/"tools/road-survey")]
 from pe_original_trim import Solid  # noqa: E402
 from pe_settings import settings  # noqa: E402
+from pe_where import game as game_folder  # noqa: E402
 
 LOW, TALL = .04, 2.  # a road this far above the ground can be grown through
 PLAIN = "DIRT"
-GAME = ROOT/"analysis/phase6_working_game/data"
+GAME = game_folder(ROOT)/"data"
 
 
 def words(name):

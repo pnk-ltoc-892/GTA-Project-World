@@ -309,3 +309,6 @@ Found on 2026-12-28 by `tools/pe_object_clear.py` in both finished regions, by t
 | WM4 | 8850, 3400; 6900, 5450 and other original ground | Ground vanishes from far away and shows sky. It is solid up close | final | Open |
 | WM5 | Far north-east from 16000, 9000; 12500 to 16000, 9000 to 10500; Argal 9500 to 11500, 3500 to 4500; 11500 to 13000, 1500 to 2000; 3000 to 5500, -500 to 1500 | The pause map was drawn 20 to 130 units off the real roads, so the blip sat beside the road. Corrected picture installed with `tools/pe_map_install.py`; blip seen on the road in all six areas | - | Fixed 2026-12-27 |
 | WM6 | North-east, about 16000 to 18000, 9000 to 12000 | River banks and beaches we built from the old picture are up to about 125 units off the corrected map | final | Open |
+| WM7 | Everywhere | The game reports a crash in `std.data.dll+0x16F6DD` when it closes. An old fault of the mod, there before our work; nothing is lost | - | Not to be fixed |
+| WM8 | Buildings of `17-fill-rest` | `pe_patch.py 17-fill-rest city` finds 3 files that differ (`fillrest116`, its far model and `fillresttx.txd`) on an unchanged game: the patch for NR69 that was made and taken back | with NR69 | Open |
+| WM9 | New roads everywhere | The GPS draws no route on new roads: its graph `data/pecore_gps_graph.pegg` has not been worked out | a tool of its own | Open |

@@ -1,46 +1,78 @@
 # Project Eagle
 
-Building the game's world with its pause-menu map as the reference, connected end to end.
+A GTA San Andreas mod world, completed with our own Python tools. Version 1 (V1) is finished: the playable game in `root/`.
 
-Read these first:
-- [docs/SESSION_HANDOVER.md](docs/SESSION_HANDOVER.md): where the work stands, how to build a region, and lessons learned. Update it when a region is finished.
-- [docs/region-plan.md](docs/region-plan.md): which regions are built in which round, what complete means, and the tools
-- [docs/remaining-plan.md](docs/remaining-plan.md): the concrete plan for everything still to build: layout, tools first, order, what is missing
-- [docs/region-plans/README.md](docs/region-plans/README.md): the plan of every remaining region; the viewer shows what is still to build in pink
-- [docs/build-procedure.md](docs/build-procedure.md): the commands and steps that build a region. The skill `build-region` is the short form
-- [docs/whole-map-state.md](docs/whole-map-state.md): what is done, partial and missing everywhere (`tools/city-rules/state.py`)
-- [docs/lessons.md](docs/lessons.md): what works and what doesn't, from every region so far
-- [docs/direction.md](docs/direction.md): the owner's rules for this work. They override the other documents where they conflict.
-- [docs/terrain_toolkit.md](docs/terrain_toolkit.md): how to survey, fix or update terrain, and what each tool is for
-- [docs/terrain_for_routes.md](docs/terrain_for_routes.md): how roads, rails, bridges and tunnels must fit the finished terrain. Read it before planning any route
-- [docs/context.md](docs/context.md): how the world is built, and what is done in each region
-- [KNOWN_ISSUES.md](KNOWN_ISSUES.md): small issues left for the final pass, by place
-- [docs/regions.md](docs/regions.md): regions worked on and their status; update it whenever one changes
-- [docs/roadmap.md](docs/roadmap.md): owner decisions, objectives and their status
-- [docs/git-workflow.md](docs/git-workflow.md): one branch for each major task, and how it gets into `main`
-- [AGENTS.MD](AGENTS.MD): engineering rules
+## Read first
 
-Current rules:
-- Each roadmap objective needs the owner's go-ahead. Until the owner says otherwise, this overrides the standing authorization in `AGENTS.MD`.
-- Don't spend effort on small issues where new work meets existing development: record them in `KNOWN_ISSUES.md` and move on. Terrain we build ourselves must be essentially complete. Details are in `docs/direction.md`.
-- Never change `game/`. Construction goes only into `analysis/phase6_working_game`, through the installer.
-- The goal is the whole map, built quickly, resembling the finished cities. The pause map is a guide: change routes, layouts and city sizes when that makes a place easier to build well.
-- One city at a time: build, install, check in game and correct it before starting the next.
-- Patch, never reinstall (owner, 2026-12-31): once any part of a region is in the game, correct an error or conflict only in the affected area, as a small release on top. No rollback and no full reinstall of a region; if a patch really can't do it, ask the owner first.
-- Reuse first: fit existing blocks, buildings, bridges, tunnels and junctions.
-- Keep objects away from highways, bridges and intersections (`config/object_rules.json`), place them only after the roads are final, and check with `tools/pe_object_clear.py`.
-- The viewer has one view, the latest map: what stands keeps the map's colours, what is still to build is pink. The game's pause map shows the same picture (`tools/pe_latest_map.py`, then `tools/pe_map_install.py install`).
-- The owner marks each region of `config/map_regions.json` in the viewer as retained or removed (`config/region_choice.json`). Work only on retained regions; removed ones wait in [later/](later/README.md) with their requirements, plans, settings and tools, and nothing of them is deleted. All other rules hold unchanged for the kept regions.
-- Keep the Real-map (`tools/pe_real_map.py`) equal to what is really built, in every region.
-- Keep `docs/lessons.md` up to date: read it before a region or new tool, add what worked or failed as soon as it is known, and fill in the region's row at the end.
-- Never work on `main` directly. Use the branch of the current task, such as `region/1-los-santos-extension`.
-- Never commit game files or anything from `game/` or `analysis/`.
+- [docs/STATUS.md](docs/STATUS.md): where the work stands and what comes next. Update it after every task
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the game and our tools work, and the engine's limits
+- [docs/FILES.md](docs/FILES.md): which file or tool is for what
 
-Python is not on PATH. From the project root:
+Read these when the task needs them:
+
+- [docs/direction.md](docs/direction.md): the owner's rules for building. They win over every other document but this one
+- [docs/build-procedure.md](docs/build-procedure.md): build a region, step by step, and look at it in the game (short form: skill `build-region`)
+- [docs/LEARNINGS.md](docs/LEARNINGS.md): what works and what doesn't. Read the topic before a region or a new tool
+- [docs/terrain_toolkit.md](docs/terrain_toolkit.md) for ground and water; [docs/terrain_for_routes.md](docs/terrain_for_routes.md) and the skill `world-connectivity` for roads, rails and bridges
+- [KNOWN_ISSUES.md](KNOWN_ISSUES.md): faults by place. [later/](later/README.md): the regions taken out of V1
+- [docs/git-workflow.md](docs/git-workflow.md): branches and commits
+
+## Folders
+
+- `root/`: the game. The only game folder tools write to, and only through their `install`. Its place is set in `config/game.json` (or `PE_GAME`); tools get it from `tools/pe_where.py`
+- `game/`: the unmodified original, normally **empty**. Tools that read it stop with a message: `pe_original.py fill` puts it there (11 GB, made from `root/`), `pe_original.py empty` takes it away afterwards
+- `analysis/`, `data/`: working data, from the work pack. `analysis/history/` holds older releases; tools fetch what they need from it
+- `config/`: all settings. `config/original_files.json` lists the original's files and `config/v1_files.json` what V1 changes, both with checksums
+
+## Rules
+
+**Safety**
+- Never commit game files, repacked archives, other people's mods, or anything from `root/`, `game/`, `analysis/`, `data/`, `artifacts/`. The repository is public.
+- Never change a file in `root/` by hand. Before a tool changes an original file for the first time it saves it: `pe_original.py keep <file>` (into `root/pe_originals/`).
+- Never delete the only copy of anything. The owner's modded copy of the game outside this folder is never touched.
+- No absolute paths in tools or settings.
+- Close the game before an install. Stop only programs you started.
+
+**Owner's decisions**
+- Start nothing new in the world until the owner asks. V1 as it stands is approved.
+- **Patch, never reinstall:** correct only the affected area, as a small release on top (`tools/pe_patch.py`). If a patch can't do it, ask before any rollback.
+- One city at a time: build, install, look in the game, correct, then the next. Get it right the first time: measure and draw before installing (`tools/pe_look.py`).
+- Reuse first: existing blocks, buildings, bridges and junctions. The pause map is a guide, not a law.
+- Vice City uses only Vice City's own buildings and objects. Bullworth gets no road link.
+- Keep objects and plants off highways, bridges and junctions (`config/object_rules.json`, checked by `tools/pe_object_clear.py`).
+- Houses, their ground and their fences are placed separately, in layers, by the pattern of a similar neighbourhood.
+- Small faults next to existing places go to `KNOWN_ISSUES.md`. Ground we build ourselves must be complete.
+
+**Git**
+- Never work on `main`. One branch for each major task. Commit, push and merge only when the owner asks.
+- The owner is the only author: no co-author or AI lines in commits and pull requests.
+
+**While working**
+- Write a lesson into `docs/LEARNINGS.md` as soon as it is known, not at the end.
+- Say plainly what was not checked. Mark guesses as "unverified".
+- One heavy step at a time; no map viewer beside `stage`.
+
+## Commands
+
+Python 3.14 is not on PATH on the owner's PC. From the project folder:
 
 ```powershell
 $python = 'C:\msys64\ucrt64\bin\python.exe'
-& $python -B -m unittest discover -s tests   # tests
-& $python -B tools/pe_baseline_verify.py     # installed files match the baseline
-& $python -B tools/world_inspector.py view   # map viewer
+& $python -B tools/pe_setup.py                  # is everything here?
+& $python -B tools/pe_v1.py check               # what differs from V1 in root/
+& $python -B tools/pe_baseline_verify.py        # our installed files are whole
+& $python -B tools/pe_engine_limits.py check    # room left in the engine
+& $python -B tools/pe_run_tests.py              # all tests, about 20 seconds
+& $python -B tools/world_inspector.py serve     # map viewer, http://127.0.0.1:8765/
+& $python -B tools/build_region.py list         # regions and how far they are
+& $python -B tools/pe_patch.py <region> <layers>            # a correction, only shown
+& $python -B tools/pe_patch.py <region> <layers> --install  # and into the game
+& $python -B tools/pe_pause_map_image.py        # the pause map as a picture
 ```
+
+## After a change of the game
+
+1. `pe_engine_limits.py check` and `pe_baseline_verify.py`, then look at the place in the game ([how](docs/build-procedure.md#looking-in-game)).
+2. Update the maps when roads or towns changed: `pe_map_build.py`, `pe_latest_map.py`, then `pe_map_install.py install`.
+3. Update `docs/STATUS.md`, `KNOWN_ISSUES.md` and `docs/LEARNINGS.md`.
+4. When the owner approves it as the new version: `pe_v1.py record` and `pe_v1.py pack <folder>`.

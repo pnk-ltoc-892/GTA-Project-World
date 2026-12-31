@@ -12,6 +12,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT/"tools"), str(ROOT/"tools/road-survey"), str(ROOT/"tools/city-rules")]
+from pe_where import game as game_folder
 OUT = ROOT/"config/traffic_ties.json"
 FAR, STEP, CLIMB, MISSED = 70., 2., .9, 2  # longest tie; how finely the surface is felt; most it may rise in a step; steps that may lack a road surface
 ORIGINAL = {"Los Santos", "San Fierro", "Las Venturas", "SA countryside", "SA desert"}  # finished by Rockstar: they stay as they are
@@ -105,7 +106,7 @@ def rows_of():
     """The ends outside the original places, each with the points of other roads near it."""
     import common
     import dead_ends
-    common.PATHS = ROOT/"analysis/phase6_working_game/S&S/Cdimages/default/paths.img"
+    common.PATHS = game_folder(ROOT)/"S&S/Cdimages/default/paths.img"
     nodes, links = common._network()
     near, cells, out = dead_ends.graph(nodes, links), {}, []
     for n in near:

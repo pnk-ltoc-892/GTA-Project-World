@@ -14,6 +14,12 @@ KINDS = ("highway", "road", "street", "track", "rail", "runway")
 DOCS = ROOT/"docs"
 
 
+def link(plan):
+    """The page of a region's plan; those of removed regions lie in later/."""
+    folder = "../later/plans" if plan and (ROOT/f"later/plans/{plan}.md").exists() else "region-plans"
+    return f"[{plan}]({folder}/{plan}.md)" if plan else ""
+
+
 def lines(found):
     """Kilometres by place, kind and state: [standing, standing and still to build]."""
     out = defaultdict(lambda: defaultdict(lambda: [0., 0.]))
@@ -56,7 +62,7 @@ def main():
     for r in sorted(rows, key=lambda r: (order[r["state"]], r["roads"])):
         b = r["blocks"]
         full = sum(b.values())-b.get("no buildings drawn", 0)
-        text.append(f"| {r['place']} | {r['state']} | {r['roads']:.0%} | {cell(r, 'highway')} | {cell(r, 'street')} | {cell(r, 'road')} | {cell(r, 'track')} | {cell(r, 'rail')} | {f'{round(r['built_blocks']*full)} of {full}' if full else ''} | {f'[{r['plan']}](region-plans/{r['plan']}.md)' if r['plan'] else ''} |")
+        text.append(f"| {r['place']} | {r['state']} | {r['roads']:.0%} | {cell(r, 'highway')} | {cell(r, 'street')} | {cell(r, 'road')} | {cell(r, 'track')} | {cell(r, 'rail')} | {f'{round(r['built_blocks']*full)} of {full}' if full else ''} | {link(r['plan'])} |")
     (DOCS/"whole-map-state.md").write_text("\n".join(text)+"\n", "utf-8", newline="\n")
     print("\n".join(text[6:]))
     print("open edges and other unfinished places on built roads:", sum(edges.values()))

@@ -22,6 +22,7 @@ from pe_region_surfaces import Bins, finished_faces, upward
 from pe_region_terrain import PauseMap, installed_extras
 from pe_water_plan import cover, without
 from pe_water_release import levels
+from pe_where import game as game_folder
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "sea-floor"
@@ -83,7 +84,7 @@ def solid_land():
 def water_levels():
     """Water height by survey cell, from the installed water file."""
     found, low, high = {}, (AREA[0]//STEP, AREA[1]//STEP), (AREA[2]//STEP, AREA[3]//STEP)
-    for x0, y0, x1, y1, z in levels((ROOT/"analysis/phase6_working_game/data/water.dat").read_bytes()):
+    for x0, y0, x1, y1, z in levels((game_folder(ROOT)/"data/water.dat").read_bytes()):
         for i in range(max(low[0], floor(x0/STEP+.5)), min(high[0], floor(x1/STEP+.5))):
             for j in range(max(low[1], floor(y0/STEP+.5)), min(high[1], floor(y1/STEP+.5))):
                 found[i, j] = max(z, found.get((i, j), -999))
@@ -320,7 +321,7 @@ def plan():
     plan = dict(points=points, triangles=triangles, stacks=[[c] for c in base], cover=base, weights=[{} for _ in points], owners={}, order=["sand", "deep", "rock"],
                 origin=(STEP/2, STEP/2), step=STEP, land=set(missing), z=z, domain=set(missing), top={}, keep=[list(AREA)])
     (FOLDER/"plan.pickle").write_bytes(pickle.dumps(plan))
-    data = (ROOT/"analysis/phase6_working_game/data/water.dat").read_bytes()
+    data = (game_folder(ROOT)/"data/water.dat").read_bytes()
     boxes = surfaces(ground, wet, [b[:4] for b in levels(data)], region.get("ponds", ()))
     region["water"] = boxes
     save(regions)

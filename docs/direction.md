@@ -148,7 +148,7 @@ The table is `config/yard_mixes.json`, the tool `tools/pe_yard_mix.py`. An area 
 Set by the owner on 2026-12-27. It replaces the order below for everything after terrain. The plan is [region-plan.md](region-plan.md).
 
 - Build each region complete: roads, city plan, buildings, objects, traffic and pedestrians.
-- **One city at a time** (owner, 2026-12-29), so that a mistake is found and corrected before it reaches the next city. A city is built, installed, looked at in game by the agent and corrected before any work on the next one starts, its roads included. What was learned goes into the tools and `docs/lessons.md` first. This replaces preparing the regions of a round side by side.
+- **One city at a time** (owner, 2026-12-29), so that a mistake is found and corrected before it reaches the next city. A city is built, installed, looked at in game by the agent and corrected before any work on the next one starts, its roads included. What was learned goes into the tools and `docs/LEARNINGS.md` first. This replaces preparing the regions of a round side by side.
 - **The south first, with one combined look in game** (owner, 2026-12-29). After Argal town comes the whole south up to Jackalope city: Left city and Lake town, Jackalope city, Half-built city, and Redland and leftovers south of y 2600. They are still built one at a time, each with every check and picture before it is installed, but the look in game comes once, for all of them together. West city and the north follow after that.
 - **Trucks fit below every bridge** (owner, 2026-12-29). Every raised road leaves at least 5.5 free, and highways are built with 6, over new streets, existing roads and original roads alike. The numbers are in `config/object_rules.json` (`below_bridges`); `pe_passes.py` builds with them and `pe_look.py` checks them.
 - **A complete city, not only houses** (owner, 2026-12-29; for everything built from Argal town on, nothing approved is undone). In proportion to its size every city gets shops, places to eat, fuel stations, parks, car parks, a shopping mall where it is large enough, and its public buildings. The plan's list of essential buildings must really stand (`service_lots.py`, `serve_well` in `pe_neighbourhood_plan.py`; the city check compares them). Parks, squares and car parks are reserved before the houses and drawn into the ground by `pe_open_blocks.py`, in the proportions of `config/open_blocks.json`.
@@ -164,7 +164,7 @@ Set by the owner on 2026-12-27. It replaces the order below for everything after
 - Roads come first. Railways are laid as the map shows, but no trains run yet; that is later scope. They are laid in one last round for the whole map (owner, 2026-12-28).
 - Traffic and pedestrians are added in every region, not at the end.
 - The owner checks each finished region once in game, quickly. Don't ask for in-game checks of parts.
-- Note down what works and what doesn't while building, in [lessons.md](lessons.md), and use it for the next region.
+- Note down what works and what doesn't while building, in [LEARNINGS.md](LEARNINGS.md), and use it for the next region.
 
 ## Testing
 

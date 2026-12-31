@@ -127,7 +127,7 @@ How to land them on our ground [R]:
 | Model size | | 250 from its centre in every direction, because of the collision format |
 | Draw distance of a solid model | | 299. Use a separate distant copy beyond that |
 
-- Free model numbers are listed in the [handover](SESSION_HANDOVER.md). Reusing an original road or bridge model needs no new number, only a placement. That is the cheapest way to build.
+- Free model numbers are listed in the [architecture](ARCHITECTURE.md#limits). Reusing an original road or bridge model needs no new number, only a placement. That is the cheapest way to build.
 - 7,371 of the 19,376 flat ground cells made before the south pilot cover road-coloured pixels (issue WM1).
 
 ## One tool is missing

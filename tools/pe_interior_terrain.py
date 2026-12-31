@@ -18,6 +18,7 @@ from pe_world_build_export import archive_batch, archive_size, instances, model_
 from pe_world_build_geometry import Spatial, extent
 from pe_world_index import open_index
 from pe_world_radar import palette
+from pe_where import game as game_folder
 
 
 @lru_cache(maxsize=65536)
@@ -313,7 +314,7 @@ def run(root,parent,output):
     current = load(analysis/"active_construction_receipt.json")
     active = active_package(root,parent,current["manifest_sha256"])
     road = next(j for j in plan["jobs"] if j["kind"]=="road")
-    target = analysis/"phase6_working_game"
+    target = game_folder(analysis.parent)
     locks = [tuple(load(root/"config/urban_cm03_trial.json")["halo"]), (10090,2570,10225,2650)]
     for model in installed_models(target,active,road["material"]["texture"],include_interiors=False).values():
         box = extent([p for face in model["render"] for p in face])

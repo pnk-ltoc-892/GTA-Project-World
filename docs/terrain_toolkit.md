@@ -1,6 +1,6 @@
 # Terrain toolkit
 
-How to survey, build, repair and undo terrain, and what each tool is for. Written 2026-12-26, when terrain for the whole map was finished. Where things stand is in [SESSION_HANDOVER.md](SESSION_HANDOVER.md); the owner's rules are in [direction.md](direction.md).
+How to survey, build, repair and undo terrain, and what each tool is for. Written 2026-12-26, when terrain for the whole map was finished. Where things stand is in [STATUS.md](STATUS.md); the owner's rules are in [direction.md](direction.md).
 
 Run everything from the project root with `$python = 'C:\msys64\ucrt64\bin\python.exe'` and `& $python -B <tool>`. The game must be closed to install or undo.
 
@@ -79,7 +79,7 @@ The bottom reaches 600 units from every coast and fills bays completely. Depths 
 1. `pe_game_tour.py launch --wait 25`, note the process id, then `begin <id>` to get past the menu.
 2. Write places as `[["Name", x, y, yaw, pitch, climb]]`. Yaw 0 is north and positive turns west. Climb is in **seconds**, about 1. A seventh value gives the ground height, for releases without a terrain plan.
 3. `pe_region_views.py <id> <region> places.json` makes `analysis/regions/tour/<region>/_sheet.png`, about 20 seconds a place.
-4. `pe_game_tour.py close <id>`. Then check that `CLEO/MapTeleporter.ini` still equals the one in `game/`.
+4. `pe_game_tour.py close <id>`. Then check that `CLEO/MapTeleporter.ini` still is the original again (the tool compares it and says so).
 
 ## All terrain tools
 
@@ -130,8 +130,44 @@ These must always pass: collision matches what is drawn, no doubled triangles, m
 - **192 original models can't be opened by our reader, but the game draws them.** Don't fill there.
 - **A camera under a hill sees sky.** Check the ground height with `at` before calling it a hole.
 - **Beside old cliffs, use their own texture file** (see `config/recipes/cliff-shore.json`).
-- **Never edit `game/` or the working copy by hand.** Every change is a release that can be rolled back.
+- **Never edit `game/` or `root/` by hand.** Every change is a release that can be rolled back.
 
 ## Working notes on the owner's PC
 
 `analysis/proposals/` holds the concepts and one-off scripts of each stage. It is not in Git. Everything worth reusing has been moved into `tools/`.
+
+## How a terrain region is built
+
+`tools/pe_region_stage.py` runs most of the steps below in order.
+
+Run from the project root. Set `$python = 'C:\msys64\ucrt64\bin\python.exe'` and use `-B`. The north-east is the best example. Plan in stages of about 5 to 15 km².
+
+1. **Look:** `tools/pe_pause_map_image.py` for map pictures, `tools/pe_world_survey.py` for what is missing (about 35 seconds).
+2. **Settings:** add the region to `config/regions.json` and a recipe in `config/recipes/`. Add it to `config/region_status.json` as "proposed" and run `tools/pe_region_map.py`.
+3. **Plan land:** `tools/pe_hill_region.py <region>` (5 minutes for 14.6 km²; `--same-survey` about 3). Look at `analysis/regions/<region>/preview.png` beside the map.
+4. **Plan water:** `tools/pe_water_plan.py <region>`. It can run at the same time as step 3. It writes the pieces into `config/regions.json`.
+5. **Package and check:** `tools/pe_region_release.py <region>`, then `tools/pe_region_check.py <region>`.
+6. **Find holes:** `tools/pe_region_holes.py <region> x,y,size ...` draws them in red and lists separate waters, which shows broken rivers.
+7. **Install:** close the game, then `tools/pe_region_install.py install <region>` (terrain, then water, each verified). Undo with `rollback`.
+8. **See it in game once:** see below. Fix what matters in one go; put small things in the issues file.
+9. **Finish:** update the tracker, `config/fly_checkpoints.json` (then `tools/pe_fly_mod.py install`), `KNOWN_ISSUES.md`, [STATUS.md](STATUS.md) and [LEARNINGS.md](LEARNINGS.md). Rerun the survey and the tests.
+
+Settings in `config/regions.json` for a hill region:
+
+| Key | Meaning |
+|---|---|
+| `box`, `cells_of` | Area, and a point inside the missing land to fill. `null` fills everything inside `within`, for separate islands |
+| `leave` | Boxes to leave out, for a later stage. Leaves a cut edge until that stage is built |
+| `also` | Boxes the survey counts as finished but that have empty pockets to fill |
+| `level`, `pads` | Boxes where grey means paving, not rock; and boxes to flatten, with a height |
+| `channels` | Water hidden under roads on the map: x0, y0, x1, y1, half width |
+| `within`, `without` | Stage borders as outlines of points |
+| `cities` | Name, height and outline of each level city or airport site. With `null` as height it keeps its neighbours' level |
+| `field_angle` | Turns the crop plots of a recipe with `fields`, in degrees |
+| `climbs` | Long even rises: x0, y0, height, x1, y1, height, and an outline |
+| `bold` | Outlines where hills may rise close to the shore, for small islands |
+| `sea` | Extra boxes of open sea for the water plan |
+| `ignore` | Original placements to disregard, such as a sea wall hidden under a road |
+| `wetland` | Swamp plants and trees per km² and where: the darkest green everywhere, `boxes` for whole areas, `greens` for places where lighter green is swamp too |
+| `donors` | Finished ground whose small shapes are borrowed |
+| `water_area` | Boxes and seed points for the water plan |

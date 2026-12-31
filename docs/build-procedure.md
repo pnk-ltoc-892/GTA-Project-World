@@ -1,6 +1,8 @@
 # How to build a region without doing it twice
 
-Written on 2026-12-28 from the survey of the original cities ([city-rules.md](city-rules.md)), the plans of all remaining regions ([region-plans/](region-plans/README.md)) and what went wrong in regions 1 and 3 ([lessons.md](lessons.md)). The owner's rules in [direction.md](direction.md) come first where they differ.
+**Before the first step:** `tools/pe_original.py fill`, because building compares with the original game (11 GB). When done: `tools/pe_original.py empty`.
+
+Written on 2026-12-28 from the survey of the original cities ([city-rules.md](city-rules.md)), the plans of all remaining regions ([region-plans/](region-plans/README.md)) and what went wrong in regions 1 and 3 ([LEARNINGS.md](LEARNINGS.md)). The owner's rules in [direction.md](direction.md) come first where they differ.
 
 ## What makes it fast
 
@@ -46,7 +48,7 @@ Written on 2026-12-28 from the survey of the original cities ([city-rules.md](ci
 | `city-rules/split_region.py` | A region too large for one go |
 
 - **Highways over streets:** `pe_passes.py`, a step of `roads`, lifts a highway over every street that goes on below it.
-- **After changing a road tool,** start `roads` from `analysis/regions/<region>/old-settings/before-curves.json`, a copy of the settings made before the first run: roads that were already curved are not curved again.
+- **After changing a road tool,** start `roads` from `config/before_curves/<region>.json`, a copy of the settings made before the first run: roads that were already curved are not curved again.
 - **Last steps of `roads`:** `ground_moved.py` lists places where the ground would move over 6 or a step stays beside a road; `loose_ends.py` lists raised roads that end in nothing or above their street. Both take seconds and name the road.
 - **Memory** allows about two regions filling their city at once, and nothing heavy beside them, so put lasting changes into `tools/city-rules/by_hand/<region>.py`. The two finished regions stay in `config/*.json`.
 - **Model numbers:** 121400 to 150199 are kept for the regions, 2,400 each, given by `plan_to_build.py`. The original uses numbers up to 180577, so these work the same way, but ours above 65535 haven't been seen in game yet: look at the first region early.
@@ -75,7 +77,7 @@ Written on 2026-12-28 from the survey of the original cities ([city-rules.md](ci
 
 | # | Step | With | Gate: go on only when |
 |---:|---|---|---|
-| 0 | Read the region's page in [region-plans/](region-plans/README.md) and its topics in [lessons.md](lessons.md). | | the plan is approved |
+| 0 | Read the region's page in [region-plans/](region-plans/README.md) and its topics in [LEARNINGS.md](LEARNINGS.md). | | the plan is approved |
 | 1 | Settle the page's list "Settle before building": lines too steep, empty blocks, buildings not placed. Every building model has been looked at already; `config/not_buildings.json` lists those that are none | `plan_region.py <region>`, `data/city-survey/<city>` pictures | the list is empty or each point is accepted |
 | 2 | Plan again and check | `check_plan.py <region>` | no hard faults; rules kept near 96% |
 | 3 | Write the drafts and the region's own settings file | `build_region.py <region> start` | |
@@ -172,3 +174,33 @@ If roads were built or changed since, rerun the road and city surveys first, or 
 - **Special places** are chosen by style and size. Whether one fits its shore or slope shows only when it is tried there.
 - **Walkers and cars:** the plan gives each area a kind of zone. How the game treats zones without one isn't known, so test the zone layer early.
 - **The builder chooses again.** `pe_neighbourhood_plan.py` places houses by its own search from the same neighbourhood. The plan fixes the area, the source and the essential buildings; single houses may differ.
+
+## Looking in game
+
+- `tools/pe_game_tour.py launch --wait 45` prints the process id. Usually it goes straight into the world after 40 to 70 seconds; close the notice with `keys <pid> space`. If it says "still loading", the intro is playing: run `begin <pid>` to start a new game.
+- `tools/pe_region_views.py <pid> <region> places.json` takes aimed screenshots and makes one sheet in `analysis/regions/tour/<region>/_sheet.png`. It sends real key presses, so the game must stay in front.
+- `tools/game-check/places.py <region> [districts]` chooses the viewpoints of a built region (largest groups of houses from the street and from above, highways, narrow bridges) and writes `analysis/regions/tour/<region>/places.json` for `pe_region_views.py`.
+- `tools/pe_game_tour.py close <pid>`. Close only a game you started. Then check that `CLEO/MapTeleporter.ini` in `root/` is the original again (the tool compares it and says so).
+- Driving a road (`tools/game-check/`, routes and logs in `analysis/game-check`):
+  1. `route.py <area> <name> x,y x,y` plans the drive. Highway, streets, south and north of the pilot are saved.
+  2. `car.py <pid> x y z angle` takes the player there and into a car. Without a place it only gets into the nearest car.
+  3. `drive.py <pid> <name>[:back] 15 [metres for pictures]` drives and prints jolts, health and frame rate.
+  4. `sheet.py` puts the pictures on one sheet. `visit.py` is `pe_region_views.py` with the frame rate.
+- A typed phrase calls up a car. Avoid phrases with a B: that key freezes the player in a pose, and B again releases them.
+- Teleports sometimes land in the wrong place. If it keeps happening, restart the game.
+- The pilot, for comparison: usually 80 to 110 frames per second, with three single-frame dips to 23 to 31. The highway east with its bridge, the streets with the river bridge and all four joins were driven. The second highway bridge, the dirt track and most side streets were not.
+- By hand: O starts the flying carpet and J goes through the checkpoints.
+- A crash report in `std.data.dll` when the game closes is normal and was there before this work.
+- The camera has a warm haze in the morning, so colours in screenshots look browner than they are.
+
+## Rebuilding Vice City
+
+Vice City was built before `build_region.py`, so it has its own order.
+
+- **Installed in this order:** `vice-island`, `vice-island-city`, traffic, map, `vice-island-city-trim`, `vice-highways-grass`. Undo in reverse order.
+- **To rebuild from the start:**
+  1. `pe_highway.py vice-highways`, `pe_highway_check.py vice-highways`, `pe_road_cut.py vice-island`, `pe_original_trim.py vice-highways`, `pe_road_cut.py vice-island --stage`, then `pe_region_install.py install vice-island`.
+  2. `pe_neighbourhood_plan.py vice-island-city`, `pe_region_complete.py vice-island-city check` and `stage`, install.
+  3. `pe_original_trim.py vice-highways after vice-island-city`, install `vice-island-city-trim`.
+  4. `pe_road_grass.py vice-highways --stage`, install `vice-highways-grass`.
+  5. `pe_paths.py install`; `pe_region_complete.py vice-island-city map`, `pe_real_map.py`, `pe_map_install.py install`.

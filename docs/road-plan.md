@@ -1,5 +1,7 @@
 # Rail and road plan
 
+> **Carried out: this plan led to Version 1.** Kept for its rules, reasons and lists. The state today is in [STATUS.md](STATUS.md).
+
 Second version, 2026-12-27. **Approved by the owner on 2026-12-27 for stage 0 (tools) and stage 1 (pilot).** The owner approved the pilot the same day. **The stages from 2 on are replaced by the region order in [region-plan.md](region-plan.md);** how a road is built, the rules and the checks here still hold. It follows [direction.md](direction.md), the `world-connectivity` skill and [terrain_for_routes.md](terrain_for_routes.md).
 
 ## In short
@@ -127,7 +129,7 @@ The owner approved the pilot on 2026-12-27.
 
 ### Result, 2026-12-27
 
-Built and installed in the working copy. Driven in game the same day: the northern highway lane with its bridge, one street route with the river bridge, and all four joins with Los Santos. No jolts; about 80 to 110 frames per second. The owner approved it as the base of region 1.
+Built and installed in `root/`. Driven in game the same day: the northern highway lane with its bridge, one street route with the river bridge, and all four joins with Los Santos. No jolts; about 80 to 110 frames per second. The owner approved it as the base of region 1.
 
 - 9.4 km: streets 7.0, highway 1.5 with links, ramps and joins 0.4, track 0.5. 66 junctions, 3 bridges from the original `cs_roadbridge04`, 4 joins with Los Santos.
 - 14 of 19 ground tiles replaced, 16 road models added. No original model changed.
@@ -152,7 +154,7 @@ To build an area again: `tools/pe_road_cut.py <area> --stage`, `tools/pe_terrain
 
 Say so if you want any of these changed.
 
-- **Routes across finished original land** (about 94 km) are built too. That changes copies of original ground models in the working copy; `game/` stays untouched. The fit above wasn't measured there.
+- **Routes across finished original land** (about 94 km) are built too. That changes copies of original ground models in `root/`; `game/` stays untouched. The fit above wasn't measured there.
 - **112 km of brown lines on finished original land wait for the final pass.** Many may exist already.
 - **Bullworth** gets no road link. **West islands** stay off-road.
 - **Runways** are built with their airports.

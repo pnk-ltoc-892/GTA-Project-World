@@ -13,6 +13,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT/"tools"), str(ROOT/"tools/road-survey"), str(ROOT/"tools/city-rules")]
+from pe_where import game as game_folder
 OUT = ROOT/"data/region-plans/joins.json"
 FAR, STEEP, CELL, ROOM = 330., .13, 60., 9.  # longest line; steepest; from a line to a building's edge
 
@@ -53,7 +54,7 @@ def main():
     from dead_ends import graph, OUT as ENDS
     from pe_map_build import Mask
     from pe_sea_border import wet as wet_at
-    common.PATHS = ROOT/"analysis/phase6_working_game/S&S/Cdimages/default/paths.img"
+    common.PATHS = game_folder(ROOT)/"S&S/Cdimages/default/paths.img"
     nodes, links = common._network()
     near, at = graph(nodes, links), {}
     at = {n: nodes[n][1:4] for n in near}
