@@ -388,3 +388,10 @@ What the pilot taught:
 - **Planned water in `config/regions.json` counts as existing** even before it is installed. Delete the region's `water` list before planning its water again.
 - **Python scripts in Git Bash** need relative or `C:/` paths, not `/c/...`.
 - **`analysis/project_eagle_world.sqlite`** indexes only the original game, never what was built since.
+
+## Moving the project (2027-01-01)
+
+- **Try a fresh clone, not only the project folder.** It showed that tests reached the real game through `PE_GAME`, that receipts named the game by its place, and that the first package was missing in the store.
+- **Run a tool several times before blaming the surroundings.** A clone gave 5 differing parts and the project 3; two more runs showed that the tool itself varies (WM8).
+- **A page made by a tool must be made once after moving it.** `state.py` built its path in pieces and wrote to the old place, though all links looked right.
+- **The MSYS2 Python can mix `\\` and `/` in paths.** Replace them before comparing names.

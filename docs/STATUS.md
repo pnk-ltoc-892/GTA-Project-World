@@ -26,7 +26,7 @@ These numbers were counted before the last map run, so the roads added on 2026-1
 
 ### How sure we are
 
-- **Checked in the game:** 60 places driven or visited in one go on 2026-12-31 without a crash (29 minutes); the owner played it. After the cleanup the game was started again from `root/` and three towns were visited.
+- **Checked in the game:** 60 places driven or visited in one go on 2026-12-31 without a crash (29 minutes); the owner played it. After the cleanup the game was started again from `root/` and three towns were visited. A fresh clone was set up by the README, passed all tests and computed a correction without installing it.
 - **Checked by tools:** all 2,447 files against their checksums, 1,770 of 2,500 collision files, 177,305 of 300,000 objects.
 - **Unverified:** save and reload in the new towns, every road driven end to end, all missions of the original story, play for longer than 29 minutes at a stretch.
 
