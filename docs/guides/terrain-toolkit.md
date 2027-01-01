@@ -100,7 +100,7 @@ The bottom reaches 600 units from every coast and fills bays completely. Depths 
 | `pe_road_cut.py`, `pe_road_net.py`, `pe_road_mesh.py` | Build the roads of one area: lines and heights, road surface, cut into the ground, package with `--stage` |
 | `pe_terrain_guard.py` | Compares the packaged ground before and after a road release |
 | `pe_tile_release.py` | Swaps single ground tiles in a new release |
-| `pe_map_correct.py`, `pe_map_install.py` | Correct the pause map picture where it is drawn off its place; install it or restore the original |
+| `pe_map_correct.py`, `pe_map_install.py` | Correct the pause map picture where it is drawn off its place; install it (`--working`) or restore the original |
 | `pe_preview.py` | Draws textured views without starting the game |
 | `pe_region_install.py` | Install or roll back, with every file verified |
 | `pe_missing_textures.py` | Draws original models whose texture file is lost |

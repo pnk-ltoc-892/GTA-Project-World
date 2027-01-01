@@ -86,7 +86,7 @@ Everything else that Version 1 changes in the original is listed file by file in
 | What | Tool |
 |---|---|
 | Traffic (`paths.img`) | `pe_paths.py`, `pe_ghost_traffic.py` |
-| Pause map (`radar.img`) | `pe_map_install.py` |
+| Pause map and map on the screen (`radar.img`; from afar `ProperRadarSA.txd`, overview `map` in `models/fronten2.txd`), its zoom and hidden icons (`CLEO/PE_Map.cs`) | `pe_atlas_map.py`, `pe_map_install.py` |
 | Rectangular map on the screen | `pe_hud.py` |
 | Title, loading and menu pictures | `pe_artwork.py install <zip>` |
 | Zones, names, walkers | `pe_zones.py` |

@@ -22,11 +22,11 @@ The desktop window (`world_inspector.py view`) still works as before.
 - **The map:** what stands in the game has the map's own colours. **Pink** is still to build: lines, buildings, places (rings) and dirt areas. What the pause map draws and the game lacks is taken off, so nothing looks built that isn't.
 - **Regions:** 52 areas, cut by how the land looks in the game (snow, desert, forest, town), each round or oval and about as large as a city. Yellow is not marked, green is retained, red with a dark veil is removed.
 - **Mark a region:** click it on the map or in the list, then **Retain** or **Remove**. A second click on the same button takes the choice back. Every click is saved at once in `config/region_choice.json`. **Remove all not marked** marks the rest in one go.
-- **What a choice does:** removed regions lose their pink marks and are not built for now. Nothing is deleted from the game or the plans. The pause menu follows after `pe_latest_map.py` and `pe_map_install.py install`.
+- **What a choice does:** removed regions lose their pink marks and are not built for now. Nothing is deleted from the game or the plans. In the game's pause menu a removed region lies under a grey veil, after `pe_atlas_map.py build` and `pe_map_install.py install`.
 - **Move:** drag to pan, scroll to zoom. **Search:** a region or city. `http://127.0.0.1:8765/#8200/-3250/0.3` opens a place at a scale.
 - **Refresh map:** processes whatever changed in the game or the plans, then reloads.
 
-The same picture is in the game's pause menu. `pe_map_install.py install --plain` leaves out the pink there; `restore` puts the original map back.
+**The game's pause menu has a map of its own** since 2027-01-01: `pe_atlas_map.py`, drawn from the game itself, with nothing planned on it. To have the viewer's map with its marks in the game while building: `pe_map_install.py install --working` (`--plain` leaves out the pink, `--no-regions` the region marks). `back` brings in the map from before the atlas map, `restore` the original's.
 
 The terms below belong to the data behind the map, which the building tools use.
 
@@ -79,9 +79,10 @@ It does not judge missing bridge supports, small cracks or how natural a slope l
 | `tools/pe_map_game.py` | Draws the installed game from above and marks road, track and rail surfaces |
 | `tools/pe_finished_map.py` | The map as it will look when the kept regions are finished, without marks: switch "Finished map", or `/?finished` |
 | `tools/pe_sea_border.py` | The sea between the kept land and the removed regions |
-| `tools/pe_test_marks.py` | Marks each region on the game's pause map as TEST (green border), PARTLY (yellow stripes), TO BUILD (kept, blue stripes) or REMOVED (red), from what it still lacks. `pe_map_install.py install` draws the marks, `--no-regions` leaves them out |
+| `tools/pe_atlas_map.py` | Draws the game's pause map: land, water, roads, rails, buildings and heights from the game, colours from `config/atlas_map.json` |
+| `tools/pe_test_marks.py` | Marks each region on the working map as TEST (green border), PARTLY (yellow stripes), TO BUILD (kept, blue stripes) or REMOVED (red), from what it still lacks. `pe_map_install.py install --working` draws the marks, `--no-regions` leaves them out |
 | `tools/pe_design.py` | Collects the design of the regions still to build: every object where the builder will put it. Shown when you zoom in; lists in `data/design/`. Run it after `build_region.py <region> city` |
-| `tools/pe_latest_map.py` | Draws the latest map, for the viewer and the pause menu |
+| `tools/pe_latest_map.py` | Draws the latest map, for the viewer, and the land colours of the pause map |
 | `tools/pe_layout_trim.py` | Leaves out planned roads that lead nowhere and cuts the rest back to their last junction |
 | `tools/pe_map_regions.py` | The regions, the owner's choice, and what each holds. `cut` divides the land again, and refuses once a region is marked |
 | `tools/pe_map_tiles.py` | Cuts the map into zoom tiles |

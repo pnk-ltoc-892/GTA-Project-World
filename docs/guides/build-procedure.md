@@ -97,7 +97,7 @@ Written on 2026-12-28 from the survey of the original cities ([city-rules.md](..
 | 10 | Traffic, walkers, stop flags, parked cars | `pe_paths.py` | every link works in the direction meant |
 | 11 | Signs, roof parts and night lights of each building, from `building_parts` in the draft; far versions | object layer (to extend) | none hangs beside its building |
 | 12 | Zones: names, city and kind, from `people` in the draft | zone layer (to make) | `people.py`'s rules: every block in a zone with a kind |
-| 13 | Install, then the maps. First name the region under `"built_regions"` in `config/region_plans.json` and run `plan_proposal.py`. The stage `install` then draws the Real-map, brings the viewer's data up to date and puts the latest map into the pause menu | `pe_region_install.py`, `pe_real_map.py`, `pe_map_build.py`, `gap_survey.py`, `pe_latest_map.py`, `pe_map_install.py` | `pe_baseline_verify.py` passes |
+| 13 | Install, then the maps. First name the region under `"built_regions"` in `config/region_plans.json` and run `plan_proposal.py`. The stage `install` then draws the Real-map, brings the viewer's data up to date, and draws the pause map from the game and installs it | `pe_region_install.py`, `pe_real_map.py`, `pe_map_build.py`, `gap_survey.py`, `pe_latest_map.py`, `pe_atlas_map.py`, `pe_map_install.py` | `pe_baseline_verify.py` passes |
 | 14 | My own drive over every new main road, then the owner's one test | `tools/game-check/` | |
 | 15 | Lessons, known issues, status | | documents are up to date |
 
@@ -158,7 +158,8 @@ After a change to `config/region_plans.json`, a rule or a tool, from the project
 & $python -B tools/city-rules/gap_survey.py lines # the viewer shows the layout
 & $python -B tools/city-rules/state.py            # docs/state/whole-map-state.md
 & $python -B tools/pe_design.py                   # the design in the viewer and as lists, after each `city`
-& $python -B tools/pe_latest_map.py               # the map of the viewer and of the pause menu, up to 90 s
+& $python -B tools/pe_latest_map.py               # the map of the viewer, up to 90 s
+& $python -B tools/pe_atlas_map.py build        # the map of the pause menu, drawn from the game
 & $python -B tools/city-rules/plan_docs.py        # the pages in docs/state/region-plans
 & $python -B tools/city-rules/plan_page.py        # the map page
 & $python -B tools/city-rules/plan_to_build.py    # drafts for the build tools
@@ -203,4 +204,4 @@ Vice City was built before `build_region.py`, so it has its own order.
   2. `pe_neighbourhood_plan.py vice-island-city`, `pe_region_complete.py vice-island-city check` and `stage`, install.
   3. `pe_original_trim.py vice-highways after vice-island-city`, install `vice-island-city-trim`.
   4. `pe_road_grass.py vice-highways --stage`, install `vice-highways-grass`.
-  5. `pe_paths.py install`; `pe_region_complete.py vice-island-city map`, `pe_real_map.py`, `pe_map_install.py install`.
+  5. `pe_paths.py install`; `pe_region_complete.py vice-island-city map`, `pe_real_map.py`, `pe_latest_map.py`, `pe_atlas_map.py build`, `pe_map_install.py install`.

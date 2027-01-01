@@ -11,7 +11,7 @@ What was built on top of the original mod:
 - **Ground and water** for the whole map: 302 km² of land without holes that matter.
 - **Towns:** Los Santos extension, Vice City's island town, Southern towns, Right city, Argal town, Left city with Lake town, Jackalope city, Half-built city, Anywhere City, Basin town, and buildings on bare blocks elsewhere. With services, parks, stops, traffic and walkers.
 - **Roads:** no paved road outside the original San Andreas ends in nowhere. All kept towns hang on one network, Vice City included.
-- **Airfields and stadiums**, a corrected pause map (see the gap below), a rectangular map on the screen, own title and loading pictures.
+- **Airfields and stadiums**, a pause map of our own (below), a rectangular map on the screen, own title and loading pictures.
 
 | Kind | Stands | On the pause map | Done |
 |---|---|---|---|
@@ -22,7 +22,7 @@ What was built on top of the original mod:
 | Railways | 70 km | 184 km | 38% |
 | Runways | 34 km | 54 km | 64% |
 
-These numbers were counted before the last map run, so the roads added on 2026-12-31 may be missing in them. By place: [whole-map-state.md](state/whole-map-state.md). Nearly all missing highways, roads and streets lie in the nine removed regions or were left out for a reason (`config/dropped_lines.json`).
+These numbers were counted before the map run of 2027-01-01, so the roads added on 2026-12-31 may be missing in them. By place: [whole-map-state.md](state/whole-map-state.md). Nearly all missing highways, roads and streets lie in the nine removed regions or were left out for a reason (`config/dropped_lines.json`).
 
 ### How sure we are
 
@@ -64,9 +64,18 @@ New cities that aren't on the pause map, with their roads into the network and e
 - **What is missing:** a way to start from an empty place instead of from the pause map's lines. Then the pause map must be redrawn from the plan (`pe_latest_map.py` already draws what is built).
 - **Room in the engine:** about 100,000 more objects, 730 more collision files. Model numbers are the scarcest: see [ARCHITECTURE.md](ARCHITECTURE.md#limits).
 
+## The pause map
+
+Approved by the owner on 2027-01-01, in the `v_atlas` look with soft hill shading. `pe_atlas_map.py` draws it from the game itself: nothing planned is on it. The nine removed regions show what stands there under a grey veil. `pe_map_install.py` puts in three files, `S&S/Cdimages/default/radar.img`, `ProperRadarSA.txd` and the picture `map` in `models/fronten2.txd`, and a script of our own, `CLEO/PE_Map.cs`.
+
+- **The script** changes the running game: each notch of the wheel zooms by a quarter (16 from the nearest to the farthest), the map blends between its sizes, and in the farthest notches, below zoom 800, icons and gang areas are hidden. The player's own marker stays.
+- **Measured:** 1.1% of road surface with a line is not drawn as a road, none is drawn that the game lacks.
+- **Known limit:** borders between forest, rock, sand and snow follow the corrected drawn map, not each texture of the game.
+- **Recorded** in `config/v1_files.json`. The two packs in `archive/` still hold the old map. New ones were not made: `pe_v1.py pack` refuses a folder inside the project, though `CLAUDE.md`, `README.md` and the Git guide name `archive/<version>`. One of them has to change first.
+- **Ways back:** `pe_map_install.py back` brings in the map of 2026-12-31 and keeps the script; `restore` brings in the original's map and removes the script.
+
 ## Gaps to know about
 
-- **The pause map and the viewer are a little behind the game.** The map run after the last building rounds was not done when work stopped on 2026-12-31. It takes about 11 minutes: `pe_real_map.py`, `pe_map_build.py`, `city-rules/plan_proposal.py`, `city-rules/gap_survey.py`, `pe_latest_map.py`, then `pe_map_install.py install` with the game closed. The tools say "The latest map is out of date" until then.
 - **GPS** shows no routes on new roads. Its file `data/pecore_gps_graph.pegg` is only understood at its head.
 - **The survey of the original cities** (`analysis/neighbourhoods`, 1 GB) can't be made again exactly: a trial gave 1 of 65 plots and about 3% of ground pieces different, because its inputs were improved later. That is why it is in the work pack. A new survey works, but gives slightly other towns.
 - **Rebuilding everything from Git alone** has never been tried and most likely fails: plans and packages in `analysis/` are inputs of later steps. Keep the work pack.
@@ -75,4 +84,4 @@ New cities that aren't on the pause map, with their roads into the network and e
 
 ## Recommended next task
 
-Play Version 1 and collect faults with their positions. Then one repair round on `fix/v1-play-findings`, starting with NR65, NR69 and NR49, and the map run at its end.
+Play Version 1 and collect faults with their positions. Then one repair round on `fix/v1-play-findings`, starting with NR65, NR69 and NR49, and the map run at its end (`CLAUDE.md`, "After a change of the game").

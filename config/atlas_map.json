@@ -1,0 +1,13 @@
+{
+ "about": "Look of the game's pause map, drawn by tools/pe_atlas_map.py. The colours are the v_atlas sample the owner chose on 2027-01-01. Sizes are in world units.",
+ "land": {"forest": "#6f8a55", "grass": "#93a067", "swamp": "#56724f", "dirt": "#a3906f", "desert": "#bfa77f", "light desert": "#cdb88c", "sand": "#e2cd95", "red desert": "#c08e68", "paving": "#b3b1aa", "snow": "#f3f6f6", "salt": "#d9c4ac"},
+ "water": {"deep": "#3f7fa6", "shallow": "#79b4cc", "reach": 46},
+ "coast": {"colour": "#283c46", "strength": 0.3},
+ "house": {"colour": "#d5d6cd", "shadow": 0.8},
+ "roads": {"highway": ["#f6c64a", 17], "ramp": ["#f9db8b", 12], "runway": ["#8d9096", 30], "street": ["#fffaee", 11], "road": ["#fffaee", 11], "track": ["#d8c7a0", 9]},
+ "rim": {"colour": "#d59a2a", "strength": 0.8},
+ "tunnel": {"width": 6, "strength": 0.7},
+ "rail": ["#5a4a44", 3.2],
+ "relief": {"strength": 0.42, "darkest": 0.8, "brightest": 1.14},
+ "waiting": {"about": "The regions the owner removed for now (config/region_choice.json): grey, so that they read as still to build", "colour": "#8f9294", "strength": 0.62, "edge": 60}
+}

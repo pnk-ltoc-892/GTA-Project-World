@@ -16,6 +16,8 @@ def lines():
         pts = [tuple(map(float, r.split()[:4])) for r in rows if len(r.split()) > 2]
         assert int(head) == len(pts), path
         out[path.name] = [(*p, 0.) if len(p) == 3 else p for p in pts]
+    if not out:  # without this every railway would count as missing
+        raise SystemExit("The original's train paths are missing in game/. Run: pe_original.py fill (afterwards pe_original.py empty)")
     return out
 
 

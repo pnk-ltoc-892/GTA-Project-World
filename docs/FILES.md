@@ -15,7 +15,7 @@ What each folder and tool is for. The lists of tools come from the first sentenc
 | Install or undo a release | `pe_region_install.py` |
 | Ground and water | [terrain-toolkit.md](guides/terrain-toolkit.md) |
 | Traffic and walkers | `pe_paths.py`, `pe_ghost_traffic.py` |
-| Pause map | `pe_map_build.py`, `pe_latest_map.py`, `pe_map_install.py`, `pe_pause_map_image.py` |
+| Pause map | `pe_atlas_map.py` draws it from the game, `pe_map_install.py` installs it, `pe_pause_map_image.py` saves it as a picture. Its data: `pe_map_build.py`, `pe_latest_map.py` |
 | Map viewer | `world_inspector.py serve`, [map-viewer.md](guides/map-viewer.md) |
 | The game stops or crashes | `pe_engine_limits.py`, `pe_fewer_collisions.py`, [ARCHITECTURE.md](ARCHITECTURE.md#limits) |
 | An old release, or a file of the original | `pe_history.py`, `pe_original.py` |
@@ -33,7 +33,7 @@ What each folder and tool is for. The lists of tools come from the first sentenc
 | `later/` | The nine regions taken out of V1: plans, settings, tools |
 | `tests/` | Tests, run with `tools/pe_run_tests.py` |
 | `.claude/skills/` | `build-region` and `world-connectivity`, for Claude Code |
-| `analysis/` | `active_construction_receipt.json` and `working_copy_sha256_baseline.json` (what is installed), `project_eagle_world.sqlite` (index of the original), `regions/` (plans and working data of each region), `neighbourhoods/` (survey of the original cities), `history/` (older releases), `paths/`, `latest_map/`, `real_map/`, `map_correction/` (traffic and maps) |
+| `analysis/` | `active_construction_receipt.json` and `working_copy_sha256_baseline.json` (what is installed), `project_eagle_world.sqlite` (index of the original), `regions/` (plans and working data of each region), `neighbourhoods/` (survey of the original cities), `history/` (older releases), `paths/`, `latest_map/`, `real_map/`, `map_correction/`, `atlas_map/` (traffic and maps) |
 | `data/` | Measured data and caches: `road-network/` (map lines, viewer), `city-survey/`, `city-rules/`, `region-plans/`, `design/` |
 
 Left from the first trials, small, and still opened by some tools: `analysis/phase9c_construction_batch` (parent of the first release), `construction_backlog.json`, `construction_inventory.json`, `regional_terrain_ledger.geojson`, `urban_cm03_trial`. Not needed by anything: `phase9b_offline_batch`, `prototype_anne_argal`, `road_anne_argal`, `terrain_anne_argal`, `urban_cottonmouth`; they are in `history/` and only remain because Windows locks them.
@@ -43,6 +43,7 @@ Left from the first trials, small, and still opened by some tools: `analysis/pha
 | File | Holds |
 |---|---|
 | `game.json` | Where the game lies |
+| `atlas_map.json` | Colours, widths, hill shading and grey veil of the game's pause map |
 | `original_files.json`, `v1_files.json` | Size and checksum of the original's files, and of what Version 1 changes |
 | `region_plans.json`, `region_settings/` | The regions, their rounds, and the full settings of each |
 | `before_curves/` | Settings of seven regions before their first run: start from these after changing a road tool |
@@ -67,6 +68,7 @@ Left from the first trials, small, and still opened by some tools: `analysis/pha
 | `pe_asset_geometry.py` | Supplement the world index with bounded DFF metadata and road end sections |
 | `pe_asset_registry.py` | Build and query a local catalogue derived from the World Inspector index |
 | `pe_asset_view.py` | Asset catalogue panel for the existing Tk World Inspector |
+| `pe_atlas_map.py` | The game's pause map, drawn from the game itself in the v_atlas look: pe_atlas_map.py build \| check \| look <png> x,y,size ... |
 | `pe_baseline_verify.py` | Verify and update the SHA-256 baseline for the cumulative working copy |
 | `pe_blank_textures.py` | Textures that original models ask for and their own texture file lacks, so that they show blank: pe_blank_textures.py x0 y0 x1 y1 out.json |
 | `pe_building_sound.py` | Whether original buildings look right where they are placed: closed on every side, standing on the ground, square to the street |
@@ -109,7 +111,7 @@ Left from the first trials, small, and still opened by some tools: `analysis/pha
 | `pe_map_classify.py` | Decide the type of every line on the pause map: highway, interchange, runway, road, track or rail |
 | `pe_map_correct.py` | Correct the pause map picture where its blocks are drawn off their true place |
 | `pe_map_game.py` | Top-down picture of the game as installed, and a mask of its road, track and rail surfaces, in 500-unit tiles |
-| `pe_map_install.py` | Put the latest map into the working copy as the game's pause map, or take it out again |
+| `pe_map_install.py` | Put our pause map and its script (zoom, hidden icons) into the game, or take it out again: pe_map_install.py install \| back \| restore, `--working` for the map viewer's map with its marks |
 | `pe_map_page.py` | The page of the map viewer: the latest map, its regions, and the owner's choice for each of them |
 | `pe_map_regions.py` | The regions of the map viewer, which the owner marks as kept or removed (2026-12-30) |
 | `pe_map_server.py` | Road and rail map in the browser, for this computer only |

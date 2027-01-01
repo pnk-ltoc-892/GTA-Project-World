@@ -8,6 +8,7 @@ window the core plugin shows first. The name changes in the window title, that s
 folder names: saved games lie in "Project Eagle User Files". The start videos play as in the original;
 videos an earlier version had set aside (movies/*.mpg.off) are put back.
 Everything is made from the files in game/, which are only read; restore puts those back. The game must be closed.
+Afterwards run pe_map_install.py install: models/fronten2.txd also holds the overview of our pause map.
 """
 from multiprocessing import Pool
 from pathlib import Path

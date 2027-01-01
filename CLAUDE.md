@@ -75,6 +75,6 @@ $python = 'C:\msys64\ucrt64\bin\python.exe'
 ## After a change of the game
 
 1. `pe_engine_limits.py check` and `pe_baseline_verify.py`, then look at the place in the game ([how](docs/guides/build-procedure.md#looking-in-game)).
-2. Update the maps when roads or towns changed: `pe_map_build.py`, `pe_latest_map.py`, then `pe_map_install.py install`.
+2. Update the maps when roads or towns changed: `pe_map_build.py`, `pe_latest_map.py`, `pe_atlas_map.py build` (needs `game/` filled), then `pe_map_install.py install`.
 3. Update `docs/STATUS.md`, `KNOWN_ISSUES.md` and `docs/LEARNINGS.md`.
 4. When the owner approves it as the new version: `pe_v1.py record` and `pe_v1.py pack archive/<version>`, a new folder, so that the packs of V1 stay.
