@@ -23,7 +23,7 @@ Read these when the task needs them:
 - `root/`: the game. The only game folder tools write to, and only through their `install`. Its place is set in `config/game.json` (or `PE_GAME`); tools get it from `tools/pe_where.py`
 - `game/`: the unmodified original, normally **empty**. Tools that read it stop with a message: `pe_original.py fill` puts it there (11 GB, made from `root/`), `pe_original.py empty` takes it away afterwards
 - `analysis/`, `data/`: working data, from the work pack. `analysis/history/` holds older releases; tools fetch what they need from it
-- `archive/`: the two packs of V1 and old notes. Nothing reads them; never delete them
+- `archive/`: the packs of each version (newest: `v1.1/`) and old notes. Nothing reads them; delete an older pack only when the owner asks
 - `config/`: all settings. `config/original_files.json` lists the original's files and `config/v1_files.json` what V1 changes, both with checksums
 
 ## Rules
@@ -77,4 +77,4 @@ $python = 'C:\msys64\ucrt64\bin\python.exe'
 1. `pe_engine_limits.py check` and `pe_baseline_verify.py`, then look at the place in the game ([how](docs/guides/build-procedure.md#looking-in-game)).
 2. Update the maps when roads or towns changed: `pe_map_build.py`, `pe_latest_map.py`, `pe_atlas_map.py build` (needs `game/` filled), then `pe_map_install.py install`.
 3. Update `docs/STATUS.md`, `KNOWN_ISSUES.md` and `docs/LEARNINGS.md`.
-4. When the owner approves it as the new version: `pe_v1.py record` and `pe_v1.py pack archive/<version>`, a new folder, so that the packs of V1 stay.
+4. When the owner approves it as the new version: `pe_v1.py record` and `pe_v1.py pack archive/<version>`, a new folder; the tool never writes over older packs.

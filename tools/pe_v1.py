@@ -3,7 +3,7 @@
 check   compares the game in root/ with Version 1, file by file (SHA-256, about 10 seconds). Changes nothing.
         "changed" files are normal once something was installed after V1; "missing" ones are not.
 record  writes config/v1_files.json anew from the game in root/. Only for a new version that the owner approved.
-pack    makes the two downloads for another computer in <folder>, which must lie outside the project:
+pack    makes the two downloads for another computer in <folder>: a new one under archive/, or one outside the project:
         project-eagle-v1.zip         the game, to be unpacked into root/. It holds the whole game: keep its link private.
         project-eagle-work-pack.zip  what the tools worked out so far, to be unpacked into the project folder.
 
@@ -22,6 +22,7 @@ from pe_where import game as game_folder
 ROOT = Path(__file__).resolve().parents[1]
 OURS = "config/v1_files.json"
 WORK = "analysis", "data"
+NAMES = "project-eagle-v1.zip", "project-eagle-work-pack.zip"
 CACHES = "analysis/project_eagle_world.sqlite", "analysis/asset_registry.sqlite"  # pe_setup.py makes the index again
 
 
@@ -74,8 +75,10 @@ def pack(rows, out):
 
 def packs(root, folder):
     root, folder = Path(root).resolve(), Path(folder).resolve()
-    if folder.is_relative_to(root):
-        raise SystemExit("Choose a folder outside the project")
+    if folder.is_relative_to(root) and root/"archive" not in folder.parents:  # elsewhere in the project they could end up in Git or in the pack itself
+        raise SystemExit("Choose a new folder under archive/, such as archive/v1.1, or one outside the project")
+    if old := [n for n in NAMES if (folder/n).exists()]:
+        raise SystemExit(f"{folder.name} already holds {', '.join(old)}. Choose a new folder")
     changed, missing, extra = check(root)
     if changed or missing or extra:
         raise SystemExit(f"root/ isn't Version 1: {len(changed)} changed, {len(missing)} missing, {len(extra)} more: {(changed+missing+extra)[:5]}")
@@ -86,7 +89,7 @@ def packs(root, folder):
     work = [(f"{top}/{n}", p) for top in WORK for n, p in sorted(files(root/top).items())
             if "trial_packages" not in p.parts and f"{top}/{n}" not in CACHES and p.suffix != ".log"]
     with ThreadPoolExecutor(2) as pool:
-        jobs = [pool.submit(pack, rows, folder/name) for rows, name in ((game, "project-eagle-v1.zip"), (work, "project-eagle-work-pack.zip"))]
+        jobs = [pool.submit(pack, rows, folder/name) for rows, name in zip((game, work), NAMES)]
         return [j.result() for j in jobs]
 
 
