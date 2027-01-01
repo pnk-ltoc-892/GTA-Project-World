@@ -71,7 +71,7 @@ Approved by the owner on 2027-01-01, in the `v_atlas` look with soft hill shadin
 - **The script** changes the running game: each notch of the wheel zooms by a quarter (16 from the nearest to the farthest), the map blends between its sizes, and in the farthest notches, below zoom 800, icons and gang areas are hidden. The player's own marker stays.
 - **Measured:** 1.1% of road surface with a line is not drawn as a road, none is drawn that the game lacks.
 - **Known limit:** borders between forest, rock, sand and snow follow the corrected drawn map, not each texture of the game.
-- **Recorded** in `config/v1_files.json` and packed in `archive/v1.1/` (game and working data), read back and compared on 2027-01-01. The game zip of v1.0 was deleted at the owner's wish; its work pack is still in `archive/`.
+- **Recorded** in `config/v1_files.json` and packed in `archive/v1.1/` (game and working data), read back and compared on 2027-01-01. Both zips of v1.0 were deleted at the owner's wish.
 - **Ways back:** `pe_map_install.py back` brings in the map of 2026-12-31 and keeps the script; `restore` brings in the original's map and removes the script.
 
 ## Gaps to know about
