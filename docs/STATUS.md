@@ -4,7 +4,7 @@ State of 1 January 2027. Update this page after every task; it is the first thin
 
 ## Version 1
 
-**Finished, approved by the owner on 2026-12-31, and playable.** It lies in `root/`, with checksums in `config/v1_files.json`. The newest release in it is `fewer-collisions-1`. The Git tag is `v1.0`.
+**Finished, approved by the owner on 2026-12-31, and playable.** It lies in `root/`, with checksums in `config/v1_files.json`. The newest release in it is `fewer-collisions-1`. The Git tag is `v1.1`; `v1.0` is the state before the new pause map.
 
 What was built on top of the original mod:
 
