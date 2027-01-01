@@ -12,7 +12,7 @@ Everything here was added to the original mod in December 2026.
 
 | Part | Built up to Version 1 |
 |---|---|
-| **Ground and water** | The land between the cities: 302 km² of mapped land with hills, farmland, desert, swamp and snow, and swimmable sea, rivers and lakes |
+| **Ground and water** | The land between the cities: 116 km² of new ground (about 38% of the 302 km² of land on the whole map) with hills, farmland, desert, swamp and snow, and swimmable sea, rivers and lakes |
 | **Towns** | About 3,170 plots with buildings, in 11 new or extended places and on bare blocks elsewhere |
 | **Roads** | New streets, country roads, highways, crossings and bridges. No paved road outside the original San Andreas ends in nowhere |
 | **Large places** | Airfields for Right city, Left city and Half-built city, stadiums, shopping malls, a railway station, parks and car parks |
@@ -35,7 +35,7 @@ How much of the pause map's network stands, original and new together:
 
 | When | What |
 |---|---|
-| 2 to 24 December | Reading the game's files, the world index and the map viewer; first trials with ground, a road and a building |
+| 2 to 13 December | Reading the game's files, the world index and the map viewer; first trials with ground, a road and a building |
 | 25 to 27 December | Ground and water for the whole map |
 | 27 and 28 December | Survey of all original roads and cities; first complete region, the Los Santos extension; Vice City |
 | 28 to 31 December | The other towns, one after another, each checked in the game |
