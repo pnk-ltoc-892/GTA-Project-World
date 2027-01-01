@@ -10,7 +10,7 @@ import sys
 from pe_simple_png import png
 from pe_where import game
 from pe_world_formats import img_directory
-from pe_world_radar import RadarGrid, palette, radar_texture
+from pe_world_radar import RadarGrid, palette
 
 ROOT = Path(__file__).resolve().parents[1]
 GRID = RadarGrid(48000, 96)
@@ -35,14 +35,19 @@ def main(out):
     archive = game(ROOT)/"S&S/Cdimages/default/radar.img"
     x0, y0, x1, y1 = VIEW
     seen, lines = {}, []
+    from pe_atlas_map import sea
+    plain = [bytes(sea())*128]*128
     with archive.open("rb") as f:
         where = {int(m[1]): (start, size) for _, name, start, size in img_directory(f, archive.stat().st_size) if (m := re.fullmatch(r"radar(\d+)\.txd", name.lower()))}
         for y in range(y1-250, y0, -500):
             strip = []
             for x in range(x0+250, x1, 500):
-                start, size = where[GRID.world_to_tile(x, y)[0]]
+                if (t := GRID.world_to_tile(x, y)[0]) not in where:  # open sea
+                    strip.append(plain)
+                    continue
+                start, size = where[t]
                 f.seek(start)
-                raster = radar_texture(f.read(size))[1]
+                raster = f.read(size)[28+116:28+116+32768]
                 if raster not in seen:
                     seen[raster] = half(raster)
                 strip.append(seen[raster])

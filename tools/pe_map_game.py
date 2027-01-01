@@ -50,7 +50,7 @@ def is_ground(name):
 
 
 def signature(paths):
-    return sha1("|".join(f"{p.name}{p.parent.name}{p.stat().st_size}{p.stat().st_mtime_ns}" for p in sorted(paths)).encode()).hexdigest()
+    return sha1("|".join(f"{p.as_posix()}{p.stat().st_size}{p.stat().st_mtime_ns}" for p in sorted(paths)).encode()).hexdigest()
 
 
 @lru_cache(None)
@@ -127,6 +127,8 @@ def colours(stem):
         with (ROOT/path).open("rb") as h:
             h.seek(start or 0)
             return {n: c for n, _, _, c in averages(h.read(size), 60)}
+    except FileNotFoundError:
+        raise
     except (fmt.FormatError, OSError, struct.error, IndexError, ValueError, TypeError):
         return {}
 
@@ -138,29 +140,52 @@ def model(path, start, size):
         with (ROOT/path).open("rb") as h:
             h.seek(start or 0)
             return model_faces(h.read(size))
+    except FileNotFoundError:  # the game or its original was moved: never draw that as bare land
+        raise
     except Exception:  # the reader's known gaps: the game still draws these
         return None
 
 
-def draw(job):
+COVER = {"road": 4, "walk": 4, "track": 6, "natural": 6}  # as pe_atlas_map.py numbers them: paving, land; a house is 5, other things 0
+
+
+SKY = 850  # above this stand only rooms that the game hides in the sky; the highest thing outdoors is at 701
+
+
+def rooms(extras):
+    """Tiles with rooms in the sky above them."""
+    found = index(ROOT).execute("select s.minx,s.miny,s.maxx,s.maxy from placement_spatial s join placement p on p.id=s.id where p.z>?", (SKY,)).fetchall()
+    tiles = {(i, j) for a, b, c, d in found if c-a < 2000 and d-b < 2000 for i in range(floor(a/SIZE), floor(c/SIZE)+1) for j in range(floor(b/SIZE), floor(d/SIZE)+1)}
+    return tiles | {q for q, rows in extras.items() if any(r[1][2] > SKY for r in rows)}
+
+
+def draw(job, n=PX, houses=None, blind=None):
+    """One tile from above, n pixels across. With the names of the houses it also returns the heights of the top, the heights of the
+    road, track or rail in the mask, and what the top is (COVER). blind: a list that gets the boxes of the models our reader can't open.
+    With houses the rooms in the sky are left out."""
     (i, j), extras, txds, votes = job
     from classes import kind
     _txds.update({k[:-4]: v for k, v in txds.items()})
-    x0, y1, step = i*SIZE, (j+1)*SIZE, SIZE/PX
-    rows = index(ROOT).execute("""select p.x,p.y,p.z,p.qx,p.qy,p.qz,p.qw,p.flags,a.path,a.byte_offset,a.stored_bytes,i.txd,lower(i.name),p.category,s.maxx-s.minx,s.maxy-s.miny,p.id
+    x0, y1, step = i*SIZE, (j+1)*SIZE, SIZE/n
+    rows = index(ROOT).execute("""select p.x,p.y,p.z,p.qx,p.qy,p.qz,p.qw,p.flags,a.path,a.byte_offset,a.stored_bytes,i.txd,lower(i.name),p.category,s.maxx-s.minx,s.maxy-s.miny,p.id,s.minx,s.miny,s.maxx,s.maxy
         from placement_spatial s join placement p on p.id=s.id join model_binding b on b.id=p.binding_id join ide i on i.id=b.ide_id join asset a on a.id=b.dff_id
         where p.interior in (0,13) and p.is_lod=0 and s.maxx>=? and s.minx<=? and s.maxy>=? and s.miny<=? order by p.id""", (x0, x0+SIZE, y1-SIZE, y1)).fetchall()
-    items = [((x, y, z), fmt.instance_rotation((a, b, c, d), f or 0), path, off, size, (txd or "").lower(), name) for x, y, z, a, b, c, d, f, path, off, size, txd, name, cat, w, h, _ in rows
+    items = [((x, y, z), fmt.instance_rotation((a, b, c, d), f or 0), path, off, size, (txd or "").lower(), name) for x, y, z, a, b, c, d, f, path, off, size, txd, name, cat, w, h, *_ in rows
              if not (name.startswith("lod") or name.endswith("lod") or "shad" in name or cat == "vegetation" and max(w, h) < 30 or max(w, h) < 4)]
+    if blind is not None:
+        blind += [r[17:21] for r in rows if r[13] != "vegetation" and max(r[14], r[15]) > 30 and r[2] <= SKY and not r[12].startswith("lod") and model(r[8], r[9], r[10]) is None]
     items += [(pos, fmt.instance_rotation(q, 0), path, off, size, txd, name) for name, pos, q, path, off, size, txd in extras]
-    n = PX
+    if houses is not None:
+        items = [q for q in items if q[0][2] <= SKY]
     top, rgb, mask, mtop = [-1e9]*(n*n), [None]*(n*n), bytearray(n*n), [-1e9]*(n*n)
-    kinds = {}
+    kinds, cover, covers = {}, bytearray(n*n), {}
     for pos, quat, path, off, size, txd, name in items:
         faces = model(path, off, size)
         if not faces:
             continue
         look, memo, ground = colours(txd), {}, is_ground(name)
+        house = houses is not None and name in houses
+        foot = min(fmt.transform(q, pos, quat)[2] for f in faces for q in f[:3])+2.5 if house else 0  # its yard lies lower
         for a, b, c, tex, *_ in faces:
             p = []
             for q in (a, b, c):
@@ -183,6 +208,12 @@ def draw(job):
                 continue
             if ground:
                 k = 0
+            if houses is not None:
+                if tex not in covers:
+                    covers[tex] = COVER.get(kind(tex, votes), 0)
+                what = 6 if ground else 5 if house and max(az, bz, cz) > foot and not k else covers[tex]
+            else:
+                what = 0
             c3 = look.get(tex)
             if not c3:
                 c3 = (120, 120, 116) if k == 1 else (125, 128, 105)
@@ -201,7 +232,7 @@ def draw(job):
                 z = az+(u0+.5-ax)*gx+(yy-ay)*gy
                 for at in range(v*n+u0, v*n+u1+1):
                     if z > top[at]+.01:
-                        top[at], rgb[at] = z, col
+                        top[at], rgb[at], cover[at] = z, col, what
                     if k and z > mtop[at]:
                         mask[at], mtop[at] = k, z
                     z += gx
@@ -214,7 +245,7 @@ def draw(job):
             d = min(1, .45-z/60)
             c = (int(c[0]*(1-d)*.7+52*d), int(c[1]*(1-d)*.8+92*d), int(c[2]*(1-d)*.9+134*d))
         out += bytes(c)
-    return (i, j), bytes(out), bytes(mask), any(rgb)
+    return ((i, j), bytes(out), bytes(mask), any(rgb), *((top, mtop, cover) if houses is not None else ()))
 
 
 def build(report=print, workers=14):
@@ -237,6 +268,8 @@ def build(report=print, workers=14):
             if keys.get(name) != key or not (folder/f"{name}.bin").exists():
                 jobs.append(((i, j), extras.get((i, j), ()), txds, votes))
     if jobs:
+        from pe_original import whole
+        whole(ROOT)  # an original model that can't be opened draws nothing, and bare tiles would replace the good ones
         report(f"drawing {len(jobs)} game tiles")
         jobs.sort(key=lambda q: -len(q[1]))
         with Pool(min(workers, len(jobs))) as pool:

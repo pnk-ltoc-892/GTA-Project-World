@@ -15,6 +15,10 @@
 108,
 "c8d4882f507d5444c1d74fce32e4e2b56b6624e2ad69e96d28f59f53d74ed74a"
 ],
+"CLEO/PE_Map.cs": [
+1732,
+"d4c71af6f054f837fc1c51a46caa08b9e809fe3c3166f78b7c8dcb799339cae1"
+],
 "CLEO/PE_zones.cs": [
 1059,
 "867e99010ab7d7195014e450361cc58e3a693f675ed7d9701abf86c1b07bd06c"
@@ -39,13 +43,17 @@
 7401,
 "b4801afe46060a1b1622bd1823d17ab17f2b903a498c492bbbd4e20b89531bee"
 ],
+"ProperRadarSA.txd": [
+14426824,
+"bb68c186bf381d42f194d7ffcd2f9db6583ac86bd90f0b884d203a9c5f789c53"
+],
 "S&S/Cdimages/default/paths.img": [
 37177344,
 "6f96089081ab6d89597b0060bbeac17ed95b8c7e9af0b33a43a873cdd0cff09b"
 ],
 "S&S/Cdimages/default/radar.img": [
-321161216,
-"168d9cf36846f2f9d3c1f17cbd6ce5af08f6449ff0fadbea9efda9c690c03640"
+146085888,
+"8d67f83b8538829818f556ad11b8277c44496eab820302e2a76418b8575f018e"
 ],
 "data/gta.dat": [
 38884,
@@ -1564,8 +1572,8 @@
 "1a7dd22806cc78877716097fb590dbab4c467baa59a7cf33e864733e1171a295"
 ],
 "models/fronten2.txd": [
-1661660,
-"039ce7f616397e57d33dca624d3168039d72b1e8a8b26d05f23af50c86e1015e"
+1836476,
+"161048da7bf9a60546214da45726c90912c561056df00a605a3844a13920d29f"
 ],
 "models/txd/LOADSCS.txd": [
 17651368,
@@ -1590,6 +1598,10 @@
 "pe_originals/PECore.ini": [
 7400,
 "31489780cd21d25671f44cbd53bd1e05a5bebb557cba1330ac3508fc409887bc"
+],
+"pe_originals/ProperRadarSA.txd": [
+5898280,
+"030fe952614c144568c3b41f740f0cdbbcfe02070dd29e266d9b654ee82de7ae"
 ],
 "pe_originals/S&S/Cdimages/default/paths.img": [
 30877696,
