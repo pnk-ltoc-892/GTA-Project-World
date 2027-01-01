@@ -67,6 +67,15 @@ class VersionTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             v1.packs(self.root, self.base/"out")
 
+    def test_packs_go_into_a_new_folder_under_archive_and_never_over_older_ones(self):
+        self.put("analysis/plan.json", b"plan")
+        v1.packs(self.root, self.root/"archive/v1.1")
+        before = (self.root/"archive/v1.1/project-eagle-v1.zip").read_bytes()
+        for folder in ("archive/v1.1", "archive", "archive/../data"):
+            with self.assertRaises(SystemExit):
+                v1.packs(self.root, self.root/folder)
+        self.assertEqual(before, (self.root/"archive/v1.1/project-eagle-v1.zip").read_bytes())
+
     def test_a_pack_that_leads_elsewhere_is_refused(self):
         for name in ("root/gta_sa.exe", "../outside.txt"):
             with ZipFile(self.base/"bad.zip", "w") as z:

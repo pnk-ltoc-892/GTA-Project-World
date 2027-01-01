@@ -59,7 +59,7 @@ Details: [docs/STATUS.md](docs/STATUS.md).
 | `docs/` | What we know: status and findings, `guides/`, `rules/`, `state/`, `engine/` | Yes |
 | `later/` | Everything for the regions taken out of Version 1 | Yes |
 | `analysis/`, `data/` | Working data of the tools, from the work pack | No |
-| `archive/` | The two packs of Version 1 (game and working data) and old notes, on the owner's PC | No |
+| `archive/` | The packs of each version (game and working data) and old notes, on the owner's PC | No |
 | `game/` | The unmodified original, only while a tool needs it. Usually empty | Only its README |
 | `artifacts/` | Pictures, such as the final pause map | No |
 

@@ -37,5 +37,5 @@ A version is a Git tag together with a download of the game, because the game is
 
 1. The owner approves the state of the game.
 2. `tools/pe_v1.py record` writes the checksums into `config/v1_files.json`; commit it.
-3. `tools/pe_v1.py pack archive/<version>` (a new folder: the same one would overwrite the older packs) makes `project-eagle-v1.zip` (the game) and `project-eagle-work-pack.zip` (working data). Rename them for the version and keep two copies.
+3. `tools/pe_v1.py pack archive/<version>` (a new folder; the tool refuses one that already holds packs) makes `project-eagle-v1.zip` (the game) and `project-eagle-work-pack.zip` (working data). Keep two copies.
 4. Tag the commit, such as `v1.1`.
